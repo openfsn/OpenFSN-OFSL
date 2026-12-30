@@ -308,8 +308,9 @@ npm run build:packages
 # Validate all JSON Schemas, registries, IR, and IDL
 npm run validate:schema
 
-# Verify deterministic DSL compilation and code generation
+# Verify deterministic DSL compilation and code generation (fresh checkout emits once first)
 npm run check:compiler
+npm run emit:generator
 npm run check:generator
 
 # Run executable contract test suite

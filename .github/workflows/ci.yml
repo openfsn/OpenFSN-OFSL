@@ -40,6 +40,9 @@ jobs:
       - name: Check DSL compiler determinism
         run: npm run check:compiler
 
+      - name: Emit generated artifacts from IDL
+        run: npm run emit:generator
+
       - name: Check Generator determinism
         run: npm run check:generator
 

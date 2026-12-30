@@ -308,8 +308,9 @@ npm run build:packages
 # 校验全仓 JSON Schema、Registry、IR 与 IDL
 npm run validate:schema
 
-# 校验 DSL Compiler 与 Generator 确定性输出
+# 校验 DSL Compiler 与 Generator 确定性输出（全新克隆需先生成一次产物）
 npm run check:compiler
+npm run emit:generator
 npm run check:generator
 
 # 运行核心可执行契约测试
