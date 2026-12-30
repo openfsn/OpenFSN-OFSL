@@ -40,11 +40,15 @@ jobs:
       - name: Check DSL compiler determinism
         run: npm run check:compiler
 
-      - name: Emit generated artifacts from IDL
-        run: npm run emit:generator
+      - name: Emit generated artifacts from IDL (web & linux-x64)
+        run: |
+          npm run emit:generator
+          node scripts/generator/generate-from-idl.mjs --all-modules --output-target linux-x64
 
-      - name: Check Generator determinism
-        run: npm run check:generator
+      - name: Check Generator determinism (web & linux-x64)
+        run: |
+          npm run check:generator
+          node scripts/generator/generate-from-idl.mjs --check --output-target linux-x64
 
       - name: Run executable contract tests
         run: npm run test
