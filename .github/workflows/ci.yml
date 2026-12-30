@@ -25,10 +25,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
 
       - name: Install dependencies
-        run: npm ci || npm install
+        run: npm install --no-audit --no-fund
 
       # 本工作流面向 GitHub 开源社区，仅运行标准 Node/npm 契约与工具链校验，
       # 不依赖任何内部私有 CLI（如全局 aiaudit）或私有服务器资源。
