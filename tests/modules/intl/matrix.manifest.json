@@ -1,0 +1,19 @@
+{
+  "module": "intl",
+  "idl": "ofsl/idl/intl/intl.json",
+  "sdkSurface": "Intl",
+  "tier1": [
+    "wasm",
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "core"
+  ],
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs",
+    "familyProvider": "none"
+  },
+  "vectorCoverage": "complete"
+}

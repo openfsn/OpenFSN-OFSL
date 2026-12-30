@@ -1,0 +1,21 @@
+{
+  "module": "uri",
+  "idl": "ofsl/idl/uri/uri.json",
+  "tier1": [
+    "wasm",
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "core",
+    "path-and-file-uri"
+  ],
+  "vectorCoverage": "complete",
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs",
+    "familyProvider": "none"
+  },
+  "sdkSurface": "URI",
+  "inputMaterializer": "uri-matrix-fixtures.mjs"
+}

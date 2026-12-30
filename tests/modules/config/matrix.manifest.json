@@ -1,0 +1,25 @@
+{
+  "module": "config",
+  "idl": "ofsl/idl/config/config.json",
+  "tier1": [
+    "wasm",
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "core"
+  ],
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs",
+    "familyProvider": "none"
+  },
+  "vectorCoverage": "stateful",
+  "sdkSurface": "Config",
+  "inputMaterializer": "config-fixtures.mjs",
+  "vectorAdapterDeadlinesMs": {
+    "config-budget-boundaries": {
+      "cpp": 30000
+    }
+  }
+}

@@ -1,0 +1,215 @@
+{
+  "schemaVersion": 1,
+  "profile": "ofstd-negative-capability",
+  "activeAdapters": ["wasm", "cpp"],
+  "requiredCategories": [
+    "input-type",
+    "boundary",
+    "resource-upper-limit",
+    "invalid-handle",
+    "cross-instance-handle",
+    "wasm-capability",
+    "capability-version",
+    "enum",
+    "opcode",
+    "byte-order",
+    "malformed-json",
+    "malformed-utf8",
+    "malformed-base64",
+    "unauthorized-operation",
+    "abi-compatibility"
+  ],
+  "cases": [
+    {
+      "id": "foundation-unknown-capability",
+      "kind": "foundation-runtime",
+      "source": "tests/modules/ofstd/vectors/foundation.json",
+      "vectorId": "capability-unknown",
+      "adapters": ["wasm", "cpp"],
+      "categories": ["capability-version", "enum"]
+    },
+    {
+      "id": "numeric-invalid-type",
+      "kind": "vector",
+      "module": "numeric",
+      "source": "tests/modules/ofstd/vectors/numeric.json",
+      "vectorId": "convert-invalid-type-sentinel",
+      "adapters": ["wasm", "cpp"],
+      "categories": ["input-type", "boundary"]
+    },
+    {
+      "id": "math-invalid-opcode",
+      "kind": "vector",
+      "module": "math",
+      "source": "tests/modules/ofstd/vectors/math.json",
+      "vectorId": "invalid-operation-sentinel",
+      "adapters": ["wasm", "cpp"],
+      "categories": ["opcode", "boundary"]
+    },
+    {
+      "id": "binary-invalid-type",
+      "kind": "vector",
+      "module": "binary",
+      "source": "tests/modules/ofstd/vectors/binary.json",
+      "vectorId": "write-invalid-type-sentinel",
+      "adapters": ["wasm", "cpp"],
+      "categories": ["input-type", "enum"]
+    },
+    {
+      "id": "binary-invalid-byte-order",
+      "kind": "vector",
+      "module": "binary",
+      "method": "writeNumeric",
+      "input": {
+        "args": {
+          "type": 4,
+          "payload": { "$ofslU64": "4660" },
+          "byteOrder": 99
+        }
+      },
+      "expect": {
+        "error": {
+          "code": -2,
+          "name": "OFSN_ERR_INVALID_ARG",
+          "module": "binary"
+        }
+      },
+      "adapters": ["wasm", "cpp"],
+      "categories": ["byte-order", "enum"]
+    },
+    {
+      "id": "text-codec-invalid-code-point",
+      "kind": "vector",
+      "module": "text_codec",
+      "source": "tests/modules/ofstd/vectors/text_codec.json",
+      "vectorId": "utf8-encode-surrogate",
+      "adapters": ["wasm", "cpp"],
+      "categories": ["input-type", "boundary"]
+    },
+    {
+      "id": "text-codec-malformed-utf8",
+      "kind": "vector",
+      "module": "text_codec",
+      "method": "utf8GetCodePointCount",
+      "input": {
+        "args": {
+          "input": { "$ofslBytesHex": "c0af" }
+        }
+      },
+      "expect": {
+        "error": {
+          "code": -2,
+          "name": "OFSN_ERR_INVALID_ARG",
+          "module": "text_codec"
+        }
+      },
+      "adapters": ["wasm", "cpp"],
+      "categories": ["malformed-utf8", "input-type"]
+    },
+    {
+      "id": "text-codec-malformed-base64",
+      "kind": "vector",
+      "module": "text_codec",
+      "source": "tests/modules/ofstd/vectors/text_codec.json",
+      "vectorId": "base64-reject-whitespace",
+      "adapters": ["wasm", "cpp"],
+      "categories": ["malformed-base64", "input-type"]
+    },
+    {
+      "id": "collections-malformed-json",
+      "kind": "vector",
+      "module": "collections",
+      "method": "valueDecodeCanonicalJson",
+      "input": {
+        "args": {
+          "expectedKind": 8,
+          "payload": { "$ofslBytesHex": "7b" },
+          "maxDepth": 8,
+          "maxNodes": { "$ofslU64": "16" },
+          "maxBytes": { "$ofslU64": "64" }
+        }
+      },
+      "expect": {
+        "error": {
+          "code": -2,
+          "name": "OFSN_ERR_INVALID_ARG",
+          "module": "collections"
+        }
+      },
+      "adapters": ["wasm", "cpp"],
+      "categories": ["malformed-json", "boundary"]
+    },
+    {
+      "id": "execution-unknown-capability",
+      "kind": "vector",
+      "module": "execution",
+      "method": "capabilityQuery",
+      "input": { "args": { "capability": 99 } },
+      "expect": {
+        "error": {
+          "code": -2,
+          "name": "OFSN_ERR_INVALID_ARG",
+          "module": "execution"
+        }
+      },
+      "adapters": ["wasm", "cpp"],
+      "categories": ["capability-version", "enum"]
+    },
+    {
+      "id": "execution-wasm-threads-capability",
+      "kind": "vector",
+      "module": "execution",
+      "method": "capabilityQuery",
+      "input": { "args": { "capability": 12 } },
+      "expect": {
+        "value": {
+          "version": { "$ofslU64": "458752" },
+          "supported": false
+        }
+      },
+      "adapters": ["wasm"],
+      "categories": ["wasm-capability", "capability-version"]
+    },
+    {
+      "id": "synchronization-invalid-value-kind",
+      "kind": "vector",
+      "module": "synchronization",
+      "source": "tests/modules/ofstd/vectors/synchronization.json",
+      "vectorId": "bounded-queue-invalid-value-kind",
+      "adapters": ["wasm", "cpp"],
+      "categories": ["input-type", "enum", "boundary"]
+    },
+    {
+      "id": "memory-resource-ownership-and-limit",
+      "kind": "memory-resource",
+      "module": "memory",
+      "adapters": ["wasm", "cpp"],
+      "categories": ["invalid-handle", "cross-instance-handle", "resource-upper-limit"]
+    },
+    {
+      "id": "collections-resource-ownership",
+      "kind": "collections-resource",
+      "module": "collections",
+      "adapters": ["wasm", "cpp"],
+      "categories": ["invalid-handle", "cross-instance-handle", "resource-upper-limit"]
+    },
+    {
+      "id": "permission-error-contract",
+      "kind": "permission-contract",
+      "adapters": ["wasm", "cpp"],
+      "categories": ["unauthorized-operation"]
+    }
+  ],
+  "coverageGaps": [
+    {
+      "id": "incompatible-abi-version-input",
+      "category": "abi-compatibility",
+      "reason": "当前稳定 C ABI 只提供版本读取接口，没有可注入不兼容 ABI 版本的公开入口；本批次不新增 API。"
+    },
+    {
+      "id": "unauthorized-runtime-operation",
+      "category": "unauthorized-operation",
+      "reason": "当前 OFSTD active IDL 没有 requires 非空的公开方法，无法在不迁移普通模块或新增权限 API 的前提下形成真实未授权运行时 lane。"
+    }
+  ]
+}

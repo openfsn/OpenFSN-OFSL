@@ -1,0 +1,280 @@
+{
+  "aggregate": {
+    "rowCount": 535,
+    "rowIdDigest": "71db36acac79b8a1b4f7e9d01b849e7a8376646ddc36730f494cd744846c774e",
+    "rowsDigest": "1ef1510ca46a81e3c25ee1f07287d1be80ad55da82f45ee37206fe1cb43d2cde"
+  },
+  "format": {
+    "encoding": "utf8-jsonl",
+    "maxShardBytes": 39000,
+    "oneObjectPerLine": true
+  },
+  "indexDigest": "2520a792aa730cf7195eef54bdf95d897ab56e8a122cdba537fb79f6face0d6d",
+  "parts": [
+    {
+      "path": "tests/migration/v2/current-inventory/part-001.jsonl",
+      "rowCount": 18,
+      "sha256": "d3bc44861a6bd3b54fd6daabfe32117e51d43355ecf4fecf985dfc0f4c793083",
+      "sizeBytes": 37867
+    },
+    {
+      "path": "tests/migration/v2/current-inventory/part-002.jsonl",
+      "rowCount": 17,
+      "sha256": "af99a96a4a28ed4223419a89abadcf347a60259a1fa609672c40fa375059713f",
+      "sizeBytes": 37794
+    },
+    {
+      "path": "tests/migration/v2/current-inventory/part-003.jsonl",
+      "rowCount": 18,
+      "sha256": "b5e95fb511b5aff158688bd5cf396e22c96683117cb6e6e357131e0b510d1747",
+      "sizeBytes": 38594
+    },
+    {
+      "path": "tests/migration/v2/current-inventory/part-004.jsonl",
+      "rowCount": 16,
+      "sha256": "add47f2829c9ba13aeac7f700f082d46fe18853290205133bd5a1c40f539bf1f",
+      "sizeBytes": 37139
+    },
+    {
+      "path": "tests/migration/v2/current-inventory/part-005.jsonl",
+      "rowCount": 16,
+      "sha256": "06ca72cfeff49e8677da8d5af297e17bf12c61683ebb0cca9232b5c62d05f9b4",
+      "sizeBytes": 36761
+    },
+    {
+      "path": "tests/migration/v2/current-inventory/part-006.jsonl",
+      "rowCount": 17,
+      "sha256": "41cc2e43e2fc569aa7a4222da3f52c9fcb9b9b9d2b2404115d8435ba15c54d10",
+      "sizeBytes": 38906
+    },
+    {
+      "path": "tests/migration/v2/current-inventory/part-007.jsonl",
+      "rowCount": 17,
+      "sha256": "e965fa31b6120f035b21843a9a9590ccec369042eec7c7a84105ee19b5cd0c05",
+      "sizeBytes": 38886
+    },
+    {
+      "path": "tests/migration/v2/current-inventory/part-008.jsonl",
+      "rowCount": 17,
+      "sha256": "831ce65fad7a6ad03294ac1f5dca48e854456d422cbf0dd32e8bed289203d2e4",
+      "sizeBytes": 38708
+    },
+    {
+      "path": "tests/migration/v2/current-inventory/part-009.jsonl",
+      "rowCount": 17,
+      "sha256": "c2a75f8765986bb4a8af2ca751224298ae99cd593ee38b8eb73fd8bec7701922",
+      "sizeBytes": 37943
+    },
+    {
+      "path": "tests/migration/v2/current-inventory/part-010.jsonl",
+      "rowCount": 16,
+      "sha256": "6cc62cb6356f5ce5368208090f6937fe81735cabad4289010b1e200659ba0039",
+      "sizeBytes": 38015
+    },
+    {
+      "path": "tests/migration/v2/current-inventory/part-011.jsonl",
+      "rowCount": 17,
+      "sha256": "0ccf6ccd633ca9e4c241e114ea5f0e016386d3d2c01672855f7d64561307ebe6",
+      "sizeBytes": 36953
+    },
+    {
+      "path": "tests/migration/v2/current-inventory/part-012.jsonl",
+      "rowCount": 18,
+      "sha256": "b843c0f0ac5c113ee01d40c6331b19c0634970f0edb8f959ed52418d5a17e0d4",
+      "sizeBytes": 38993
+    },
+    {
+      "path": "tests/migration/v2/current-inventory/part-013.jsonl",
+      "rowCount": 18,
+      "sha256": "858072811777fe1cc88b703b70d65d7248a81b51c28e54adee622d453d3bbc40",
+      "sizeBytes": 38412
+    },
+    {
+      "path": "tests/migration/v2/current-inventory/part-014.jsonl",
+      "rowCount": 18,
+      "sha256": "24e6a3cd66c4ea60bb265d14c83b1b69d97a3bca4579aac8bd880f40841f348a",
+      "sizeBytes": 37531
+    },
+    {
+      "path": "tests/migration/v2/current-inventory/part-015.jsonl",
+      "rowCount": 13,
+      "sha256": "4829199fd9730bdd86d3933a94031da5667acbb168a44f55040bc4bc52444582",
+      "sizeBytes": 38345
+    },
+    {
+      "path": "tests/migration/v2/current-inventory/part-016.jsonl",
+      "rowCount": 13,
+      "sha256": "1a93bd8780f529cbaa96edb1df0ff8fa9284e003a30d1bf67a02c76bfc3439d4",
+      "sizeBytes": 34772
+    },
+    {
+      "path": "tests/migration/v2/current-inventory/part-017.jsonl",
+      "rowCount": 16,
+      "sha256": "6a0170baa228871c1c558f08398db35dee634ac429baa7168b0e788dd10851e7",
+      "sizeBytes": 37909
+    },
+    {
+      "path": "tests/migration/v2/current-inventory/part-018.jsonl",
+      "rowCount": 18,
+      "sha256": "0666cf4102664dd66ffb61c2582f8c0a7b02d2b786822d3dc25d05430f3060ba",
+      "sizeBytes": 37739
+    },
+    {
+      "path": "tests/migration/v2/current-inventory/part-019.jsonl",
+      "rowCount": 15,
+      "sha256": "5d44a1ff7db5ed3c3d5b39c4c08e1f420e2fba9a6e6c827d8254396519b5aa84",
+      "sizeBytes": 37202
+    },
+    {
+      "path": "tests/migration/v2/current-inventory/part-020.jsonl",
+      "rowCount": 18,
+      "sha256": "88ff410f6bf22a31607c7aa3608a1cb8f2d471a9cac2be43f25ee16e8ceb203b",
+      "sizeBytes": 37779
+    },
+    {
+      "path": "tests/migration/v2/current-inventory/part-021.jsonl",
+      "rowCount": 18,
+      "sha256": "78f4fc1f64e513a27c63b8c61c1ffcd3c5a0dd1499bcd0dbf6387043c2dd7601",
+      "sizeBytes": 37831
+    },
+    {
+      "path": "tests/migration/v2/current-inventory/part-022.jsonl",
+      "rowCount": 18,
+      "sha256": "e84a605cc458b67725ee029fc61e90c8710573f93a9a9d08e51cd50e38794d51",
+      "sizeBytes": 36787
+    },
+    {
+      "path": "tests/migration/v2/current-inventory/part-023.jsonl",
+      "rowCount": 17,
+      "sha256": "1240966f455127d3002baa69a003581dd17e5d2cc433ae2d7f83dfd460092b9c",
+      "sizeBytes": 37983
+    },
+    {
+      "path": "tests/migration/v2/current-inventory/part-024.jsonl",
+      "rowCount": 18,
+      "sha256": "69fcd0a10f8fe28098b6871a7347125e82c69429becedf891d42fcf6cfd6aa40",
+      "sizeBytes": 38883
+    },
+    {
+      "path": "tests/migration/v2/current-inventory/part-025.jsonl",
+      "rowCount": 17,
+      "sha256": "e25baeb533e40797c00ecfc7959115be5a0cddc1dd6e6c3c1bf5bfb9c3ccbc52",
+      "sizeBytes": 37764
+    },
+    {
+      "path": "tests/migration/v2/current-inventory/part-026.jsonl",
+      "rowCount": 17,
+      "sha256": "6b6a2c98974d93340014e7ca7882c3e30ce1bbf38e9cefe6e53952616e20f853",
+      "sizeBytes": 38315
+    },
+    {
+      "path": "tests/migration/v2/current-inventory/part-027.jsonl",
+      "rowCount": 17,
+      "sha256": "97b15e405f1519ae5b28bb055167c0039f60cb4442a91dc30abc2bebe7eee6ea",
+      "sizeBytes": 37043
+    },
+    {
+      "path": "tests/migration/v2/current-inventory/part-028.jsonl",
+      "rowCount": 18,
+      "sha256": "a13de6a1f5f13e3edd11b5fc1cd307e3ee2149d11007ddfc71f16cd9fa5a4f35",
+      "sizeBytes": 37422
+    },
+    {
+      "path": "tests/migration/v2/current-inventory/part-029.jsonl",
+      "rowCount": 17,
+      "sha256": "46b9c4083f4383443c645579eb1e08e8ced18fab9ea52183bf87ff66fef4dbe2",
+      "sizeBytes": 38272
+    },
+    {
+      "path": "tests/migration/v2/current-inventory/part-030.jsonl",
+      "rowCount": 18,
+      "sha256": "91e091e3c0796ef8f53f6b861776c400fc270fcccf83405a0bf3d8ada797f7fb",
+      "sizeBytes": 37495
+    },
+    {
+      "path": "tests/migration/v2/current-inventory/part-031.jsonl",
+      "rowCount": 18,
+      "sha256": "80e158abcac8ce6d1a412f70f3650c87a74a1e78d038af2da0e7ff33bf2bdfee",
+      "sizeBytes": 38551
+    },
+    {
+      "path": "tests/migration/v2/current-inventory/part-032.jsonl",
+      "rowCount": 9,
+      "sha256": "65303b676f29a1ad6421efea67704e390d0f93c28d390718737bb370aa071bca",
+      "sizeBytes": 17137
+    }
+  ],
+  "rowSchema": "spec0002.current-inventory.row.v1",
+  "schemaVersion": "ofsl-v2-current-inventory.v1",
+  "source": {
+    "kind": "live-dsl+active-modules-registry",
+    "modulesRegistry": "ofsl/registry/modules.json",
+    "sourceCommit": "428d9f396452ec175ad1c406b91cc469dd44dbed"
+  },
+  "summary": {
+    "profiles": {
+      "crypto": {
+        "actual": {
+          "container": 4,
+          "global": 0,
+          "method": 110,
+          "type": 4
+        },
+        "expected": {
+          "container": 4,
+          "global": 0,
+          "method": 110,
+          "type": 4
+        },
+        "total": 118
+      },
+      "filesystem": {
+        "actual": {
+          "container": 4,
+          "global": 0,
+          "method": 52,
+          "type": 35
+        },
+        "expected": {
+          "container": 4,
+          "global": 0,
+          "method": 52,
+          "type": 35
+        },
+        "total": 91
+      },
+      "logger": {
+        "actual": {
+          "container": 1,
+          "global": 0,
+          "method": 10,
+          "type": 7
+        },
+        "expected": {
+          "container": 1,
+          "global": 0,
+          "method": 10,
+          "type": 7
+        },
+        "total": 18
+      },
+      "ofstd": {
+        "actual": {
+          "container": 13,
+          "global": 7,
+          "method": 227,
+          "type": 61
+        },
+        "expected": {
+          "container": 13,
+          "global": 7,
+          "method": 227,
+          "type": 61
+        },
+        "total": 308
+      }
+    },
+    "rowCount": 535,
+    "rowIdDigest": "71db36acac79b8a1b4f7e9d01b849e7a8376646ddc36730f494cd744846c774e"
+  }
+}

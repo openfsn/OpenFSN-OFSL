@@ -1,0 +1,13 @@
+{
+  "version": "ofsl.security.fuzz.v1",
+  "parser": "http",
+  "maxInputBytes": 16777216,
+  "syntheticOversizeBytes": 16777216,
+  "seed": "22005",
+  "iterationBudget": 24,
+  "corpus": [
+    "corpus/cl_te_smuggling.http",
+    "corpus/dup_cl_crlf.http",
+    "corpus/malformed_chunk.http"
+  ]
+}

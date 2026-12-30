@@ -1,0 +1,449 @@
+[
+  {
+    "id": "gzip-encode-empty-default",
+    "method": "gzipEncode",
+    "input": { "args": { "input": { "$ofslBytesHex": "" }, "level": -1 } },
+    "expect": { "bytes": { "$ofslBytesHex": "1f8b080000000000000303000000000000000000" } },
+    "tags": ["compression", "gzip", "zero"]
+  },
+  {
+    "id": "gzip-decode-empty",
+    "method": "gzipDecode",
+    "input": { "args": { "input": { "$ofslBytesHex": "1f8b080000000000000303000000000000000000" }, "maxOutputBytes": { "$ofslU64": "64" } } },
+    "expect": { "bytes": { "$ofslBytesHex": "" } },
+    "tags": ["compression", "gzip", "zero"]
+  },
+  {
+    "id": "gzip-encode-hello-level6",
+    "method": "gzipEncode",
+    "input": { "args": { "input": { "$ofslBytesHex": "48656c6c6f2c204f46534c207a6c696221" }, "level": 6 } },
+    "expect": { "bytes": { "$ofslBytesHex": "1f8b0800000000000003f348cdc9c9d751f0770bf651a8cac94c5204003ffec72111000000" } },
+    "tags": ["compression", "gzip", "roundtrip"]
+  },
+  {
+    "id": "gzip-decode-hello",
+    "method": "gzipDecode",
+    "input": { "args": { "input": { "$ofslBytesHex": "1f8b0800000000000003f348cdc9c9d751f0770bf651a8cac94c5204003ffec72111000000" }, "maxOutputBytes": { "$ofslU64": "64" } } },
+    "expect": { "bytes": { "$ofslBytesHex": "48656c6c6f2c204f46534c207a6c696221" } },
+    "tags": ["compression", "gzip", "roundtrip"]
+  },
+  {
+    "id": "gzip-encode-invalid-level-low",
+    "method": "gzipEncode",
+    "input": { "args": { "input": { "$ofslBytesHex": "48656c6c6f" }, "level": -2 } },
+    "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG", "module": "compression" } },
+    "tags": ["compression", "gzip", "error"]
+  },
+  {
+    "id": "gzip-encode-invalid-level-high",
+    "method": "gzipEncode",
+    "input": { "args": { "input": { "$ofslBytesHex": "48656c6c6f" }, "level": 10 } },
+    "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG", "module": "compression" } },
+    "tags": ["compression", "gzip", "error"]
+  },
+  {
+    "id": "gzip-decode-zip-bomb-rejected",
+    "method": "gzipDecode",
+    "input": { "args": { "input": { "$ofslBytesHex": "1f8b0800000000000203edc101010000008090feafee080a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006aeb8e97d700000100" }, "maxOutputBytes": { "$ofslU64": "4096" } } },
+    "expect": { "error": { "code": -24002, "name": "OFSN_COMPRESSION_ERR_OUTPUT_LIMIT_EXCEEDED", "module": "compression" } },
+    "tags": ["compression", "gzip", "security", "zip-bomb"]
+  },
+  {
+    "id": "gzip-decode-over-16mib-limit-rejected",
+    "method": "gzipDecode",
+    "input": { "args": { "input": { "$ofslBytesHex": "1f8b080000000000000303000000000000000000" }, "maxOutputBytes": { "$ofslU64": "16777217" } } },
+    "expect": { "error": { "code": -24002, "name": "OFSN_COMPRESSION_ERR_OUTPUT_LIMIT_EXCEEDED", "module": "compression" } },
+    "tags": ["compression", "gzip", "security", "limit"]
+  },
+  {
+    "id": "gzip-decode-empty-input-invalid-data",
+    "method": "gzipDecode",
+    "input": { "args": { "input": { "$ofslBytesHex": "" }, "maxOutputBytes": { "$ofslU64": "64" } } },
+    "expect": { "error": { "code": -24001, "name": "OFSN_COMPRESSION_ERR_INVALID_DATA", "module": "compression" } },
+    "tags": ["compression", "gzip", "error"]
+  },
+  {
+    "id": "gzip-decode-truncated-invalid-data",
+    "method": "gzipDecode",
+    "input": { "args": { "input": { "$ofslBytesHex": "1f8b0800" }, "maxOutputBytes": { "$ofslU64": "64" } } },
+    "expect": { "error": { "code": -24001, "name": "OFSN_COMPRESSION_ERR_INVALID_DATA", "module": "compression" } },
+    "tags": ["compression", "gzip", "error"]
+  },
+  {
+    "id": "gzip-decode-bad-crc-invalid-data",
+    "method": "gzipDecode",
+    "input": { "args": { "input": { "$ofslBytesHex": "1f8b0800000000000003f348cdc9c9d751f0770bf651a8cac94c5204003ffec72211000000" }, "maxOutputBytes": { "$ofslU64": "64" } } },
+    "expect": { "error": { "code": -24001, "name": "OFSN_COMPRESSION_ERR_INVALID_DATA", "module": "compression" } },
+    "tags": ["compression", "gzip", "error"]
+  },
+  {
+    "id": "gzip-decode-trailing-garbage-invalid-data",
+    "method": "gzipDecode",
+    "input": { "args": { "input": { "$ofslBytesHex": "1f8b0800000000000003f348cdc9c9d751f0770bf651a8cac94c5204003ffec72111000000ff" }, "maxOutputBytes": { "$ofslU64": "64" } } },
+    "expect": { "error": { "code": -24001, "name": "OFSN_COMPRESSION_ERR_INVALID_DATA", "module": "compression" } },
+    "tags": ["compression", "gzip", "security", "error"]
+  },
+  {
+    "id": "deflate-encode-empty-default",
+    "method": "deflateEncode",
+    "input": { "args": { "input": { "$ofslBytesHex": "" }, "level": -1 } },
+    "expect": { "bytes": { "$ofslBytesHex": "0300" } },
+    "tags": ["compression", "deflate", "zero"]
+  },
+  {
+    "id": "deflate-decode-empty",
+    "method": "deflateDecode",
+    "input": { "args": { "input": { "$ofslBytesHex": "0300" }, "maxOutputBytes": { "$ofslU64": "64" } } },
+    "expect": { "bytes": { "$ofslBytesHex": "" } },
+    "tags": ["compression", "deflate", "zero"]
+  },
+  {
+    "id": "deflate-encode-hello-level6",
+    "method": "deflateEncode",
+    "input": { "args": { "input": { "$ofslBytesHex": "48656c6c6f2c204f46534c207a6c696221" }, "level": 6 } },
+    "expect": { "bytes": { "$ofslBytesHex": "f348cdc9c9d751f0770bf651a8cac94c520400" } },
+    "tags": ["compression", "deflate", "roundtrip"]
+  },
+  {
+    "id": "deflate-decode-hello",
+    "method": "deflateDecode",
+    "input": { "args": { "input": { "$ofslBytesHex": "f348cdc9c9d751f0770bf651a8cac94c520400" }, "maxOutputBytes": { "$ofslU64": "64" } } },
+    "expect": { "bytes": { "$ofslBytesHex": "48656c6c6f2c204f46534c207a6c696221" } },
+    "tags": ["compression", "deflate", "roundtrip"]
+  },
+  {
+    "id": "deflate-encode-invalid-level",
+    "method": "deflateEncode",
+    "input": { "args": { "input": { "$ofslBytesHex": "48656c6c6f" }, "level": 99 } },
+    "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG", "module": "compression" } },
+    "tags": ["compression", "deflate", "error"]
+  },
+  {
+    "id": "deflate-decode-zip-bomb-rejected",
+    "method": "deflateDecode",
+    "input": { "args": { "input": { "$ofslBytesHex": "edc101010000008090feafee080a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006a" }, "maxOutputBytes": { "$ofslU64": "4096" } } },
+    "expect": { "error": { "code": -24002, "name": "OFSN_COMPRESSION_ERR_OUTPUT_LIMIT_EXCEEDED", "module": "compression" } },
+    "tags": ["compression", "deflate", "security", "zip-bomb"]
+  },
+  {
+    "id": "deflate-decode-over-16mib-limit-rejected",
+    "method": "deflateDecode",
+    "input": { "args": { "input": { "$ofslBytesHex": "0300" }, "maxOutputBytes": { "$ofslU64": "16777217" } } },
+    "expect": { "error": { "code": -24002, "name": "OFSN_COMPRESSION_ERR_OUTPUT_LIMIT_EXCEEDED", "module": "compression" } },
+    "tags": ["compression", "deflate", "security", "limit"]
+  },
+  {
+    "id": "deflate-decode-truncated-invalid-data",
+    "method": "deflateDecode",
+    "input": { "args": { "input": { "$ofslBytesHex": "f348cd" }, "maxOutputBytes": { "$ofslU64": "64" } } },
+    "expect": { "error": { "code": -24001, "name": "OFSN_COMPRESSION_ERR_INVALID_DATA", "module": "compression" } },
+    "tags": ["compression", "deflate", "error"]
+  },
+  {
+    "id": "deflate-decode-corrupt-block-invalid-data",
+    "method": "deflateDecode",
+    "input": { "args": { "input": { "$ofslBytesHex": "ffff" }, "maxOutputBytes": { "$ofslU64": "64" } } },
+    "expect": { "error": { "code": -24001, "name": "OFSN_COMPRESSION_ERR_INVALID_DATA", "module": "compression" } },
+    "tags": ["compression", "deflate", "error"]
+  },
+  {
+    "id": "zlib-stream-create-invalid-level",
+    "method": "zlibStreamCreate",
+    "input": { "args": { "mode": 1, "level": 11, "maxOutputBytes": { "$ofslU64": "4096" } } },
+    "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG", "module": "compression" } },
+    "tags": ["compression", "stream", "error"]
+  },
+  {
+    "id": "zlib-stream-create-over-16mib-limit",
+    "method": "zlibStreamCreate",
+    "input": { "args": { "mode": 2, "level": -1, "maxOutputBytes": { "$ofslU64": "16777217" } } },
+    "expect": { "error": { "code": -24002, "name": "OFSN_COMPRESSION_ERR_OUTPUT_LIMIT_EXCEEDED", "module": "compression" } },
+    "tags": ["compression", "stream", "security", "limit"]
+  },
+  {
+    "id": "zlib-stream-gzip-compress-chunked-flush-reset-dispose",
+    "tags": ["compression", "stream", "gzip", "stateful"],
+    "steps": [
+      {
+        "id": "create",
+        "method": "zlibStreamCreate",
+        "input": { "args": { "mode": 1, "level": 6, "maxOutputBytes": { "$ofslU64": "4096" } } },
+        "expect": { "json": { "$type": "object" } },
+        "saveAs": "stream"
+      },
+      {
+        "id": "write-empty-chunk",
+        "method": "zlibStreamWrite",
+        "input": { "args": { "stream": { "$ref": "stream" }, "chunk": { "$ofslBytesHex": "" } } },
+        "expect": { "null": true }
+      },
+      {
+        "id": "write-part-1",
+        "method": "zlibStreamWrite",
+        "input": { "args": { "stream": { "$ref": "stream" }, "chunk": { "$ofslBytesHex": "48656c6c6f2c20" } } },
+        "expect": { "null": true }
+      },
+      {
+        "id": "flush-part-1",
+        "method": "zlibStreamFlush",
+        "input": { "args": { "stream": { "$ref": "stream" } } },
+        "expect": { "null": true }
+      },
+      {
+        "id": "read-part-1",
+        "method": "zlibStreamRead",
+        "input": { "args": { "stream": { "$ref": "stream" }, "maxOutputBytes": { "$ofslU64": "4096" } } },
+        "expect": { "bytes": { "$ofslBytesHex": "1f8b0800000000000003f248cdc9c9d75100000000ffff" } }
+      },
+      {
+        "id": "write-part-2",
+        "method": "zlibStreamWrite",
+        "input": { "args": { "stream": { "$ref": "stream" }, "chunk": { "$ofslBytesHex": "4f46534c207a6c696221" } } },
+        "expect": { "null": true }
+      },
+      {
+        "id": "complete",
+        "method": "zlibStreamComplete",
+        "input": { "args": { "stream": { "$ref": "stream" } } },
+        "expect": { "null": true }
+      },
+      {
+        "id": "read-part-2",
+        "method": "zlibStreamRead",
+        "input": { "args": { "stream": { "$ref": "stream" }, "maxOutputBytes": { "$ofslU64": "4096" } } },
+        "expect": { "bytes": { "$ofslBytesHex": "f3770bf651a8cac94c5204003ffec72111000000" } }
+      },
+      {
+        "id": "read-drained-empty",
+        "method": "zlibStreamRead",
+        "input": { "args": { "stream": { "$ref": "stream" }, "maxOutputBytes": { "$ofslU64": "64" } } },
+        "expect": { "bytes": { "$ofslBytesHex": "" } }
+      },
+      {
+        "id": "write-after-complete-invalid-state",
+        "method": "zlibStreamWrite",
+        "input": { "args": { "stream": { "$ref": "stream" }, "chunk": { "$ofslBytesHex": "41" } } },
+        "expect": { "error": { "code": -24003, "name": "OFSN_COMPRESSION_ERR_INVALID_STATE" } }
+      },
+      {
+        "id": "flush-after-complete-invalid-state",
+        "method": "zlibStreamFlush",
+        "input": { "args": { "stream": { "$ref": "stream" } } },
+        "expect": { "error": { "code": -24003, "name": "OFSN_COMPRESSION_ERR_INVALID_STATE" } }
+      },
+      {
+        "id": "complete-twice-invalid-state",
+        "method": "zlibStreamComplete",
+        "input": { "args": { "stream": { "$ref": "stream" } } },
+        "expect": { "error": { "code": -24003, "name": "OFSN_COMPRESSION_ERR_INVALID_STATE" } }
+      },
+      {
+        "id": "reset-for-reuse",
+        "method": "zlibStreamReset",
+        "input": { "args": { "stream": { "$ref": "stream" } } },
+        "expect": { "null": true }
+      },
+      {
+        "id": "write-after-reset",
+        "method": "zlibStreamWrite",
+        "input": { "args": { "stream": { "$ref": "stream" }, "chunk": { "$ofslBytesHex": "48656c6c6f2c204f46534c207a6c696221" } } },
+        "expect": { "null": true }
+      },
+      {
+        "id": "complete-after-reset",
+        "method": "zlibStreamComplete",
+        "input": { "args": { "stream": { "$ref": "stream" } } },
+        "expect": { "null": true }
+      },
+      {
+        "id": "read-after-reset",
+        "method": "zlibStreamRead",
+        "input": { "args": { "stream": { "$ref": "stream" }, "maxOutputBytes": { "$ofslU64": "4096" } } },
+        "expect": { "bytes": { "$ofslBytesHex": "1f8b0800000000000003f348cdc9c9d751f0770bf651a8cac94c5204003ffec72111000000" } }
+      },
+      {
+        "id": "dispose",
+        "method": "zlibStreamDestroy",
+        "input": { "args": { "stream": { "$ref": "stream" } } },
+        "expect": { "null": true }
+      }
+    ]
+  },
+  {
+    "id": "zlib-stream-deflate-compress-and-decompress-partial-read",
+    "tags": ["compression", "stream", "deflate", "stateful"],
+    "steps": [
+      {
+        "id": "create-enc",
+        "method": "zlibStreamCreate",
+        "input": { "args": { "mode": 3, "level": 6, "maxOutputBytes": { "$ofslU64": "4096" } } },
+        "expect": { "json": { "$type": "object" } },
+        "saveAs": "enc"
+      },
+      {
+        "id": "enc-write-1",
+        "method": "zlibStreamWrite",
+        "input": { "args": { "stream": { "$ref": "enc" }, "chunk": { "$ofslBytesHex": "48656c6c6f2c20" } } },
+        "expect": { "null": true }
+      },
+      {
+        "id": "enc-flush",
+        "method": "zlibStreamFlush",
+        "input": { "args": { "stream": { "$ref": "enc" } } },
+        "expect": { "null": true }
+      },
+      {
+        "id": "enc-read-1",
+        "method": "zlibStreamRead",
+        "input": { "args": { "stream": { "$ref": "enc" }, "maxOutputBytes": { "$ofslU64": "4096" } } },
+        "expect": { "bytes": { "$ofslBytesHex": "f248cdc9c9d75100000000ffff" } }
+      },
+      {
+        "id": "enc-write-2",
+        "method": "zlibStreamWrite",
+        "input": { "args": { "stream": { "$ref": "enc" }, "chunk": { "$ofslBytesHex": "4f46534c207a6c696221" } } },
+        "expect": { "null": true }
+      },
+      {
+        "id": "enc-complete",
+        "method": "zlibStreamComplete",
+        "input": { "args": { "stream": { "$ref": "enc" } } },
+        "expect": { "null": true }
+      },
+      {
+        "id": "enc-read-2",
+        "method": "zlibStreamRead",
+        "input": { "args": { "stream": { "$ref": "enc" }, "maxOutputBytes": { "$ofslU64": "4096" } } },
+        "expect": { "bytes": { "$ofslBytesHex": "f3770bf651a8cac94c520400" } }
+      },
+      {
+        "id": "enc-dispose",
+        "method": "zlibStreamDestroy",
+        "input": { "args": { "stream": { "$ref": "enc" } } },
+        "expect": { "null": true }
+      },
+      {
+        "id": "create-dec",
+        "method": "zlibStreamCreate",
+        "input": { "args": { "mode": 4, "level": -1, "maxOutputBytes": { "$ofslU64": "4096" } } },
+        "expect": { "json": { "$type": "object" } },
+        "saveAs": "dec"
+      },
+      {
+        "id": "dec-write-1",
+        "method": "zlibStreamWrite",
+        "input": { "args": { "stream": { "$ref": "dec" }, "chunk": { "$ofslBytesHex": "f248cdc9c9d75100000000ffff" } } },
+        "expect": { "null": true }
+      },
+      {
+        "id": "dec-write-2",
+        "method": "zlibStreamWrite",
+        "input": { "args": { "stream": { "$ref": "dec" }, "chunk": { "$ofslBytesHex": "f3770bf651a8cac94c520400" } } },
+        "expect": { "null": true }
+      },
+      {
+        "id": "dec-complete",
+        "method": "zlibStreamComplete",
+        "input": { "args": { "stream": { "$ref": "dec" } } },
+        "expect": { "null": true }
+      },
+      {
+        "id": "dec-read-first-7",
+        "method": "zlibStreamRead",
+        "input": { "args": { "stream": { "$ref": "dec" }, "maxOutputBytes": { "$ofslU64": "7" } } },
+        "expect": { "bytes": { "$ofslBytesHex": "48656c6c6f2c20" } }
+      },
+      {
+        "id": "dec-read-remaining",
+        "method": "zlibStreamRead",
+        "input": { "args": { "stream": { "$ref": "dec" }, "maxOutputBytes": { "$ofslU64": "64" } } },
+        "expect": { "bytes": { "$ofslBytesHex": "4f46534c207a6c696221" } }
+      },
+      {
+        "id": "dec-dispose",
+        "method": "zlibStreamDestroy",
+        "input": { "args": { "stream": { "$ref": "dec" } } },
+        "expect": { "null": true }
+      }
+    ]
+  },
+  {
+    "id": "zlib-stream-zip-bomb-and-corrupt-fault-recovery",
+    "tags": ["compression", "stream", "security", "error", "stateful"],
+    "steps": [
+      {
+        "id": "create",
+        "method": "zlibStreamCreate",
+        "input": { "args": { "mode": 2, "level": -1, "maxOutputBytes": { "$ofslU64": "4096" } } },
+        "expect": { "json": { "$type": "object" } },
+        "saveAs": "stream"
+      },
+      {
+        "id": "write-zip-bomb",
+        "method": "zlibStreamWrite",
+        "input": { "args": { "stream": { "$ref": "stream" }, "chunk": { "$ofslBytesHex": "1f8b0800000000000203edc101010000008090feafee080a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006aeb8e97d700000100" } } },
+        "expect": { "error": { "code": -24002, "name": "OFSN_COMPRESSION_ERR_OUTPUT_LIMIT_EXCEEDED" } }
+      },
+      {
+        "id": "read-in-faulted-state",
+        "method": "zlibStreamRead",
+        "input": { "args": { "stream": { "$ref": "stream" }, "maxOutputBytes": { "$ofslU64": "64" } } },
+        "expect": { "error": { "code": -24003, "name": "OFSN_COMPRESSION_ERR_INVALID_STATE" } }
+      },
+      {
+        "id": "reset-after-bomb",
+        "method": "zlibStreamReset",
+        "input": { "args": { "stream": { "$ref": "stream" } } },
+        "expect": { "null": true }
+      },
+      {
+        "id": "write-truncated-header",
+        "method": "zlibStreamWrite",
+        "input": { "args": { "stream": { "$ref": "stream" }, "chunk": { "$ofslBytesHex": "1f8b0800" } } },
+        "expect": { "null": true }
+      },
+      {
+        "id": "complete-truncated-fails-invalid-data",
+        "method": "zlibStreamComplete",
+        "input": { "args": { "stream": { "$ref": "stream" } } },
+        "expect": { "error": { "code": -24001, "name": "OFSN_COMPRESSION_ERR_INVALID_DATA" } }
+      },
+      {
+        "id": "reset-after-truncated",
+        "method": "zlibStreamReset",
+        "input": { "args": { "stream": { "$ref": "stream" } } },
+        "expect": { "null": true }
+      },
+      {
+        "id": "write-valid-gzip",
+        "method": "zlibStreamWrite",
+        "input": { "args": { "stream": { "$ref": "stream" }, "chunk": { "$ofslBytesHex": "1f8b0800000000000003f348cdc9c9d751f0770bf651a8cac94c5204003ffec72111000000" } } },
+        "expect": { "null": true }
+      },
+      {
+        "id": "complete-valid",
+        "method": "zlibStreamComplete",
+        "input": { "args": { "stream": { "$ref": "stream" } } },
+        "expect": { "null": true }
+      },
+      {
+        "id": "read-over-16mib-fails",
+        "method": "zlibStreamRead",
+        "input": { "args": { "stream": { "$ref": "stream" }, "maxOutputBytes": { "$ofslU64": "16777217" } } },
+        "expect": { "error": { "code": -24002, "name": "OFSN_COMPRESSION_ERR_OUTPUT_LIMIT_EXCEEDED" } }
+      },
+      {
+        "id": "read-valid",
+        "method": "zlibStreamRead",
+        "input": { "args": { "stream": { "$ref": "stream" }, "maxOutputBytes": { "$ofslU64": "64" } } },
+        "expect": { "bytes": { "$ofslBytesHex": "48656c6c6f2c204f46534c207a6c696221" } }
+      },
+      {
+        "id": "dispose",
+        "method": "zlibStreamDestroy",
+        "input": { "args": { "stream": { "$ref": "stream" } } },
+        "expect": { "null": true }
+      }
+    ]
+  }
+]

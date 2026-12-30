@@ -1,0 +1,94 @@
+{
+  "$schema": "../schema/sdk-targets.v1.schema.json",
+  "contractVersion": "1.0.0",
+  "alwaysEmitTemplateGroups": ["core_c_api", "core_runtime", "core_cpp"],
+  "foundationAlwaysEmitTemplateGroups": ["foundation_core"],
+  "templateGroups": {
+    "foundation_core": [
+      "generator/templates/foundation/abi.h.ejs",
+      "generator/templates/foundation/alloc.h.ejs",
+      "generator/templates/foundation/random.h.ejs",
+      "generator/templates/foundation/status.h.ejs",
+      "generator/templates/foundation/status_global_errors.inc.ejs",
+      "generator/templates/foundation/capabilities.inc.ejs",
+      "generator/templates/foundation/status_all_errors.inc.ejs",
+      "generator/templates/foundation/wasm-exports.cmake.ejs",
+      "generator/templates/c_api/native-exports.def.ejs"
+    ],
+    "foundation_ts": [
+      "generator/templates/foundation/Foundation.ts.ejs",
+      "generator/templates/foundation/SecureRandom.ts.ejs",
+      "generator/templates/foundation/Version.ts.ejs",
+      "generator/templates/foundation/Capability.ts.ejs",
+      "generator/templates/foundation/Status.ts.ejs",
+      "generator/templates/foundation/package.json.ejs",
+      "generator/templates/foundation/tsconfig.json.ejs"
+    ],
+    "foundation_cpp": [
+      "generator/templates/foundation/Foundation.hpp.ejs",
+      "generator/templates/foundation/SecureRandom.hpp.ejs",
+      "generator/templates/foundation/Version.hpp.ejs",
+      "generator/templates/foundation/Capability.hpp.ejs",
+      "generator/templates/foundation/Status.hpp.ejs",
+      "generator/templates/foundation/OFSLError.hpp.ejs"
+    ],
+    "core_c_api": [
+      "generator/templates/c_api/header.ejs",
+      "generator/templates/c_api/native-exports.def.ejs"
+    ],
+    "core_runtime": [
+      "generator/templates/runtime/status_module_errors.inc.ejs"
+    ],
+    "core_cpp": [
+      "generator/templates/cpp_core/c_api_glue.ejs",
+      "generator/templates/cpp_core/canonical_adapter.cpp.ejs",
+      "generator/templates/cpp_core/impl.skeleton.ejs"
+    ],
+    "ts": [
+      "generator/templates/ts_sdk/dto.ejs",
+      "generator/templates/ts_sdk/sdk.ejs",
+      "generator/templates/ts_sdk/package.json.ejs",
+      "generator/templates/ts_sdk/tsconfig.json.ejs",
+      "generator/templates/wasm/exports.cmake.ejs"
+    ],
+    "cpp_sdk": [
+      "generator/templates/cpp_sdk/dto.hpp.ejs",
+      "generator/templates/cpp_sdk/sdk.hpp.ejs",
+      "generator/templates/cpp_sdk/sdk.cpp.ejs",
+      "generator/templates/cpp_sdk/MatrixMain.cpp.ejs"
+    ]
+  },
+  "targets": [
+    {
+      "id": "ts",
+      "supportStatus": "active",
+      "distSegment": "ts",
+      "backend": "wasm",
+      "templateGroup": "ts",
+      "foundationTemplateGroup": "foundation_ts",
+      "matrixAdapter": "wasm",
+      "matrixInvoke": "in_process_wasm",
+      "matrixTierDefault": 1,
+      "pack": { "kind": "npm" },
+      "buildRequires": ["wasm"]
+    },
+    {
+      "id": "cpp_sdk",
+      "supportStatus": "active",
+      "distSegment": "cpp_sdk",
+      "backend": "native_link",
+      "templateGroup": "cpp_sdk",
+      "foundationTemplateGroup": "foundation_cpp",
+      "matrixAdapter": "cpp",
+      "matrixInvoke": "subprocess_json",
+      "matrixTierDefault": 1,
+      "pack": { "kind": "none" },
+      "buildRequires": ["native"],
+      "security": {
+        "subprocessNoShell": true,
+        "nativeLibAllowlistRoot": "build/native/<module>/",
+        "maxSubprocessBuffer": 16777216
+      }
+    }
+  ]
+}

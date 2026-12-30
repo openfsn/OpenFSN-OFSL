@@ -1,0 +1,28 @@
+{
+  "name": "openfsn-ofsl-smoke-test",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "verify:offline": "node scripts/verify-offline.mjs",
+    "demo:wasm": "node demo/js/wasmRoundtrip.mjs",
+    "demo:cpp:build:windows": "scripts\\build-cpp-demo-windows.cmd",
+    "demo:cpp:run:windows": "build\\windows\\ofstd_cpp_demo.exe --ci",
+    "acceptance": "npm run verify:offline && npm run demo:wasm && npm run demo:cpp:build:windows && npm run demo:cpp:run:windows && npm run verify:offline"
+  },
+  "dependencies": {
+    "@openfsn/ofsl-runtime": "file:./artifacts/openfsn-ofsl-runtime-0.7.0.tgz",
+    "@openfsn/ofsl-consumer-kit": "file:./artifacts/openfsn-ofsl-consumer-kit-0.7.0.tgz",
+    "@openfsn/ofstd": "file:./artifacts/openfsn-ofstd-0.7.0.tgz",
+    "@openfsn/ofsl-numeric": "file:./artifacts/openfsn-ofsl-numeric-0.7.0.tgz",
+    "@openfsn/ofsl-math": "file:./artifacts/openfsn-ofsl-math-0.7.0.tgz",
+    "@openfsn/ofsl-binary": "file:./artifacts/openfsn-ofsl-binary-0.7.0.tgz",
+    "@openfsn/ofsl-memory": "file:./artifacts/openfsn-ofsl-memory-0.7.0.tgz",
+    "@openfsn/ofsl-collections": "file:./artifacts/openfsn-ofsl-collections-0.7.0.tgz",
+    "@openfsn/ofsl-time": "file:./artifacts/openfsn-ofsl-time-0.7.0.tgz",
+    "@openfsn/ofsl-deterministic_random": "file:./artifacts/openfsn-ofsl-deterministic_random-0.7.0.tgz",
+    "@openfsn/ofsl-atomic": "file:./artifacts/openfsn-ofsl-atomic-0.7.0.tgz",
+    "@openfsn/ofsl-synchronization": "file:./artifacts/openfsn-ofsl-synchronization-0.7.0.tgz",
+    "@openfsn/ofsl-execution": "file:./artifacts/openfsn-ofsl-execution-0.7.0.tgz"
+  }
+}

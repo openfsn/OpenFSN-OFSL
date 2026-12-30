@@ -1,0 +1,37 @@
+[
+  {
+    "id": "p5-hmac-sha384-rfc4231-tc2",
+    "method": "hmacCompute",
+    "input": { "args": { "algorithm": "HMAC-SHA384", "key": { "$ofslBytesHex": "4a656665" }, "data": { "$ofslBytesHex": "7768617420646f2079612077616e7420666f72206e6f7468696e673f" } } },
+    "expect": { "bytes": { "$ofslBytesHex": "af45d2e376484031617f78d2b58a6b1b9c7ef464f5a01b47e42ec3736322445e8e2240ca5e69e2c78b3239ecfab21649" } },
+    "tags": ["p5", "mac", "rfc4231"]
+  },
+  {
+    "id": "p5-shake128-abc-32",
+    "method": "shakeDerive",
+    "input": { "args": { "variant": "SHAKE-128", "data": { "$ofslBytesHex": "616263" }, "outputLength": 32 } },
+    "expect": { "bytes": { "$ofslBytesHex": "5881092dd818bf5cf8a3ddb793fbcba74097d5c526a6d35f97b83351940f2cc8" } },
+    "tags": ["p5", "hash", "shake"]
+  },
+  {
+    "id": "p5-shake256-abc-32",
+    "method": "shakeDerive",
+    "input": { "args": { "variant": "SHAKE-256", "data": { "$ofslBytesHex": "616263" }, "outputLength": 32 } },
+    "expect": { "bytes": { "$ofslBytesHex": "483366601360a8771c6863080cc4114d8db44530f8f1e1ee4f94ea37e78b5739" } },
+    "tags": ["p5", "hash", "shake"]
+  },
+  {
+    "id": "p5-kmac128-nist-sample",
+    "method": "kmacCompute",
+    "input": { "args": { "variant": "KMAC-128", "key": { "$ofslBytesHex": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f" }, "data": { "$ofslBytesHex": "00010203" }, "customization": { "$ofslBytesHex": "" }, "outputLength": 32 } },
+    "expect": { "bytes": { "$ofslBytesHex": "e5780b0d3ea6f7d3a429c5706aa43a00fadbd7d49628839e3187243f456ee14e" } },
+    "tags": ["p5", "mac", "kmac"]
+  },
+  {
+    "id": "p5-argon2id-rfc9106-sample",
+    "method": "argon2Derive",
+    "input": { "args": { "variant": "Argon2id", "password": { "$ofslBytesHex": "0101010101010101010101010101010101010101010101010101010101010101" }, "salt": { "$ofslBytesHex": "02020202020202020202020202020202" }, "memoryKiB": 32, "iterations": 3, "parallelism": 4, "outputLength": 32 } },
+    "expect": { "bytes": { "$ofslBytesHex": "03aab965c12001c9d7d0d2de33192c0494b684bb148196d73c1df1acaf6d0c2e" } },
+    "tags": ["p5", "kdf", "rfc9106"]
+  }
+]

@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfsn.org/schemas/ofsl/security-limits/v1.0.0/schema.json",
+  "title": "OFSL Security Limits Registry v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["registryVersion", "limits"],
+  "properties": {
+    "registryVersion": {
+      "const": "1.0.0"
+    },
+    "limits": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/limitEntry"
+      }
+    }
+  },
+  "$defs": {
+    "limitEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "unit", "scope", "default", "hardMax", "modules"],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9]*$"
+        },
+        "unit": {
+          "enum": ["bytes", "count", "ratio", "px", "ms", "iterations", "KiB"]
+        },
+        "scope": {
+          "enum": ["oneShot", "stream", "perCall", "perInstance", "moduleScope"]
+        },
+        "default": {
+          "$ref": "#/$defs/scalarOrTieredNumber"
+        },
+        "hardMax": {
+          "$ref": "#/$defs/scalarOrTieredNumber"
+        },
+        "hardMin": {
+          "$ref": "#/$defs/scalarOrTieredNumber"
+        },
+        "windowMs": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "ratioThresholdBytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tiers": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_]*$"
+          }
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1
+        },
+        "modules": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "scalarOrTieredNumber": {
+      "oneOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_]*$"
+          },
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      ]
+    }
+  }
+}

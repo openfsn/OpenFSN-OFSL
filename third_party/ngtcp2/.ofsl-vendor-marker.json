@@ -1,0 +1,16 @@
+{
+  "schema": "ofsl.third-party.vendor-marker@1",
+  "id": "ngtcp2",
+  "version": "1.9.1",
+  "tag": "v1.9.1",
+  "tagObjectSha": "18a65a619d479f345f8dd1c20cd61684067b3d44",
+  "commit": "7c068a856c3385c250563b3abd7c8ad7a5950a1e",
+  "sourceUrl": "https://github.com/ngtcp2/ngtcp2.git",
+  "licenseSpdx": "MIT",
+  "noticeFile": "COPYING",
+  "cmakeTarget": "ofsl_ngtcp2",
+  "staticLink": true,
+  "destDir": "third_party/ngtcp2",
+  "patchPath": null,
+  "patchSha256": null
+}

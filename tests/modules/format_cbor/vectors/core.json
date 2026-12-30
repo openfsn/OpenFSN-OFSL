@@ -1,0 +1,87 @@
+[
+  {
+    "id": "format-cbor-encode-simple-map",
+    "method": "encode",
+    "input": {
+      "args": {
+        "jsonInput": "{\"a\":1}"
+      }
+    },
+    "expect": { "bytes": { "hex": "a1616101" } },
+    "tags": ["core", "cbor", "rfc8949"]
+  },
+  {
+    "id": "format-cbor-decode-simple-map",
+    "method": "decode",
+    "input": {
+      "args": {
+        "input": { "$ofslBytesHex": "a1616101" },
+        "options": null
+      }
+    },
+    "expect": { "value": "{\"a\":1}" },
+    "tags": ["core", "cbor", "rfc8949"]
+  },
+  {
+    "id": "format-cbor-decode-indefinite-array-rejected-by-default",
+    "method": "decode",
+    "input": {
+      "args": {
+        "input": { "$ofslBytesHex": "9f0102ff" },
+        "options": null
+      }
+    },
+    "expect": { "error": { "code": -60001, "name": "OFSN_FORMAT_CBOR_ERR_CBOR_SYNTAX_ERROR" } },
+    "tags": ["core", "cbor", "error"]
+  },
+  {
+    "id": "format-cbor-decode-indefinite-array-allowed",
+    "method": "decode",
+    "input": {
+      "args": {
+        "input": { "$ofslBytesHex": "9f0102ff" },
+        "options": {
+          "maxDepth": null,
+          "maxNodes": null,
+          "maxBytes": null,
+          "allowIndefiniteLength": true
+        }
+      }
+    },
+    "expect": { "value": "[1,2]" },
+    "tags": ["core", "cbor"]
+  },
+  {
+    "id": "format-cbor-decode-forged-u64-truncated",
+    "method": "decode",
+    "input": {
+      "args": {
+        "input": { "$ofslBytesHex": "5bffffffffffffffff41" },
+        "options": null
+      }
+    },
+    "expect": { "error": { "code": -60002, "name": "OFSN_FORMAT_CBOR_ERR_CBOR_TRUNCATED" } },
+    "tags": ["core", "cbor", "security", "error"]
+  },
+  {
+    "id": "format-cbor-validate-simple-map",
+    "method": "validate",
+    "input": {
+      "args": {
+        "input": { "$ofslBytesHex": "a1616101" },
+        "options": null
+      }
+    },
+    "expect": {
+      "json": {
+        "valid": true,
+        "nodeCount": { "$type": "integer" },
+        "maxDepthObserved": { "$type": "integer" },
+        "consumedBytes": { "$ofslU64": "4" },
+        "errorCode": null,
+        "errorMessage": null
+      }
+    },
+    "tags": ["core", "cbor"]
+  }
+]

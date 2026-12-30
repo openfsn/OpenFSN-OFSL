@@ -1,0 +1,79 @@
+[
+  {
+    "id": "crypto-otp-hotp-verify-window-hit",
+    "method": "hotpVerify",
+    "input": {
+      "args": {
+        "secret": { "$ofslBytesHex": "3132333435363738393031323334353637383930" },
+        "code": "359152",
+        "counter": { "$ofslU64": "0" },
+        "window": 5,
+        "digits": 6,
+        "algorithm": 1
+      }
+    },
+    "expect": { "value": { "$ofslI64": "2" } },
+    "tags": ["core", "otp", "rfc4226"]
+  },
+  {
+    "id": "crypto-otp-hotp-verify-mismatch",
+    "method": "hotpVerify",
+    "input": {
+      "args": {
+        "secret": { "$ofslBytesHex": "3132333435363738393031323334353637383930" },
+        "code": "000000",
+        "counter": { "$ofslU64": "0" },
+        "window": 2,
+        "digits": 6,
+        "algorithm": 1
+      }
+    },
+    "expect": { "value": { "$ofslI64": "-1" } },
+    "tags": ["core", "otp", "rfc4226"]
+  },
+  {
+    "id": "crypto-otp-totp-verify-match",
+    "method": "totpVerify",
+    "input": {
+      "args": {
+        "secret": { "$ofslBytesHex": "3132333435363738393031323334353637383930" },
+        "code": "94287082",
+        "unixTimeSec": { "$ofslU64": "59" },
+        "stepSec": 30,
+        "skewSteps": 1,
+        "digits": 8,
+        "algorithm": 1
+      }
+    },
+    "expect": { "value": true },
+    "tags": ["core", "otp", "rfc6238"]
+  },
+  {
+    "id": "crypto-otp-empty-secret-rejected",
+    "method": "hotpGenerate",
+    "input": {
+      "args": {
+        "secret": { "$ofslBytesHex": "" },
+        "counter": { "$ofslU64": "0" },
+        "digits": 6,
+        "algorithm": 1
+      }
+    },
+    "expect": { "error": { "code": -51001, "name": "OFSN_CRYPTO_OTP_ERR_INVALID_SECRET" } },
+    "tags": ["core", "otp", "error"]
+  },
+  {
+    "id": "crypto-otp-invalid-digits-rejected",
+    "method": "hotpGenerate",
+    "input": {
+      "args": {
+        "secret": { "$ofslBytesHex": "3132333435363738393031323334353637383930" },
+        "counter": { "$ofslU64": "0" },
+        "digits": 5,
+        "algorithm": 1
+      }
+    },
+    "expect": { "error": { "code": -51002, "name": "OFSN_CRYPTO_OTP_ERR_INVALID_PARAMETERS" } },
+    "tags": ["core", "otp", "error"]
+  }
+]

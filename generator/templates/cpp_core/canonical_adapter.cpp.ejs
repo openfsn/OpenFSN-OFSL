@@ -1,0 +1,11 @@
+<%#
+OFSL-FILE: generator/templates/cpp_core/canonical_adapter.cpp.ejs
+TEMPLATE_VERSION: 1.0.0
+OUTPUT_PATH: dist/cpp/<module>/<module>_canonical_adapter.cpp
+READS_FIELDS:
+- module
+%>
+<%# WHY：稳定入口复用既有 C ABI 分片，只编译 canonical adapter，Core focused 测试无需绑定 part 编号。 %>
+/* 由 OFSL Generator 自动生成的 canonical adapter 稳定入口；请勿手改。 */
+#define OFSL_CANONICAL_ADAPTER_ONLY 1
+#include "<%= moduleName %>_c_api.cpp"

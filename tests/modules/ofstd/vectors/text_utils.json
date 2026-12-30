@@ -1,0 +1,93 @@
+[
+  {
+    "id": "text-utils-format-template-basic",
+    "method": "formatTemplate",
+    "input": { "args": { "pattern": "hi {0}-{1:>5}", "args": ["OFSL", "222"], "maxWidth": 4096 } },
+    "expect": { "value": "hi OFSL-  222" },
+    "tags": ["format", "positive"]
+  },
+  {
+    "id": "text-utils-format-template-width-limit",
+    "method": "formatTemplate",
+    "input": { "args": { "pattern": "{0:4097}", "args": ["x"], "maxWidth": 4096 } },
+    "expect": { "error": { "code": -50002, "name": "OFSN_TEXT_UTILS_ERR_LIMIT_EXCEEDED", "module": "text_utils" } },
+    "tags": ["format", "negative"],
+    "boundary": { "sentinel": true }
+  },
+  {
+    "id": "text-utils-diff-lines-equal",
+    "method": "diffLines",
+    "input": { "args": { "beforeText": "a\nb", "afterText": "a\nb", "cancelTokenId": { "$ofslU64": "0" } } },
+    "expect": {
+      "value": [
+        { "op": "equal", "oldStart": 1, "newStart": 1, "line": "a" },
+        { "op": "equal", "oldStart": 2, "newStart": 2, "line": "b" }
+      ]
+    },
+    "tags": ["diff", "positive"]
+  },
+  {
+    "id": "text-utils-diff-lines-cancelled",
+    "method": "diffLines",
+    "input": { "args": { "beforeText": "a", "afterText": "b", "cancelTokenId": { "$ofslU64": "18446744073709551615" } } },
+    "expect": { "error": { "code": -50003, "name": "OFSN_TEXT_UTILS_ERR_CANCELLED", "module": "text_utils" } },
+    "tags": ["diff", "negative"],
+    "boundary": { "sentinel": true }
+  },
+  {
+    "id": "text-utils-semver-parse-basic",
+    "method": "semverParse",
+    "input": { "args": { "versionText": "2.22.0-rc.1+build.7" } },
+    "expect": {
+      "value": {
+        "major": 2,
+        "minor": 22,
+        "patch": 0,
+        "prerelease": "rc.1",
+        "buildMetadata": "build.7",
+        "valid": true
+      }
+    },
+    "tags": ["semver", "positive"]
+  },
+  {
+    "id": "text-utils-semver-parse-invalid",
+    "method": "semverParse",
+    "input": { "args": { "versionText": "01.2.3" } },
+    "expect": { "error": { "code": -50004, "name": "OFSN_TEXT_UTILS_ERR_INVALID_SEMVER", "module": "text_utils" } },
+    "tags": ["semver", "negative"],
+    "boundary": { "sentinel": true }
+  },
+  {
+    "id": "text-utils-semver-compare-prerelease",
+    "method": "semverCompare",
+    "input": { "args": { "left": "2.22.0-alpha.1", "right": "2.22.0" } },
+    "expect": { "value": -1 },
+    "tags": ["semver", "positive"]
+  },
+  {
+    "id": "text-utils-semver-satisfies-caret",
+    "method": "semverSatisfies",
+    "input": { "args": { "versionText": "2.22.0", "rangeExpr": "^2.20.0" } },
+    "expect": { "value": true },
+    "tags": ["semver", "positive"]
+  },
+  {
+    "id": "text-utils-parse-args-basic",
+    "method": "parseArgs",
+    "input": {
+      "args": {
+        "args": ["-v", "--name=ofsl", "pos1"],
+        "specJson": "{\"flags\":[{\"name\":\"verbose\",\"short\":\"v\",\"type\":\"boolean\"}],\"options\":[{\"name\":\"name\",\"type\":\"string\"}]}"
+      }
+    },
+    "expect": {
+      "value": {
+        "flagsJson": "{\"name\":\"ofsl\",\"verbose\":true}",
+        "positionals": ["pos1"],
+        "unknown": []
+      }
+    },
+    "tags": ["cli-args", "positive"]
+  }
+]

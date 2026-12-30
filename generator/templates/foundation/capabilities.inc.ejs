@@ -1,0 +1,20 @@
+<%#
+OFSL-FILE: generator/templates/foundation/capabilities.inc.ejs
+TEMPLATE_VERSION: 1.0.0
+OUTPUT_PATH: cpp/runtime/ofsn_capabilities.inc
+READS_FIELDS:
+- contract.capabilities
+%>
+<%# Runtime switch 只消费 DSL capability descriptor，不维护第二份编号或可用性清单。 %>
+#if defined(__EMSCRIPTEN__) || defined(OFSL_EXECUTION_DISABLE_PARALLEL_THREADS)
+#define OFSL_CONCURRENCY_CAPABILITY_SUPPORTED 0
+#else
+#define OFSL_CONCURRENCY_CAPABILITY_SUPPORTED 1
+#endif
+<% for (const capability of foundationCapabilities) { %>
+case OFSN_CAPABILITY_<%= capability.name %>:
+  *out_version = OFSN_OFSTD_VERSION;
+  *out_supported = <%= capability.supportedValue %>;
+  return OFSN_OK;
+<% } %>
+#undef OFSL_CONCURRENCY_CAPABILITY_SUPPORTED

@@ -1,0 +1,312 @@
+[
+  {
+    "id": "permission-allow-v2-resource-operations",
+    "tags": ["permission", "allow", "resource", "sequence"],
+    "steps": [
+      {
+        "id": "create",
+        "method": "create",
+        "input": {
+          "args": {
+            "payload": {
+              "concat": [
+                { "be32": 12 },
+                { "utf8": "matrix-smoke" }
+              ]
+            }
+          }
+        },
+        "context": { "permissions": ["storage.init"] },
+        "expect": { "json": { "$type": "object" } },
+        "saveAs": "store"
+      },
+      {
+        "id": "set",
+        "method": "set",
+        "input": {
+          "args": {
+            "store": { "$ref": "store" },
+            "key": { "utf8": "permission-key" },
+            "value": { "utf8": "allowed" }
+          }
+        },
+        "context": { "permissions": ["storage.secure_set"] },
+        "expect": { "null": true }
+      },
+      {
+        "id": "get",
+        "method": "get",
+        "input": {
+          "args": {
+            "store": { "$ref": "store" },
+            "key": { "utf8": "permission-key" }
+          }
+        },
+        "context": { "permissions": ["storage.secure_get"] },
+        "expect": { "bytes": { "$ofslBytesHex": "616c6c6f776564" } }
+      },
+      {
+        "id": "dispose",
+        "method": "dispose",
+        "input": { "args": { "store": { "$ref": "store" } } },
+        "expect": { "null": true }
+      }
+    ]
+  },
+  {
+    "id": "permission-deny-write-with-read-scope",
+    "tags": ["permission", "deny", "resource", "sequence"],
+    "steps": [
+      {
+        "id": "create",
+        "method": "create",
+        "input": {
+          "args": {
+            "payload": {
+              "concat": [
+                { "be32": 12 },
+                { "utf8": "matrix-smoke" }
+              ]
+            }
+          }
+        },
+        "context": { "permissions": ["storage.init"] },
+        "expect": { "json": { "$type": "object" } },
+        "saveAs": "store"
+      },
+      {
+        "id": "set-before-denied-write",
+        "method": "set",
+        "input": {
+          "args": {
+            "store": { "$ref": "store" },
+            "key": { "utf8": "stable-key" },
+            "value": { "utf8": "stable-value" }
+          }
+        },
+        "context": { "permissions": ["storage.secure_set"] },
+        "expect": { "null": true }
+      },
+      {
+        "id": "set-denied",
+        "method": "set",
+        "input": {
+          "args": {
+            "store": { "$ref": "store" },
+            "key": { "utf8": "stable-key" },
+            "value": { "utf8": "rejected-value" }
+          }
+        },
+        "context": { "permissions": ["storage.secure_get"] },
+        "expect": {
+          "error": {
+            "code": -9,
+            "name": "OFSN_ERR_PERMISSION_DENIED"
+          }
+        }
+      },
+      {
+        "id": "read-after-denied-write",
+        "method": "get",
+        "input": {
+          "args": {
+            "store": { "$ref": "store" },
+            "key": { "utf8": "stable-key" }
+          }
+        },
+        "context": { "permissions": ["storage.secure_get"] },
+        "expect": { "bytes": { "$ofslBytesHex": "737461626c652d76616c7565" } }
+      },
+      {
+        "id": "dispose",
+        "method": "dispose",
+        "input": { "args": { "store": { "$ref": "store" } } },
+        "expect": { "null": true }
+      }
+    ]
+  },
+  {
+    "id": "permission-missing-context-create",
+    "tags": ["permission", "deny", "missing-context"],
+    "steps": [
+      {
+        "id": "create",
+        "method": "create",
+        "input": {
+          "args": {
+            "payload": {
+              "concat": [
+                { "be32": 12 },
+                { "utf8": "matrix-smoke" }
+              ]
+            }
+          }
+        },
+        "expect": {
+          "error": {
+            "code": -9,
+            "name": "OFSN_ERR_PERMISSION_DENIED"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "permission-missing-context-set",
+    "tags": ["permission", "deny", "missing-context", "resource", "sequence"],
+    "steps": [
+      {
+        "id": "create",
+        "method": "create",
+        "input": {
+          "args": {
+            "payload": {
+              "concat": [
+                { "be32": 12 },
+                { "utf8": "matrix-smoke" }
+              ]
+            }
+          }
+        },
+        "context": { "permissions": ["storage.init"] },
+        "expect": { "json": { "$type": "object" } },
+        "saveAs": "store"
+      },
+      {
+        "id": "set",
+        "method": "set",
+        "input": {
+          "args": {
+            "store": { "$ref": "store" },
+            "key": { "utf8": "missing-context-key" },
+            "value": { "utf8": "denied" }
+          }
+        },
+        "expect": {
+          "error": {
+            "code": -9,
+            "name": "OFSN_ERR_PERMISSION_DENIED"
+          }
+        }
+      },
+      {
+        "id": "dispose",
+        "method": "dispose",
+        "input": { "args": { "store": { "$ref": "store" } } },
+        "expect": { "null": true }
+      }
+    ]
+  },
+  {
+    "id": "permission-unknown-scope-create",
+    "tags": ["permission", "deny", "unknown-scope"],
+    "steps": [
+      {
+        "id": "create",
+        "method": "create",
+        "input": {
+          "args": {
+            "payload": {
+              "concat": [
+                { "be32": 12 },
+                { "utf8": "matrix-smoke" }
+              ]
+            }
+          }
+        },
+        "context": { "permissions": ["storage.unknown_scope"] },
+        "expect": {
+          "error": {
+            "code": -9,
+            "name": "OFSN_ERR_PERMISSION_DENIED"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "permission-invalid-context-json-create",
+    "tags": ["permission", "deny", "invalid-json"],
+    "steps": [
+      {
+        "id": "create",
+        "method": "create",
+        "input": {
+          "args": {
+            "payload": {
+              "concat": [
+                { "be32": 12 },
+                { "utf8": "matrix-smoke" }
+              ]
+            }
+          }
+        },
+        "context": { "rawJson": "{\"permissions\":[1]}" },
+        "expect": {
+          "error": {
+            "code": -2,
+            "name": "OFSN_ERR_INVALID_ARG"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "permission-deny-snapshot-export-and-import",
+    "tags": ["permission", "deny", "resource", "sequence"],
+    "steps": [
+      {
+        "id": "create",
+        "method": "create",
+        "input": {
+          "args": {
+            "payload": {
+              "concat": [
+                { "be32": 12 },
+                { "utf8": "matrix-smoke" }
+              ]
+            }
+          }
+        },
+        "context": { "permissions": ["storage.init"] },
+        "expect": { "json": { "$type": "object" } },
+        "saveAs": "store"
+      },
+      {
+        "id": "export-denied-without-get-scope",
+        "method": "exportSnapshot",
+        "input": { "args": { "store": { "$ref": "store" } } },
+        "context": { "permissions": ["storage.secure_set"] },
+        "expect": {
+          "error": {
+            "code": -9,
+            "name": "OFSN_ERR_PERMISSION_DENIED"
+          }
+        }
+      },
+      {
+        "id": "import-denied-without-set-scope",
+        "method": "importSnapshot",
+        "input": {
+          "args": {
+            "store": { "$ref": "store" },
+            "snapshot": { "hex": "4f46534c53543200" }
+          }
+        },
+        "context": { "permissions": ["storage.secure_get"] },
+        "expect": {
+          "error": {
+            "code": -9,
+            "name": "OFSN_ERR_PERMISSION_DENIED"
+          }
+        }
+      },
+      {
+        "id": "dispose",
+        "method": "dispose",
+        "input": { "args": { "store": { "$ref": "store" } } },
+        "expect": { "null": true }
+      }
+    ]
+  }
+]

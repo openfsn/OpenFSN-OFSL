@@ -1,0 +1,812 @@
+{
+  "schemaVersion": "ofsl-network-vectors@1",
+  "package": "@openfsn/ofsl-network",
+  "unit": "network_capability",
+  "version": "2.1.0",
+  "cases": [
+    {
+      "id": "NET-CAP-INFO-001",
+      "unit": "network_capability",
+      "kind": "success",
+      "operation": "info",
+      "source": "Network.info",
+      "targets": ["typescript", "cpp"],
+      "expected": {
+        "outcome": "success",
+        "status": "pass"
+      }
+    },
+    {
+      "id": "NET-CAP-PERMISSION-DENIED-001",
+      "unit": "network_capability",
+      "kind": "permission-denied",
+      "operation": "info",
+      "source": "Network.info",
+      "targets": ["typescript", "cpp"],
+      "expected": {
+        "outcome": "error",
+        "status": "pass",
+        "error": {
+          "code": -9,
+          "name": "OFSN_ERR_PERMISSION_DENIED"
+        }
+      }
+    },
+    {
+      "id": "NET-CAP-PROVIDER-UNAVAILABLE-001",
+      "unit": "network_capability",
+      "kind": "provider-unavailable",
+      "operation": "resolve",
+      "source": "NetworkProviderResolver.resolve",
+      "targets": ["provider"],
+      "expected": {
+        "outcome": "error",
+        "status": "pass",
+        "error": {
+          "code": -5,
+          "name": "OFSN_ERR_NOT_SUPPORTED"
+        }
+      }
+    },
+    {
+      "id": "NET-CHAT-HEALTH-001",
+      "apiRowId": "NET-CHAT-HEALTH",
+      "scenario": "network_chat",
+      "unit": "network_http",
+      "participatingUnits": ["network_http", "network_server"],
+      "kind": "success",
+      "operation": "health",
+      "source": "examples.network-v2.chat.health",
+      "fixture": "chat.native-server.v1",
+      "targets": ["typescript", "cpp"],
+      "input": {
+        "transport": "http",
+        "method": "GET",
+        "route": "/chat/health",
+        "headers": { "accept": "text/plain" }
+      },
+      "expected": {
+        "outcome": "success",
+        "status": "pass",
+        "applicationResponse": { "httpStatus": 200, "wire": "ofsl-chat@1 HEALTHY" }
+      },
+      "requiredPlatforms": ["web-ts-wasm", "native-cpp"],
+      "requiredProviderRoles": ["native-server-http", "browser-http"],
+      "expectedProviderIdentities": ["ofsl-native", "standard-web-browser"],
+      "timeoutMs": 10000
+    },
+    {
+      "id": "NET-CHAT-HTTP-MSG-ACK-001",
+      "apiRowId": "NET-CHAT-HTTP-MSG-ACK",
+      "scenario": "network_chat",
+      "unit": "network_http",
+      "participatingUnits": ["network_http", "network_server"],
+      "kind": "success",
+      "operation": "message",
+      "source": "examples.network-v2.chat.httpMessage",
+      "fixture": "chat.native-server.v1",
+      "targets": ["typescript", "cpp"],
+      "input": {
+        "transport": "http",
+        "method": "POST",
+        "route": "/chat/message",
+        "headers": {
+          "content-type": "text/plain; charset=utf-8",
+          "X-OFSL-Chat-Client": "alice"
+        },
+        "wire": "MSG m-001 hello"
+      },
+      "expected": {
+        "outcome": "success",
+        "status": "pass",
+        "applicationResponse": { "httpStatus": 200, "wire": "ACK m-001" }
+      },
+      "requiredPlatforms": ["web-ts-wasm", "native-cpp"],
+      "requiredProviderRoles": ["native-server-http", "browser-http"],
+      "expectedProviderIdentities": ["ofsl-native", "standard-web-browser"],
+      "timeoutMs": 10000
+    },
+    {
+      "id": "NET-CHAT-WS-JOIN-001",
+      "apiRowId": "NET-CHAT-WS-JOIN",
+      "scenario": "network_chat",
+      "unit": "network_websocket",
+      "participatingUnits": ["network_websocket", "network_server"],
+      "kind": "success",
+      "operation": "join",
+      "source": "examples.network-v2.chat.websocketJoin",
+      "fixture": "chat.native-server.v1",
+      "targets": ["typescript", "cpp"],
+      "input": {
+        "transport": "websocket",
+        "route": "/chat/ws",
+        "frames": ["JOIN alice"]
+      },
+      "expected": {
+        "outcome": "success",
+        "status": "pass",
+        "applicationResponse": { "sessionState": "joined", "clientId": "alice" }
+      },
+      "requiredPlatforms": ["web-ts-wasm", "native-cpp"],
+      "requiredProviderRoles": ["native-server-websocket", "browser-websocket"],
+      "expectedProviderIdentities": ["ofsl-native", "standard-web-browser"],
+      "timeoutMs": 10000
+    },
+    {
+      "id": "NET-CHAT-WS-MSG-ACK-CHAT-001",
+      "apiRowId": "NET-CHAT-WS-MSG-ACK-CHAT",
+      "scenario": "network_chat",
+      "unit": "network_websocket",
+      "participatingUnits": ["network_websocket", "network_server"],
+      "kind": "success",
+      "operation": "message-broadcast",
+      "source": "examples.network-v2.chat.websocketMessage",
+      "fixture": "chat.native-server.v1",
+      "targets": ["typescript", "cpp"],
+      "input": {
+        "transport": "websocket",
+        "route": "/chat/ws",
+        "frames": ["JOIN alice", "MSG m-002 hello"]
+      },
+      "expected": {
+        "outcome": "success",
+        "status": "pass",
+        "applicationResponse": {
+          "frames": ["ACK m-002", "CHAT alice m-002 hello"],
+          "order": ["ACK", "CHAT"]
+        }
+      },
+      "broadcast": {
+        "senderClientId": "alice",
+        "receiverClientId": "bob",
+        "senderFrames": ["ACK m-002"],
+        "receiverFrames": ["CHAT alice m-002 hello"],
+        "receiverHoldMs": 1500
+      },
+      "requiredPlatforms": ["web-ts-wasm", "native-cpp"],
+      "requiredProviderRoles": ["native-server-websocket", "browser-websocket"],
+      "expectedProviderIdentities": ["ofsl-native", "standard-web-browser"],
+      "timeoutMs": 10000
+    },
+    {
+      "id": "NET-CHAT-WS-MSG-BEFORE-JOIN-001",
+      "apiRowId": "NET-CHAT-WS-MSG-BEFORE-JOIN",
+      "scenario": "network_chat",
+      "unit": "network_websocket",
+      "participatingUnits": ["network_websocket", "network_server"],
+      "kind": "sequence-error",
+      "operation": "message-before-join",
+      "source": "examples.network-v2.chat.websocketMessage",
+      "fixture": "chat.native-server.v1",
+      "targets": ["typescript", "cpp"],
+      "input": {
+        "transport": "websocket",
+        "route": "/chat/ws",
+        "frames": ["MSG m-003 before-join"]
+      },
+      "expected": {
+        "outcome": "error",
+        "status": "pass",
+        "applicationError": { "code": "CHAT_NOT_JOINED", "wire": "ERROR CHAT_NOT_JOINED" }
+      },
+      "requiredPlatforms": ["web-ts-wasm", "native-cpp"],
+      "requiredProviderRoles": ["native-server-websocket", "browser-websocket"],
+      "expectedProviderIdentities": ["ofsl-native", "standard-web-browser"],
+      "timeoutMs": 10000
+    },
+    {
+      "id": "NET-CHAT-WS-DUPLICATE-MSG-001",
+      "apiRowId": "NET-CHAT-WS-DUPLICATE-MSG",
+      "scenario": "network_chat",
+      "unit": "network_websocket",
+      "participatingUnits": ["network_websocket", "network_server"],
+      "kind": "sequence-error",
+      "operation": "duplicate-message",
+      "source": "examples.network-v2.chat.websocketMessage",
+      "fixture": "chat.native-server.v1",
+      "targets": ["typescript", "cpp"],
+      "input": {
+        "transport": "websocket",
+        "route": "/chat/ws",
+        "frames": ["JOIN alice", "MSG m-004 once", "MSG m-004 twice"]
+      },
+      "expected": {
+        "outcome": "error",
+        "status": "pass",
+        "applicationResponse": { "frames": ["ACK m-004", "CHAT alice m-004 once"] },
+        "applicationError": { "code": "CHAT_DUPLICATE_MESSAGE", "wire": "ERROR CHAT_DUPLICATE_MESSAGE" }
+      },
+      "requiredPlatforms": ["web-ts-wasm", "native-cpp"],
+      "requiredProviderRoles": ["native-server-websocket", "browser-websocket"],
+      "expectedProviderIdentities": ["ofsl-native", "standard-web-browser"],
+      "timeoutMs": 10000
+    },
+    {
+      "id": "NET-CHAT-WS-SEQUENCE-ERROR-001",
+      "apiRowId": "NET-CHAT-WS-SEQUENCE-ERROR",
+      "scenario": "network_chat",
+      "unit": "network_websocket",
+      "participatingUnits": ["network_websocket", "network_server"],
+      "kind": "sequence-error",
+      "operation": "duplicate-join",
+      "source": "examples.network-v2.chat.websocketJoin",
+      "fixture": "chat.native-server.v1",
+      "targets": ["typescript", "cpp"],
+      "input": {
+        "transport": "websocket",
+        "route": "/chat/ws",
+        "frames": ["JOIN alice", "JOIN alice"]
+      },
+      "expected": {
+        "outcome": "error",
+        "status": "pass",
+        "applicationError": { "code": "CHAT_SEQUENCE_ERROR", "wire": "ERROR CHAT_SEQUENCE_ERROR" }
+      },
+      "requiredPlatforms": ["web-ts-wasm", "native-cpp"],
+      "requiredProviderRoles": ["native-server-websocket", "browser-websocket"],
+      "expectedProviderIdentities": ["ofsl-native", "standard-web-browser"],
+      "timeoutMs": 10000
+    },
+    {
+      "id": "NET-CHAT-INVALID-TOKEN-001",
+      "apiRowId": "NET-CHAT-INVALID-TOKEN",
+      "scenario": "network_chat",
+      "unit": "network_websocket",
+      "participatingUnits": ["network_websocket", "network_server"],
+      "kind": "invalid-input",
+      "operation": "join",
+      "source": "examples.network-v2.chat.websocketJoin",
+      "fixture": "chat.native-server.v1",
+      "targets": ["typescript", "cpp"],
+      "input": {
+        "transport": "websocket",
+        "route": "/chat/ws",
+        "frames": ["JOIN alice!"]
+      },
+      "expected": {
+        "outcome": "error",
+        "status": "pass",
+        "applicationError": { "code": "CHAT_INVALID_TOKEN", "wire": "ERROR CHAT_INVALID_TOKEN" }
+      },
+      "requiredPlatforms": ["web-ts-wasm", "native-cpp"],
+      "requiredProviderRoles": ["native-server-websocket", "browser-websocket"],
+      "expectedProviderIdentities": ["ofsl-native", "standard-web-browser"],
+      "timeoutMs": 10000
+    },
+    {
+      "id": "NET-CHAT-EMPTY-TEXT-001",
+      "apiRowId": "NET-CHAT-EMPTY-TEXT",
+      "scenario": "network_chat",
+      "unit": "network_websocket",
+      "participatingUnits": ["network_websocket", "network_server"],
+      "kind": "invalid-input",
+      "operation": "message",
+      "source": "examples.network-v2.chat.websocketMessage",
+      "fixture": "chat.native-server.v1",
+      "targets": ["typescript", "cpp"],
+      "input": {
+        "transport": "websocket",
+        "route": "/chat/ws",
+        "frames": ["JOIN alice", "MSG m-005 "]
+      },
+      "expected": {
+        "outcome": "error",
+        "status": "pass",
+        "applicationError": { "code": "CHAT_EMPTY_TEXT", "wire": "ERROR CHAT_EMPTY_TEXT" }
+      },
+      "requiredPlatforms": ["web-ts-wasm", "native-cpp"],
+      "requiredProviderRoles": ["native-server-websocket", "browser-websocket"],
+      "expectedProviderIdentities": ["ofsl-native", "standard-web-browser"],
+      "timeoutMs": 10000
+    },
+    {
+      "id": "NET-CHAT-CRLF-TEXT-001",
+      "apiRowId": "NET-CHAT-CRLF-TEXT",
+      "scenario": "network_chat",
+      "unit": "network_websocket",
+      "participatingUnits": ["network_websocket", "network_server"],
+      "kind": "invalid-input",
+      "operation": "message",
+      "source": "examples.network-v2.chat.websocketMessage",
+      "fixture": "chat.native-server.v1",
+      "targets": ["typescript", "cpp"],
+      "input": {
+        "transport": "websocket",
+        "route": "/chat/ws",
+        "frames": ["JOIN alice", "MSG m-006 line\r\nbreak"]
+      },
+      "expected": {
+        "outcome": "error",
+        "status": "pass",
+        "applicationError": { "code": "CHAT_INVALID_TEXT", "wire": "ERROR CHAT_INVALID_TEXT" }
+      },
+      "requiredPlatforms": ["web-ts-wasm", "native-cpp"],
+      "requiredProviderRoles": ["native-server-websocket", "browser-websocket"],
+      "expectedProviderIdentities": ["ofsl-native", "standard-web-browser"],
+      "timeoutMs": 10000
+    },
+    {
+      "id": "NET-CHAT-INVALID-UTF8-001",
+      "apiRowId": "NET-CHAT-INVALID-UTF8",
+      "scenario": "network_chat",
+      "unit": "network_websocket",
+      "participatingUnits": ["network_websocket"],
+      "kind": "invalid-input",
+      "operation": "message",
+      "source": "examples.network-v2.chat.websocketMessage",
+      "fixture": "chat.native-server.v1",
+      "targets": ["cpp"],
+      "input": {
+        "transport": "websocket",
+        "route": "/chat/ws",
+        "preflight": "native-public-client",
+        "rawBytesHex": "4a4f494e20616c696365ff"
+      },
+      "expected": {
+        "outcome": "error",
+        "status": "pass",
+        "clientError": { "code": -2, "name": "OFSN_ERR_INVALID_ARG" }
+      },
+      "requiredPlatforms": ["native-cpp"],
+      "requiredProviderRoles": ["native-client"],
+      "expectedProviderIdentities": ["ofsl-native"],
+      "timeoutMs": 10000
+    },
+    {
+      "id": "NET-CHAT-INVALID-ENDPOINT-001",
+      "apiRowId": "NET-CHAT-INVALID-ENDPOINT",
+      "scenario": "network_chat",
+      "unit": "network_http",
+      "participatingUnits": ["network_http"],
+      "kind": "invalid-input",
+      "operation": "connect",
+      "source": "examples.network-v2.chat.httpMessage",
+      "fixture": "chat.native-server.v1",
+      "targets": ["typescript", "cpp"],
+      "input": {
+        "transport": "http",
+        "endpoint": "127.0.0.1:not-a-port",
+        "route": "/chat/health"
+      },
+      "expected": {
+        "outcome": "error",
+        "status": "pass",
+        "clientError": { "code": -2, "name": "OFSN_ERR_INVALID_ARG" }
+      },
+      "requiredPlatforms": ["web-ts-wasm", "native-cpp"],
+      "requiredProviderRoles": ["native-server-http", "browser-http"],
+      "expectedProviderIdentities": ["ofsl-native", "standard-web-browser"],
+      "timeoutMs": 10000
+    },
+    {
+      "id": "NET-CHAT-INVALID-URL-001",
+      "apiRowId": "NET-CHAT-INVALID-URL",
+      "scenario": "network_chat",
+      "unit": "network_websocket",
+      "participatingUnits": ["network_websocket"],
+      "kind": "invalid-input",
+      "operation": "connect",
+      "source": "examples.network-v2.chat.websocketJoin",
+      "fixture": "chat.native-server.v1",
+      "targets": ["typescript", "cpp"],
+      "input": {
+        "transport": "websocket",
+        "endpoint": "ws://",
+        "route": "/chat/ws"
+      },
+      "expected": {
+        "outcome": "error",
+        "status": "pass",
+        "clientError": { "code": -2, "name": "OFSN_ERR_INVALID_ARG" }
+      },
+      "requiredPlatforms": ["web-ts-wasm", "native-cpp"],
+      "requiredProviderRoles": ["native-server-websocket", "browser-websocket"],
+      "expectedProviderIdentities": ["ofsl-native", "standard-web-browser"],
+      "timeoutMs": 10000
+    },
+    {
+      "id": "NET-CHAT-HTTP-OVERSIZE-001",
+      "apiRowId": "NET-CHAT-HTTP-OVERSIZE",
+      "scenario": "network_chat",
+      "unit": "network_http",
+      "participatingUnits": ["network_http", "network_server"],
+      "kind": "limit-error",
+      "operation": "message",
+      "source": "examples.network-v2.chat.httpMessage",
+      "fixture": "chat.native-server.v1",
+      "targets": ["typescript", "cpp"],
+      "input": {
+        "transport": "http",
+        "method": "POST",
+        "route": "/chat/message",
+        "headers": { "X-OFSL-Chat-Client": "alice" },
+        "wire": "MSG m-007 payload-too-large",
+        "limits": { "chatMaxMessageBytes": 8 }
+      },
+      "expected": {
+        "outcome": "error",
+        "status": "pass",
+        "applicationResponse": { "httpStatus": 413 },
+        "applicationError": { "code": "CHAT_MESSAGE_TOO_LARGE", "wire": "ERROR CHAT_MESSAGE_TOO_LARGE" }
+      },
+      "requiredPlatforms": ["web-ts-wasm", "native-cpp"],
+      "requiredProviderRoles": ["native-server-http", "browser-http"],
+      "expectedProviderIdentities": ["ofsl-native", "standard-web-browser"],
+      "timeoutMs": 10000
+    },
+    {
+      "id": "NET-CHAT-WS-OVERSIZE-001",
+      "apiRowId": "NET-CHAT-WS-OVERSIZE",
+      "scenario": "network_chat",
+      "unit": "network_websocket",
+      "participatingUnits": ["network_websocket", "network_server"],
+      "kind": "limit-error",
+      "operation": "message",
+      "source": "examples.network-v2.chat.websocketMessage",
+      "fixture": "chat.native-server.v1",
+      "targets": ["typescript", "cpp"],
+      "input": {
+        "transport": "websocket",
+        "route": "/chat/ws",
+        "frames": ["JOIN alice", "MSG m-008 payload-too-large"],
+        "limits": { "chatMaxMessageBytes": 8 }
+      },
+      "expected": {
+        "outcome": "error",
+        "status": "pass",
+        "applicationResponse": { "closeCode": 1009 },
+        "applicationError": {
+          "code": "CHAT_MESSAGE_TOO_LARGE",
+          "wire": "ERROR CHAT_MESSAGE_TOO_LARGE"
+        }
+      },
+      "requiredPlatforms": ["web-ts-wasm", "native-cpp"],
+      "requiredProviderRoles": ["native-server-websocket", "browser-websocket"],
+      "expectedProviderIdentities": ["ofsl-native", "standard-web-browser"],
+      "timeoutMs": 10000
+    },
+    {
+      "id": "NET-CHAT-CLOSE-001",
+      "apiRowId": "NET-CHAT-CLOSE",
+      "scenario": "network_chat",
+      "unit": "network_websocket",
+      "participatingUnits": ["network_websocket", "network_server"],
+      "kind": "lifecycle",
+      "operation": "close",
+      "source": "examples.network-v2.chat.websocketClose",
+      "fixture": "chat.native-server.v1",
+      "targets": ["typescript", "cpp"],
+      "input": {
+        "transport": "websocket",
+        "route": "/chat/ws",
+        "frames": ["JOIN alice"],
+        "control": { "action": "close", "code": 1000, "reason": "done" }
+      },
+      "expected": {
+        "outcome": "success",
+        "status": "pass",
+        "applicationResponse": { "state": "closed", "closeCode": 1000 }
+      },
+      "requiredPlatforms": ["web-ts-wasm", "native-cpp"],
+      "requiredProviderRoles": ["native-server-websocket", "browser-websocket"],
+      "expectedProviderIdentities": ["ofsl-native", "standard-web-browser"],
+      "timeoutMs": 10000
+    },
+    {
+      "id": "NET-CHAT-PERMISSION-001",
+      "apiRowId": "NET-CHAT-PERMISSION",
+      "scenario": "network_chat",
+      "unit": "network_http",
+      "participatingUnits": ["network_http", "network_server"],
+      "kind": "permission-denied",
+      "operation": "message",
+      "source": "examples.network-v2.chat.httpMessage",
+      "fixture": "chat.native-server.v1",
+      "targets": ["typescript", "cpp"],
+      "input": {
+        "transport": "http",
+        "method": "POST",
+        "route": "/chat/message",
+        "headers": { "X-OFSL-Chat-Client": "alice" },
+        "wire": "MSG m-009 denied",
+        "permissions": []
+      },
+      "expected": {
+        "outcome": "error",
+        "status": "pass",
+        "clientError": { "code": -9, "name": "OFSN_ERR_PERMISSION_DENIED" }
+      },
+      "requiredPlatforms": ["web-ts-wasm", "native-cpp"],
+      "requiredProviderRoles": ["native-server-http", "browser-http"],
+      "expectedProviderIdentities": ["ofsl-native", "standard-web-browser"],
+      "timeoutMs": 10000
+    },
+    {
+      "id": "NET-CHAT-BROWSER-LOCAL-LISTEN-001",
+      "apiRowId": "NET-CHAT-BROWSER-LOCAL-LISTEN",
+      "scenario": "network_chat",
+      "unit": "network_server",
+      "participatingUnits": ["network_server"],
+      "kind": "provider-boundary",
+      "operation": "server-listen",
+      "source": "examples.network-v2.chat.web",
+      "fixture": "chat.browser-provider.v1",
+      "targets": ["typescript"],
+      "input": {
+        "transport": "websocket",
+        "operation": "Server.listen",
+        "placement": "local",
+        "permissions": ["network.server.listen"],
+        "route": "/chat/ws"
+      },
+      "expected": {
+        "outcome": "error",
+        "status": "pass",
+        "clientError": { "code": -5, "name": "OFSN_ERR_NOT_SUPPORTED" }
+      },
+      "requiredPlatforms": ["web-ts-wasm"],
+      "requiredProviderRoles": ["browser-server"],
+      "expectedProviderIdentities": ["standard-web-browser"],
+      "timeoutMs": 10000
+    },
+    {
+      "id": "NET-AUTH-HTTP-OPEN-DENIED-001",
+      "unit": "network_http",
+      "kind": "permission-denied",
+      "operation": "open",
+      "source": "ofsn_http_open_with_auth",
+      "entry": "ofsn_http_open_with_auth",
+      "permission": "network.http.open",
+      "targets": ["native-cpp"],
+      "expected": {
+        "outcome": "error",
+        "status": "pass",
+        "error": { "code": -9, "name": "OFSN_ERR_PERMISSION_DENIED" }
+      },
+      "ioExpected": false,
+      "requiredPlatforms": ["native-cpp"],
+      "execution": "public-c-abi"
+    },
+    {
+      "id": "NET-AUTH-HTTP-EXCHANGE-WRONG-CONTEXT-001",
+      "unit": "network_http",
+      "kind": "permission-denied",
+      "operation": "exchange-write",
+      "source": "ofsn_http_exchange_write_with_auth",
+      "entry": "ofsn_http_exchange_write_with_auth",
+      "resource": "HTTPExchange",
+      "permission": "network.http.write",
+      "targets": ["native-cpp"],
+      "expected": {
+        "outcome": "error",
+        "status": "pass",
+        "error": { "code": -9, "name": "OFSN_ERR_PERMISSION_DENIED" }
+      },
+      "ioExpected": false,
+      "requiredPlatforms": ["native-cpp"],
+      "execution": "public-c-abi"
+    },
+    {
+      "id": "NET-AUTH-HTTP-EXCHANGE-DISPOSE-001",
+      "unit": "network_http",
+      "kind": "lifecycle",
+      "operation": "dispose",
+      "source": "ofsn_http_exchange_destroy",
+      "entry": "ofsn_http_exchange_destroy",
+      "resource": "HTTPExchange",
+      "permission": null,
+      "targets": ["native-cpp"],
+      "expected": { "outcome": "success", "status": "pass", "error": { "code": 0, "name": "OFSN_OK" } },
+      "ioExpected": false,
+      "requiredPlatforms": ["native-cpp"],
+      "execution": "public-c-abi"
+    },
+    {
+      "id": "NET-AUTH-SERVER-LISTENER-WRONG-CONTEXT-001",
+      "unit": "network_server",
+      "kind": "permission-denied",
+      "operation": "listener-info",
+      "source": "ofsn_server_listener_info_with_auth",
+      "entry": "ofsn_server_listener_info_with_auth",
+      "resource": "NetworkListener",
+      "permission": "network.server.read",
+      "targets": ["native-cpp"],
+      "expected": {
+        "outcome": "error",
+        "status": "pass",
+        "error": { "code": -9, "name": "OFSN_ERR_PERMISSION_DENIED" }
+      },
+      "ioExpected": false,
+      "requiredPlatforms": ["native-cpp"],
+      "execution": "public-c-abi"
+    },
+    {
+      "id": "NET-AUTH-SERVER-SESSION-CLOSE-WRONG-CONTEXT-001",
+      "unit": "network_server",
+      "kind": "permission-denied",
+      "operation": "session-close",
+      "source": "ofsn_server_session_close_with_auth",
+      "entry": "ofsn_server_session_close_with_auth",
+      "resource": "NetworkSession",
+      "permission": "network.server.close",
+      "targets": ["native-cpp"],
+      "expected": {
+        "outcome": "error",
+        "status": "pass",
+        "error": { "code": -9, "name": "OFSN_ERR_PERMISSION_DENIED" }
+      },
+      "ioExpected": false,
+      "requiredPlatforms": ["native-cpp"],
+      "execution": "public-c-abi"
+    },
+    {
+      "id": "NET-RUNTIME-SAME-CONNECTION",
+      "scenario": "network_runtime",
+      "unit": "network_http",
+      "participatingUnits": ["network_http"],
+      "kind": "connection-reuse",
+      "operation": "sequential-exchange",
+      "source": "tests/network_http/native/cpp_main.cpp",
+      "fixture": "http-loopback-keepalive.v1",
+      "targets": ["native-cpp"],
+      "input": {
+        "requestCount": 2,
+        "sameOrigin": true,
+        "sameCredentialIdentity": true,
+        "sameProxyIdentity": true,
+        "sameContextIdentity": true,
+        "sameTrustIdentity": true
+      },
+      "expected": { "outcome": "success", "connectionAccepts": 1, "responses": 2 },
+      "repeat": 2,
+      "timeoutMs": 2000
+    },
+    {
+      "id": "NET-RUNTIME-PRE-END-CHUNK",
+      "scenario": "network_runtime",
+      "unit": "network_http",
+      "participatingUnits": ["network_http"],
+      "kind": "streaming",
+      "operation": "write-before-end",
+      "source": "tests/network_http/native/cpp_main.cpp",
+      "fixture": "http-streaming-origin.v1",
+      "targets": ["native-cpp"],
+      "input": { "chunks": ["first", "second"], "endOnChunk": 2 },
+      "expected": { "outcome": "success", "firstChunkObservedBeforeEnd": true },
+      "deadlineMs": 250,
+      "timeoutMs": 1000
+    },
+    {
+      "id": "NET-RUNTIME-UPLOAD-BACKPRESSURE",
+      "scenario": "network_runtime",
+      "unit": "network_http",
+      "participatingUnits": ["network_http"],
+      "kind": "streaming-backpressure",
+      "operation": "slow-read-upload",
+      "source": "tests/network_http/native/cpp_main.cpp",
+      "fixture": "http-slow-upload-origin.v1",
+      "targets": ["native-cpp"],
+      "input": {
+        "bodyBytes": 4194304,
+        "maxChunkBytes": 4194304,
+        "originReadDelayMs": 150,
+        "originReadChunkBytes": 8192
+      },
+      "expected": {
+        "outcome": "success",
+        "acceptedConnections": 1,
+        "receivedBytes": 4194304,
+        "responseWire": "ok"
+      },
+      "deadlineMs": 5000,
+      "timeoutMs": 5000
+    },
+    {
+      "id": "NET-RUNTIME-RESPONSE-BACKPRESSURE",
+      "scenario": "network_runtime",
+      "unit": "network_http",
+      "participatingUnits": ["network_http"],
+      "kind": "streaming-backpressure",
+      "operation": "large-response-pause-drain",
+      "source": "tests/network_http/native/cpp_main.cpp",
+      "fixture": "http-large-response.v1",
+      "targets": ["native-cpp"],
+      "input": {
+        "bodyBytes": 4194304,
+        "maxChunkBytes": 1048576,
+        "readChunkBytes": 32768
+      },
+      "expected": {
+        "outcome": "success",
+        "sentBytes": 4194304,
+        "receivedBytes": 4194304,
+        "payloadByte": "r"
+      },
+      "deadlineMs": 5000,
+      "timeoutMs": 5000
+    },
+    {
+      "id": "NET-RUNTIME-WRITE-LIMIT",
+      "scenario": "network_runtime",
+      "unit": "network_http",
+      "participatingUnits": ["network_http"],
+      "kind": "limit-error",
+      "operation": "write",
+      "source": "tests/network_http/native/cpp_main.cpp",
+      "fixture": "http-slow-upload-origin.v1",
+      "targets": ["native-cpp"],
+      "input": {
+        "limitBytes": 4194304,
+        "attemptedBytes": 4194305,
+        "recoveryBytes": 4194304
+      },
+      "expected": {
+        "outcome": "error",
+        "error": { "code": -6, "name": "OFSN_ERR_RESOURCE_EXHAUSTED" },
+        "networkConnectionsBeforeRecovery": 0,
+        "recoveredReceivedBytes": 4194304
+      },
+      "deadlineMs": 5000,
+      "timeoutMs": 5000
+    },
+    {
+      "id": "NET-RUNTIME-LATE-CALLBACK",
+      "scenario": "network_runtime",
+      "unit": "network_http",
+      "participatingUnits": ["network_http"],
+      "kind": "lifecycle",
+      "operation": "dispose-pending-read",
+      "source": "tests/network_http/native/cpp_main.cpp",
+      "fixture": "http-delayed-response.v1",
+      "targets": ["native-cpp"],
+      "expected": { "outcome": "error", "error": { "code": -4, "name": "OFSN_ERR_NOT_INITIALIZED" }, "lateCallbacks": 0 },
+      "deadlineMs": 300,
+      "timeoutMs": 5000
+    },
+    {
+      "id": "NET-RUNTIME-RESOURCE-ZERO",
+      "scenario": "network_runtime",
+      "unit": "network_http",
+      "participatingUnits": ["network_http"],
+      "kind": "resource-bound",
+      "operation": "cache-capacity-and-drain",
+      "source": "tests/network_http/native/cpp_main.cpp",
+      "fixture": "runtime-cache.v1",
+      "targets": ["native-cpp"],
+      "input": { "cacheEntries": 32, "activeEntries": 32, "additionalDistinctKey": 1 },
+      "expected": { "outcome": "error", "error": { "code": -6, "name": "OFSN_ERR_RESOURCE_EXHAUSTED" }, "remainingHandles": 0, "remainingLeases": 0, "remainingCacheEntries": 0, "reaperRunning": false },
+      "deadlineMs": 20000,
+      "timeoutMs": 20000
+    },
+    {
+      "id": "NET-RUNTIME-BUDGET-TIMEOUT",
+      "scenario": "network_runtime",
+      "unit": "network_http",
+      "participatingUnits": ["network_http"],
+      "kind": "timeout",
+      "operation": "read-budget",
+      "source": "tests/network_http/native/cpp_main.cpp",
+      "fixture": "http-delayed-response.v1",
+      "targets": ["native-cpp"],
+      "input": { "operationTimeoutMs": 25, "responseDelayMs": 250 },
+      "expected": { "outcome": "error", "error": { "code": -8, "name": "OFSN_ERR_TIMEOUT" } },
+      "deadlineMs": 200,
+      "timeoutMs": 1000
+    },
+    {
+      "id": "NET-RUNTIME-CANCEL-ISOLATION",
+      "scenario": "network_runtime",
+      "unit": "network_http",
+      "participatingUnits": ["network_http"],
+      "kind": "cancellation",
+      "operation": "cancel-one-exchange",
+      "source": "tests/network_http/native/cpp_main.cpp",
+      "fixture": "http-delayed-response.v1",
+      "targets": ["native-cpp"],
+      "input": { "concurrentExchanges": 2, "cancelledExchanges": 1 },
+      "expected": { "outcome": "success", "cancelledError": { "code": -4, "name": "OFSN_ERR_NOT_INITIALIZED" }, "survivingResponses": 1 },
+      "deadlineMs": 300,
+      "timeoutMs": 5000
+    }
+  ]
+}

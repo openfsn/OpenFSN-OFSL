@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfsn.org/schemas/ofsl/diagnostic-bundle/v1.0.0/schema.json",
+  "title": "OFSL DiagnosticBundle v1",
+  "description": "OFSL 实例独立诊断总线与结构化日志输出的标准诊断包契约（硬预算 <= 10 KB）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "bundleId",
+    "generatedAt",
+    "instance",
+    "truncated",
+    "events",
+    "faults",
+    "spans"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schemaVersion": {
+      "const": "ofsl-diagnostic-bundle@1"
+    },
+    "bundleId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generatedAt": {
+      "type": "string",
+      "minLength": 1
+    },
+    "instance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["instanceId", "module"],
+      "properties": {
+        "instanceId": { "type": "string", "minLength": 1 },
+        "module": { "type": "string", "minLength": 1 },
+        "target": { "enum": ["native", "wasm", "node", "browser", "ci"] },
+        "version": { "type": "string", "minLength": 1 }
+      }
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "events": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/diagnosticEvent" }
+    },
+    "faults": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/diagnosticFault" }
+    },
+    "spans": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/diagnosticSpan" }
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": {
+        "type": ["string", "number", "boolean", "null"]
+      }
+    }
+  },
+  "$defs": {
+    "diagnosticEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["timestamp", "level", "module", "message"],
+      "properties": {
+        "timestamp": { "type": "string", "minLength": 1 },
+        "level": { "enum": ["debug", "info", "warn", "error", "fatal"] },
+        "module": { "type": "string", "minLength": 1 },
+        "message": { "type": "string" },
+        "code": { "type": "integer" },
+        "traceId": { "type": "string", "minLength": 1 },
+        "spanId": { "type": "string", "minLength": 1 },
+        "context": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
+    "diagnosticFault": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["seq", "timestamp", "module", "code", "message"],
+      "properties": {
+        "seq": { "type": "integer", "minimum": 0 },
+        "timestamp": { "type": "string", "minLength": 1 },
+        "module": { "type": "string", "minLength": 1 },
+        "code": { "type": "integer" },
+        "sourceLocation": { "type": "string", "minLength": 1 },
+        "message": { "type": "string" }
+      }
+    },
+    "diagnosticSpan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["traceId", "spanId", "name", "module", "startMs", "durationMs", "status"],
+      "properties": {
+        "traceId": { "type": "string", "minLength": 1 },
+        "spanId": { "type": "string", "minLength": 1 },
+        "parentSpanId": { "type": ["string", "null"] },
+        "name": { "type": "string", "minLength": 1 },
+        "module": { "type": "string", "minLength": 1 },
+        "startMs": { "type": "number", "minimum": 0 },
+        "durationMs": { "type": "number", "minimum": 0 },
+        "status": { "enum": ["ok", "error"] },
+        "errorCode": { "type": "integer" }
+      }
+    }
+  }
+}

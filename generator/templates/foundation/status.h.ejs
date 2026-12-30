@@ -1,0 +1,27 @@
+<%#
+OFSL-FILE: generator/templates/foundation/status.h.ejs
+TEMPLATE_VERSION: 1.0.0
+OUTPUT_PATH: cpp/runtime/ofsn_status.h
+READS_FIELDS:
+- contract.globalSymbols
+- contract.globalErrors
+%>
+// @aiep ofsl-ofstd-v0-1-0-foundation-ssot-plan#feature/foundation-intake
+// 由 Foundation DSL/IDL 生成；错误类型、编号、名称与消息不得手填。
+#ifndef OFSN_STATUS_H
+#define OFSN_STATUS_H
+#include <stdint.h>
+#ifdef __cplusplus
+extern "C" {
+#endif
+typedef int32_t ofsn_status_t;
+<% for (const error of foundationGlobalErrors) { %>
+#define <%= error.name %> <%= error.code %>
+<% } %>
+<% for (const symbol of foundationHeaderSymbols.status) { %>
+<%= symbol.cDeclaration %>;
+<% } %>
+#ifdef __cplusplus
+}
+#endif
+#endif /* OFSN_STATUS_H */

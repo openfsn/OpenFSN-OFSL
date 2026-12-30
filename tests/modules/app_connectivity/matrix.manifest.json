@@ -1,0 +1,18 @@
+{
+  "module": "app_connectivity",
+  "idl": "ofsl/idl/app_connectivity/app_connectivity.json",
+  "sdkSurface": "AppConnectivity",
+  "tier1": [
+    "wasm",
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "core"
+  ],
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs"
+  },
+  "vectorCoverage": "not_applicable"
+}

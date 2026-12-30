@@ -1,0 +1,25 @@
+[
+  {
+    "id": "bounded-queue-stateful-kat",
+    "method": "boundedQueueCreate",
+    "scenario": "synchronizationKat",
+    "input": { "args": { "kind": 15, "capacity": { "$ofslU64": "2" }, "maxPayloadBytes": { "$ofslU64": "32" } } },
+    "expect": {
+      "json": {
+        "scalar": { "$ofslU64": "42" },
+        "bytes": { "$ofslBytesHex": "010203" },
+        "present": true
+      }
+    },
+    "tags": ["synchronization", "bounded-queue", "stateful", "kat", "positive"]
+  },
+  {
+    "id": "bounded-queue-invalid-value-kind",
+    "method": "boundedQueueCreate",
+    "stateless": true,
+    "input": { "args": { "kind": 99, "capacity": { "$ofslU64": "2" }, "maxPayloadBytes": { "$ofslU64": "32" } } },
+    "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG", "module": "synchronization" } },
+    "tags": ["synchronization", "bounded-queue", "invalid-value-kind", "negative"],
+    "boundary": { "sentinel": true }
+  }
+]

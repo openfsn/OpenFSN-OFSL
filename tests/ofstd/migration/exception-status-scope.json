@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "capability": "exception-status",
+  "migratedOwners": [
+    "M-DeterministicRandom",
+    "M-Execution",
+    "M-Numeric",
+    "M-Runtime",
+    "M-Synchronization"
+  ],
+  "residualOwners": {
+    "M-Crypto": {
+      "path": "cpp/core/crypto/crypto_asymmetric.cpp",
+      "pattern": "catch \\(const Botan::Exception&"
+    },
+    "M-Language": {
+      "path": "cpp/core/language/language_core.cpp",
+      "pattern": "catch \\(const KeyNotFound&"
+    },
+    "M-Runtime": {
+      "path": "cpp/runtime/ofsn_context.cpp",
+      "pattern": "expires_at_ms = std::stoll"
+    }
+  },
+  "canonicalMapper": "cpp/runtime/ofsn_exception_status.h",
+  "minimumMapperCalls": 14
+}

@@ -1,0 +1,421 @@
+{
+  "schemaVersion": "1.0.0",
+  "gate": "ofstd-stl-usage",
+  "reviewByVersion": "2.16.0",
+  "entries": [
+    {
+      "path": "cpp/core/config/config_core.cpp",
+      "owner": "M-Config",
+      "categoryLines": {
+        "exception-status": [
+          277,
+          278,
+          279,
+          281,
+          283,
+          373,
+          385,
+          405,
+          411,
+          422,
+          424,
+          426,
+          447,
+          507
+        ],
+        "stl-include": [
+          19,
+          21
+        ],
+        "string-text": [
+          40,
+          109,
+          111,
+          119,
+          125,
+          130,
+          137,
+          151,
+          170,
+          193,
+          201,
+          210,
+          218,
+          220,
+          233,
+          239,
+          262,
+          271,
+          307,
+          341,
+          342,
+          371,
+          375,
+          403,
+          515,
+          545,
+          564,
+          579
+        ],
+        "vector-bytes": [
+          49,
+          448
+        ]
+      },
+      "reason": "RFC-0037/v2.16.0：Config Core 与 Collections CanonicalJsonValue 桥接 STL 边界",
+      "reviewByVersion": "2.16.0"
+    },
+    {
+      "path": "cpp/core/config/config_core.h",
+      "owner": "M-Config",
+      "categoryLines": {
+        "stl-include": [
+          12
+        ],
+        "string-text": [
+          19
+        ]
+      },
+      "reason": "RFC-0037/v2.16.0：Config Core 与 Collections CanonicalJsonValue 桥接 STL 边界",
+      "reviewByVersion": "2.16.0"
+    },
+    {
+      "path": "cpp/core/regexp/regexp_budget_callbacks.cpp",
+      "owner": "M-RegExp",
+      "categoryLines": {
+        "exception-status": [
+          441,
+          443,
+          445,
+          487,
+          490,
+          493
+        ],
+        "stl-include": [
+          20,
+          21,
+          22
+        ],
+        "string-text": [
+          237,
+          277,
+          281,
+          334,
+          421,
+          440,
+          485
+        ],
+        "vector-bytes": [
+          277,
+          485
+        ]
+      },
+      "reason": "RFC-0039/v2.16.0：RegExp Core 封装 libregexp 及 Spec 0001 值类型 STL 边界",
+      "reviewByVersion": "2.16.0"
+    },
+    {
+      "path": "cpp/core/regexp/regexp_codec.cpp",
+      "owner": "M-RegExp",
+      "categoryLines": {
+        "exception-status": [
+          191,
+          193
+        ],
+        "optional-value": [
+          73,
+          126,
+          165,
+          167
+        ],
+        "span-view": [
+          187,
+          219
+        ],
+        "stl-include": [
+          14,
+          15,
+          16
+        ],
+        "string-text": [
+          32,
+          51,
+          73,
+          89,
+          175,
+          212,
+          214,
+          216,
+          238,
+          262,
+          263,
+          266,
+          464
+        ]
+      },
+      "reason": "RFC-0039/v2.16.0：RegExp Core 封装 libregexp 及 Spec 0001 值类型 STL 边界",
+      "reviewByVersion": "2.16.0"
+    },
+    {
+      "path": "cpp/core/regexp/regexp_core.cpp",
+      "owner": "M-RegExp",
+      "categoryLines": {
+        "exception-status": [
+          44,
+          46,
+          48,
+          117,
+          119,
+          121
+        ],
+        "optional-value": [
+          263,
+          295,
+          330,
+          337,
+          395,
+          438,
+          444,
+          451
+        ],
+        "stl-include": [
+          15,
+          16,
+          17,
+          19
+        ],
+        "string-text": [
+          132,
+          138,
+          185,
+          190,
+          255,
+          287,
+          320,
+          358,
+          382,
+          387,
+          422,
+          470
+        ],
+        "vector-bytes": [
+          90,
+          107
+        ]
+      },
+      "reason": "RFC-0039/v2.16.0：RegExp Core 封装 libregexp 及 Spec 0001 值类型 STL 边界",
+      "reviewByVersion": "2.16.0"
+    },
+    {
+      "path": "cpp/core/regexp/regexp_core.h",
+      "owner": "M-RegExp",
+      "categoryLines": {
+        "map-set": [
+          34
+        ],
+        "optional-value": [
+          19,
+          20,
+          21,
+          22,
+          33,
+          34,
+          49
+        ],
+        "stl-include": [
+          10,
+          11,
+          12,
+          13
+        ],
+        "string-text": [
+          28,
+          33,
+          34,
+          35,
+          49
+        ],
+        "vector-bytes": [
+          33,
+          35,
+          36,
+          42,
+          49
+        ]
+      },
+      "reason": "RFC-0039/v2.16.0：RegExp Core 封装 libregexp 及 Spec 0001 值类型 STL 边界",
+      "reviewByVersion": "2.16.0"
+    },
+    {
+      "path": "cpp/core/regexp/regexp_internal.hpp",
+      "owner": "M-RegExp",
+      "categoryLines": {
+        "optional-value": [
+          26,
+          31,
+          36,
+          41,
+          46,
+          51,
+          56,
+          61,
+          66,
+          283,
+          285,
+          375,
+          380,
+          387,
+          388,
+          401,
+          408,
+          409,
+          410
+        ],
+        "stl-include": [
+          16,
+          17,
+          18,
+          19
+        ],
+        "string-text": [
+          185,
+          259,
+          263,
+          272,
+          287,
+          289,
+          294,
+          296,
+          298,
+          324,
+          336,
+          374,
+          379,
+          386,
+          394,
+          398,
+          399,
+          407,
+          415
+        ],
+        "vector-bytes": [
+          185,
+          245,
+          246,
+          354,
+          370
+        ]
+      },
+      "reason": "RFC-0039/v2.16.0：RegExp Core 封装 libregexp 及 Spec 0001 值类型 STL 边界",
+      "reviewByVersion": "2.16.0"
+    },
+    {
+      "path": "cpp/core/regexp/regexp_operations.cpp",
+      "owner": "M-RegExp",
+      "categoryLines": {
+        "map-set": [
+          107
+        ],
+        "optional-value": [
+          107,
+          207,
+          234,
+          273,
+          274
+        ],
+        "stl-include": [
+          12,
+          15,
+          16,
+          17,
+          19
+        ],
+        "string-text": [
+          93,
+          107,
+          109,
+          114,
+          206,
+          233,
+          272,
+          433
+        ],
+        "vector-bytes": [
+          33,
+          134,
+          176,
+          223,
+          254,
+          308,
+          441
+        ]
+      },
+      "reason": "RFC-0039/v2.16.0：RegExp Core 封装 libregexp 及 Spec 0001 值类型 STL 边界",
+      "reviewByVersion": "2.16.0"
+    },
+    {
+      "path": "cpp/core/regexp/regexp_transform_operations.cpp",
+      "owner": "M-RegExp",
+      "categoryLines": {
+        "exception-status": [
+          676,
+          678
+        ],
+        "optional-value": [
+          282,
+          434,
+          435,
+          436,
+          500,
+          580,
+          638
+        ],
+        "span-view": [
+          670
+        ],
+        "stl-include": [
+          16,
+          17,
+          18,
+          19,
+          21
+        ],
+        "string-text": [
+          35,
+          155,
+          205,
+          258,
+          279,
+          280,
+          299,
+          392,
+          425,
+          433,
+          487,
+          500,
+          580,
+          582,
+          602,
+          638,
+          639,
+          659,
+          663
+        ],
+        "vector-bytes": [
+          28,
+          45,
+          55,
+          59,
+          320,
+          338,
+          356,
+          478,
+          500,
+          580,
+          638
+        ]
+      },
+      "reason": "RFC-0039/v2.16.0：RegExp Core 封装 libregexp 及 Spec 0001 值类型 STL 边界",
+      "reviewByVersion": "2.16.0"
+    }
+  ]
+}

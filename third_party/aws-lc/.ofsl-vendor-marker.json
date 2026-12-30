@@ -1,0 +1,15 @@
+{
+  "schema": "ofsl.third-party.vendor-marker@1",
+  "id": "aws-lc",
+  "version": "1.73.0",
+  "tag": "v1.73.0",
+  "commit": "44766fa7daa88e5afc7fc6de3311c48eeeb02f39",
+  "sourceUrl": "https://github.com/aws/aws-lc.git",
+  "licenseSpdx": "Apache-2.0 AND ISC",
+  "noticeFile": "LICENSE",
+  "cmakeTarget": "ofsl_awslc",
+  "staticLink": true,
+  "destDir": "third_party/aws-lc",
+  "patchPath": null,
+  "patchSha256": null
+}

@@ -1,0 +1,74 @@
+{
+  "schema": "ofsl.network.x86-candidate-receipt@1",
+  "version": "2.7.0",
+  "sourceHead": "0c8811a06fc29e128dee5756dbf3793cec1c7716",
+  "workingTree": "clean-source-commit",
+  "generatedAt": "2026-09-03T19:31:38+08:00",
+  "scope": {
+    "required": ["windows-x86_64", "linux-x86_64-wsl2", "chromium", "firefox", "webkit"],
+    "outOfScope": ["linux-arm64", "macos-x86_64", "macos-arm64"],
+    "deferred": ["network-static-site"]
+  },
+  "toolchains": {
+    "windows": { "node": "22.14.0", "npm": "10.9.2", "cmake": "4.4.3", "compiler": "MSVC 14.44.35207" },
+    "linux": { "kernel": "6.6.87.2-microsoft-standard-WSL2", "arch": "x86_64", "node": "22.22.2", "cmake": "4.2.3" },
+    "browser": { "playwright": "1.62.1" }
+  },
+  "publicSchemaDigest": "efab02ec8500c89765a27f238290b7c6f0293eefc8c8c98cd14c44e570ba42b9",
+  "providerProvenanceDigest": "b42092a32e86e1150fe9d2df3145316cd486580a9c05005f3637908c35052789",
+  "nativeProviderArtifacts": [
+    { "platform": "windows-x86_64", "provider": "libuv", "path": "build/native/network-providers/ofsl_network_libuv.lib", "sha256": "8eb5cc7c47601243f52fbbfc8f3991b29b4216383974a226eff41b2ea8529ebf", "definedProviderSymbols": 464 },
+    { "platform": "windows-x86_64", "provider": "libcurl", "path": "build/native/network-providers/ofsl_network_libcurl.lib", "sha256": "965de108a5eb15b36b42b47a7dc1c6a92d8fbfa57b7a45a3cc400e3c273856f8", "definedProviderSymbols": 888 },
+    { "platform": "windows-x86_64", "provider": "civetweb", "path": "build/native/network-providers/ofsl_network_civetweb.lib", "sha256": "279453080ab684cf7a7981ae3f026329890dce3ca2feddda2045aedf39f2b7e0", "definedProviderSymbols": 90 },
+    { "platform": "linux-x86_64-wsl2", "provider": "libuv", "path": "build/native/network-providers/libofsl_network_libuv.a", "sha256": "f1acf0513e9d60e7542ed735786f7f676f76eec0002dcee0ac065a4784746ab4", "definedProviderSymbols": 448 },
+    { "platform": "linux-x86_64-wsl2", "provider": "libcurl", "path": "build/native/network-providers/libofsl_network_libcurl.a", "sha256": "1392a82d712819ca7c4748ee6597d6dd41159df0951c00d34c00dd38f6b83efb", "definedProviderSymbols": 856 },
+    { "platform": "linux-x86_64-wsl2", "provider": "civetweb", "path": "build/native/network-providers/libofsl_network_civetweb.a", "sha256": "214c278751d81173ff6ab1dbb92deb37edd922ff10f951e8a96341bd2c2a8021", "definedProviderSymbols": 81 }
+  ],
+  "sourceInventory": {
+    "nativeProviderSources": [
+      "cpp/pal/network/network_provider.cpp",
+      "cpp/pal/network/network_dns_provider.cpp",
+      "cpp/pal/network/network_tcp_provider.cpp",
+      "cpp/pal/network/network_udp_provider.cpp",
+      "cpp/pal/network/network_http_provider.cpp",
+      "cpp/pal/network/network_websocket_provider.cpp",
+      "cpp/pal/network/network_civetweb_server_provider.cpp",
+      "cpp/pal/network/network_civetweb_server_provider_http.cpp",
+      "cpp/pal/network/network_mbedtls_threading.cpp"
+    ],
+    "wasmProviderSources": [
+      "cpp/pal/network/network_provider.cpp",
+      "cpp/pal/network/network_standard_web_provider.cpp"
+    ],
+    "nativeLegacyWireImplementationHits": 0,
+    "wasmNativeProviderSymbolHits": 0,
+    "familyConsumerImplementationSourceHits": 0
+  },
+  "packages": [
+    { "name": "@openfsn/ofsl-network", "path": "dist/_artifacts/openfsn-ofsl-network-2.7.0.tgz", "sha256": "a2648a8bed883e4699eb54fb550254cd64a381d489e37d051a7b488069302591" },
+    { "name": "@openfsn/ofsl-network-http", "path": "dist/_artifacts/openfsn-ofsl-network-http-2.7.0.tgz", "sha256": "bea01e6e472a5c20fe46e621f6a7a6ba360d8189d1382ccb8e6c8c2e843ff05c" },
+    { "name": "@openfsn/ofsl-network-websocket", "path": "dist/_artifacts/openfsn-ofsl-network-websocket-2.7.0.tgz", "sha256": "3d7682f947ef9586ee2f67975cf9d957d78570cd152d1314a2a857a7eaa87fe1" },
+    { "name": "@openfsn/ofsl-network-server", "path": "dist/_artifacts/openfsn-ofsl-network-server-2.7.0.tgz", "sha256": "5ac515914d79186c87f395c3dc541a77203f837d2f7761607d4d6c0b229b52a2" }
+  ],
+  "checks": [
+    { "id": "focused-network", "result": "pass", "exitCode": 0, "summary": "73/73" },
+    { "id": "windows-four-profiles", "result": "pass", "exitCode": 0, "summary": "network/network_http/network_websocket/network_server pack+materialize" },
+    { "id": "windows-family-consumer", "result": "pass", "exitCode": 0, "summary": "clean source S 0c8811a06fc29e128dee5756dbf3793cec1c7716: 7 lanes + TS/WASM + Native C++ + Gateway + NET-FAMILY-LINK-001" },
+    { "id": "linux-x86_64-native-family", "result": "pass", "exitCode": 0, "summary": "7-unit Native module-set and four materialized compositions" },
+    { "id": "linux-x86_64-family-consumer", "result": "pass", "exitCode": 0, "summary": "7 lanes + TS/WASM + Native C++ + Gateway + NET-FAMILY-LINK-001" },
+    { "id": "chromium-standard-web", "result": "pass", "exitCode": 0, "summary": "HTTP 200/browser-http and WebSocket browser-ws" },
+    { "id": "firefox-standard-web", "result": "pass", "exitCode": 0, "summary": "HTTP 200/browser-http and WebSocket browser-ws" },
+    { "id": "webkit-standard-web", "result": "pass", "exitCode": 0, "summary": "HTTP 200/browser-http and WebSocket browser-ws; equivalentFor=safari" },
+    { "id": "ci-fast", "result": "pass", "exitCode": 0, "summary": "16/16 stages" },
+    { "id": "ci-full", "result": "pass", "exitCode": 0, "summary": "27/27 stages" },
+    { "id": "changed-set-aiaudit", "result": "pass", "exitCode": 0, "summary": "source commit pre-commit: changed-set blocking 0, warning 81; pre-existing warning 6" },
+    { "id": "artifact-hash-readback", "result": "pass", "exitCode": 0, "summary": "clean source S: 6 native provider archives and 4 package tarballs matched this receipt" }
+  ],
+  "claims": {
+    "NETWORK_NATIVE_PROVIDER_GREEN": "pass",
+    "NETWORK_FAMILY_X86_GREEN": "pass",
+    "localX86CandidateAccepted": true,
+    "NETWORK_NATIVE_WEB_SERVER_GREEN": false,
+    "release": false
+  }
+}

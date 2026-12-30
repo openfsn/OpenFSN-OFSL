@@ -1,0 +1,12 @@
+[
+  { "id": "bytes-copy-zero", "method": "bytesCopy", "input": { "args": { "input": { "$ofslBytesHex": "" } } }, "expect": { "bytes": { "$ofslBytesHex": "" } }, "tags": ["bytes", "zero"] },
+  { "id": "bytes-copy-many", "method": "bytesCopy", "input": { "args": { "input": { "$ofslBytesHex": "00017f80ff" } } }, "expect": { "bytes": { "$ofslBytesHex": "00017f80ff" } }, "tags": ["bytes", "many"] },
+  { "id": "bytes-move-many", "method": "bytesMove", "input": { "args": { "input": { "$ofslBytesHex": "010203" } } }, "expect": { "bytes": { "$ofslBytesHex": "010203" } }, "tags": ["bytes", "move"] },
+  { "id": "bytes-fill", "method": "bytesFill", "input": { "args": { "length": { "$ofslU64": "4" }, "value": 171 } }, "expect": { "bytes": { "$ofslBytesHex": "abababab" } }, "tags": ["bytes", "fill"] },
+  { "id": "bytes-fill-invalid", "method": "bytesFill", "input": { "args": { "length": { "$ofslU64": "1" }, "value": 256 } }, "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG", "module": "memory_buffer" } }, "tags": ["bytes", "error"], "boundary": { "sentinel": true } },
+  { "id": "bytes-compare-less", "method": "bytesCompare", "input": { "args": { "left": { "$ofslBytesHex": "0102" }, "right": { "$ofslBytesHex": "0103" } } }, "expect": { "value": -1 }, "tags": ["bytes", "compare"] },
+  { "id": "bytes-equal", "method": "bytesEqual", "input": { "args": { "left": { "$ofslBytesHex": "0102" }, "right": { "$ofslBytesHex": "0102" } } }, "expect": { "value": true }, "tags": ["bytes", "equal"] },
+  { "id": "bytes-find", "method": "bytesFind", "input": { "args": { "input": { "$ofslBytesHex": "0102030203" }, "needle": { "$ofslBytesHex": "0203" }, "startOffset": { "$ofslU64": "2" } } }, "expect": { "value": { "found": true, "offset": { "$ofslU64": "3" } } }, "tags": ["bytes", "find"] },
+  { "id": "bytes-find-missing", "method": "bytesFind", "input": { "args": { "input": { "$ofslBytesHex": "0102" }, "needle": { "$ofslBytesHex": "03" }, "startOffset": { "$ofslU64": "0" } } }, "expect": { "value": { "found": false, "offset": { "$ofslU64": "0" } } }, "tags": ["bytes", "find"] },
+  { "id": "bytes-secure-zero", "method": "bytesSecureZero", "input": { "args": { "length": { "$ofslU64": "4" } } }, "expect": { "bytes": { "$ofslBytesHex": "00000000" } }, "tags": ["bytes", "zero"] }
+]

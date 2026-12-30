@@ -1,0 +1,495 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfsn.org/schemas/ofsl/idl/v1.0.0/schema.json",
+  "title": "OFSL JSON IDL v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["idlVersion", "module", "namespace", "types", "errors", "services", "encoding"],
+  "properties": {
+    "idlVersion": {
+      "type": "string",
+      "pattern": "^1\\.[0-9]+\\.[0-9]+$"
+    },
+    "module": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "namespace": {
+      "type": "string",
+      "pattern": "^ofsl\\.[a-z][a-z0-9_.]{0,127}$"
+    },
+    "contract": {
+      "$ref": "#/$defs/foundationContract"
+    },
+    "types": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/namedType"
+      }
+    },
+    "errors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["values"],
+      "properties": {
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "value"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9_]{0,63}$"
+              },
+              "value": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "services": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/service"
+      }
+    },
+    "encoding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["composite"],
+      "properties": {
+        "composite": {
+          "const": "utf8_json"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "foundationContract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "globalSymbols", "capabilities", "globalErrors"],
+      "properties": {
+        "kind": { "const": "foundation" },
+        "globalSymbols": { "$ref": "#/$defs/foundationGlobalSymbols" },
+        "capabilities": { "$ref": "#/$defs/foundationCapabilities" },
+        "globalErrors": { "$ref": "#/$defs/foundationGlobalErrors" }
+      }
+    },
+    "foundationCapabilities": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 12,
+      "prefixItems": [
+        { "const": { "available": true, "id": 1, "name": "FOUNDATION" } },
+        { "const": { "available": true, "id": 2, "name": "MEMORY" } },
+        { "const": { "available": true, "id": 3, "name": "STATUS" } },
+        { "const": { "available": true, "id": 4, "name": "RANDOM" } },
+        { "const": { "available": true, "id": 5, "name": "TIME" } },
+        { "const": { "available": true, "id": 6, "name": "DETERMINISTIC_RANDOM" } },
+        { "const": { "available": true, "id": 7, "name": "ATOMIC" } },
+        { "const": { "available": true, "id": 8, "name": "SYNCHRONIZATION" } },
+        { "const": { "available": true, "id": 9, "name": "BLOCKING_WAIT" } },
+        { "const": { "available": true, "id": 10, "name": "EXECUTION" } },
+        { "const": { "available": true, "id": 11, "name": "HOST_CALLBACKS" } },
+        { "const": { "available": true, "id": 12, "name": "PARALLEL_THREADS" } }
+      ],
+      "items": false
+    },
+    "foundationGlobalSymbols": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "prefixItems": [
+        { "const": { "header": "alloc", "name": "ofsn_alloc", "params": [{ "name": "size", "type": "uint64" }], "result": { "nullable": true, "ownership": "caller", "pointee": "void", "type": "pointer" } } },
+        { "const": { "header": "alloc", "name": "ofsn_free", "params": [{ "name": "ptr", "nullable": true, "ownership": "transfer", "pointee": "void", "type": "pointer" }], "result": { "type": "void" } } },
+        { "const": { "header": "status", "name": "ofsn_status_message", "params": [{ "name": "status", "type": "status" }], "result": { "nullable": false, "ownership": "static", "type": "cstring" } } },
+        { "const": { "header": "status", "name": "ofsn_status_name", "params": [{ "name": "status", "type": "status" }], "result": { "nullable": false, "ownership": "static", "type": "cstring" } } },
+        { "const": { "header": "random", "name": "ofsn_random_bytes", "params": [{ "name": "out", "nullable": true, "ownership": "borrow", "pointee": "uint8", "type": "pointer" }, { "name": "outLen", "type": "uint64" }], "result": { "type": "status" } } },
+        { "const": { "header": "abi", "name": "ofsn_abi_get_version", "params": [{ "name": "outVersion", "nullable": true, "ownership": "borrow", "type": "version" }], "result": { "type": "status" } } },
+        { "const": { "header": "abi", "name": "ofsn_abi_get_capability_version", "params": [{ "name": "capability", "type": "capability" }, { "name": "outVersion", "nullable": true, "ownership": "borrow", "type": "version" }, { "name": "outSupported", "nullable": true, "ownership": "borrow", "type": "int32" }], "result": { "type": "status" } } }
+      ],
+      "items": false
+    },
+    "foundationSymbol": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["header", "name", "result", "params"],
+      "properties": {
+        "header": { "enum": ["alloc", "status", "random", "abi"] },
+        "name": { "type": "string", "pattern": "^ofsn_[a-z][a-z0-9_]*$" },
+        "result": { "$ref": "#/$defs/foundationValue" },
+        "params": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              { "$ref": "#/$defs/foundationValue" },
+              {
+                "type": "object",
+                "required": ["name"],
+                "properties": {
+                  "name": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]*$" }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "foundationValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]*$" },
+        "type": {
+          "enum": ["void", "pointer", "status", "cstring", "int32", "uint32", "uint64", "version", "capability"]
+        },
+        "ownership": { "enum": ["static", "caller", "transfer", "borrow"] },
+        "nullable": { "type": "boolean" }
+        ,"pointee": { "enum": ["void", "uint8"] }
+      }
+    },
+    "foundationGlobalErrors": {
+      "type": "array",
+      "minItems": 11,
+      "maxItems": 11,
+      "prefixItems": [
+        { "const": { "code": 0, "message": "ok", "name": "OFSN_OK" } },
+        { "const": { "code": -1, "message": "null pointer", "name": "OFSN_ERR_NULL_PTR" } },
+        { "const": { "code": -2, "message": "invalid argument", "name": "OFSN_ERR_INVALID_ARG" } },
+        { "const": { "code": -3, "message": "buffer too small", "name": "OFSN_ERR_BUFFER_TOO_SMALL" } },
+        { "const": { "code": -4, "message": "not initialized", "name": "OFSN_ERR_NOT_INITIALIZED" } },
+        { "const": { "code": -5, "message": "not supported", "name": "OFSN_ERR_NOT_SUPPORTED" } },
+        { "const": { "code": -6, "message": "resource exhausted", "name": "OFSN_ERR_RESOURCE_EXHAUSTED" } },
+        { "const": { "code": -7, "message": "busy", "name": "OFSN_ERR_BUSY" } },
+        { "const": { "code": -8, "message": "timeout", "name": "OFSN_ERR_TIMEOUT" } },
+        { "const": { "code": -9, "message": "permission denied", "name": "OFSN_ERR_PERMISSION_DENIED" } },
+        { "const": { "code": -999, "message": "internal error", "name": "OFSN_ERR_INTERNAL" } }
+      ],
+      "items": false
+    },
+    "primitiveTypeName": {
+      "$comment": "enum 由 scripts/compiler/lib/type-registry.mjs 机械投影；禁止手工建立第二闭集。",
+      "enum": [
+        "void",
+        "bool",
+        "int8",
+        "uint8",
+        "int16",
+        "uint16",
+        "int32",
+        "uint32",
+        "int64",
+        "uint64",
+        "float32",
+        "float64",
+        "string",
+        "bytes"
+      ]
+    },
+    "typeRef": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": {
+            "type": {
+              "$ref": "#/$defs/primitiveTypeName"
+            },
+            "ownership": {
+              "enum": ["caller", "transfer", "borrow"]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": {
+            "type": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Za-z0-9]{0,127}$"
+            },
+            "ownership": {
+              "enum": ["caller", "transfer", "borrow"]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "items"],
+          "properties": {
+            "type": {
+              "const": "array"
+            },
+            "items": {
+              "$ref": "#/$defs/typeRef"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "key", "value"],
+          "properties": {
+            "type": {
+              "const": "map"
+            },
+            "key": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["type"],
+              "properties": {
+                "type": {
+                  "const": "string"
+                }
+              }
+            },
+            "value": {
+              "$ref": "#/$defs/typeRef"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "item"],
+          "properties": {
+            "type": {
+              "const": "optional"
+            },
+            "item": {
+              "$ref": "#/$defs/typeRef"
+            }
+          }
+        }
+      ]
+    },
+    "namedType": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "fields"],
+          "properties": {
+            "kind": {
+              "const": "struct"
+            },
+            "fields": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "type"],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "pattern": "^[a-z][A-Za-z0-9]{0,127}$"
+                  },
+                  "type": {
+                    "$ref": "#/$defs/typeRef"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "values"],
+          "properties": {
+            "kind": {
+              "const": "enum"
+            },
+            "values": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "value"],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "pattern": "^[A-Z][A-Z0-9_]{0,63}$"
+                  },
+                  "value": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "params", "returns", "throws_status"],
+          "properties": {
+            "kind": { "const": "callback" },
+            "params": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "type"],
+                "properties": {
+                  "name": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]{0,127}$" },
+                  "type": { "$ref": "#/$defs/typeRef" }
+                }
+              }
+            },
+            "returns": { "$ref": "#/$defs/typeRef" },
+            "throws_status": { "const": true }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "lifecycle"],
+          "properties": {
+            "kind": {
+              "const": "resource"
+            },
+            "lifecycle": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["create", "destroy"],
+              "properties": {
+                "create": {
+                  "type": "string",
+                  "pattern": "^[a-z][A-Za-z0-9]{0,127}$"
+                },
+                "destroy": {
+                  "type": "string",
+                  "pattern": "^[a-z][A-Za-z0-9]{0,127}$"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "service": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lifecycle", "functions"],
+      "properties": {
+        "lifecycle": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["create", "destroy"],
+          "properties": {
+            "create": {
+              "type": "boolean"
+            },
+            "destroy": {
+              "type": "boolean"
+            }
+          }
+        },
+        "functions": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/function"
+          }
+        }
+      }
+    },
+    "resourceResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["relation", "dependencies"],
+      "properties": {
+        "relation": {
+          "enum": ["independent", "dependent"]
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][A-Za-z0-9]{0,127}$"
+          }
+        }
+      }
+    },
+    "function": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["params", "returns", "errors", "attributes"],
+      "properties": {
+        "params": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "type"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z][A-Za-z0-9]{0,127}$"
+              },
+              "type": {
+                "$ref": "#/$defs/typeRef"
+              },
+              "direction": {
+                "const": "out"
+              }
+            }
+          }
+        },
+        "returns": {
+          "$ref": "#/$defs/typeRef"
+        },
+        "resource_result": {
+          "$ref": "#/$defs/resourceResult"
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]{0,63}$"
+          }
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["async", "requires"],
+          "properties": {
+            "async": {
+              "type": "boolean"
+            },
+            "requires": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,63}\\.[a-z][a-z0-9_]{0,63}$"
+              },
+              "uniqueItems": true
+            },
+            "thread_safe": {
+              "type": "boolean"
+            },
+            "empty_output": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    }
+  }
+}

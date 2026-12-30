@@ -1,0 +1,46 @@
+{
+  "schema": "ofsl.third-party.vendor-marker@1",
+  "id": "iana-tzdata-2026f",
+  "url": "https://data.iana.org/time-zones/releases/tzdata2026f.tar.gz",
+  "upstreamRepo": "https://www.iana.org/time-zones",
+  "upstreamTag": "2026f",
+  "upstreamCommit": "tzdata2026f-release-tarball",
+  "license": "LicenseRef-Public-Domain",
+  "sha256": "01b4a91cec5167ed48c11e8ab78f2048cead78ce94b0cafcad0ae8c5a3044d3d",
+  "destDir": "third_party/iana-tzdata",
+  "fetchedAt": "2026-12-14T14:47:53.337Z",
+  "packingMetrics": {
+    "zicFormat": "slim",
+    "sourceFiles": [
+      "africa",
+      "antarctica",
+      "asia",
+      "australasia",
+      "europe",
+      "northamerica",
+      "southamerica",
+      "etcetera",
+      "backward"
+    ],
+    "totalZones": 597,
+    "uniquePayloads": 344,
+    "rawFilesTotalBytes": 345569,
+    "dedupPayloadBytes": 205999,
+    "uncompressedPackBytes": 225025,
+    "compressedPackBytes": 59418
+  },
+  "files": {
+    "LICENSE": {
+      "bytes": 252,
+      "sha256": "0613408568889f5739e5ae252b722a2659c02002839ad970a63dc5e9174b27cf"
+    },
+    "ofsl_embedded_tzdata.h": {
+      "bytes": 3889,
+      "sha256": "c3aaa0ff10e3be0386aab7f54a50415eba9210fc63676164472a06874e3e87d8"
+    },
+    "ofsl_embedded_tzdata.cpp": {
+      "bytes": 386253,
+      "sha256": "40934b519b1477f16dff54efc656a894716218bc9903f34b990ab6073dfa518f"
+    }
+  }
+}

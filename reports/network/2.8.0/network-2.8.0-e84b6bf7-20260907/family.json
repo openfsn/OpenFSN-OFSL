@@ -1,0 +1,2735 @@
+{
+  "candidate": false,
+  "claim": "consumer-execution-only",
+  "command": [
+    "D:\\nodejs\\node.exe",
+    "scripts/examples/network-v2/run-family-consumers.mjs",
+    "--release-version",
+    "2.8.0",
+    "--receipt-dir",
+    "reports/network/2.8.0/network-2.8.0-e84b6bf7-20260907"
+  ],
+  "diagnostic": false,
+  "evidence": {
+    "familyCpp": {
+      "sourceFiles": [
+        "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\examples\\network-v2\\integration\\cpp\\main.cpp"
+      ],
+      "status": "pass"
+    },
+    "files": [
+      {
+        "path": "examples/network-v2/packages/@openfsn/ofsl-network/capability/example.json",
+        "role": "descriptor:capability",
+        "sha256": "2f350520e4195d13153e450d835cd854d7fe44bca80518d31d8f5be2764cecc2"
+      },
+      {
+        "path": "dist/_artifacts/openfsn-ofsl-network-2.8.0.tgz",
+        "role": "artifact:openfsn-ofsl-network",
+        "sha256": "3a87a9a871c87acd2eeac4ac23d6effba3ca4d98ccdc1144f31c661684709025"
+      },
+      {
+        "path": "dist/_artifacts/openfsn-ofsl-runtime-2.8.0.tgz",
+        "role": "artifact:openfsn-ofsl-runtime",
+        "sha256": "76692136b96bf3e2145044708d3a49c372eea2159a843f35f057c79d3829f50c"
+      },
+      {
+        "path": "temp/network-v2/consumers/capability-1788755584227-8540/typescript/node_modules/@openfsn/ofsl-network/units/network_capability/network_capability.wasm",
+        "role": "lane:capability.typescript.wasm",
+        "sha256": "a151f4ed3bf4b53883004493fac7c2c2b36636d4885085964366e0dd918e3b8b"
+      },
+      {
+        "path": "temp/network-v2/consumers/capability-1788755584227-8540/typescript/node_modules/@openfsn/ofsl-network/units/network_capability/network_capability.wasm.js",
+        "role": "lane:capability.typescript.glue",
+        "sha256": "0b3545748a2378b35537142e8c319e6f439696570abfe42cb3044d43234b180d"
+      },
+      {
+        "path": "temp/network-v2/consumers/capability-1788755584227-8540/typescript/node_modules/@openfsn/ofsl-network/package.json",
+        "role": "lane:capability.typescript.package",
+        "sha256": "0190162797dac3d1bb23f8f7267f768ad315d7ea41c3cb7adf0449f62bf9692c"
+      },
+      {
+        "path": "temp/network-v2/consumers/capability-1788755584227-8540/typescript/package-lock.json",
+        "role": "lane:capability.typescript.lock",
+        "sha256": "d873afb98d865aaf9cd64f75e87457008dc416c6a9823ad34a527ee118b07235"
+      },
+      {
+        "path": "temp/network-v2/consumers/capability-1788755584227-8540/typescript/node_modules/@openfsn/ofsl-network/package.json",
+        "role": "lane:capability.typescript.core-package",
+        "sha256": "0190162797dac3d1bb23f8f7267f768ad315d7ea41c3cb7adf0449f62bf9692c"
+      },
+      {
+        "path": "temp/network-v2/consumers/capability-1788755584227-8540/cpp-build/ofsl_network_capability_example.exe",
+        "role": "lane:capability.native.executable",
+        "sha256": "a3bea0b9529f9c24567217822183aa309139b19c24c4ae3d6237646c31abf5b4"
+      },
+      {
+        "path": "temp/network-v2/consumers/capability-1788755584227-8540/cpp-build/ofsl_network_native_runtime.dll",
+        "role": "lane:capability.native.runtime",
+        "sha256": "dd3e779f1d2a8ce3061f933387a62229cae2eed7951fd9dde19ab807619af37a"
+      },
+      {
+        "path": "dist/sdk/manifest.json",
+        "role": "lane:capability.native.manifest",
+        "sha256": "7368434c1bc8564677af56b7d63ea2b12567803227aeaf6195bd7ad30fb26094"
+      },
+      {
+        "path": "examples/network-v2/packages/@openfsn/ofsl-network/dns/example.json",
+        "role": "descriptor:dns",
+        "sha256": "0663ef6a96ad079d91fa1e2ef8202ec5971e5ecee6d940e8a83d8ad91793cabf"
+      },
+      {
+        "path": "temp/network-v2/consumers/dns-1788755613663-8540/typescript/node_modules/@openfsn/ofsl-network/units/network_dns/network_dns.wasm",
+        "role": "lane:dns.typescript.wasm",
+        "sha256": "0c25d9d5f8fb06070c1b509d22d148be683ff4a28c360f92cce2b868a997eb6b"
+      },
+      {
+        "path": "temp/network-v2/consumers/dns-1788755613663-8540/typescript/node_modules/@openfsn/ofsl-network/units/network_dns/network_dns.wasm.js",
+        "role": "lane:dns.typescript.glue",
+        "sha256": "26e0abef2d5c31b401eb9cef2b7280f2bc266dfa25f885214f523eb4e24d32d4"
+      },
+      {
+        "path": "temp/network-v2/consumers/dns-1788755613663-8540/typescript/node_modules/@openfsn/ofsl-network/package.json",
+        "role": "lane:dns.typescript.package",
+        "sha256": "0190162797dac3d1bb23f8f7267f768ad315d7ea41c3cb7adf0449f62bf9692c"
+      },
+      {
+        "path": "temp/network-v2/consumers/dns-1788755613663-8540/typescript/package-lock.json",
+        "role": "lane:dns.typescript.lock",
+        "sha256": "d873afb98d865aaf9cd64f75e87457008dc416c6a9823ad34a527ee118b07235"
+      },
+      {
+        "path": "temp/network-v2/consumers/dns-1788755613663-8540/typescript/node_modules/@openfsn/ofsl-network/package.json",
+        "role": "lane:dns.typescript.core-package",
+        "sha256": "0190162797dac3d1bb23f8f7267f768ad315d7ea41c3cb7adf0449f62bf9692c"
+      },
+      {
+        "path": "temp/network-v2/consumers/dns-1788755613663-8540/cpp-build/ofsl_network_dns_example.exe",
+        "role": "lane:dns.native.executable",
+        "sha256": "80b98bc7d3195e15a1653a7ae732230d59b0c9540bad5d69e575c0f800f14889"
+      },
+      {
+        "path": "temp/network-v2/consumers/dns-1788755613663-8540/cpp-build/ofsl_network_native_runtime.dll",
+        "role": "lane:dns.native.runtime",
+        "sha256": "dd3e779f1d2a8ce3061f933387a62229cae2eed7951fd9dde19ab807619af37a"
+      },
+      {
+        "path": "dist/sdk/manifest.json",
+        "role": "lane:dns.native.manifest",
+        "sha256": "7368434c1bc8564677af56b7d63ea2b12567803227aeaf6195bd7ad30fb26094"
+      },
+      {
+        "path": "examples/network-v2/packages/@openfsn/ofsl-network/tcp/example.json",
+        "role": "descriptor:tcp",
+        "sha256": "36dff6d4a5058f9bbfcac032ba606dd174bdebfbceeec8792156b6c27a5bb237"
+      },
+      {
+        "path": "temp/network-v2/consumers/tcp-1788755637788-8540/typescript/node_modules/@openfsn/ofsl-network/units/network_tcp/network_tcp.wasm",
+        "role": "lane:tcp.typescript.wasm",
+        "sha256": "d8bea18c73cc653ee77197d96516a6a53f240190dc69fcf5ce681975e6939487"
+      },
+      {
+        "path": "temp/network-v2/consumers/tcp-1788755637788-8540/typescript/node_modules/@openfsn/ofsl-network/units/network_tcp/network_tcp.wasm.js",
+        "role": "lane:tcp.typescript.glue",
+        "sha256": "81d9eee20fab8103034821344b36c017d5f1e1f21a5e4c76977436a2980a2f90"
+      },
+      {
+        "path": "temp/network-v2/consumers/tcp-1788755637788-8540/typescript/node_modules/@openfsn/ofsl-network/package.json",
+        "role": "lane:tcp.typescript.package",
+        "sha256": "0190162797dac3d1bb23f8f7267f768ad315d7ea41c3cb7adf0449f62bf9692c"
+      },
+      {
+        "path": "temp/network-v2/consumers/tcp-1788755637788-8540/typescript/package-lock.json",
+        "role": "lane:tcp.typescript.lock",
+        "sha256": "d873afb98d865aaf9cd64f75e87457008dc416c6a9823ad34a527ee118b07235"
+      },
+      {
+        "path": "temp/network-v2/consumers/tcp-1788755637788-8540/typescript/node_modules/@openfsn/ofsl-network/package.json",
+        "role": "lane:tcp.typescript.core-package",
+        "sha256": "0190162797dac3d1bb23f8f7267f768ad315d7ea41c3cb7adf0449f62bf9692c"
+      },
+      {
+        "path": "temp/network-v2/consumers/tcp-1788755637788-8540/cpp-build/ofsl_network_tcp_example.exe",
+        "role": "lane:tcp.native.executable",
+        "sha256": "a056340ced2e78728dd748d56f95dac564442656c21b918b6ed4964769d1abac"
+      },
+      {
+        "path": "temp/network-v2/consumers/tcp-1788755637788-8540/cpp-build/ofsl_network_native_runtime.dll",
+        "role": "lane:tcp.native.runtime",
+        "sha256": "dd3e779f1d2a8ce3061f933387a62229cae2eed7951fd9dde19ab807619af37a"
+      },
+      {
+        "path": "dist/sdk/manifest.json",
+        "role": "lane:tcp.native.manifest",
+        "sha256": "7368434c1bc8564677af56b7d63ea2b12567803227aeaf6195bd7ad30fb26094"
+      },
+      {
+        "path": "examples/network-v2/packages/@openfsn/ofsl-network/udp/example.json",
+        "role": "descriptor:udp",
+        "sha256": "e60997c59cc831dd7f9cb12061f5a678e0b137bad4b8b4919df0e120860daadc"
+      },
+      {
+        "path": "temp/network-v2/consumers/udp-1788755661298-8540/typescript/node_modules/@openfsn/ofsl-network/units/network_udp/network_udp.wasm",
+        "role": "lane:udp.typescript.wasm",
+        "sha256": "9dea1cfb470cfe9367630b5ba5bab904483d9e20783ea880d9d9d76730fd2d37"
+      },
+      {
+        "path": "temp/network-v2/consumers/udp-1788755661298-8540/typescript/node_modules/@openfsn/ofsl-network/units/network_udp/network_udp.wasm.js",
+        "role": "lane:udp.typescript.glue",
+        "sha256": "68bd60a637dfbf9546d519df4086f9181f875b35417387f0bdff95f24dd9486b"
+      },
+      {
+        "path": "temp/network-v2/consumers/udp-1788755661298-8540/typescript/node_modules/@openfsn/ofsl-network/package.json",
+        "role": "lane:udp.typescript.package",
+        "sha256": "0190162797dac3d1bb23f8f7267f768ad315d7ea41c3cb7adf0449f62bf9692c"
+      },
+      {
+        "path": "temp/network-v2/consumers/udp-1788755661298-8540/typescript/package-lock.json",
+        "role": "lane:udp.typescript.lock",
+        "sha256": "d873afb98d865aaf9cd64f75e87457008dc416c6a9823ad34a527ee118b07235"
+      },
+      {
+        "path": "temp/network-v2/consumers/udp-1788755661298-8540/typescript/node_modules/@openfsn/ofsl-network/package.json",
+        "role": "lane:udp.typescript.core-package",
+        "sha256": "0190162797dac3d1bb23f8f7267f768ad315d7ea41c3cb7adf0449f62bf9692c"
+      },
+      {
+        "path": "temp/network-v2/consumers/udp-1788755661298-8540/cpp-build/ofsl_network_udp_example.exe",
+        "role": "lane:udp.native.executable",
+        "sha256": "7b2a3a48ae2e9c75e7babd3c4f05cf426e9075e6633c0d8b80dfea216e7044a0"
+      },
+      {
+        "path": "temp/network-v2/consumers/udp-1788755661298-8540/cpp-build/ofsl_network_native_runtime.dll",
+        "role": "lane:udp.native.runtime",
+        "sha256": "dd3e779f1d2a8ce3061f933387a62229cae2eed7951fd9dde19ab807619af37a"
+      },
+      {
+        "path": "dist/sdk/manifest.json",
+        "role": "lane:udp.native.manifest",
+        "sha256": "7368434c1bc8564677af56b7d63ea2b12567803227aeaf6195bd7ad30fb26094"
+      },
+      {
+        "path": "examples/network-v2/packages/@openfsn/ofsl-network-http/example.json",
+        "role": "descriptor:http",
+        "sha256": "910d85b73d11cee2e9b8dec741f98222b8b57677916149405624b7c3b85ff0f2"
+      },
+      {
+        "path": "dist/_artifacts/openfsn-ofsl-network-http-2.8.0.tgz",
+        "role": "artifact:openfsn-ofsl-network-http",
+        "sha256": "ebc09c7f94c6bcae30cf0b11f8a69e215be51b00d33abd2bbae9b39526cf226b"
+      },
+      {
+        "path": "temp/network-v2/consumers/http-1788755681926-8540/typescript/node_modules/@openfsn/ofsl-network-http/network_http.wasm",
+        "role": "lane:http.typescript.wasm",
+        "sha256": "db576d5b19c2f6f4802b3b356127760c06ec596542db2a2777599afdd6c3ca4e"
+      },
+      {
+        "path": "temp/network-v2/consumers/http-1788755681926-8540/typescript/node_modules/@openfsn/ofsl-network-http/network_http.wasm.js",
+        "role": "lane:http.typescript.glue",
+        "sha256": "5e3e486ed6acc67080c4610a22bffa7767b40feb903685a1f4cd6c7aa014f3f3"
+      },
+      {
+        "path": "temp/network-v2/consumers/http-1788755681926-8540/typescript/node_modules/@openfsn/ofsl-network-http/package.json",
+        "role": "lane:http.typescript.package",
+        "sha256": "dfe705327b9e28fa6f763975fbd1ffb6d8a76cd83b26a32a4662537452e62901"
+      },
+      {
+        "path": "temp/network-v2/consumers/http-1788755681926-8540/typescript/package-lock.json",
+        "role": "lane:http.typescript.lock",
+        "sha256": "435a1f507cc305dde1f3bc3fc0ec9eee986af12564c4124ef6e6985f44f06c0f"
+      },
+      {
+        "path": "temp/network-v2/consumers/http-1788755681926-8540/typescript/node_modules/@openfsn/ofsl-network/package.json",
+        "role": "lane:http.typescript.core-package",
+        "sha256": "0190162797dac3d1bb23f8f7267f768ad315d7ea41c3cb7adf0449f62bf9692c"
+      },
+      {
+        "path": "temp/network-v2/consumers/http-1788755681926-8540/cpp-build/ofsl_network_http_example.exe",
+        "role": "lane:http.native.executable",
+        "sha256": "69c33e95b34e4c15eb4b2ba83d4ed951dc2a81bbae9008ff8650d97d30ff137c"
+      },
+      {
+        "path": "temp/network-v2/consumers/http-1788755681926-8540/cpp-build/ofsl_network_native_runtime.dll",
+        "role": "lane:http.native.runtime",
+        "sha256": "dd3e779f1d2a8ce3061f933387a62229cae2eed7951fd9dde19ab807619af37a"
+      },
+      {
+        "path": "dist/sdk/manifest.json",
+        "role": "lane:http.native.manifest",
+        "sha256": "7368434c1bc8564677af56b7d63ea2b12567803227aeaf6195bd7ad30fb26094"
+      },
+      {
+        "path": "examples/network-v2/packages/@openfsn/ofsl-network-websocket/example.json",
+        "role": "descriptor:websocket",
+        "sha256": "81935f71767a2174fd55960598d678122739a9427890fbdd7575e8760f053bec"
+      },
+      {
+        "path": "dist/_artifacts/openfsn-ofsl-network-websocket-2.8.0.tgz",
+        "role": "artifact:openfsn-ofsl-network-websocket",
+        "sha256": "8c36fb7e95cb7ba942eadfd8922123ef559c243d04b4ef7e963e29e8e2e5dcb3"
+      },
+      {
+        "path": "temp/network-v2/consumers/websocket-1788755711032-8540/typescript/node_modules/@openfsn/ofsl-network-websocket/network_websocket.wasm",
+        "role": "lane:websocket.typescript.wasm",
+        "sha256": "a04a4e48945776c9faa60da1002b71bbb5ef53325fde3a873525917837350cd3"
+      },
+      {
+        "path": "temp/network-v2/consumers/websocket-1788755711032-8540/typescript/node_modules/@openfsn/ofsl-network-websocket/network_websocket.wasm.js",
+        "role": "lane:websocket.typescript.glue",
+        "sha256": "84089f5d20d1167e6da3f7b8ca755084429e6906b8b82501e1f794338c4515d1"
+      },
+      {
+        "path": "temp/network-v2/consumers/websocket-1788755711032-8540/typescript/node_modules/@openfsn/ofsl-network-websocket/package.json",
+        "role": "lane:websocket.typescript.package",
+        "sha256": "13e073220c28751a15caec7aa0bebd493fd8b0f62089676893ebc8d9b145b783"
+      },
+      {
+        "path": "temp/network-v2/consumers/websocket-1788755711032-8540/typescript/package-lock.json",
+        "role": "lane:websocket.typescript.lock",
+        "sha256": "84b517f7e528a5c7db694e41294a7c0692a4afc339acd10be64dbc5a6c4756bb"
+      },
+      {
+        "path": "temp/network-v2/consumers/websocket-1788755711032-8540/typescript/node_modules/@openfsn/ofsl-network/package.json",
+        "role": "lane:websocket.typescript.core-package",
+        "sha256": "0190162797dac3d1bb23f8f7267f768ad315d7ea41c3cb7adf0449f62bf9692c"
+      },
+      {
+        "path": "temp/network-v2/consumers/websocket-1788755711032-8540/cpp-build/ofsl_network_websocket_example.exe",
+        "role": "lane:websocket.native.executable",
+        "sha256": "4116924c36ad7b5d37686244f74c1b81366c9fc4fdaaa310270487e7ee57e035"
+      },
+      {
+        "path": "temp/network-v2/consumers/websocket-1788755711032-8540/cpp-build/ofsl_network_native_runtime.dll",
+        "role": "lane:websocket.native.runtime",
+        "sha256": "dd3e779f1d2a8ce3061f933387a62229cae2eed7951fd9dde19ab807619af37a"
+      },
+      {
+        "path": "dist/sdk/manifest.json",
+        "role": "lane:websocket.native.manifest",
+        "sha256": "7368434c1bc8564677af56b7d63ea2b12567803227aeaf6195bd7ad30fb26094"
+      },
+      {
+        "path": "examples/network-v2/packages/@openfsn/ofsl-network-server/example.json",
+        "role": "descriptor:server",
+        "sha256": "824efd9d9992f79041a72d82c349d1161287bce6b6699ce1f2165e3a8c6505f0"
+      },
+      {
+        "path": "dist/_artifacts/openfsn-ofsl-network-server-2.8.0.tgz",
+        "role": "artifact:openfsn-ofsl-network-server",
+        "sha256": "a90565da68203239c4919810a6dbb8b8fb036b293c798983bb6fda150cd563bc"
+      },
+      {
+        "path": "temp/network-v2/consumers/server-1788755733962-8540/typescript/node_modules/@openfsn/ofsl-network-server/network_server.wasm",
+        "role": "lane:server.typescript.wasm",
+        "sha256": "666fd742c35f92c0b67b6e0e2cea3db2e4dc1c16c74dfee662b847da20d12c7d"
+      },
+      {
+        "path": "temp/network-v2/consumers/server-1788755733962-8540/typescript/node_modules/@openfsn/ofsl-network-server/network_server.wasm.js",
+        "role": "lane:server.typescript.glue",
+        "sha256": "0545301486ae27de9e3223d7c2e7588d70f6e203e7b8e9b05b9debe87ad72fd1"
+      },
+      {
+        "path": "temp/network-v2/consumers/server-1788755733962-8540/typescript/node_modules/@openfsn/ofsl-network-server/package.json",
+        "role": "lane:server.typescript.package",
+        "sha256": "64ebabb7f2bf2d0846e382a7a6365c8d302ca7c5db7829db6fcdcc2a221df097"
+      },
+      {
+        "path": "temp/network-v2/consumers/server-1788755733962-8540/typescript/package-lock.json",
+        "role": "lane:server.typescript.lock",
+        "sha256": "a5fdfe8a9c5444d0cf56524c2d9b9e784004db3158d59d688ae98d7db3a8a007"
+      },
+      {
+        "path": "temp/network-v2/consumers/server-1788755733962-8540/cpp-build/ofsl_network_server_example.exe",
+        "role": "lane:server.native.executable",
+        "sha256": "f28e9e1dd72a4eeb65a718d6b080c3abaa8865b41048ef0e2d78e0a018cca15d"
+      },
+      {
+        "path": "temp/network-v2/consumers/server-1788755733962-8540/cpp-build/ofsl_network_native_runtime.dll",
+        "role": "lane:server.native.runtime",
+        "sha256": "dd3e779f1d2a8ce3061f933387a62229cae2eed7951fd9dde19ab807619af37a"
+      },
+      {
+        "path": "dist/sdk/manifest.json",
+        "role": "lane:server.native.manifest",
+        "sha256": "7368434c1bc8564677af56b7d63ea2b12567803227aeaf6195bd7ad30fb26094"
+      },
+      {
+        "path": "temp/network-v2/consumers/family-1788755761503-8540/cpp-build/ofsl_network_family_example.exe",
+        "role": "familyCpp.executable",
+        "sha256": "361d10b00eae3f032fad23df95ccf0d5a0b39acfa7c1646e24bcb9b03c9cf8ca"
+      },
+      {
+        "path": "temp/network-v2/consumers/family-1788755761503-8540/cpp-build/ofsl_network_native_runtime.dll",
+        "role": "familyCpp.runtime",
+        "sha256": "dd3e779f1d2a8ce3061f933387a62229cae2eed7951fd9dde19ab807619af37a"
+      },
+      {
+        "path": "dist/sdk/manifest.json",
+        "role": "familyCpp.manifest",
+        "sha256": "7368434c1bc8564677af56b7d63ea2b12567803227aeaf6195bd7ad30fb26094"
+      },
+      {
+        "path": "examples/network-v2/integration/cpp/main.cpp",
+        "role": "familyCpp.source:D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\examples\\network-v2\\integration\\cpp\\main.cpp",
+        "sha256": "d15454c0790f824ba526b4a7692844ae267668da853041a390ee08c0519a0d73"
+      },
+      {
+        "path": "dist/_artifacts/openfsn-ofsl-network-gateway-2.5.0.tgz",
+        "role": "gateway.dependencyArtifact",
+        "sha256": "bf2aa6131de7457548151bda8c2a30902362955cd260a3b98b80681cb5af1fda"
+      },
+      {
+        "path": "dist/_artifacts/openfsn-ofsl-network-gateway-2.5.0.tgz",
+        "role": "gateway.artifact:D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\dist\\_artifacts\\openfsn-ofsl-network-gateway-2.5.0.tgz",
+        "sha256": "bf2aa6131de7457548151bda8c2a30902362955cd260a3b98b80681cb5af1fda"
+      },
+      {
+        "path": "dist/_artifacts/openfsn-ofsl-network-server-2.8.0.tgz",
+        "role": "gateway.artifact:D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\dist\\_artifacts\\openfsn-ofsl-network-server-2.8.0.tgz",
+        "sha256": "a90565da68203239c4919810a6dbb8b8fb036b293c798983bb6fda150cd563bc"
+      },
+      {
+        "path": "dist/_artifacts/openfsn-ofsl-network-2.8.0.tgz",
+        "role": "gateway.artifact:D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\dist\\_artifacts\\openfsn-ofsl-network-2.8.0.tgz",
+        "sha256": "3a87a9a871c87acd2eeac4ac23d6effba3ca4d98ccdc1144f31c661684709025"
+      },
+      {
+        "path": "dist/_artifacts/openfsn-ofsl-runtime-2.8.0.tgz",
+        "role": "gateway.artifact:D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\dist\\_artifacts\\openfsn-ofsl-runtime-2.8.0.tgz",
+        "sha256": "76692136b96bf3e2145044708d3a49c372eea2159a843f35f057c79d3829f50c"
+      },
+      {
+        "path": "temp/network-v2/gateway-consumer/1788755758071-8540/node_modules/@openfsn/ofsl-network-gateway/package.json",
+        "role": "gateway.package:@openfsn/ofsl-network-gateway",
+        "sha256": "a0474ca39469f24111afab14863149857c861447b883189a5ce7694293ed82aa"
+      },
+      {
+        "path": "temp/network-v2/gateway-consumer/1788755758071-8540/node_modules/@openfsn/ofsl-network-server/package.json",
+        "role": "gateway.package:@openfsn/ofsl-network-server",
+        "sha256": "64ebabb7f2bf2d0846e382a7a6365c8d302ca7c5db7829db6fcdcc2a221df097"
+      },
+      {
+        "path": "temp/network-v2/gateway-consumer/1788755758071-8540/node_modules/@openfsn/ofsl-network/package.json",
+        "role": "gateway.package:@openfsn/ofsl-network",
+        "sha256": "0190162797dac3d1bb23f8f7267f768ad315d7ea41c3cb7adf0449f62bf9692c"
+      },
+      {
+        "path": "temp/network-v2/gateway-consumer/1788755758071-8540/node_modules/@openfsn/ofsl-runtime/package.json",
+        "role": "gateway.package:@openfsn/ofsl-runtime",
+        "sha256": "cd7e2bb22e50d6d34983d92ce233864bcfc8354b25bea4574debe18c64239197"
+      },
+      {
+        "path": "temp/network-v2/gateway-consumer/1788755758071-8540/package-lock.json",
+        "role": "gateway.lock",
+        "sha256": "6be661c78672c41a3d23ba35013a7b2e23db0a728db7041578cdc004bb1b9722"
+      },
+      {
+        "path": "temp/network-v2/gateway-consumer/1788755758071-8540/node_modules/@openfsn/ofsl-network-gateway/src/gateway.js",
+        "role": "gateway.dependencyFile:src/gateway.js",
+        "sha256": "469c7520e21dc84b131fb952ee96fd2427994737877411a4e71e6f62d2a6c597"
+      },
+      {
+        "path": "temp/network-v2/gateway-consumer/1788755758071-8540/node_modules/@openfsn/ofsl-network-gateway/src/index.js",
+        "role": "gateway.dependencyFile:src/index.js",
+        "sha256": "e651a32764fd2617cd406c0984be11400d6ddb7ce4185ca82428f34dff732324"
+      },
+      {
+        "path": "temp/network-v2/gateway-consumer/1788755758071-8540/node_modules/@openfsn/ofsl-network-gateway/src/policy.js",
+        "role": "gateway.dependencyFile:src/policy.js",
+        "sha256": "3e1aebd5e8b5fa5d913c6d41046e82b399b5783b8b7f86e30f2b57ba35037933"
+      },
+      {
+        "path": "temp/network-v2/gateway-consumer/1788755758071-8540/node_modules/@openfsn/ofsl-network-gateway/src/websocket-server.js",
+        "role": "gateway.dependencyFile:src/websocket-server.js",
+        "sha256": "04e5bd203a81cbdb4a599c9d4b82ca4d320fb67514fe4cccf1702a9410f113e0"
+      },
+      {
+        "path": "temp/network-v2/gateway-consumer/1788755758071-8540/node_modules/@openfsn/ofsl-network-gateway/package.json",
+        "role": "gateway.dependencyFile:package.json",
+        "sha256": "a0474ca39469f24111afab14863149857c861447b883189a5ce7694293ed82aa"
+      }
+    ],
+    "gateway": {
+      "artifacts": [
+        {
+          "path": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\dist\\_artifacts\\openfsn-ofsl-network-gateway-2.5.0.tgz",
+          "sha256": "bf2aa6131de7457548151bda8c2a30902362955cd260a3b98b80681cb5af1fda"
+        },
+        {
+          "path": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\dist\\_artifacts\\openfsn-ofsl-network-server-2.8.0.tgz",
+          "sha256": "a90565da68203239c4919810a6dbb8b8fb036b293c798983bb6fda150cd563bc"
+        },
+        {
+          "path": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\dist\\_artifacts\\openfsn-ofsl-network-2.8.0.tgz",
+          "sha256": "3a87a9a871c87acd2eeac4ac23d6effba3ca4d98ccdc1144f31c661684709025"
+        },
+        {
+          "path": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\dist\\_artifacts\\openfsn-ofsl-runtime-2.8.0.tgz",
+          "sha256": "76692136b96bf3e2145044708d3a49c372eea2159a843f35f057c79d3829f50c"
+        }
+      ],
+      "dependency": {
+        "files": {
+          "package.json": "a0474ca39469f24111afab14863149857c861447b883189a5ce7694293ed82aa",
+          "src/gateway.js": "469c7520e21dc84b131fb952ee96fd2427994737877411a4e71e6f62d2a6c597",
+          "src/index.js": "e651a32764fd2617cd406c0984be11400d6ddb7ce4185ca82428f34dff732324",
+          "src/policy.js": "3e1aebd5e8b5fa5d913c6d41046e82b399b5783b8b7f86e30f2b57ba35037933",
+          "src/websocket-server.js": "04e5bd203a81cbdb4a599c9d4b82ca4d320fb67514fe4cccf1702a9410f113e0"
+        },
+        "name": "@openfsn/ofsl-network-gateway",
+        "sha256": "bf2aa6131de7457548151bda8c2a30902362955cd260a3b98b80681cb5af1fda",
+        "sourceCommit": "0c8811a06fc29e128dee5756dbf3793cec1c7716",
+        "version": "2.5.0"
+      },
+      "deployment": {
+        "dataEndpoints": [
+          "ws://127.0.0.1:25711/v1/tunnel"
+        ],
+        "managementEndpoint": "http://127.0.0.1:25711",
+        "policyRevision": "package-smoke-1",
+        "protocol": "ofsl-network-gateway/1"
+      },
+      "lockSha256": "6be661c78672c41a3d23ba35013a7b2e23db0a728db7041578cdc004bb1b9722",
+      "observations": {
+        "httpRoundTrip": true,
+        "managementDenied": true,
+        "quotaDenied": true,
+        "resourcesReclaimed": true,
+        "sdkPermissionDeniedWithoutListener": true,
+        "tokenDenied": true
+      },
+      "packages": [
+        {
+          "manifestSha256": "a0474ca39469f24111afab14863149857c861447b883189a5ce7694293ed82aa",
+          "name": "@openfsn/ofsl-network-gateway",
+          "version": "2.5.0"
+        },
+        {
+          "manifestSha256": "64ebabb7f2bf2d0846e382a7a6365c8d302ca7c5db7829db6fcdcc2a221df097",
+          "name": "@openfsn/ofsl-network-server",
+          "version": "2.8.0"
+        },
+        {
+          "manifestSha256": "0190162797dac3d1bb23f8f7267f768ad315d7ea41c3cb7adf0449f62bf9692c",
+          "name": "@openfsn/ofsl-network",
+          "version": "2.8.0"
+        },
+        {
+          "manifestSha256": "cd7e2bb22e50d6d34983d92ce233864bcfc8354b25bea4574debe18c64239197",
+          "name": "@openfsn/ofsl-runtime",
+          "version": "2.8.0"
+        }
+      ]
+    },
+    "lanes": [
+      {
+        "actualCases": [
+          {
+            "id": "NET-CAP-INFO-001",
+            "status": "pass"
+          },
+          {
+            "id": "NET-CAP-PERMISSION-DENIED-001",
+            "status": "pass"
+          }
+        ],
+        "lane": "capability",
+        "requiredCaseIds": [
+          "NET-CAP-INFO-001",
+          "NET-CAP-PERMISSION-DENIED-001"
+        ],
+        "status": "pass",
+        "unit": "network_capability"
+      },
+      {
+        "actualCases": [
+          {
+            "id": "NET-DNS-RESOLVE-001",
+            "status": "pass"
+          },
+          {
+            "id": "NET-DNS-PERMISSION-DENIED-001",
+            "status": "pass"
+          }
+        ],
+        "lane": "dns",
+        "requiredCaseIds": [
+          "NET-DNS-RESOLVE-001",
+          "NET-DNS-PERMISSION-DENIED-001"
+        ],
+        "status": "pass",
+        "unit": "network_dns"
+      },
+      {
+        "actualCases": [
+          {
+            "id": "NET-TCP-CONNECT-001",
+            "status": "pass"
+          },
+          {
+            "id": "NET-TCP-PERMISSION-DENIED-001",
+            "status": "pass"
+          }
+        ],
+        "lane": "tcp",
+        "requiredCaseIds": [
+          "NET-TCP-CONNECT-001",
+          "NET-TCP-PERMISSION-DENIED-001"
+        ],
+        "status": "pass",
+        "unit": "network_tcp"
+      },
+      {
+        "actualCases": [
+          {
+            "id": "NET-UDP-BIND-001",
+            "status": "pass"
+          },
+          {
+            "id": "NET-UDP-PERMISSION-DENIED-001",
+            "status": "pass"
+          }
+        ],
+        "lane": "udp",
+        "requiredCaseIds": [
+          "NET-UDP-BIND-001",
+          "NET-UDP-PERMISSION-DENIED-001"
+        ],
+        "status": "pass",
+        "unit": "network_udp"
+      },
+      {
+        "actualCases": [
+          {
+            "id": "NET-HTTP-EXECUTE-001",
+            "status": "pass"
+          },
+          {
+            "id": "NET-HTTP-OPEN-001",
+            "status": "pass"
+          }
+        ],
+        "lane": "http",
+        "requiredCaseIds": [
+          "NET-HTTP-EXECUTE-001",
+          "NET-HTTP-OPEN-001"
+        ],
+        "status": "pass",
+        "unit": "network_http"
+      },
+      {
+        "actualCases": [
+          {
+            "id": "NET-WS-CONNECT-001",
+            "status": "pass"
+          },
+          {
+            "id": "NET-WS-CLOSE-001",
+            "status": "pass"
+          }
+        ],
+        "lane": "websocket",
+        "requiredCaseIds": [
+          "NET-WS-CONNECT-001",
+          "NET-WS-CLOSE-001"
+        ],
+        "status": "pass",
+        "unit": "network_websocket"
+      },
+      {
+        "actualCases": [
+          {
+            "id": "NET-SRV-LISTEN-001",
+            "status": "pass"
+          },
+          {
+            "id": "NET-SRV-LISTENER-DISPOSE-001",
+            "status": "pass"
+          }
+        ],
+        "lane": "server",
+        "requiredCaseIds": [
+          "NET-SRV-LISTEN-001",
+          "NET-SRV-LISTENER-DISPOSE-001"
+        ],
+        "status": "pass",
+        "unit": "network_server"
+      }
+    ],
+    "missing": [],
+    "requiredCases": [
+      {
+        "caseIds": [
+          "NET-CAP-INFO-001",
+          "NET-CAP-PERMISSION-DENIED-001"
+        ],
+        "descriptorPath": "examples/network-v2/packages/@openfsn/ofsl-network/capability/example.json",
+        "descriptorSha256": "2f350520e4195d13153e450d835cd854d7fe44bca80518d31d8f5be2764cecc2",
+        "lane": "capability",
+        "unit": "network_capability"
+      },
+      {
+        "caseIds": [
+          "NET-DNS-RESOLVE-001",
+          "NET-DNS-PERMISSION-DENIED-001"
+        ],
+        "descriptorPath": "examples/network-v2/packages/@openfsn/ofsl-network/dns/example.json",
+        "descriptorSha256": "0663ef6a96ad079d91fa1e2ef8202ec5971e5ecee6d940e8a83d8ad91793cabf",
+        "lane": "dns",
+        "unit": "network_dns"
+      },
+      {
+        "caseIds": [
+          "NET-TCP-CONNECT-001",
+          "NET-TCP-PERMISSION-DENIED-001"
+        ],
+        "descriptorPath": "examples/network-v2/packages/@openfsn/ofsl-network/tcp/example.json",
+        "descriptorSha256": "36dff6d4a5058f9bbfcac032ba606dd174bdebfbceeec8792156b6c27a5bb237",
+        "lane": "tcp",
+        "unit": "network_tcp"
+      },
+      {
+        "caseIds": [
+          "NET-UDP-BIND-001",
+          "NET-UDP-PERMISSION-DENIED-001"
+        ],
+        "descriptorPath": "examples/network-v2/packages/@openfsn/ofsl-network/udp/example.json",
+        "descriptorSha256": "e60997c59cc831dd7f9cb12061f5a678e0b137bad4b8b4919df0e120860daadc",
+        "lane": "udp",
+        "unit": "network_udp"
+      },
+      {
+        "caseIds": [
+          "NET-HTTP-EXECUTE-001",
+          "NET-HTTP-OPEN-001"
+        ],
+        "descriptorPath": "examples/network-v2/packages/@openfsn/ofsl-network-http/example.json",
+        "descriptorSha256": "910d85b73d11cee2e9b8dec741f98222b8b57677916149405624b7c3b85ff0f2",
+        "lane": "http",
+        "unit": "network_http"
+      },
+      {
+        "caseIds": [
+          "NET-WS-CONNECT-001",
+          "NET-WS-CLOSE-001"
+        ],
+        "descriptorPath": "examples/network-v2/packages/@openfsn/ofsl-network-websocket/example.json",
+        "descriptorSha256": "81935f71767a2174fd55960598d678122739a9427890fbdd7575e8760f053bec",
+        "lane": "websocket",
+        "unit": "network_websocket"
+      },
+      {
+        "caseIds": [
+          "NET-SRV-LISTEN-001",
+          "NET-SRV-LISTENER-DISPOSE-001"
+        ],
+        "descriptorPath": "examples/network-v2/packages/@openfsn/ofsl-network-server/example.json",
+        "descriptorSha256": "824efd9d9992f79041a72d82c349d1161287bce6b6699ce1f2165e3a8c6505f0",
+        "lane": "server",
+        "unit": "network_server"
+      }
+    ],
+    "source": {
+      "head": "e84b6bf7a4b9a17378db35bf9cc3767fccb3ca20",
+      "object": "commit"
+    }
+  },
+  "exitCode": 0,
+  "output": {
+    "familyCpp": {
+      "delivery": "materialized-cmake",
+      "executable": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\consumers\\family-1788755761503-8540\\cpp-build\\ofsl_network_family_example.exe",
+      "execution": {
+        "error": null,
+        "status": 0,
+        "stderr": "",
+        "stdout": "{\"schemaVersion\":\"ofsl-network-example@1\",\"unit\":\"network_family\",\"runtime\":\"native-cpp\",\"caseId\":\"NET-FAMILY-LINK-001\",\"status\":\"pass\",\"linkedTargets\":4,\"linkedUnits\":7}\r\n"
+      },
+      "materialized": {
+        "compositions": {
+          "network": {
+            "files": [
+              {
+                "path": "compositions/network/cpp/composition.json",
+                "sha256": "c68f86b15e5b0a45684adcc0834bc9650584b0d84c64c9643aa37748e89b6f2d"
+              },
+              {
+                "path": "compositions/network/cpp/include/OpenFSN/OFSL/DNS.hpp",
+                "sha256": "44d1c22964a755920d9aec8c7e3c709475aca428a94febdd51c5aa360ef08e40"
+              },
+              {
+                "path": "compositions/network/cpp/include/OpenFSN/OFSL/DNSTypes.hpp",
+                "sha256": "6f04278d17dd9273494c3f7d09cc5211ba498decbf5db3f8f0dfe6bb59a9bf78"
+              },
+              {
+                "path": "compositions/network/cpp/include/OpenFSN/OFSL/Network.hpp",
+                "sha256": "5f8c3635c4996a688011f5fdb3f19c428a88a7b7af67ac575825ac76f3a0debf"
+              },
+              {
+                "path": "compositions/network/cpp/include/OpenFSN/OFSL/NetworkTypes.hpp",
+                "sha256": "cb5d27d83e4d53b44850cb6fdfa941dcd74a3a2b80752d574ba63415e4cf4213"
+              },
+              {
+                "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_alloc.h",
+                "sha256": "21972e45192f8e7979c7b87bf5fffedff45df5993a0933a9d514f072e57a22af"
+              },
+              {
+                "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_context.h",
+                "sha256": "f85cd011ebffafb6eda658799f2f18c47940becfc6b1ae22fc74395cf3f0511d"
+              },
+              {
+                "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_network_capability.h",
+                "sha256": "b09c3378fd96186280f96608fbc60e754a7aa17e5853e227a15ce35510c7cd57"
+              },
+              {
+                "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_network_dns.h",
+                "sha256": "169f3180ae4c542608f0260b397cf0ad4fb84b4ed881468b44ae5e73a39ab0b4"
+              },
+              {
+                "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_network_tcp.h",
+                "sha256": "af83988fd58c6084c266310a0b55c9a143f6a687680f22261546d5215f24e4a2"
+              },
+              {
+                "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_network_udp.h",
+                "sha256": "b8886bc196b75120472cb8703efff40e7b92426d53fb993a451ae6cd8f03c050"
+              },
+              {
+                "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_random.h",
+                "sha256": "9b7a645dd0729af132cf9540188f0da05ecb251d1f14def3a942f7c5318971db"
+              },
+              {
+                "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_runtime.h",
+                "sha256": "b376b82a9be7f76cfdbf9a086fa7426aa73d84cc45442ee821203a9ac44fda30"
+              },
+              {
+                "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_status.h",
+                "sha256": "9acbe6bba5e9f6bc76b1b8b57685c58b5e12cd5b5daf3c1c99028afab5fa53ac"
+              },
+              {
+                "path": "compositions/network/cpp/include/OpenFSN/OFSL/TCP.hpp",
+                "sha256": "917b7d1afb3f8397416742acd958d32a9280e75ce1e6d1e7fad9a4e8527e0b26"
+              },
+              {
+                "path": "compositions/network/cpp/include/OpenFSN/OFSL/TCPTypes.hpp",
+                "sha256": "c416d46d4d2baa5dc7fa49001db245a62e16ce61f8fd80ea4dbbdde8d38ba633"
+              },
+              {
+                "path": "compositions/network/cpp/include/OpenFSN/OFSL/UDP.hpp",
+                "sha256": "e021da7b6b331fde5a12b2f5111ad8f84dc3dcc3e1ed03601ad5eaaf83a3deb3"
+              },
+              {
+                "path": "compositions/network/cpp/include/OpenFSN/OFSL/UDPTypes.hpp",
+                "sha256": "cd7516a8547d35be18b6ba8fb7a9cb289853e4af45b1ef5086b82bf3d4603a04"
+              },
+              {
+                "path": "compositions/network/cpp/lib/cmake/OpenFSNOFSLNetwork/OpenFSNOFSLNetworkConfig.cmake",
+                "sha256": "4b3504e2627d0bfaf1854a66ee7255040ca2614c876e846e6b940bc64fb4ff84"
+              },
+              {
+                "path": "compositions/network/cpp/lib/windows-x64/ofsl_network_capability_static.lib",
+                "sha256": "7043cb498a9582e037dc305c4e2d1d13f0c75fb97718e365884b8ef87101888e"
+              },
+              {
+                "path": "compositions/network/cpp/lib/windows-x64/ofsl_network_dns_static.lib",
+                "sha256": "3e60c047e9b6b93f865a9b4d63fdaf68b91c85bf7f859f86d4e20d68dbe9e41c"
+              },
+              {
+                "path": "compositions/network/cpp/lib/windows-x64/ofsl_network_native_runtime.dll",
+                "sha256": "dd3e779f1d2a8ce3061f933387a62229cae2eed7951fd9dde19ab807619af37a"
+              },
+              {
+                "path": "compositions/network/cpp/lib/windows-x64/ofsl_network_native_runtime.lib",
+                "sha256": "a558929d592fda029facc8f20d328b8dd1351155f429ec2bf4548fa6c232accd"
+              },
+              {
+                "path": "compositions/network/cpp/lib/windows-x64/ofsl_network_tcp_static.lib",
+                "sha256": "ed44f0aa32a87b4b98f814afda4edc4ed679b1a02f4b20620d2763184c0025f6"
+              },
+              {
+                "path": "compositions/network/cpp/lib/windows-x64/ofsl_network_udp_static.lib",
+                "sha256": "fca7a22db5979be946392d52225902cdc7e57a443ef99abd90e7c99c87a92219"
+              },
+              {
+                "path": "compositions/network/cpp/lib/windows-x64/ofsl_runtime.lib",
+                "sha256": "60d6a5c46f949dd52bae310e20529e0692adb252da931b24ce9a919efc06aec7"
+              },
+              {
+                "path": "compositions/network/cpp/share/OpenFSN/OFSL/manifests/network_capability/Network.sources.json",
+                "sha256": "cda1e16897f04209a9dd68d9eabc434e0cfc399ef6833ea9a027d90d47973e82"
+              },
+              {
+                "path": "compositions/network/cpp/share/OpenFSN/OFSL/manifests/network_dns/DNS.sources.json",
+                "sha256": "66ba68903bd4cdfca30f858afbe2708894b8a1fe047d741a87f2ee5ae3188a7a"
+              },
+              {
+                "path": "compositions/network/cpp/share/OpenFSN/OFSL/manifests/network_tcp/TCP.sources.json",
+                "sha256": "33a4f0393b3251adb22f74cc557e55c9b0b6b914268089b18f14a583950e7326"
+              },
+              {
+                "path": "compositions/network/cpp/share/OpenFSN/OFSL/manifests/network_udp/UDP.sources.json",
+                "sha256": "3d45462ac1a4aebde9bab7aec1a6e072ce6f8cf7dbcafe3dda229db5430a9ef7"
+              }
+            ],
+            "name": "network",
+            "path": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\dist\\sdk\\compositions\\network\\cpp",
+            "sha256": "c68f86b15e5b0a45684adcc0834bc9650584b0d84c64c9643aa37748e89b6f2d",
+            "sharedNetworkRuntime": {
+              "importLibrary": "ofsl_network_native_runtime.lib",
+              "importLibrarySha256": "a558929d592fda029facc8f20d328b8dd1351155f429ec2bf4548fa6c232accd",
+              "library": "ofsl_network_native_runtime.dll",
+              "sha256": "dd3e779f1d2a8ce3061f933387a62229cae2eed7951fd9dde19ab807619af37a",
+              "target": "ofsl_network_native_runtime"
+            }
+          },
+          "network_http": {
+            "files": [
+              {
+                "path": "compositions/network_http/cpp/composition.json",
+                "sha256": "1613461b5f3547a08dfb32b71d57b8af606626f7ee0950cbd6f117def19c3d4d"
+              },
+              {
+                "path": "compositions/network_http/cpp/include/OpenFSN/OFSL/HTTP.hpp",
+                "sha256": "1c735bdab1f1145b2c7d604c9805b662f4e2972a6588c9d0d9368d7a51e907ab"
+              },
+              {
+                "path": "compositions/network_http/cpp/include/OpenFSN/OFSL/HTTPTypes.hpp",
+                "sha256": "18e1e2f09f764f830afaedd1fd5b375a048970b42b37b9a9c4d63441238a4100"
+              },
+              {
+                "path": "compositions/network_http/cpp/include/OpenFSN/OFSL/Network.hpp",
+                "sha256": "5f8c3635c4996a688011f5fdb3f19c428a88a7b7af67ac575825ac76f3a0debf"
+              },
+              {
+                "path": "compositions/network_http/cpp/include/OpenFSN/OFSL/NetworkTypes.hpp",
+                "sha256": "cb5d27d83e4d53b44850cb6fdfa941dcd74a3a2b80752d574ba63415e4cf4213"
+              },
+              {
+                "path": "compositions/network_http/cpp/include/OpenFSN/OFSL/ofsn_alloc.h",
+                "sha256": "21972e45192f8e7979c7b87bf5fffedff45df5993a0933a9d514f072e57a22af"
+              },
+              {
+                "path": "compositions/network_http/cpp/include/OpenFSN/OFSL/ofsn_context.h",
+                "sha256": "f85cd011ebffafb6eda658799f2f18c47940becfc6b1ae22fc74395cf3f0511d"
+              },
+              {
+                "path": "compositions/network_http/cpp/include/OpenFSN/OFSL/ofsn_network_capability.h",
+                "sha256": "b09c3378fd96186280f96608fbc60e754a7aa17e5853e227a15ce35510c7cd57"
+              },
+              {
+                "path": "compositions/network_http/cpp/include/OpenFSN/OFSL/ofsn_network_http.h",
+                "sha256": "ab0c297b7399c5ed35d478a643d28cc8d9c474371e5d20455b3603ee35e94315"
+              },
+              {
+                "path": "compositions/network_http/cpp/include/OpenFSN/OFSL/ofsn_random.h",
+                "sha256": "9b7a645dd0729af132cf9540188f0da05ecb251d1f14def3a942f7c5318971db"
+              },
+              {
+                "path": "compositions/network_http/cpp/include/OpenFSN/OFSL/ofsn_runtime.h",
+                "sha256": "b376b82a9be7f76cfdbf9a086fa7426aa73d84cc45442ee821203a9ac44fda30"
+              },
+              {
+                "path": "compositions/network_http/cpp/include/OpenFSN/OFSL/ofsn_status.h",
+                "sha256": "9acbe6bba5e9f6bc76b1b8b57685c58b5e12cd5b5daf3c1c99028afab5fa53ac"
+              },
+              {
+                "path": "compositions/network_http/cpp/lib/cmake/OpenFSNOFSLNetwork/OpenFSNOFSLNetworkConfig.cmake",
+                "sha256": "917080f7ec18cd8d566ae67533f41dec7d9bb6931b52f318cc194473db4523f2"
+              },
+              {
+                "path": "compositions/network_http/cpp/lib/windows-x64/ofsl_network_http_static.lib",
+                "sha256": "c50480b094a059b95ba37b96755ed0f9525c834f5ae4eb5e08fa38f7f8ea4e8e"
+              },
+              {
+                "path": "compositions/network_http/cpp/lib/windows-x64/ofsl_network_native_runtime.dll",
+                "sha256": "dd3e779f1d2a8ce3061f933387a62229cae2eed7951fd9dde19ab807619af37a"
+              },
+              {
+                "path": "compositions/network_http/cpp/lib/windows-x64/ofsl_network_native_runtime.lib",
+                "sha256": "a558929d592fda029facc8f20d328b8dd1351155f429ec2bf4548fa6c232accd"
+              },
+              {
+                "path": "compositions/network_http/cpp/lib/windows-x64/ofsl_runtime.lib",
+                "sha256": "3ff679c092ef8072ba25ccf9fabf220e61980aaf29b9ecebeeb8c47fae0a8845"
+              },
+              {
+                "path": "compositions/network_http/cpp/share/OpenFSN/OFSL/manifests/network_http/HTTP.sources.json",
+                "sha256": "d975836084255591167fbccb9ee5cd88ae47381f7960d34af4bd9432c6aba0d1"
+              }
+            ],
+            "name": "network_http",
+            "path": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\dist\\sdk\\compositions\\network_http\\cpp",
+            "sha256": "1613461b5f3547a08dfb32b71d57b8af606626f7ee0950cbd6f117def19c3d4d",
+            "sharedNetworkRuntime": {
+              "importLibrary": "ofsl_network_native_runtime.lib",
+              "importLibrarySha256": "a558929d592fda029facc8f20d328b8dd1351155f429ec2bf4548fa6c232accd",
+              "library": "ofsl_network_native_runtime.dll",
+              "sha256": "dd3e779f1d2a8ce3061f933387a62229cae2eed7951fd9dde19ab807619af37a",
+              "target": "ofsl_network_native_runtime"
+            }
+          },
+          "network_server": {
+            "files": [
+              {
+                "path": "compositions/network_server/cpp/composition.json",
+                "sha256": "cfd4e8047290c7add5603183f26ac546339ab776f9971a3a6fe92b8ab20b1738"
+              },
+              {
+                "path": "compositions/network_server/cpp/include/OpenFSN/OFSL/Network.hpp",
+                "sha256": "5f8c3635c4996a688011f5fdb3f19c428a88a7b7af67ac575825ac76f3a0debf"
+              },
+              {
+                "path": "compositions/network_server/cpp/include/OpenFSN/OFSL/NetworkTypes.hpp",
+                "sha256": "cb5d27d83e4d53b44850cb6fdfa941dcd74a3a2b80752d574ba63415e4cf4213"
+              },
+              {
+                "path": "compositions/network_server/cpp/include/OpenFSN/OFSL/ofsn_alloc.h",
+                "sha256": "21972e45192f8e7979c7b87bf5fffedff45df5993a0933a9d514f072e57a22af"
+              },
+              {
+                "path": "compositions/network_server/cpp/include/OpenFSN/OFSL/ofsn_context.h",
+                "sha256": "f85cd011ebffafb6eda658799f2f18c47940becfc6b1ae22fc74395cf3f0511d"
+              },
+              {
+                "path": "compositions/network_server/cpp/include/OpenFSN/OFSL/ofsn_network_capability.h",
+                "sha256": "b09c3378fd96186280f96608fbc60e754a7aa17e5853e227a15ce35510c7cd57"
+              },
+              {
+                "path": "compositions/network_server/cpp/include/OpenFSN/OFSL/ofsn_network_server.h",
+                "sha256": "183518e8df19aab3cab7d11a8513a326ef1b2b174849153ba2cf3f7f67926d35"
+              },
+              {
+                "path": "compositions/network_server/cpp/include/OpenFSN/OFSL/ofsn_random.h",
+                "sha256": "9b7a645dd0729af132cf9540188f0da05ecb251d1f14def3a942f7c5318971db"
+              },
+              {
+                "path": "compositions/network_server/cpp/include/OpenFSN/OFSL/ofsn_runtime.h",
+                "sha256": "b376b82a9be7f76cfdbf9a086fa7426aa73d84cc45442ee821203a9ac44fda30"
+              },
+              {
+                "path": "compositions/network_server/cpp/include/OpenFSN/OFSL/ofsn_status.h",
+                "sha256": "9acbe6bba5e9f6bc76b1b8b57685c58b5e12cd5b5daf3c1c99028afab5fa53ac"
+              },
+              {
+                "path": "compositions/network_server/cpp/include/OpenFSN/OFSL/Server.hpp",
+                "sha256": "de390020186762e19fa078763556ff430256524c89e0d291506b67bca3cc204d"
+              },
+              {
+                "path": "compositions/network_server/cpp/include/OpenFSN/OFSL/ServerTypes.hpp",
+                "sha256": "abe49a6110ba6e2ac17b3a0b6eeb79927e76ea29c81c9ecfae641087fc3d201c"
+              },
+              {
+                "path": "compositions/network_server/cpp/lib/cmake/OpenFSNOFSLNetwork/OpenFSNOFSLNetworkConfig.cmake",
+                "sha256": "c450965d59f7347be12efde979dcc3a8ddf83be8ca6cd2571b65dcb4a847ec86"
+              },
+              {
+                "path": "compositions/network_server/cpp/lib/windows-x64/ofsl_network_native_runtime.dll",
+                "sha256": "dd3e779f1d2a8ce3061f933387a62229cae2eed7951fd9dde19ab807619af37a"
+              },
+              {
+                "path": "compositions/network_server/cpp/lib/windows-x64/ofsl_network_native_runtime.lib",
+                "sha256": "a558929d592fda029facc8f20d328b8dd1351155f429ec2bf4548fa6c232accd"
+              },
+              {
+                "path": "compositions/network_server/cpp/lib/windows-x64/ofsl_network_server_static.lib",
+                "sha256": "d84ee6d8fd80897d964c6733cf839744a72c2f77e5f560dd3787e5f7d3113d00"
+              },
+              {
+                "path": "compositions/network_server/cpp/lib/windows-x64/ofsl_runtime.lib",
+                "sha256": "652083a538d2eb9e6b03e37f10867302ce07925dd6106175c47b65989f161ea4"
+              },
+              {
+                "path": "compositions/network_server/cpp/share/OpenFSN/OFSL/manifests/network_server/Server.sources.json",
+                "sha256": "58c164a240ba6a1d07ae115340ebeae85558507b55695e1a11269677dda59a23"
+              }
+            ],
+            "name": "network_server",
+            "path": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\dist\\sdk\\compositions\\network_server\\cpp",
+            "sha256": "cfd4e8047290c7add5603183f26ac546339ab776f9971a3a6fe92b8ab20b1738",
+            "sharedNetworkRuntime": {
+              "importLibrary": "ofsl_network_native_runtime.lib",
+              "importLibrarySha256": "a558929d592fda029facc8f20d328b8dd1351155f429ec2bf4548fa6c232accd",
+              "library": "ofsl_network_native_runtime.dll",
+              "sha256": "dd3e779f1d2a8ce3061f933387a62229cae2eed7951fd9dde19ab807619af37a",
+              "target": "ofsl_network_native_runtime"
+            }
+          },
+          "network_websocket": {
+            "files": [
+              {
+                "path": "compositions/network_websocket/cpp/composition.json",
+                "sha256": "ea8914f3c634a0ef5c20ee0c341a877f0cd4e71e17bb47599b0b81ac3addbd8a"
+              },
+              {
+                "path": "compositions/network_websocket/cpp/include/OpenFSN/OFSL/Network.hpp",
+                "sha256": "5f8c3635c4996a688011f5fdb3f19c428a88a7b7af67ac575825ac76f3a0debf"
+              },
+              {
+                "path": "compositions/network_websocket/cpp/include/OpenFSN/OFSL/NetworkTypes.hpp",
+                "sha256": "cb5d27d83e4d53b44850cb6fdfa941dcd74a3a2b80752d574ba63415e4cf4213"
+              },
+              {
+                "path": "compositions/network_websocket/cpp/include/OpenFSN/OFSL/ofsn_alloc.h",
+                "sha256": "21972e45192f8e7979c7b87bf5fffedff45df5993a0933a9d514f072e57a22af"
+              },
+              {
+                "path": "compositions/network_websocket/cpp/include/OpenFSN/OFSL/ofsn_context.h",
+                "sha256": "f85cd011ebffafb6eda658799f2f18c47940becfc6b1ae22fc74395cf3f0511d"
+              },
+              {
+                "path": "compositions/network_websocket/cpp/include/OpenFSN/OFSL/ofsn_network_capability.h",
+                "sha256": "b09c3378fd96186280f96608fbc60e754a7aa17e5853e227a15ce35510c7cd57"
+              },
+              {
+                "path": "compositions/network_websocket/cpp/include/OpenFSN/OFSL/ofsn_network_websocket.h",
+                "sha256": "fea296907e701d74dca7504a36447717b0a59e96726d41c397ffba211ade15ab"
+              },
+              {
+                "path": "compositions/network_websocket/cpp/include/OpenFSN/OFSL/ofsn_random.h",
+                "sha256": "9b7a645dd0729af132cf9540188f0da05ecb251d1f14def3a942f7c5318971db"
+              },
+              {
+                "path": "compositions/network_websocket/cpp/include/OpenFSN/OFSL/ofsn_runtime.h",
+                "sha256": "b376b82a9be7f76cfdbf9a086fa7426aa73d84cc45442ee821203a9ac44fda30"
+              },
+              {
+                "path": "compositions/network_websocket/cpp/include/OpenFSN/OFSL/ofsn_status.h",
+                "sha256": "9acbe6bba5e9f6bc76b1b8b57685c58b5e12cd5b5daf3c1c99028afab5fa53ac"
+              },
+              {
+                "path": "compositions/network_websocket/cpp/include/OpenFSN/OFSL/WebSocket.hpp",
+                "sha256": "b4a7792bc0dace043ea8e7075622802e5c1eac6c9fcc76109138a3a3940b6c9d"
+              },
+              {
+                "path": "compositions/network_websocket/cpp/include/OpenFSN/OFSL/WebSocketTypes.hpp",
+                "sha256": "028d05617c0859e12f257afd95b394b14f89892546627e8f7630f849a0785b31"
+              },
+              {
+                "path": "compositions/network_websocket/cpp/lib/cmake/OpenFSNOFSLNetwork/OpenFSNOFSLNetworkConfig.cmake",
+                "sha256": "c7c85e66b5b2d9b97baaf55999f84af6c3adb5f664c94ddccc774eea4c4b6df5"
+              },
+              {
+                "path": "compositions/network_websocket/cpp/lib/windows-x64/ofsl_network_native_runtime.dll",
+                "sha256": "dd3e779f1d2a8ce3061f933387a62229cae2eed7951fd9dde19ab807619af37a"
+              },
+              {
+                "path": "compositions/network_websocket/cpp/lib/windows-x64/ofsl_network_native_runtime.lib",
+                "sha256": "a558929d592fda029facc8f20d328b8dd1351155f429ec2bf4548fa6c232accd"
+              },
+              {
+                "path": "compositions/network_websocket/cpp/lib/windows-x64/ofsl_network_websocket_static.lib",
+                "sha256": "25e0396d6777d1fa6883338cd5dbb3d5f1536f2ccf5ae0b362b3c4173be5e66c"
+              },
+              {
+                "path": "compositions/network_websocket/cpp/lib/windows-x64/ofsl_runtime.lib",
+                "sha256": "97fc560269f9c4e1530ad395863a31b452fd4951f842fee487ea8acee204019d"
+              },
+              {
+                "path": "compositions/network_websocket/cpp/share/OpenFSN/OFSL/manifests/network_websocket/WebSocket.sources.json",
+                "sha256": "477bd6ff35f7263bdcb75cc06e03e06d91bc2868beece5baef889b08b96ca8c0"
+              }
+            ],
+            "name": "network_websocket",
+            "path": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\dist\\sdk\\compositions\\network_websocket\\cpp",
+            "sha256": "ea8914f3c634a0ef5c20ee0c341a877f0cd4e71e17bb47599b0b81ac3addbd8a",
+            "sharedNetworkRuntime": {
+              "importLibrary": "ofsl_network_native_runtime.lib",
+              "importLibrarySha256": "a558929d592fda029facc8f20d328b8dd1351155f429ec2bf4548fa6c232accd",
+              "library": "ofsl_network_native_runtime.dll",
+              "sha256": "dd3e779f1d2a8ce3061f933387a62229cae2eed7951fd9dde19ab807619af37a",
+              "target": "ofsl_network_native_runtime"
+            }
+          }
+        },
+        "modules": [
+          "network_capability",
+          "network_dns",
+          "network_http",
+          "network_server",
+          "network_tcp",
+          "network_udp",
+          "network_websocket"
+        ],
+        "path": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\dist\\sdk\\manifest.json",
+        "sha256": "7368434c1bc8564677af56b7d63ea2b12567803227aeaf6195bd7ad30fb26094",
+        "version": "2.8.0"
+      },
+      "nativeRuntime": {
+        "path": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\consumers\\family-1788755761503-8540\\cpp-build\\ofsl_network_native_runtime.dll",
+        "platform": "win32",
+        "sha256": "dd3e779f1d2a8ce3061f933387a62229cae2eed7951fd9dde19ab807619af37a",
+        "verification": "exe-directory"
+      },
+      "prefixes": {
+        "network": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\dist\\sdk\\compositions\\network\\cpp",
+        "network_http": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\dist\\sdk\\compositions\\network_http\\cpp",
+        "network_server": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\dist\\sdk\\compositions\\network_server\\cpp",
+        "network_websocket": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\dist\\sdk\\compositions\\network_websocket\\cpp"
+      },
+      "result": {
+        "caseId": "NET-FAMILY-LINK-001",
+        "linkedTargets": 4,
+        "linkedUnits": 7,
+        "runtime": "native-cpp",
+        "schemaVersion": "ofsl-network-example@1",
+        "status": "pass",
+        "unit": "network_family"
+      },
+      "runRoot": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\consumers\\family-1788755761503-8540",
+      "sourceFiles": [
+        "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\examples\\network-v2\\integration\\cpp\\main.cpp"
+      ],
+      "status": "pass",
+      "version": "2.8.0"
+    },
+    "lanes": [
+      {
+        "cpp": {
+          "delivery": "materialized-cmake",
+          "executable": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\consumers\\capability-1788755584227-8540\\cpp-build\\ofsl_network_capability_example.exe",
+          "execution": {
+            "error": null,
+            "status": 0,
+            "stderr": "",
+            "stdout": "{\"schemaVersion\":\"ofsl-network-example@1\",\"package\":\"@openfsn/ofsl-network\",\"unit\":\"network_capability\",\"version\":\"2.8.0\",\"runtime\":\"native-cpp\",\"provider\":{\"requested\":\"native\",\"resolved\":\"native\"},\"cases\":[{\"id\":\"NET-CAP-INFO-001\",\"status\":\"pass\",\"outcome\":\"success\",\"evidence\":{\"snapshotCount\":1,\"unitFound\":true}},{\"id\":\"NET-CAP-PERMISSION-DENIED-001\",\"status\":\"pass\",\"outcome\":\"error\",\"errorCode\":{\"code\":-9,\"name\":\"OFSN_ERR_PERMISSION_DENIED\"}}],\"passed\":2,\"failed\":0,\"status\":\"pass\"}\r\n"
+          },
+          "materialized": {
+            "compositions": {
+              "network": {
+                "files": [
+                  {
+                    "path": "compositions/network/cpp/composition.json",
+                    "sha256": "c68f86b15e5b0a45684adcc0834bc9650584b0d84c64c9643aa37748e89b6f2d"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/DNS.hpp",
+                    "sha256": "44d1c22964a755920d9aec8c7e3c709475aca428a94febdd51c5aa360ef08e40"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/DNSTypes.hpp",
+                    "sha256": "6f04278d17dd9273494c3f7d09cc5211ba498decbf5db3f8f0dfe6bb59a9bf78"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/Network.hpp",
+                    "sha256": "5f8c3635c4996a688011f5fdb3f19c428a88a7b7af67ac575825ac76f3a0debf"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/NetworkTypes.hpp",
+                    "sha256": "cb5d27d83e4d53b44850cb6fdfa941dcd74a3a2b80752d574ba63415e4cf4213"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_alloc.h",
+                    "sha256": "21972e45192f8e7979c7b87bf5fffedff45df5993a0933a9d514f072e57a22af"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_context.h",
+                    "sha256": "f85cd011ebffafb6eda658799f2f18c47940becfc6b1ae22fc74395cf3f0511d"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_network_capability.h",
+                    "sha256": "b09c3378fd96186280f96608fbc60e754a7aa17e5853e227a15ce35510c7cd57"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_network_dns.h",
+                    "sha256": "169f3180ae4c542608f0260b397cf0ad4fb84b4ed881468b44ae5e73a39ab0b4"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_network_tcp.h",
+                    "sha256": "af83988fd58c6084c266310a0b55c9a143f6a687680f22261546d5215f24e4a2"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_network_udp.h",
+                    "sha256": "b8886bc196b75120472cb8703efff40e7b92426d53fb993a451ae6cd8f03c050"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_random.h",
+                    "sha256": "9b7a645dd0729af132cf9540188f0da05ecb251d1f14def3a942f7c5318971db"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_runtime.h",
+                    "sha256": "b376b82a9be7f76cfdbf9a086fa7426aa73d84cc45442ee821203a9ac44fda30"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_status.h",
+                    "sha256": "9acbe6bba5e9f6bc76b1b8b57685c58b5e12cd5b5daf3c1c99028afab5fa53ac"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/TCP.hpp",
+                    "sha256": "917b7d1afb3f8397416742acd958d32a9280e75ce1e6d1e7fad9a4e8527e0b26"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/TCPTypes.hpp",
+                    "sha256": "c416d46d4d2baa5dc7fa49001db245a62e16ce61f8fd80ea4dbbdde8d38ba633"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/UDP.hpp",
+                    "sha256": "e021da7b6b331fde5a12b2f5111ad8f84dc3dcc3e1ed03601ad5eaaf83a3deb3"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/UDPTypes.hpp",
+                    "sha256": "cd7516a8547d35be18b6ba8fb7a9cb289853e4af45b1ef5086b82bf3d4603a04"
+                  },
+                  {
+                    "path": "compositions/network/cpp/lib/cmake/OpenFSNOFSLNetwork/OpenFSNOFSLNetworkConfig.cmake",
+                    "sha256": "4b3504e2627d0bfaf1854a66ee7255040ca2614c876e846e6b940bc64fb4ff84"
+                  },
+                  {
+                    "path": "compositions/network/cpp/lib/windows-x64/ofsl_network_capability_static.lib",
+                    "sha256": "7043cb498a9582e037dc305c4e2d1d13f0c75fb97718e365884b8ef87101888e"
+                  },
+                  {
+                    "path": "compositions/network/cpp/lib/windows-x64/ofsl_network_dns_static.lib",
+                    "sha256": "3e60c047e9b6b93f865a9b4d63fdaf68b91c85bf7f859f86d4e20d68dbe9e41c"
+                  },
+                  {
+                    "path": "compositions/network/cpp/lib/windows-x64/ofsl_network_native_runtime.dll",
+                    "sha256": "dd3e779f1d2a8ce3061f933387a62229cae2eed7951fd9dde19ab807619af37a"
+                  },
+                  {
+                    "path": "compositions/network/cpp/lib/windows-x64/ofsl_network_native_runtime.lib",
+                    "sha256": "a558929d592fda029facc8f20d328b8dd1351155f429ec2bf4548fa6c232accd"
+                  },
+                  {
+                    "path": "compositions/network/cpp/lib/windows-x64/ofsl_network_tcp_static.lib",
+                    "sha256": "ed44f0aa32a87b4b98f814afda4edc4ed679b1a02f4b20620d2763184c0025f6"
+                  },
+                  {
+                    "path": "compositions/network/cpp/lib/windows-x64/ofsl_network_udp_static.lib",
+                    "sha256": "fca7a22db5979be946392d52225902cdc7e57a443ef99abd90e7c99c87a92219"
+                  },
+                  {
+                    "path": "compositions/network/cpp/lib/windows-x64/ofsl_runtime.lib",
+                    "sha256": "60d6a5c46f949dd52bae310e20529e0692adb252da931b24ce9a919efc06aec7"
+                  },
+                  {
+                    "path": "compositions/network/cpp/share/OpenFSN/OFSL/manifests/network_capability/Network.sources.json",
+                    "sha256": "cda1e16897f04209a9dd68d9eabc434e0cfc399ef6833ea9a027d90d47973e82"
+                  },
+                  {
+                    "path": "compositions/network/cpp/share/OpenFSN/OFSL/manifests/network_dns/DNS.sources.json",
+                    "sha256": "66ba68903bd4cdfca30f858afbe2708894b8a1fe047d741a87f2ee5ae3188a7a"
+                  },
+                  {
+                    "path": "compositions/network/cpp/share/OpenFSN/OFSL/manifests/network_tcp/TCP.sources.json",
+                    "sha256": "33a4f0393b3251adb22f74cc557e55c9b0b6b914268089b18f14a583950e7326"
+                  },
+                  {
+                    "path": "compositions/network/cpp/share/OpenFSN/OFSL/manifests/network_udp/UDP.sources.json",
+                    "sha256": "3d45462ac1a4aebde9bab7aec1a6e072ce6f8cf7dbcafe3dda229db5430a9ef7"
+                  }
+                ],
+                "name": "network",
+                "path": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\dist\\sdk\\compositions\\network\\cpp",
+                "sha256": "c68f86b15e5b0a45684adcc0834bc9650584b0d84c64c9643aa37748e89b6f2d",
+                "sharedNetworkRuntime": {
+                  "importLibrary": "ofsl_network_native_runtime.lib",
+                  "importLibrarySha256": "a558929d592fda029facc8f20d328b8dd1351155f429ec2bf4548fa6c232accd",
+                  "library": "ofsl_network_native_runtime.dll",
+                  "sha256": "dd3e779f1d2a8ce3061f933387a62229cae2eed7951fd9dde19ab807619af37a",
+                  "target": "ofsl_network_native_runtime"
+                }
+              }
+            },
+            "modules": [
+              "network_capability",
+              "network_dns",
+              "network_http",
+              "network_server",
+              "network_tcp",
+              "network_udp",
+              "network_websocket"
+            ],
+            "path": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\dist\\sdk\\manifest.json",
+            "sha256": "7368434c1bc8564677af56b7d63ea2b12567803227aeaf6195bd7ad30fb26094",
+            "version": "2.8.0"
+          },
+          "nativeRuntime": {
+            "path": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\consumers\\capability-1788755584227-8540\\cpp-build\\ofsl_network_native_runtime.dll",
+            "platform": "win32",
+            "sha256": "dd3e779f1d2a8ce3061f933387a62229cae2eed7951fd9dde19ab807619af37a",
+            "verification": "exe-directory"
+          },
+          "result": {
+            "cases": [
+              {
+                "evidence": {
+                  "snapshotCount": 1,
+                  "unitFound": true
+                },
+                "id": "NET-CAP-INFO-001",
+                "outcome": "success",
+                "status": "pass"
+              },
+              {
+                "errorCode": {
+                  "code": -9,
+                  "name": "OFSN_ERR_PERMISSION_DENIED"
+                },
+                "id": "NET-CAP-PERMISSION-DENIED-001",
+                "outcome": "error",
+                "status": "pass"
+              }
+            ],
+            "failed": 0,
+            "package": "@openfsn/ofsl-network",
+            "passed": 2,
+            "provider": {
+              "requested": "native",
+              "resolved": "native"
+            },
+            "runtime": "native-cpp",
+            "schemaVersion": "ofsl-network-example@1",
+            "status": "pass",
+            "unit": "network_capability",
+            "version": "2.8.0"
+          },
+          "status": "pass"
+        },
+        "fixture": null,
+        "lane": "capability",
+        "runRoot": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\consumers\\capability-1788755584227-8540",
+        "status": "pass",
+        "ts": {
+          "glue": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\consumers\\capability-1788755584227-8540\\typescript\\node_modules\\@openfsn\\ofsl-network\\units\\network_capability\\network_capability.wasm.js",
+          "result": {
+            "cases": [
+              {
+                "evidence": {
+                  "snapshotCount": 1,
+                  "unitFound": true
+                },
+                "id": "NET-CAP-INFO-001",
+                "outcome": "success",
+                "status": "pass"
+              },
+              {
+                "errorCode": {
+                  "code": -9,
+                  "name": "OFSN_ERR_PERMISSION_DENIED"
+                },
+                "id": "NET-CAP-PERMISSION-DENIED-001",
+                "outcome": "error",
+                "status": "pass"
+              }
+            ],
+            "failed": 0,
+            "package": "@openfsn/ofsl-network",
+            "passed": 2,
+            "provider": {
+              "requested": "auto",
+              "resolved": null
+            },
+            "providerIdentity": {
+              "capabilities": [
+                "network.capability.read"
+              ],
+              "limitations": [
+                "browser-hosted"
+              ],
+              "mode": 3,
+              "name": "standard-web-browser",
+              "transportSemantics": 2,
+              "version": null
+            },
+            "runtime": "ts-wasm",
+            "schemaVersion": "ofsl-network-example@1",
+            "status": "pass",
+            "unit": "network_capability",
+            "version": "2.8.0"
+          },
+          "status": "pass",
+          "wasm": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\consumers\\capability-1788755584227-8540\\typescript\\node_modules\\@openfsn\\ofsl-network\\units\\network_capability\\network_capability.wasm"
+        },
+        "unit": "network_capability",
+        "version": "2.8.0"
+      },
+      {
+        "cpp": {
+          "delivery": "materialized-cmake",
+          "executable": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\consumers\\dns-1788755613663-8540\\cpp-build\\ofsl_network_dns_example.exe",
+          "execution": {
+            "error": null,
+            "status": 0,
+            "stderr": "",
+            "stdout": "{\"schemaVersion\":\"ofsl-network-example@1\",\"unit\":\"network_dns\",\"runtime\":\"native-cpp\",\"caseId\":\"NET-DNS-RESOLVE-001\",\"status\":\"pass\",\"addressCount\":2}\r\n"
+          },
+          "materialized": {
+            "compositions": {
+              "network": {
+                "files": [
+                  {
+                    "path": "compositions/network/cpp/composition.json",
+                    "sha256": "c68f86b15e5b0a45684adcc0834bc9650584b0d84c64c9643aa37748e89b6f2d"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/DNS.hpp",
+                    "sha256": "44d1c22964a755920d9aec8c7e3c709475aca428a94febdd51c5aa360ef08e40"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/DNSTypes.hpp",
+                    "sha256": "6f04278d17dd9273494c3f7d09cc5211ba498decbf5db3f8f0dfe6bb59a9bf78"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/Network.hpp",
+                    "sha256": "5f8c3635c4996a688011f5fdb3f19c428a88a7b7af67ac575825ac76f3a0debf"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/NetworkTypes.hpp",
+                    "sha256": "cb5d27d83e4d53b44850cb6fdfa941dcd74a3a2b80752d574ba63415e4cf4213"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_alloc.h",
+                    "sha256": "21972e45192f8e7979c7b87bf5fffedff45df5993a0933a9d514f072e57a22af"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_context.h",
+                    "sha256": "f85cd011ebffafb6eda658799f2f18c47940becfc6b1ae22fc74395cf3f0511d"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_network_capability.h",
+                    "sha256": "b09c3378fd96186280f96608fbc60e754a7aa17e5853e227a15ce35510c7cd57"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_network_dns.h",
+                    "sha256": "169f3180ae4c542608f0260b397cf0ad4fb84b4ed881468b44ae5e73a39ab0b4"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_network_tcp.h",
+                    "sha256": "af83988fd58c6084c266310a0b55c9a143f6a687680f22261546d5215f24e4a2"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_network_udp.h",
+                    "sha256": "b8886bc196b75120472cb8703efff40e7b92426d53fb993a451ae6cd8f03c050"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_random.h",
+                    "sha256": "9b7a645dd0729af132cf9540188f0da05ecb251d1f14def3a942f7c5318971db"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_runtime.h",
+                    "sha256": "b376b82a9be7f76cfdbf9a086fa7426aa73d84cc45442ee821203a9ac44fda30"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_status.h",
+                    "sha256": "9acbe6bba5e9f6bc76b1b8b57685c58b5e12cd5b5daf3c1c99028afab5fa53ac"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/TCP.hpp",
+                    "sha256": "917b7d1afb3f8397416742acd958d32a9280e75ce1e6d1e7fad9a4e8527e0b26"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/TCPTypes.hpp",
+                    "sha256": "c416d46d4d2baa5dc7fa49001db245a62e16ce61f8fd80ea4dbbdde8d38ba633"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/UDP.hpp",
+                    "sha256": "e021da7b6b331fde5a12b2f5111ad8f84dc3dcc3e1ed03601ad5eaaf83a3deb3"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/UDPTypes.hpp",
+                    "sha256": "cd7516a8547d35be18b6ba8fb7a9cb289853e4af45b1ef5086b82bf3d4603a04"
+                  },
+                  {
+                    "path": "compositions/network/cpp/lib/cmake/OpenFSNOFSLNetwork/OpenFSNOFSLNetworkConfig.cmake",
+                    "sha256": "4b3504e2627d0bfaf1854a66ee7255040ca2614c876e846e6b940bc64fb4ff84"
+                  },
+                  {
+                    "path": "compositions/network/cpp/lib/windows-x64/ofsl_network_capability_static.lib",
+                    "sha256": "7043cb498a9582e037dc305c4e2d1d13f0c75fb97718e365884b8ef87101888e"
+                  },
+                  {
+                    "path": "compositions/network/cpp/lib/windows-x64/ofsl_network_dns_static.lib",
+                    "sha256": "3e60c047e9b6b93f865a9b4d63fdaf68b91c85bf7f859f86d4e20d68dbe9e41c"
+                  },
+                  {
+                    "path": "compositions/network/cpp/lib/windows-x64/ofsl_network_native_runtime.dll",
+                    "sha256": "dd3e779f1d2a8ce3061f933387a62229cae2eed7951fd9dde19ab807619af37a"
+                  },
+                  {
+                    "path": "compositions/network/cpp/lib/windows-x64/ofsl_network_native_runtime.lib",
+                    "sha256": "a558929d592fda029facc8f20d328b8dd1351155f429ec2bf4548fa6c232accd"
+                  },
+                  {
+                    "path": "compositions/network/cpp/lib/windows-x64/ofsl_network_tcp_static.lib",
+                    "sha256": "ed44f0aa32a87b4b98f814afda4edc4ed679b1a02f4b20620d2763184c0025f6"
+                  },
+                  {
+                    "path": "compositions/network/cpp/lib/windows-x64/ofsl_network_udp_static.lib",
+                    "sha256": "fca7a22db5979be946392d52225902cdc7e57a443ef99abd90e7c99c87a92219"
+                  },
+                  {
+                    "path": "compositions/network/cpp/lib/windows-x64/ofsl_runtime.lib",
+                    "sha256": "60d6a5c46f949dd52bae310e20529e0692adb252da931b24ce9a919efc06aec7"
+                  },
+                  {
+                    "path": "compositions/network/cpp/share/OpenFSN/OFSL/manifests/network_capability/Network.sources.json",
+                    "sha256": "cda1e16897f04209a9dd68d9eabc434e0cfc399ef6833ea9a027d90d47973e82"
+                  },
+                  {
+                    "path": "compositions/network/cpp/share/OpenFSN/OFSL/manifests/network_dns/DNS.sources.json",
+                    "sha256": "66ba68903bd4cdfca30f858afbe2708894b8a1fe047d741a87f2ee5ae3188a7a"
+                  },
+                  {
+                    "path": "compositions/network/cpp/share/OpenFSN/OFSL/manifests/network_tcp/TCP.sources.json",
+                    "sha256": "33a4f0393b3251adb22f74cc557e55c9b0b6b914268089b18f14a583950e7326"
+                  },
+                  {
+                    "path": "compositions/network/cpp/share/OpenFSN/OFSL/manifests/network_udp/UDP.sources.json",
+                    "sha256": "3d45462ac1a4aebde9bab7aec1a6e072ce6f8cf7dbcafe3dda229db5430a9ef7"
+                  }
+                ],
+                "name": "network",
+                "path": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\dist\\sdk\\compositions\\network\\cpp",
+                "sha256": "c68f86b15e5b0a45684adcc0834bc9650584b0d84c64c9643aa37748e89b6f2d",
+                "sharedNetworkRuntime": {
+                  "importLibrary": "ofsl_network_native_runtime.lib",
+                  "importLibrarySha256": "a558929d592fda029facc8f20d328b8dd1351155f429ec2bf4548fa6c232accd",
+                  "library": "ofsl_network_native_runtime.dll",
+                  "sha256": "dd3e779f1d2a8ce3061f933387a62229cae2eed7951fd9dde19ab807619af37a",
+                  "target": "ofsl_network_native_runtime"
+                }
+              }
+            },
+            "modules": [
+              "network_capability",
+              "network_dns",
+              "network_http",
+              "network_server",
+              "network_tcp",
+              "network_udp",
+              "network_websocket"
+            ],
+            "path": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\dist\\sdk\\manifest.json",
+            "sha256": "7368434c1bc8564677af56b7d63ea2b12567803227aeaf6195bd7ad30fb26094",
+            "version": "2.8.0"
+          },
+          "nativeRuntime": {
+            "path": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\consumers\\dns-1788755613663-8540\\cpp-build\\ofsl_network_native_runtime.dll",
+            "platform": "win32",
+            "sha256": "dd3e779f1d2a8ce3061f933387a62229cae2eed7951fd9dde19ab807619af37a",
+            "verification": "exe-directory"
+          },
+          "result": {
+            "addressCount": 2,
+            "caseId": "NET-DNS-RESOLVE-001",
+            "runtime": "native-cpp",
+            "schemaVersion": "ofsl-network-example@1",
+            "status": "pass",
+            "unit": "network_dns"
+          },
+          "status": "pass"
+        },
+        "fixture": null,
+        "lane": "dns",
+        "runRoot": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\consumers\\dns-1788755613663-8540",
+        "status": "pass",
+        "ts": {
+          "glue": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\consumers\\dns-1788755613663-8540\\typescript\\node_modules\\@openfsn\\ofsl-network\\units\\network_dns\\network_dns.wasm.js",
+          "result": {
+            "cases": [
+              {
+                "errorCode": {
+                  "code": -5,
+                  "name": "OFSN_ERR_NOT_SUPPORTED"
+                },
+                "id": "NET-DNS-RESOLVE-001",
+                "outcome": "unsupported",
+                "status": "pass"
+              },
+              {
+                "errorCode": {
+                  "code": -9,
+                  "name": "OFSN_ERR_PERMISSION_DENIED"
+                },
+                "id": "NET-DNS-PERMISSION-DENIED-001",
+                "outcome": "error",
+                "status": "pass"
+              }
+            ],
+            "failed": 0,
+            "package": "@openfsn/ofsl-network",
+            "passed": 2,
+            "runtime": "ts-wasm",
+            "schemaVersion": "ofsl-network-example@1",
+            "status": "pass",
+            "unit": "network_dns",
+            "version": "2.8.0"
+          },
+          "status": "pass",
+          "wasm": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\consumers\\dns-1788755613663-8540\\typescript\\node_modules\\@openfsn\\ofsl-network\\units\\network_dns\\network_dns.wasm"
+        },
+        "unit": "network_dns",
+        "version": "2.8.0"
+      },
+      {
+        "cpp": {
+          "delivery": "materialized-cmake",
+          "executable": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\consumers\\tcp-1788755637788-8540\\cpp-build\\ofsl_network_tcp_example.exe",
+          "execution": {
+            "error": null,
+            "status": 0,
+            "stderr": "",
+            "stdout": "{\"schemaVersion\":\"ofsl-network-example@1\",\"unit\":\"network_tcp\",\"runtime\":\"native-cpp\",\"caseId\":\"NET-TCP-CONNECT-001\",\"status\":\"pass\",\"bytes\":13}\r\n"
+          },
+          "materialized": {
+            "compositions": {
+              "network": {
+                "files": [
+                  {
+                    "path": "compositions/network/cpp/composition.json",
+                    "sha256": "c68f86b15e5b0a45684adcc0834bc9650584b0d84c64c9643aa37748e89b6f2d"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/DNS.hpp",
+                    "sha256": "44d1c22964a755920d9aec8c7e3c709475aca428a94febdd51c5aa360ef08e40"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/DNSTypes.hpp",
+                    "sha256": "6f04278d17dd9273494c3f7d09cc5211ba498decbf5db3f8f0dfe6bb59a9bf78"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/Network.hpp",
+                    "sha256": "5f8c3635c4996a688011f5fdb3f19c428a88a7b7af67ac575825ac76f3a0debf"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/NetworkTypes.hpp",
+                    "sha256": "cb5d27d83e4d53b44850cb6fdfa941dcd74a3a2b80752d574ba63415e4cf4213"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_alloc.h",
+                    "sha256": "21972e45192f8e7979c7b87bf5fffedff45df5993a0933a9d514f072e57a22af"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_context.h",
+                    "sha256": "f85cd011ebffafb6eda658799f2f18c47940becfc6b1ae22fc74395cf3f0511d"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_network_capability.h",
+                    "sha256": "b09c3378fd96186280f96608fbc60e754a7aa17e5853e227a15ce35510c7cd57"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_network_dns.h",
+                    "sha256": "169f3180ae4c542608f0260b397cf0ad4fb84b4ed881468b44ae5e73a39ab0b4"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_network_tcp.h",
+                    "sha256": "af83988fd58c6084c266310a0b55c9a143f6a687680f22261546d5215f24e4a2"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_network_udp.h",
+                    "sha256": "b8886bc196b75120472cb8703efff40e7b92426d53fb993a451ae6cd8f03c050"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_random.h",
+                    "sha256": "9b7a645dd0729af132cf9540188f0da05ecb251d1f14def3a942f7c5318971db"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_runtime.h",
+                    "sha256": "b376b82a9be7f76cfdbf9a086fa7426aa73d84cc45442ee821203a9ac44fda30"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_status.h",
+                    "sha256": "9acbe6bba5e9f6bc76b1b8b57685c58b5e12cd5b5daf3c1c99028afab5fa53ac"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/TCP.hpp",
+                    "sha256": "917b7d1afb3f8397416742acd958d32a9280e75ce1e6d1e7fad9a4e8527e0b26"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/TCPTypes.hpp",
+                    "sha256": "c416d46d4d2baa5dc7fa49001db245a62e16ce61f8fd80ea4dbbdde8d38ba633"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/UDP.hpp",
+                    "sha256": "e021da7b6b331fde5a12b2f5111ad8f84dc3dcc3e1ed03601ad5eaaf83a3deb3"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/UDPTypes.hpp",
+                    "sha256": "cd7516a8547d35be18b6ba8fb7a9cb289853e4af45b1ef5086b82bf3d4603a04"
+                  },
+                  {
+                    "path": "compositions/network/cpp/lib/cmake/OpenFSNOFSLNetwork/OpenFSNOFSLNetworkConfig.cmake",
+                    "sha256": "4b3504e2627d0bfaf1854a66ee7255040ca2614c876e846e6b940bc64fb4ff84"
+                  },
+                  {
+                    "path": "compositions/network/cpp/lib/windows-x64/ofsl_network_capability_static.lib",
+                    "sha256": "7043cb498a9582e037dc305c4e2d1d13f0c75fb97718e365884b8ef87101888e"
+                  },
+                  {
+                    "path": "compositions/network/cpp/lib/windows-x64/ofsl_network_dns_static.lib",
+                    "sha256": "3e60c047e9b6b93f865a9b4d63fdaf68b91c85bf7f859f86d4e20d68dbe9e41c"
+                  },
+                  {
+                    "path": "compositions/network/cpp/lib/windows-x64/ofsl_network_native_runtime.dll",
+                    "sha256": "dd3e779f1d2a8ce3061f933387a62229cae2eed7951fd9dde19ab807619af37a"
+                  },
+                  {
+                    "path": "compositions/network/cpp/lib/windows-x64/ofsl_network_native_runtime.lib",
+                    "sha256": "a558929d592fda029facc8f20d328b8dd1351155f429ec2bf4548fa6c232accd"
+                  },
+                  {
+                    "path": "compositions/network/cpp/lib/windows-x64/ofsl_network_tcp_static.lib",
+                    "sha256": "ed44f0aa32a87b4b98f814afda4edc4ed679b1a02f4b20620d2763184c0025f6"
+                  },
+                  {
+                    "path": "compositions/network/cpp/lib/windows-x64/ofsl_network_udp_static.lib",
+                    "sha256": "fca7a22db5979be946392d52225902cdc7e57a443ef99abd90e7c99c87a92219"
+                  },
+                  {
+                    "path": "compositions/network/cpp/lib/windows-x64/ofsl_runtime.lib",
+                    "sha256": "60d6a5c46f949dd52bae310e20529e0692adb252da931b24ce9a919efc06aec7"
+                  },
+                  {
+                    "path": "compositions/network/cpp/share/OpenFSN/OFSL/manifests/network_capability/Network.sources.json",
+                    "sha256": "cda1e16897f04209a9dd68d9eabc434e0cfc399ef6833ea9a027d90d47973e82"
+                  },
+                  {
+                    "path": "compositions/network/cpp/share/OpenFSN/OFSL/manifests/network_dns/DNS.sources.json",
+                    "sha256": "66ba68903bd4cdfca30f858afbe2708894b8a1fe047d741a87f2ee5ae3188a7a"
+                  },
+                  {
+                    "path": "compositions/network/cpp/share/OpenFSN/OFSL/manifests/network_tcp/TCP.sources.json",
+                    "sha256": "33a4f0393b3251adb22f74cc557e55c9b0b6b914268089b18f14a583950e7326"
+                  },
+                  {
+                    "path": "compositions/network/cpp/share/OpenFSN/OFSL/manifests/network_udp/UDP.sources.json",
+                    "sha256": "3d45462ac1a4aebde9bab7aec1a6e072ce6f8cf7dbcafe3dda229db5430a9ef7"
+                  }
+                ],
+                "name": "network",
+                "path": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\dist\\sdk\\compositions\\network\\cpp",
+                "sha256": "c68f86b15e5b0a45684adcc0834bc9650584b0d84c64c9643aa37748e89b6f2d",
+                "sharedNetworkRuntime": {
+                  "importLibrary": "ofsl_network_native_runtime.lib",
+                  "importLibrarySha256": "a558929d592fda029facc8f20d328b8dd1351155f429ec2bf4548fa6c232accd",
+                  "library": "ofsl_network_native_runtime.dll",
+                  "sha256": "dd3e779f1d2a8ce3061f933387a62229cae2eed7951fd9dde19ab807619af37a",
+                  "target": "ofsl_network_native_runtime"
+                }
+              }
+            },
+            "modules": [
+              "network_capability",
+              "network_dns",
+              "network_http",
+              "network_server",
+              "network_tcp",
+              "network_udp",
+              "network_websocket"
+            ],
+            "path": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\dist\\sdk\\manifest.json",
+            "sha256": "7368434c1bc8564677af56b7d63ea2b12567803227aeaf6195bd7ad30fb26094",
+            "version": "2.8.0"
+          },
+          "nativeRuntime": {
+            "path": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\consumers\\tcp-1788755637788-8540\\cpp-build\\ofsl_network_native_runtime.dll",
+            "platform": "win32",
+            "sha256": "dd3e779f1d2a8ce3061f933387a62229cae2eed7951fd9dde19ab807619af37a",
+            "verification": "exe-directory"
+          },
+          "result": {
+            "bytes": 13,
+            "caseId": "NET-TCP-CONNECT-001",
+            "runtime": "native-cpp",
+            "schemaVersion": "ofsl-network-example@1",
+            "status": "pass",
+            "unit": "network_tcp"
+          },
+          "status": "pass"
+        },
+        "fixture": {
+          "host": "127.0.0.1",
+          "lane": "tcp",
+          "port": 39001,
+          "protocol": "tcp"
+        },
+        "lane": "tcp",
+        "runRoot": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\consumers\\tcp-1788755637788-8540",
+        "status": "pass",
+        "ts": {
+          "glue": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\consumers\\tcp-1788755637788-8540\\typescript\\node_modules\\@openfsn\\ofsl-network\\units\\network_tcp\\network_tcp.wasm.js",
+          "result": {
+            "cases": [
+              {
+                "errorCode": {
+                  "code": -5,
+                  "name": "OFSN_ERR_NOT_SUPPORTED"
+                },
+                "id": "NET-TCP-CONNECT-001",
+                "outcome": "unsupported",
+                "status": "pass"
+              },
+              {
+                "errorCode": {
+                  "code": -9,
+                  "name": "OFSN_ERR_PERMISSION_DENIED"
+                },
+                "id": "NET-TCP-PERMISSION-DENIED-001",
+                "outcome": "error",
+                "status": "pass"
+              }
+            ],
+            "failed": 0,
+            "package": "@openfsn/ofsl-network",
+            "passed": 2,
+            "runtime": "ts-wasm",
+            "schemaVersion": "ofsl-network-example@1",
+            "status": "pass",
+            "unit": "network_tcp",
+            "version": "2.8.0"
+          },
+          "status": "pass",
+          "wasm": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\consumers\\tcp-1788755637788-8540\\typescript\\node_modules\\@openfsn\\ofsl-network\\units\\network_tcp\\network_tcp.wasm"
+        },
+        "unit": "network_tcp",
+        "version": "2.8.0"
+      },
+      {
+        "cpp": {
+          "delivery": "materialized-cmake",
+          "executable": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\consumers\\udp-1788755661298-8540\\cpp-build\\ofsl_network_udp_example.exe",
+          "execution": {
+            "error": null,
+            "status": 0,
+            "stderr": "",
+            "stdout": "{\"schemaVersion\":\"ofsl-network-example@1\",\"unit\":\"network_udp\",\"runtime\":\"native-cpp\",\"caseId\":\"NET-UDP-BIND-001\",\"status\":\"pass\",\"port\":55413}\r\n"
+          },
+          "materialized": {
+            "compositions": {
+              "network": {
+                "files": [
+                  {
+                    "path": "compositions/network/cpp/composition.json",
+                    "sha256": "c68f86b15e5b0a45684adcc0834bc9650584b0d84c64c9643aa37748e89b6f2d"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/DNS.hpp",
+                    "sha256": "44d1c22964a755920d9aec8c7e3c709475aca428a94febdd51c5aa360ef08e40"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/DNSTypes.hpp",
+                    "sha256": "6f04278d17dd9273494c3f7d09cc5211ba498decbf5db3f8f0dfe6bb59a9bf78"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/Network.hpp",
+                    "sha256": "5f8c3635c4996a688011f5fdb3f19c428a88a7b7af67ac575825ac76f3a0debf"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/NetworkTypes.hpp",
+                    "sha256": "cb5d27d83e4d53b44850cb6fdfa941dcd74a3a2b80752d574ba63415e4cf4213"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_alloc.h",
+                    "sha256": "21972e45192f8e7979c7b87bf5fffedff45df5993a0933a9d514f072e57a22af"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_context.h",
+                    "sha256": "f85cd011ebffafb6eda658799f2f18c47940becfc6b1ae22fc74395cf3f0511d"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_network_capability.h",
+                    "sha256": "b09c3378fd96186280f96608fbc60e754a7aa17e5853e227a15ce35510c7cd57"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_network_dns.h",
+                    "sha256": "169f3180ae4c542608f0260b397cf0ad4fb84b4ed881468b44ae5e73a39ab0b4"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_network_tcp.h",
+                    "sha256": "af83988fd58c6084c266310a0b55c9a143f6a687680f22261546d5215f24e4a2"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_network_udp.h",
+                    "sha256": "b8886bc196b75120472cb8703efff40e7b92426d53fb993a451ae6cd8f03c050"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_random.h",
+                    "sha256": "9b7a645dd0729af132cf9540188f0da05ecb251d1f14def3a942f7c5318971db"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_runtime.h",
+                    "sha256": "b376b82a9be7f76cfdbf9a086fa7426aa73d84cc45442ee821203a9ac44fda30"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/ofsn_status.h",
+                    "sha256": "9acbe6bba5e9f6bc76b1b8b57685c58b5e12cd5b5daf3c1c99028afab5fa53ac"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/TCP.hpp",
+                    "sha256": "917b7d1afb3f8397416742acd958d32a9280e75ce1e6d1e7fad9a4e8527e0b26"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/TCPTypes.hpp",
+                    "sha256": "c416d46d4d2baa5dc7fa49001db245a62e16ce61f8fd80ea4dbbdde8d38ba633"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/UDP.hpp",
+                    "sha256": "e021da7b6b331fde5a12b2f5111ad8f84dc3dcc3e1ed03601ad5eaaf83a3deb3"
+                  },
+                  {
+                    "path": "compositions/network/cpp/include/OpenFSN/OFSL/UDPTypes.hpp",
+                    "sha256": "cd7516a8547d35be18b6ba8fb7a9cb289853e4af45b1ef5086b82bf3d4603a04"
+                  },
+                  {
+                    "path": "compositions/network/cpp/lib/cmake/OpenFSNOFSLNetwork/OpenFSNOFSLNetworkConfig.cmake",
+                    "sha256": "4b3504e2627d0bfaf1854a66ee7255040ca2614c876e846e6b940bc64fb4ff84"
+                  },
+                  {
+                    "path": "compositions/network/cpp/lib/windows-x64/ofsl_network_capability_static.lib",
+                    "sha256": "7043cb498a9582e037dc305c4e2d1d13f0c75fb97718e365884b8ef87101888e"
+                  },
+                  {
+                    "path": "compositions/network/cpp/lib/windows-x64/ofsl_network_dns_static.lib",
+                    "sha256": "3e60c047e9b6b93f865a9b4d63fdaf68b91c85bf7f859f86d4e20d68dbe9e41c"
+                  },
+                  {
+                    "path": "compositions/network/cpp/lib/windows-x64/ofsl_network_native_runtime.dll",
+                    "sha256": "dd3e779f1d2a8ce3061f933387a62229cae2eed7951fd9dde19ab807619af37a"
+                  },
+                  {
+                    "path": "compositions/network/cpp/lib/windows-x64/ofsl_network_native_runtime.lib",
+                    "sha256": "a558929d592fda029facc8f20d328b8dd1351155f429ec2bf4548fa6c232accd"
+                  },
+                  {
+                    "path": "compositions/network/cpp/lib/windows-x64/ofsl_network_tcp_static.lib",
+                    "sha256": "ed44f0aa32a87b4b98f814afda4edc4ed679b1a02f4b20620d2763184c0025f6"
+                  },
+                  {
+                    "path": "compositions/network/cpp/lib/windows-x64/ofsl_network_udp_static.lib",
+                    "sha256": "fca7a22db5979be946392d52225902cdc7e57a443ef99abd90e7c99c87a92219"
+                  },
+                  {
+                    "path": "compositions/network/cpp/lib/windows-x64/ofsl_runtime.lib",
+                    "sha256": "60d6a5c46f949dd52bae310e20529e0692adb252da931b24ce9a919efc06aec7"
+                  },
+                  {
+                    "path": "compositions/network/cpp/share/OpenFSN/OFSL/manifests/network_capability/Network.sources.json",
+                    "sha256": "cda1e16897f04209a9dd68d9eabc434e0cfc399ef6833ea9a027d90d47973e82"
+                  },
+                  {
+                    "path": "compositions/network/cpp/share/OpenFSN/OFSL/manifests/network_dns/DNS.sources.json",
+                    "sha256": "66ba68903bd4cdfca30f858afbe2708894b8a1fe047d741a87f2ee5ae3188a7a"
+                  },
+                  {
+                    "path": "compositions/network/cpp/share/OpenFSN/OFSL/manifests/network_tcp/TCP.sources.json",
+                    "sha256": "33a4f0393b3251adb22f74cc557e55c9b0b6b914268089b18f14a583950e7326"
+                  },
+                  {
+                    "path": "compositions/network/cpp/share/OpenFSN/OFSL/manifests/network_udp/UDP.sources.json",
+                    "sha256": "3d45462ac1a4aebde9bab7aec1a6e072ce6f8cf7dbcafe3dda229db5430a9ef7"
+                  }
+                ],
+                "name": "network",
+                "path": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\dist\\sdk\\compositions\\network\\cpp",
+                "sha256": "c68f86b15e5b0a45684adcc0834bc9650584b0d84c64c9643aa37748e89b6f2d",
+                "sharedNetworkRuntime": {
+                  "importLibrary": "ofsl_network_native_runtime.lib",
+                  "importLibrarySha256": "a558929d592fda029facc8f20d328b8dd1351155f429ec2bf4548fa6c232accd",
+                  "library": "ofsl_network_native_runtime.dll",
+                  "sha256": "dd3e779f1d2a8ce3061f933387a62229cae2eed7951fd9dde19ab807619af37a",
+                  "target": "ofsl_network_native_runtime"
+                }
+              }
+            },
+            "modules": [
+              "network_capability",
+              "network_dns",
+              "network_http",
+              "network_server",
+              "network_tcp",
+              "network_udp",
+              "network_websocket"
+            ],
+            "path": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\dist\\sdk\\manifest.json",
+            "sha256": "7368434c1bc8564677af56b7d63ea2b12567803227aeaf6195bd7ad30fb26094",
+            "version": "2.8.0"
+          },
+          "nativeRuntime": {
+            "path": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\consumers\\udp-1788755661298-8540\\cpp-build\\ofsl_network_native_runtime.dll",
+            "platform": "win32",
+            "sha256": "dd3e779f1d2a8ce3061f933387a62229cae2eed7951fd9dde19ab807619af37a",
+            "verification": "exe-directory"
+          },
+          "result": {
+            "caseId": "NET-UDP-BIND-001",
+            "port": 55413,
+            "runtime": "native-cpp",
+            "schemaVersion": "ofsl-network-example@1",
+            "status": "pass",
+            "unit": "network_udp"
+          },
+          "status": "pass"
+        },
+        "fixture": null,
+        "lane": "udp",
+        "runRoot": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\consumers\\udp-1788755661298-8540",
+        "status": "pass",
+        "ts": {
+          "glue": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\consumers\\udp-1788755661298-8540\\typescript\\node_modules\\@openfsn\\ofsl-network\\units\\network_udp\\network_udp.wasm.js",
+          "result": {
+            "cases": [
+              {
+                "errorCode": {
+                  "code": -5,
+                  "name": "OFSN_ERR_NOT_SUPPORTED"
+                },
+                "id": "NET-UDP-BIND-001",
+                "outcome": "unsupported",
+                "status": "pass"
+              },
+              {
+                "errorCode": {
+                  "code": -9,
+                  "name": "OFSN_ERR_PERMISSION_DENIED"
+                },
+                "id": "NET-UDP-PERMISSION-DENIED-001",
+                "outcome": "error",
+                "status": "pass"
+              }
+            ],
+            "failed": 0,
+            "package": "@openfsn/ofsl-network",
+            "passed": 2,
+            "runtime": "ts-wasm",
+            "schemaVersion": "ofsl-network-example@1",
+            "status": "pass",
+            "unit": "network_udp",
+            "version": "2.8.0"
+          },
+          "status": "pass",
+          "wasm": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\consumers\\udp-1788755661298-8540\\typescript\\node_modules\\@openfsn\\ofsl-network\\units\\network_udp\\network_udp.wasm"
+        },
+        "unit": "network_udp",
+        "version": "2.8.0"
+      },
+      {
+        "cpp": {
+          "delivery": "materialized-cmake",
+          "executable": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\consumers\\http-1788755681926-8540\\cpp-build\\ofsl_network_http_example.exe",
+          "execution": {
+            "error": null,
+            "status": 0,
+            "stderr": "",
+            "stdout": "{\"schemaVersion\":\"ofsl-network-example@1\",\"unit\":\"network_http\",\"runtime\":\"native-cpp\",\"caseId\":\"NET-HTTP-EXECUTE-001\",\"status\":\"pass\",\"statusCode\":200,\"bytes\":15}\r\n"
+          },
+          "materialized": {
+            "compositions": {
+              "network_http": {
+                "files": [
+                  {
+                    "path": "compositions/network_http/cpp/composition.json",
+                    "sha256": "1613461b5f3547a08dfb32b71d57b8af606626f7ee0950cbd6f117def19c3d4d"
+                  },
+                  {
+                    "path": "compositions/network_http/cpp/include/OpenFSN/OFSL/HTTP.hpp",
+                    "sha256": "1c735bdab1f1145b2c7d604c9805b662f4e2972a6588c9d0d9368d7a51e907ab"
+                  },
+                  {
+                    "path": "compositions/network_http/cpp/include/OpenFSN/OFSL/HTTPTypes.hpp",
+                    "sha256": "18e1e2f09f764f830afaedd1fd5b375a048970b42b37b9a9c4d63441238a4100"
+                  },
+                  {
+                    "path": "compositions/network_http/cpp/include/OpenFSN/OFSL/Network.hpp",
+                    "sha256": "5f8c3635c4996a688011f5fdb3f19c428a88a7b7af67ac575825ac76f3a0debf"
+                  },
+                  {
+                    "path": "compositions/network_http/cpp/include/OpenFSN/OFSL/NetworkTypes.hpp",
+                    "sha256": "cb5d27d83e4d53b44850cb6fdfa941dcd74a3a2b80752d574ba63415e4cf4213"
+                  },
+                  {
+                    "path": "compositions/network_http/cpp/include/OpenFSN/OFSL/ofsn_alloc.h",
+                    "sha256": "21972e45192f8e7979c7b87bf5fffedff45df5993a0933a9d514f072e57a22af"
+                  },
+                  {
+                    "path": "compositions/network_http/cpp/include/OpenFSN/OFSL/ofsn_context.h",
+                    "sha256": "f85cd011ebffafb6eda658799f2f18c47940becfc6b1ae22fc74395cf3f0511d"
+                  },
+                  {
+                    "path": "compositions/network_http/cpp/include/OpenFSN/OFSL/ofsn_network_capability.h",
+                    "sha256": "b09c3378fd96186280f96608fbc60e754a7aa17e5853e227a15ce35510c7cd57"
+                  },
+                  {
+                    "path": "compositions/network_http/cpp/include/OpenFSN/OFSL/ofsn_network_http.h",
+                    "sha256": "ab0c297b7399c5ed35d478a643d28cc8d9c474371e5d20455b3603ee35e94315"
+                  },
+                  {
+                    "path": "compositions/network_http/cpp/include/OpenFSN/OFSL/ofsn_random.h",
+                    "sha256": "9b7a645dd0729af132cf9540188f0da05ecb251d1f14def3a942f7c5318971db"
+                  },
+                  {
+                    "path": "compositions/network_http/cpp/include/OpenFSN/OFSL/ofsn_runtime.h",
+                    "sha256": "b376b82a9be7f76cfdbf9a086fa7426aa73d84cc45442ee821203a9ac44fda30"
+                  },
+                  {
+                    "path": "compositions/network_http/cpp/include/OpenFSN/OFSL/ofsn_status.h",
+                    "sha256": "9acbe6bba5e9f6bc76b1b8b57685c58b5e12cd5b5daf3c1c99028afab5fa53ac"
+                  },
+                  {
+                    "path": "compositions/network_http/cpp/lib/cmake/OpenFSNOFSLNetwork/OpenFSNOFSLNetworkConfig.cmake",
+                    "sha256": "917080f7ec18cd8d566ae67533f41dec7d9bb6931b52f318cc194473db4523f2"
+                  },
+                  {
+                    "path": "compositions/network_http/cpp/lib/windows-x64/ofsl_network_http_static.lib",
+                    "sha256": "c50480b094a059b95ba37b96755ed0f9525c834f5ae4eb5e08fa38f7f8ea4e8e"
+                  },
+                  {
+                    "path": "compositions/network_http/cpp/lib/windows-x64/ofsl_network_native_runtime.dll",
+                    "sha256": "dd3e779f1d2a8ce3061f933387a62229cae2eed7951fd9dde19ab807619af37a"
+                  },
+                  {
+                    "path": "compositions/network_http/cpp/lib/windows-x64/ofsl_network_native_runtime.lib",
+                    "sha256": "a558929d592fda029facc8f20d328b8dd1351155f429ec2bf4548fa6c232accd"
+                  },
+                  {
+                    "path": "compositions/network_http/cpp/lib/windows-x64/ofsl_runtime.lib",
+                    "sha256": "3ff679c092ef8072ba25ccf9fabf220e61980aaf29b9ecebeeb8c47fae0a8845"
+                  },
+                  {
+                    "path": "compositions/network_http/cpp/share/OpenFSN/OFSL/manifests/network_http/HTTP.sources.json",
+                    "sha256": "d975836084255591167fbccb9ee5cd88ae47381f7960d34af4bd9432c6aba0d1"
+                  }
+                ],
+                "name": "network_http",
+                "path": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\dist\\sdk\\compositions\\network_http\\cpp",
+                "sha256": "1613461b5f3547a08dfb32b71d57b8af606626f7ee0950cbd6f117def19c3d4d",
+                "sharedNetworkRuntime": {
+                  "importLibrary": "ofsl_network_native_runtime.lib",
+                  "importLibrarySha256": "a558929d592fda029facc8f20d328b8dd1351155f429ec2bf4548fa6c232accd",
+                  "library": "ofsl_network_native_runtime.dll",
+                  "sha256": "dd3e779f1d2a8ce3061f933387a62229cae2eed7951fd9dde19ab807619af37a",
+                  "target": "ofsl_network_native_runtime"
+                }
+              }
+            },
+            "modules": [
+              "network_capability",
+              "network_dns",
+              "network_http",
+              "network_server",
+              "network_tcp",
+              "network_udp",
+              "network_websocket"
+            ],
+            "path": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\dist\\sdk\\manifest.json",
+            "sha256": "7368434c1bc8564677af56b7d63ea2b12567803227aeaf6195bd7ad30fb26094",
+            "version": "2.8.0"
+          },
+          "nativeRuntime": {
+            "path": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\consumers\\http-1788755681926-8540\\cpp-build\\ofsl_network_native_runtime.dll",
+            "platform": "win32",
+            "sha256": "dd3e779f1d2a8ce3061f933387a62229cae2eed7951fd9dde19ab807619af37a",
+            "verification": "exe-directory"
+          },
+          "result": {
+            "bytes": 15,
+            "caseId": "NET-HTTP-EXECUTE-001",
+            "runtime": "native-cpp",
+            "schemaVersion": "ofsl-network-example@1",
+            "status": "pass",
+            "statusCode": 200,
+            "unit": "network_http"
+          },
+          "status": "pass"
+        },
+        "fixture": {
+          "host": "127.0.0.1",
+          "lane": "http",
+          "path": "/hello",
+          "port": 39003,
+          "protocol": "http"
+        },
+        "lane": "http",
+        "runRoot": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\consumers\\http-1788755681926-8540",
+        "status": "pass",
+        "ts": {
+          "glue": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\consumers\\http-1788755681926-8540\\typescript\\node_modules\\@openfsn\\ofsl-network-http\\network_http.wasm.js",
+          "result": {
+            "cases": [
+              {
+                "evidence": {
+                  "bytes": 15,
+                  "status": 200
+                },
+                "id": "NET-HTTP-EXECUTE-001",
+                "outcome": "success",
+                "status": "pass"
+              },
+              {
+                "evidence": {
+                  "bytes": 14,
+                  "end": false,
+                  "status": 200
+                },
+                "id": "NET-HTTP-OPEN-001",
+                "outcome": "success",
+                "status": "pass"
+              }
+            ],
+            "failed": 0,
+            "package": "@openfsn/ofsl-network-http",
+            "passed": 2,
+            "runtime": "ts-wasm",
+            "schemaVersion": "ofsl-network-example@1",
+            "status": "pass",
+            "unit": "network_http",
+            "version": "2.8.0"
+          },
+          "status": "pass",
+          "wasm": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\consumers\\http-1788755681926-8540\\typescript\\node_modules\\@openfsn\\ofsl-network-http\\network_http.wasm"
+        },
+        "unit": "network_http",
+        "version": "2.8.0"
+      },
+      {
+        "cpp": {
+          "delivery": "materialized-cmake",
+          "executable": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\consumers\\websocket-1788755711032-8540\\cpp-build\\ofsl_network_websocket_example.exe",
+          "execution": {
+            "error": null,
+            "status": 0,
+            "stderr": "",
+            "stdout": "{\"schemaVersion\":\"ofsl-network-example@1\",\"unit\":\"network_websocket\",\"runtime\":\"native-cpp\",\"caseId\":\"NET-WS-CONNECT-001\",\"status\":\"pass\"}\r\n"
+          },
+          "materialized": {
+            "compositions": {
+              "network_websocket": {
+                "files": [
+                  {
+                    "path": "compositions/network_websocket/cpp/composition.json",
+                    "sha256": "ea8914f3c634a0ef5c20ee0c341a877f0cd4e71e17bb47599b0b81ac3addbd8a"
+                  },
+                  {
+                    "path": "compositions/network_websocket/cpp/include/OpenFSN/OFSL/Network.hpp",
+                    "sha256": "5f8c3635c4996a688011f5fdb3f19c428a88a7b7af67ac575825ac76f3a0debf"
+                  },
+                  {
+                    "path": "compositions/network_websocket/cpp/include/OpenFSN/OFSL/NetworkTypes.hpp",
+                    "sha256": "cb5d27d83e4d53b44850cb6fdfa941dcd74a3a2b80752d574ba63415e4cf4213"
+                  },
+                  {
+                    "path": "compositions/network_websocket/cpp/include/OpenFSN/OFSL/ofsn_alloc.h",
+                    "sha256": "21972e45192f8e7979c7b87bf5fffedff45df5993a0933a9d514f072e57a22af"
+                  },
+                  {
+                    "path": "compositions/network_websocket/cpp/include/OpenFSN/OFSL/ofsn_context.h",
+                    "sha256": "f85cd011ebffafb6eda658799f2f18c47940becfc6b1ae22fc74395cf3f0511d"
+                  },
+                  {
+                    "path": "compositions/network_websocket/cpp/include/OpenFSN/OFSL/ofsn_network_capability.h",
+                    "sha256": "b09c3378fd96186280f96608fbc60e754a7aa17e5853e227a15ce35510c7cd57"
+                  },
+                  {
+                    "path": "compositions/network_websocket/cpp/include/OpenFSN/OFSL/ofsn_network_websocket.h",
+                    "sha256": "fea296907e701d74dca7504a36447717b0a59e96726d41c397ffba211ade15ab"
+                  },
+                  {
+                    "path": "compositions/network_websocket/cpp/include/OpenFSN/OFSL/ofsn_random.h",
+                    "sha256": "9b7a645dd0729af132cf9540188f0da05ecb251d1f14def3a942f7c5318971db"
+                  },
+                  {
+                    "path": "compositions/network_websocket/cpp/include/OpenFSN/OFSL/ofsn_runtime.h",
+                    "sha256": "b376b82a9be7f76cfdbf9a086fa7426aa73d84cc45442ee821203a9ac44fda30"
+                  },
+                  {
+                    "path": "compositions/network_websocket/cpp/include/OpenFSN/OFSL/ofsn_status.h",
+                    "sha256": "9acbe6bba5e9f6bc76b1b8b57685c58b5e12cd5b5daf3c1c99028afab5fa53ac"
+                  },
+                  {
+                    "path": "compositions/network_websocket/cpp/include/OpenFSN/OFSL/WebSocket.hpp",
+                    "sha256": "b4a7792bc0dace043ea8e7075622802e5c1eac6c9fcc76109138a3a3940b6c9d"
+                  },
+                  {
+                    "path": "compositions/network_websocket/cpp/include/OpenFSN/OFSL/WebSocketTypes.hpp",
+                    "sha256": "028d05617c0859e12f257afd95b394b14f89892546627e8f7630f849a0785b31"
+                  },
+                  {
+                    "path": "compositions/network_websocket/cpp/lib/cmake/OpenFSNOFSLNetwork/OpenFSNOFSLNetworkConfig.cmake",
+                    "sha256": "c7c85e66b5b2d9b97baaf55999f84af6c3adb5f664c94ddccc774eea4c4b6df5"
+                  },
+                  {
+                    "path": "compositions/network_websocket/cpp/lib/windows-x64/ofsl_network_native_runtime.dll",
+                    "sha256": "dd3e779f1d2a8ce3061f933387a62229cae2eed7951fd9dde19ab807619af37a"
+                  },
+                  {
+                    "path": "compositions/network_websocket/cpp/lib/windows-x64/ofsl_network_native_runtime.lib",
+                    "sha256": "a558929d592fda029facc8f20d328b8dd1351155f429ec2bf4548fa6c232accd"
+                  },
+                  {
+                    "path": "compositions/network_websocket/cpp/lib/windows-x64/ofsl_network_websocket_static.lib",
+                    "sha256": "25e0396d6777d1fa6883338cd5dbb3d5f1536f2ccf5ae0b362b3c4173be5e66c"
+                  },
+                  {
+                    "path": "compositions/network_websocket/cpp/lib/windows-x64/ofsl_runtime.lib",
+                    "sha256": "97fc560269f9c4e1530ad395863a31b452fd4951f842fee487ea8acee204019d"
+                  },
+                  {
+                    "path": "compositions/network_websocket/cpp/share/OpenFSN/OFSL/manifests/network_websocket/WebSocket.sources.json",
+                    "sha256": "477bd6ff35f7263bdcb75cc06e03e06d91bc2868beece5baef889b08b96ca8c0"
+                  }
+                ],
+                "name": "network_websocket",
+                "path": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\dist\\sdk\\compositions\\network_websocket\\cpp",
+                "sha256": "ea8914f3c634a0ef5c20ee0c341a877f0cd4e71e17bb47599b0b81ac3addbd8a",
+                "sharedNetworkRuntime": {
+                  "importLibrary": "ofsl_network_native_runtime.lib",
+                  "importLibrarySha256": "a558929d592fda029facc8f20d328b8dd1351155f429ec2bf4548fa6c232accd",
+                  "library": "ofsl_network_native_runtime.dll",
+                  "sha256": "dd3e779f1d2a8ce3061f933387a62229cae2eed7951fd9dde19ab807619af37a",
+                  "target": "ofsl_network_native_runtime"
+                }
+              }
+            },
+            "modules": [
+              "network_capability",
+              "network_dns",
+              "network_http",
+              "network_server",
+              "network_tcp",
+              "network_udp",
+              "network_websocket"
+            ],
+            "path": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\dist\\sdk\\manifest.json",
+            "sha256": "7368434c1bc8564677af56b7d63ea2b12567803227aeaf6195bd7ad30fb26094",
+            "version": "2.8.0"
+          },
+          "nativeRuntime": {
+            "path": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\consumers\\websocket-1788755711032-8540\\cpp-build\\ofsl_network_native_runtime.dll",
+            "platform": "win32",
+            "sha256": "dd3e779f1d2a8ce3061f933387a62229cae2eed7951fd9dde19ab807619af37a",
+            "verification": "exe-directory"
+          },
+          "result": {
+            "caseId": "NET-WS-CONNECT-001",
+            "runtime": "native-cpp",
+            "schemaVersion": "ofsl-network-example@1",
+            "status": "pass",
+            "unit": "network_websocket"
+          },
+          "status": "pass"
+        },
+        "fixture": {
+          "host": "127.0.0.1",
+          "lane": "websocket",
+          "path": "/echo",
+          "port": 39004,
+          "protocol": "websocket"
+        },
+        "lane": "websocket",
+        "runRoot": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\consumers\\websocket-1788755711032-8540",
+        "status": "pass",
+        "ts": {
+          "glue": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\consumers\\websocket-1788755711032-8540\\typescript\\node_modules\\@openfsn\\ofsl-network-websocket\\network_websocket.wasm.js",
+          "result": {
+            "cases": [
+              {
+                "evidence": {
+                  "kind": "text",
+                  "state": 1
+                },
+                "id": "NET-WS-CONNECT-001",
+                "outcome": "success",
+                "status": "pass"
+              },
+              {
+                "evidence": {
+                  "code": 1000
+                },
+                "id": "NET-WS-CLOSE-001",
+                "outcome": "success",
+                "status": "pass"
+              }
+            ],
+            "failed": 0,
+            "package": "@openfsn/ofsl-network-websocket",
+            "passed": 2,
+            "runtime": "ts-wasm",
+            "schemaVersion": "ofsl-network-example@1",
+            "status": "pass",
+            "unit": "network_websocket",
+            "version": "2.8.0"
+          },
+          "status": "pass",
+          "wasm": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\consumers\\websocket-1788755711032-8540\\typescript\\node_modules\\@openfsn\\ofsl-network-websocket\\network_websocket.wasm"
+        },
+        "unit": "network_websocket",
+        "version": "2.8.0"
+      },
+      {
+        "gateway": {
+          "artifacts": [
+            {
+              "path": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\dist\\_artifacts\\openfsn-ofsl-network-gateway-2.5.0.tgz",
+              "sha256": "bf2aa6131de7457548151bda8c2a30902362955cd260a3b98b80681cb5af1fda"
+            },
+            {
+              "path": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\dist\\_artifacts\\openfsn-ofsl-network-server-2.8.0.tgz",
+              "sha256": "a90565da68203239c4919810a6dbb8b8fb036b293c798983bb6fda150cd563bc"
+            },
+            {
+              "path": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\dist\\_artifacts\\openfsn-ofsl-network-2.8.0.tgz",
+              "sha256": "3a87a9a871c87acd2eeac4ac23d6effba3ca4d98ccdc1144f31c661684709025"
+            },
+            {
+              "path": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\dist\\_artifacts\\openfsn-ofsl-runtime-2.8.0.tgz",
+              "sha256": "76692136b96bf3e2145044708d3a49c372eea2159a843f35f057c79d3829f50c"
+            }
+          ],
+          "dependency": {
+            "artifact": "openfsn-ofsl-network-gateway-2.5.0.tgz",
+            "artifactPath": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\dist\\_artifacts\\openfsn-ofsl-network-gateway-2.5.0.tgz",
+            "files": {
+              "package.json": "a0474ca39469f24111afab14863149857c861447b883189a5ce7694293ed82aa",
+              "src/gateway.js": "469c7520e21dc84b131fb952ee96fd2427994737877411a4e71e6f62d2a6c597",
+              "src/index.js": "e651a32764fd2617cd406c0984be11400d6ddb7ce4185ca82428f34dff732324",
+              "src/policy.js": "3e1aebd5e8b5fa5d913c6d41046e82b399b5783b8b7f86e30f2b57ba35037933",
+              "src/websocket-server.js": "04e5bd203a81cbdb4a599c9d4b82ca4d320fb67514fe4cccf1702a9410f113e0"
+            },
+            "name": "@openfsn/ofsl-network-gateway",
+            "sha256": "bf2aa6131de7457548151bda8c2a30902362955cd260a3b98b80681cb5af1fda",
+            "sourceCommit": "0c8811a06fc29e128dee5756dbf3793cec1c7716",
+            "sourcePath": "packages/ofsl-network-gateway",
+            "version": "2.5.0"
+          },
+          "lockSha256": "6be661c78672c41a3d23ba35013a7b2e23db0a728db7041578cdc004bb1b9722",
+          "packages": [
+            {
+              "manifestSha256": "a0474ca39469f24111afab14863149857c861447b883189a5ce7694293ed82aa",
+              "name": "@openfsn/ofsl-network-gateway",
+              "version": "2.5.0"
+            },
+            {
+              "manifestSha256": "64ebabb7f2bf2d0846e382a7a6365c8d302ca7c5db7829db6fcdcc2a221df097",
+              "name": "@openfsn/ofsl-network-server",
+              "version": "2.8.0"
+            },
+            {
+              "manifestSha256": "0190162797dac3d1bb23f8f7267f768ad315d7ea41c3cb7adf0449f62bf9692c",
+              "name": "@openfsn/ofsl-network",
+              "version": "2.8.0"
+            },
+            {
+              "manifestSha256": "cd7e2bb22e50d6d34983d92ce233864bcfc8354b25bea4574debe18c64239197",
+              "name": "@openfsn/ofsl-runtime",
+              "version": "2.8.0"
+            }
+          ],
+          "result": {
+            "actualPlacement": 2,
+            "deployment": {
+              "dataEndpoints": [
+                "ws://127.0.0.1:25711/v1/tunnel"
+              ],
+              "managementEndpoint": "http://127.0.0.1:25711",
+              "policyRevision": "package-smoke-1",
+              "protocol": "ofsl-network-gateway/1"
+            },
+            "finalHealth": {
+              "activeConnections": 0,
+              "activeListeners": 0,
+              "activeSessions": 0,
+              "policyRevision": "package-smoke-1",
+              "readiness": "stopped"
+            },
+            "observations": {
+              "httpRoundTrip": true,
+              "managementDenied": true,
+              "quotaDenied": true,
+              "resourcesReclaimed": true,
+              "sdkPermissionDeniedWithoutListener": true,
+              "tokenDenied": true
+            },
+            "packageFirst": true,
+            "protocol": "http",
+            "status": "pass"
+          },
+          "runRoot": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\gateway-consumer\\1788755758071-8540",
+          "status": "pass"
+        },
+        "lane": "server",
+        "server": {
+          "results": [
+            {
+              "cpp": {
+                "delivery": "materialized-cmake",
+                "executable": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\consumers\\server-1788755733962-8540\\cpp-build\\ofsl_network_server_example.exe",
+                "execution": {
+                  "error": null,
+                  "status": 0,
+                  "stderr": "",
+                  "stdout": "{\"schemaVersion\":\"ofsl-network-example@1\",\"unit\":\"network_server\",\"runtime\":\"native-cpp\",\"caseId\":\"NET-SRV-LISTEN-001\",\"status\":\"pass\",\"port\":25703}\r\n"
+                },
+                "materialized": {
+                  "compositions": {
+                    "network_server": {
+                      "files": [
+                        {
+                          "path": "compositions/network_server/cpp/composition.json",
+                          "sha256": "cfd4e8047290c7add5603183f26ac546339ab776f9971a3a6fe92b8ab20b1738"
+                        },
+                        {
+                          "path": "compositions/network_server/cpp/include/OpenFSN/OFSL/Network.hpp",
+                          "sha256": "5f8c3635c4996a688011f5fdb3f19c428a88a7b7af67ac575825ac76f3a0debf"
+                        },
+                        {
+                          "path": "compositions/network_server/cpp/include/OpenFSN/OFSL/NetworkTypes.hpp",
+                          "sha256": "cb5d27d83e4d53b44850cb6fdfa941dcd74a3a2b80752d574ba63415e4cf4213"
+                        },
+                        {
+                          "path": "compositions/network_server/cpp/include/OpenFSN/OFSL/ofsn_alloc.h",
+                          "sha256": "21972e45192f8e7979c7b87bf5fffedff45df5993a0933a9d514f072e57a22af"
+                        },
+                        {
+                          "path": "compositions/network_server/cpp/include/OpenFSN/OFSL/ofsn_context.h",
+                          "sha256": "f85cd011ebffafb6eda658799f2f18c47940becfc6b1ae22fc74395cf3f0511d"
+                        },
+                        {
+                          "path": "compositions/network_server/cpp/include/OpenFSN/OFSL/ofsn_network_capability.h",
+                          "sha256": "b09c3378fd96186280f96608fbc60e754a7aa17e5853e227a15ce35510c7cd57"
+                        },
+                        {
+                          "path": "compositions/network_server/cpp/include/OpenFSN/OFSL/ofsn_network_server.h",
+                          "sha256": "183518e8df19aab3cab7d11a8513a326ef1b2b174849153ba2cf3f7f67926d35"
+                        },
+                        {
+                          "path": "compositions/network_server/cpp/include/OpenFSN/OFSL/ofsn_random.h",
+                          "sha256": "9b7a645dd0729af132cf9540188f0da05ecb251d1f14def3a942f7c5318971db"
+                        },
+                        {
+                          "path": "compositions/network_server/cpp/include/OpenFSN/OFSL/ofsn_runtime.h",
+                          "sha256": "b376b82a9be7f76cfdbf9a086fa7426aa73d84cc45442ee821203a9ac44fda30"
+                        },
+                        {
+                          "path": "compositions/network_server/cpp/include/OpenFSN/OFSL/ofsn_status.h",
+                          "sha256": "9acbe6bba5e9f6bc76b1b8b57685c58b5e12cd5b5daf3c1c99028afab5fa53ac"
+                        },
+                        {
+                          "path": "compositions/network_server/cpp/include/OpenFSN/OFSL/Server.hpp",
+                          "sha256": "de390020186762e19fa078763556ff430256524c89e0d291506b67bca3cc204d"
+                        },
+                        {
+                          "path": "compositions/network_server/cpp/include/OpenFSN/OFSL/ServerTypes.hpp",
+                          "sha256": "abe49a6110ba6e2ac17b3a0b6eeb79927e76ea29c81c9ecfae641087fc3d201c"
+                        },
+                        {
+                          "path": "compositions/network_server/cpp/lib/cmake/OpenFSNOFSLNetwork/OpenFSNOFSLNetworkConfig.cmake",
+                          "sha256": "c450965d59f7347be12efde979dcc3a8ddf83be8ca6cd2571b65dcb4a847ec86"
+                        },
+                        {
+                          "path": "compositions/network_server/cpp/lib/windows-x64/ofsl_network_native_runtime.dll",
+                          "sha256": "dd3e779f1d2a8ce3061f933387a62229cae2eed7951fd9dde19ab807619af37a"
+                        },
+                        {
+                          "path": "compositions/network_server/cpp/lib/windows-x64/ofsl_network_native_runtime.lib",
+                          "sha256": "a558929d592fda029facc8f20d328b8dd1351155f429ec2bf4548fa6c232accd"
+                        },
+                        {
+                          "path": "compositions/network_server/cpp/lib/windows-x64/ofsl_network_server_static.lib",
+                          "sha256": "d84ee6d8fd80897d964c6733cf839744a72c2f77e5f560dd3787e5f7d3113d00"
+                        },
+                        {
+                          "path": "compositions/network_server/cpp/lib/windows-x64/ofsl_runtime.lib",
+                          "sha256": "652083a538d2eb9e6b03e37f10867302ce07925dd6106175c47b65989f161ea4"
+                        },
+                        {
+                          "path": "compositions/network_server/cpp/share/OpenFSN/OFSL/manifests/network_server/Server.sources.json",
+                          "sha256": "58c164a240ba6a1d07ae115340ebeae85558507b55695e1a11269677dda59a23"
+                        }
+                      ],
+                      "name": "network_server",
+                      "path": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\dist\\sdk\\compositions\\network_server\\cpp",
+                      "sha256": "cfd4e8047290c7add5603183f26ac546339ab776f9971a3a6fe92b8ab20b1738",
+                      "sharedNetworkRuntime": {
+                        "importLibrary": "ofsl_network_native_runtime.lib",
+                        "importLibrarySha256": "a558929d592fda029facc8f20d328b8dd1351155f429ec2bf4548fa6c232accd",
+                        "library": "ofsl_network_native_runtime.dll",
+                        "sha256": "dd3e779f1d2a8ce3061f933387a62229cae2eed7951fd9dde19ab807619af37a",
+                        "target": "ofsl_network_native_runtime"
+                      }
+                    }
+                  },
+                  "modules": [
+                    "network_capability",
+                    "network_dns",
+                    "network_http",
+                    "network_server",
+                    "network_tcp",
+                    "network_udp",
+                    "network_websocket"
+                  ],
+                  "path": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\dist\\sdk\\manifest.json",
+                  "sha256": "7368434c1bc8564677af56b7d63ea2b12567803227aeaf6195bd7ad30fb26094",
+                  "version": "2.8.0"
+                },
+                "nativeRuntime": {
+                  "path": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\consumers\\server-1788755733962-8540\\cpp-build\\ofsl_network_native_runtime.dll",
+                  "platform": "win32",
+                  "sha256": "dd3e779f1d2a8ce3061f933387a62229cae2eed7951fd9dde19ab807619af37a",
+                  "verification": "exe-directory"
+                },
+                "result": {
+                  "caseId": "NET-SRV-LISTEN-001",
+                  "port": 25703,
+                  "runtime": "native-cpp",
+                  "schemaVersion": "ofsl-network-example@1",
+                  "status": "pass",
+                  "unit": "network_server"
+                },
+                "status": "pass"
+              },
+              "fixture": null,
+              "lane": "server",
+              "runRoot": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\consumers\\server-1788755733962-8540",
+              "status": "pass",
+              "ts": {
+                "glue": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\consumers\\server-1788755733962-8540\\typescript\\node_modules\\@openfsn\\ofsl-network-server\\network_server.wasm.js",
+                "result": {
+                  "cases": [
+                    {
+                      "errorCode": {
+                        "code": -5,
+                        "name": "OFSN_ERR_NOT_SUPPORTED"
+                      },
+                      "id": "NET-SRV-LISTEN-001",
+                      "outcome": "unsupported",
+                      "status": "pass"
+                    },
+                    {
+                      "errorCode": {
+                        "code": -5,
+                        "name": "OFSN_ERR_NOT_SUPPORTED"
+                      },
+                      "id": "NET-SRV-LISTENER-DISPOSE-001",
+                      "outcome": "not-created",
+                      "status": "pass"
+                    }
+                  ],
+                  "failed": 0,
+                  "package": "@openfsn/ofsl-network-server",
+                  "passed": 2,
+                  "runtime": "ts-wasm",
+                  "schemaVersion": "ofsl-network-example@1",
+                  "status": "pass",
+                  "unit": "network_server",
+                  "version": "2.8.0"
+                },
+                "status": "pass",
+                "wasm": "D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\network-v2\\consumers\\server-1788755733962-8540\\typescript\\node_modules\\@openfsn\\ofsl-network-server\\network_server.wasm"
+              },
+              "unit": "network_server",
+              "version": "2.8.0"
+            }
+          ],
+          "status": "pass"
+        },
+        "status": "pass"
+      }
+    ],
+    "status": "pass",
+    "version": "2.8.0"
+  },
+  "receiptDigest": "feaa8b37429022e461ddf2d7a4aa418b7f2ec8f3dae2afb605b3af440caadd0e",
+  "schema": "ofsl.network.family-consumer-run@1",
+  "sourceHead": "e84b6bf7a4b9a17378db35bf9cc3767fccb3ca20",
+  "status": "pass",
+  "version": "2.8.0",
+  "worktreeStatus": ""
+}

@@ -1,0 +1,43 @@
+{
+  "name": "@openfsn/ofsl-log-kit",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "OpenFSN 零依赖结构化诊断日志、DiagnosticBundle 校验与诊断分析工具包",
+  "license": "Apache-2.0",
+  "openfsn": {
+    "kind": "tooling",
+    "owner": "ofsl",
+    "visibility": "public",
+    "modules": ["_tooling"],
+    "supportedHosts": ["node", "cli"],
+    "dependencyTier": "zero",
+    "officialMaintainer": "OpenFSN OFSL Maintainers",
+    "summary": "OFSL 结构化诊断日志、DiagnosticBundle 校验与诊断摘要分析工具包"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "ofsl-log": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./schema": "./schema/diagnostic-bundle.v1.schema.json",
+    "./cli": {
+      "types": "./dist/cli.d.ts",
+      "import": "./dist/cli.js"
+    }
+  },
+  "files": [
+    "dist",
+    "schema",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {}
+}

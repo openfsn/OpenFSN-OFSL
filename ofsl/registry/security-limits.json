@@ -1,0 +1,724 @@
+{
+  "$schema": "../schema/security-limits.schema.json",
+  "registryVersion": "1.0.0",
+  "limits": [
+    {
+      "key": "urlMaxBytes",
+      "unit": "bytes",
+      "scope": "perCall",
+      "default": 8192,
+      "hardMax": 65536,
+      "modules": ["uri", "network_http"],
+      "notes": "URL 最大字节数（默认 8 KiB，硬顶 64 KiB）"
+    },
+    {
+      "key": "managedUriMaxBytes",
+      "unit": "bytes",
+      "scope": "perCall",
+      "default": 4096,
+      "hardMax": 16384,
+      "modules": ["filesystem"],
+      "notes": "受管 URI 最大字节数（对齐 cpp/runtime/ofsn_policy_state.hpp:18 现行 4 KiB 默认，不得放宽）"
+    },
+    {
+      "key": "pathDepthMax",
+      "unit": "count",
+      "scope": "perCall",
+      "default": 64,
+      "hardMax": 64,
+      "modules": ["filesystem", "archive"],
+      "notes": "路径最大分段深度"
+    },
+    {
+      "key": "symlinkHopsMax",
+      "unit": "count",
+      "scope": "perCall",
+      "default": 16,
+      "hardMax": 16,
+      "modules": ["filesystem"],
+      "notes": "符号链接最大跳转次数"
+    },
+    {
+      "key": "globPatternMaxBytes",
+      "unit": "bytes",
+      "scope": "perCall",
+      "default": 4096,
+      "hardMax": 4096,
+      "modules": ["filesystem", "glob"],
+      "notes": "Glob 模式最大字节数（线性匹配，禁回溯）"
+    },
+    {
+      "key": "httpMaxHeaderBytes",
+      "unit": "bytes",
+      "scope": "perCall",
+      "default": 65536,
+      "hardMax": 65536,
+      "modules": ["network_http", "network_server"],
+      "notes": "HTTP 请求/响应头总字节上限（64 KiB）"
+    },
+    {
+      "key": "httpMaxHeaderCount",
+      "unit": "count",
+      "scope": "perCall",
+      "default": 128,
+      "hardMax": 128,
+      "modules": ["network_http", "network_server"],
+      "notes": "HTTP 头字段最大数量"
+    },
+    {
+      "key": "httpMaxBodyBytes",
+      "unit": "bytes",
+      "scope": "oneShot",
+      "default": 16777216,
+      "hardMax": 16777216,
+      "modules": ["network_http", "network_server"],
+      "notes": "HTTP 一次性缓冲体上限（16 MiB；大包须切 RFC-0054 流式）"
+    },
+    {
+      "key": "httpStreamMaxTotalBytes",
+      "unit": "bytes",
+      "scope": "stream",
+      "default": 1073741824,
+      "hardMax": 68719476736,
+      "modules": ["network_http", "network_server"],
+      "notes": "HTTP 流式按块传输总字节上限（默认 1 GiB，硬顶 64 GiB）"
+    },
+    {
+      "key": "httpMaxRedirects",
+      "unit": "count",
+      "scope": "perCall",
+      "default": 5,
+      "hardMax": 20,
+      "modules": ["network_http"],
+      "notes": "HTTP 最大重定向次数"
+    },
+    {
+      "key": "serverMaxSessions",
+      "unit": "count",
+      "scope": "perInstance",
+      "default": 1024,
+      "hardMax": 8192,
+      "modules": ["network_server"],
+      "notes": "服务端最大并发会话数（backlog 夹紧不得突破）"
+    },
+    {
+      "key": "h2MaxConcurrentStreams",
+      "unit": "count",
+      "scope": "perInstance",
+      "default": 128,
+      "hardMax": 128,
+      "modules": ["network_server"],
+      "notes": "HTTP/2 最大并发流与单请求 CONTINUATION 帧上限"
+    },
+    {
+      "key": "h2MaxRstPerWindow",
+      "unit": "count",
+      "scope": "perInstance",
+      "default": 100,
+      "hardMax": 100,
+      "windowMs": 10000,
+      "modules": ["network_server"],
+      "notes": "HTTP/2 Rapid Reset 每 10 秒窗口最大 RST_STREAM 数"
+    },
+    {
+      "key": "wsMaxFrameBytes",
+      "unit": "bytes",
+      "scope": "perCall",
+      "default": 16777216,
+      "hardMax": 16777216,
+      "modules": ["network_websocket", "network_server"],
+      "notes": "WebSocket 单帧/消息最大字节数（16 MiB）"
+    },
+    {
+      "key": "wsMaxFragmentFrames",
+      "unit": "count",
+      "scope": "perCall",
+      "default": 1024,
+      "hardMax": 1024,
+      "modules": ["network_websocket", "network_server"],
+      "notes": "WebSocket 单消息最大分片帧数"
+    },
+    {
+      "key": "quicAntiAmplificationRatio",
+      "unit": "ratio",
+      "scope": "perInstance",
+      "default": 3,
+      "hardMax": 3,
+      "modules": ["network_server", "network_quic"],
+      "notes": "QUIC 反放大比例上限（3x + Retry 默认启）"
+    },
+    {
+      "key": "sqlMaxBytes",
+      "unit": "bytes",
+      "scope": "perCall",
+      "default": 65536,
+      "hardMax": 65536,
+      "modules": ["database"],
+      "notes": "单条 SQL 语句最大字节数（64 KiB）"
+    },
+    {
+      "key": "sqlMaxParenDepth",
+      "unit": "count",
+      "scope": "perCall",
+      "default": 64,
+      "hardMax": 64,
+      "modules": ["database"],
+      "notes": "SQL 表达式最大括号嵌套深度"
+    },
+    {
+      "key": "sqlMaxParameters",
+      "unit": "count",
+      "scope": "perCall",
+      "default": 128,
+      "hardMax": 128,
+      "modules": ["database"],
+      "notes": "SQL 绑定参数最大数量"
+    },
+    {
+      "key": "sqlMaxFilterConditions",
+      "unit": "count",
+      "scope": "perCall",
+      "default": 64,
+      "hardMax": 64,
+      "modules": ["database"],
+      "notes": "结构化过滤条件最大条数"
+    },
+    {
+      "key": "sqlMaxFilterDepth",
+      "unit": "count",
+      "scope": "perCall",
+      "default": 3,
+      "hardMax": 3,
+      "modules": ["database"],
+      "notes": "结构化过滤条件最大嵌套深度"
+    },
+    {
+      "key": "sqlMaxBatchItems",
+      "unit": "count",
+      "scope": "perCall",
+      "default": 256,
+      "hardMax": 256,
+      "modules": ["database"],
+      "notes": "SQL 批量执行最大条目数"
+    },
+    {
+      "key": "sqlMaxRows",
+      "unit": "count",
+      "scope": "perCall",
+      "default": 1000,
+      "hardMax": 1000,
+      "modules": ["database"],
+      "notes": "单次查询最大返回行数"
+    },
+    {
+      "key": "sqlMaxResultBytes",
+      "unit": "bytes",
+      "scope": "oneShot",
+      "default": 1048576,
+      "hardMax": 1048576,
+      "modules": ["database"],
+      "notes": "单次查询结果集最大字节数（1 MiB）"
+    },
+    {
+      "key": "sqlIdentMaxLen",
+      "unit": "count",
+      "scope": "perCall",
+      "default": 64,
+      "hardMax": 64,
+      "modules": ["database"],
+      "notes": "SQL 标识符最大字符长度（^[A-Za-z_][A-Za-z0-9_]{0,63}$ 允许驼峰与大写）"
+    },
+    {
+      "key": "fileSingleIoMaxBytes",
+      "unit": "bytes",
+      "scope": "oneShot",
+      "default": 67108864,
+      "hardMax": 67108864,
+      "modules": ["filesystem"],
+      "notes": "单次文件 I/O 最大字节数（64 MiB，同步异步统一）"
+    },
+    {
+      "key": "mmapMaxBytes",
+      "unit": "bytes",
+      "scope": "perInstance",
+      "default": 268435456,
+      "hardMax": 268435456,
+      "modules": ["filesystem", "mmap"],
+      "notes": "常规 PROT_READ MAP_PRIVATE 内存映射最大字节数（256 MiB）"
+    },
+    {
+      "key": "compressMaxOutputBytes",
+      "unit": "bytes",
+      "scope": "oneShot",
+      "default": 16777216,
+      "hardMax": 16777216,
+      "modules": ["compression"],
+      "notes": "一次性压缩/解压 API 输出最大字节数（16 MiB；流式每块 <= fileSingleIoMaxBytes）"
+    },
+    {
+      "key": "compressMaxRatio",
+      "unit": "ratio",
+      "scope": "stream",
+      "default": 100,
+      "hardMax": 10000,
+      "ratioThresholdBytes": 1048576,
+      "modules": ["compression"],
+      "notes": "解压膨胀比上限（默认 100:1，硬顶 10000:1，累计输出 > 1 MiB 后判定）"
+    },
+    {
+      "key": "zstdWindowLogMax",
+      "unit": "count",
+      "scope": "perCall",
+      "default": 24,
+      "hardMax": 27,
+      "modules": ["compression"],
+      "notes": "Zstd 最大窗口对数（默认 24=16 MiB，硬顶 27=128 MiB 兼容 zstd -19/--ultra）"
+    },
+    {
+      "key": "archiveMaxEntryBytes",
+      "unit": "bytes",
+      "scope": "perCall",
+      "default": 67108864,
+      "hardMax": 67108864,
+      "modules": ["archive"],
+      "notes": "归档单条目最大未压缩字节数（64 MiB）"
+    },
+    {
+      "key": "archiveMaxTotalBytes",
+      "unit": "bytes",
+      "scope": "oneShot",
+      "default": 268435456,
+      "hardMax": 268435456,
+      "modules": ["archive"],
+      "notes": "归档内存模式总字节上限（256 MiB）"
+    },
+    {
+      "key": "archiveStreamMaxTotalBytes",
+      "unit": "bytes",
+      "scope": "stream",
+      "default": 4294967296,
+      "hardMax": 68719476736,
+      "modules": ["archive"],
+      "notes": "归档流式落盘模式总字节上限（默认 4 GiB，硬顶 64 GiB）"
+    },
+    {
+      "key": "archiveMaxEntries",
+      "unit": "count",
+      "scope": "stream",
+      "default": 10000,
+      "hardMax": 10000,
+      "modules": ["archive"],
+      "notes": "归档最大条目数"
+    },
+    {
+      "key": "archiveMaxRatio",
+      "unit": "ratio",
+      "scope": "stream",
+      "default": 100,
+      "hardMax": 10000,
+      "ratioThresholdBytes": 1048576,
+      "modules": ["archive"],
+      "notes": "归档解包膨胀比上限（默认 100:1，硬顶 10000:1，累计输出 > 1 MiB 后判定）"
+    },
+    {
+      "key": "structuredMaxBytes",
+      "unit": "bytes",
+      "scope": "oneShot",
+      "default": {
+        "collections": 1048576,
+        "json": 1048576,
+        "config": 1048576,
+        "format": 16777216
+      },
+      "hardMax": {
+        "collections": 4194304,
+        "json": 4194304,
+        "config": 4194304,
+        "format": 16777216
+      },
+      "tiers": {
+        "standard": 1048576,
+        "largeDoc": 4194304,
+        "format": 16777216
+      },
+      "modules": ["collections", "json", "config", "format"],
+      "notes": "结构化输入最大字节数（collections/json/config 默认 1 MiB 显式大文档档 4 MiB；format 6 单元 16 MiB）"
+    },
+    {
+      "key": "structuredMaxDepth",
+      "unit": "count",
+      "scope": "perCall",
+      "default": {
+        "collections": 64,
+        "json": 64,
+        "config": 64,
+        "format": 64
+      },
+      "hardMax": {
+        "collections": 256,
+        "json": 256,
+        "config": 256,
+        "format": 64
+      },
+      "tiers": {
+        "standard": 64,
+        "largeDoc": 256,
+        "format": 64
+      },
+      "modules": ["collections", "json", "config", "format"],
+      "notes": "结构化输入最大嵌套深度（默认 64，collections/json/config 显式大文档档硬顶 256）"
+    },
+    {
+      "key": "structuredMaxNodes",
+      "unit": "count",
+      "scope": "perCall",
+      "default": {
+        "collections": 65536,
+        "json": 65536,
+        "config": 65536,
+        "format": 100000,
+        "language": 100000
+      },
+      "hardMax": {
+        "collections": 100000,
+        "json": 100000,
+        "config": 100000,
+        "format": 100000,
+        "language": 1000000
+      },
+      "tiers": {
+        "standard": 65536,
+        "largeDoc": 100000,
+        "format": 100000,
+        "language": 100000,
+        "languageAst": 1000000
+      },
+      "modules": ["collections", "json", "config", "format", "language"],
+      "notes": "结构化节点数上限（collections/json/config 65536/100000；format 100000；language 100000/显式 AST 档 1000000）"
+    },
+    {
+      "key": "textFormatMaxWidth",
+      "unit": "count",
+      "scope": "perCall",
+      "default": 4096,
+      "hardMax": 4096,
+      "modules": ["text_utils"],
+      "notes": "文本格式化单字段/行最大宽度"
+    },
+    {
+      "key": "diffMaxInputBytes",
+      "unit": "bytes",
+      "scope": "oneShot",
+      "default": 4194304,
+      "hardMax": 4194304,
+      "modules": ["text_utils"],
+      "notes": "文本差分最大输入字节数（4 MiB）"
+    },
+    {
+      "key": "bigDecimalMaxPrec",
+      "unit": "count",
+      "scope": "perInstance",
+      "default": 1024,
+      "hardMax": 1024,
+      "modules": ["numeric"],
+      "notes": "高精度十进制数最大有效位数"
+    },
+    {
+      "key": "bigDecimalMaxExp",
+      "unit": "count",
+      "scope": "perInstance",
+      "default": 999999,
+      "hardMax": 999999,
+      "modules": ["numeric"],
+      "notes": "高精度十进制数最大指数绝对值"
+    },
+    {
+      "key": "bitSetMaxBits",
+      "unit": "count",
+      "scope": "perInstance",
+      "default": 67108864,
+      "hardMax": 67108864,
+      "modules": ["collections"],
+      "notes": "位集最大位数（67,108,864 位 = 8 MiB）"
+    },
+    {
+      "key": "cacheMaxEntries",
+      "unit": "count",
+      "scope": "perInstance",
+      "default": 10000,
+      "hardMax": 10000,
+      "modules": ["cache"],
+      "notes": "缓存实例最大条目数"
+    },
+    {
+      "key": "cacheMaxBytes",
+      "unit": "bytes",
+      "scope": "perInstance",
+      "default": 67108864,
+      "hardMax": 67108864,
+      "modules": ["cache"],
+      "notes": "缓存实例最大占用字节数（64 MiB）"
+    },
+    {
+      "key": "metricsMaxLabelCardinality",
+      "unit": "count",
+      "scope": "moduleScope",
+      "default": 1024,
+      "hardMax": 1024,
+      "modules": ["observability"],
+      "notes": "指标标签基数上限"
+    },
+    {
+      "key": "stacktraceMaxFrames",
+      "unit": "count",
+      "scope": "perCall",
+      "default": 64,
+      "hardMax": 64,
+      "modules": ["observability"],
+      "notes": "栈回溯最大帧数（严禁放进 ofstd/debug）"
+    },
+    {
+      "key": "allocSingleMaxBytes",
+      "unit": "bytes",
+      "scope": "perCall",
+      "default": 268435456,
+      "hardMax": {
+        "wasm32": 268435456,
+        "native": 1073741824
+      },
+      "modules": ["runtime"],
+      "notes": "单次分配最大字节数（默认 256 MiB；wasm32 硬顶 256 MiB，native 硬顶 1 GiB；双覆盖 ofsn_alloc 与 v2 四件套）"
+    },
+    {
+      "key": "handlesPerInstanceMax",
+      "unit": "count",
+      "scope": "perInstance",
+      "default": {
+        "osIo": 1024,
+        "lightweightValue": 65536
+      },
+      "hardMax": {
+        "osIo": 4096,
+        "lightweightValue": 262144
+      },
+      "tiers": {
+        "osIo": {
+          "slotBitsMin": 14,
+          "slotBitsMax": 16
+        },
+        "lightweightValue": {
+          "slotBitsMin": 14,
+          "slotBitsMax": 16
+        }
+      },
+      "modules": ["runtime", "collections", "filesystem", "network"],
+      "notes": "实例句柄分层配额（slotBits 14..16 位；OS/I/O 1024/4096，轻量内存值 65536/262144 且受 allocSingleMaxBytes 约束）"
+    },
+    {
+      "key": "processMaxConcurrent",
+      "unit": "count",
+      "scope": "moduleScope",
+      "default": 64,
+      "hardMax": 64,
+      "modules": ["process"],
+      "notes": "最大并发子进程数"
+    },
+    {
+      "key": "processMaxOutputBytes",
+      "unit": "bytes",
+      "scope": "oneShot",
+      "default": 1048576,
+      "hardMax": 16777216,
+      "modules": ["process"],
+      "notes": "子进程一次性输出捕获上限（默认 1 MiB，硬顶 16 MiB）"
+    },
+    {
+      "key": "imageMaxDimensionPx",
+      "unit": "px",
+      "scope": "perCall",
+      "default": 16384,
+      "hardMax": 16384,
+      "modules": ["media_image"],
+      "notes": "单张图像最大边长像素"
+    },
+    {
+      "key": "imageMaxTotalPixels",
+      "unit": "px",
+      "scope": "perCall",
+      "default": 33554432,
+      "hardMax": 67108864,
+      "modules": ["media_image"],
+      "notes": "单张图像最大总像素（默认 32M px，硬顶 64M px；64 位 w*h*bytesPerPixel <= allocSingleMaxBytes）"
+    },
+    {
+      "key": "imageMaxAnimationPixels",
+      "unit": "px",
+      "scope": "stream",
+      "default": 268435456,
+      "hardMax": 268435456,
+      "modules": ["media_image"],
+      "notes": "动图全部帧累计解码像素上限（非常驻内存）"
+    },
+    {
+      "key": "audioMaxDecodedBytes",
+      "unit": "bytes",
+      "scope": "oneShot",
+      "default": 67108864,
+      "hardMax": 67108864,
+      "modules": ["media_audio"],
+      "notes": "音频一次性解码最大字节数（64 MiB）"
+    },
+    {
+      "key": "pbkdf2Iterations",
+      "unit": "iterations",
+      "scope": "perCall",
+      "hardMin": 1,
+      "default": {
+        "storage": 100000,
+        "crypto_pkcs8": 50000,
+        "passwordHashPolicy": 600000
+      },
+      "hardMax": 2000000,
+      "modules": ["crypto", "storage"],
+      "notes": "PBKDF2 迭代次数（1..2,000,000；超硬顶返 OFSN_ERR_INVALID_ARG）"
+    },
+    {
+      "key": "scryptMaxN",
+      "unit": "count",
+      "scope": "perCall",
+      "hardMin": 1,
+      "default": 1048576,
+      "hardMax": 1048576,
+      "modules": ["crypto"],
+      "notes": "scryptParams Cost 参数 N 硬顶（N <= 2^20）"
+    },
+    {
+      "key": "scryptMaxR",
+      "unit": "count",
+      "scope": "perCall",
+      "hardMin": 1,
+      "default": 16,
+      "hardMax": 16,
+      "modules": ["crypto"],
+      "notes": "scryptParams 块大小参数 r 硬顶（r <= 16）"
+    },
+    {
+      "key": "scryptMaxP",
+      "unit": "count",
+      "scope": "perCall",
+      "hardMin": 1,
+      "default": 8,
+      "hardMax": 8,
+      "modules": ["crypto"],
+      "notes": "scryptParams 并行参数 p 硬顶（p <= 8）"
+    },
+    {
+      "key": "scryptMaxMemoryBytes",
+      "unit": "bytes",
+      "scope": "perCall",
+      "hardMin": 128,
+      "default": 67108864,
+      "hardMax": 67108864,
+      "modules": ["crypto"],
+      "notes": "scryptParams 总内存预算硬顶（128*N*r*p <= 64 MiB）"
+    },
+    {
+      "key": "argon2MemoryKiB",
+      "unit": "KiB",
+      "scope": "perCall",
+      "hardMin": 8,
+      "default": 65536,
+      "hardMax": 65536,
+      "modules": ["crypto"],
+      "notes": "argon2Params 内存成本（8..65536 KiB，RFC 9106 第二推荐档）"
+    },
+    {
+      "key": "argon2Iterations",
+      "unit": "iterations",
+      "scope": "perCall",
+      "hardMin": 1,
+      "default": 3,
+      "hardMax": 64,
+      "modules": ["crypto"],
+      "notes": "argon2Params 时间轮次（1..64）"
+    },
+    {
+      "key": "argon2Parallelism",
+      "unit": "count",
+      "scope": "perCall",
+      "hardMin": 1,
+      "default": 4,
+      "hardMax": 8,
+      "modules": ["crypto"],
+      "notes": "argon2Params 并行度（1..8）"
+    },
+    {
+      "key": "passwordHashPbkdf2MinIterations",
+      "unit": "iterations",
+      "scope": "perCall",
+      "hardMin": 600000,
+      "default": 600000,
+      "hardMax": 2000000,
+      "modules": ["crypto", "app_shell", "secret_store"],
+      "notes": "passwordHashPolicy：口令存储 API 与托管 MiniApp 强制 PBKDF2-SHA256 >= 600,000"
+    },
+    {
+      "key": "passwordHashArgon2MinMemoryKiB",
+      "unit": "KiB",
+      "scope": "perCall",
+      "hardMin": 19456,
+      "default": 19456,
+      "hardMax": 65536,
+      "modules": ["crypto", "app_shell", "secret_store"],
+      "notes": "passwordHashPolicy：口令存储 API 与托管 MiniApp 强制 Argon2id m >= 19456 KiB"
+    },
+    {
+      "key": "passwordHashArgon2MinIterations",
+      "unit": "iterations",
+      "scope": "perCall",
+      "hardMin": 2,
+      "default": 2,
+      "hardMax": 64,
+      "modules": ["crypto", "app_shell", "secret_store"],
+      "notes": "passwordHashPolicy：口令存储 API 与托管 MiniApp 强制 Argon2id t >= 2"
+    },
+    {
+      "key": "passwordHashBcryptMinCost",
+      "unit": "count",
+      "scope": "perCall",
+      "hardMin": 10,
+      "default": 10,
+      "hardMax": 31,
+      "modules": ["crypto", "app_shell", "secret_store"],
+      "notes": "passwordHashPolicy：口令存储 API 与托管 MiniApp 强制 Bcrypt cost >= 10"
+    },
+    {
+      "key": "x509MaxCertBytes",
+      "unit": "bytes",
+      "scope": "perCall",
+      "default": 1048576,
+      "hardMax": 1048576,
+      "modules": ["crypto"],
+      "notes": "X.509 单证书最大字节数（1 MiB）"
+    },
+    {
+      "key": "x509MaxChainDepth",
+      "unit": "count",
+      "scope": "perCall",
+      "default": 16,
+      "hardMax": 16,
+      "modules": ["crypto"],
+      "notes": "X.509 证书链最大深度"
+    },
+    {
+      "key": "tpmMaxCallsPerMin",
+      "unit": "count",
+      "scope": "perInstance",
+      "default": 30,
+      "hardMax": 30,
+      "windowMs": 60000,
+      "modules": ["hardware", "device_identity"],
+      "notes": "TPM / 硬件安全调用每分钟频率上限"
+    }
+  ]
+}

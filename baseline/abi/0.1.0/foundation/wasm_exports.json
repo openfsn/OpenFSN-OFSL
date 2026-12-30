@@ -1,0 +1,13 @@
+{
+  "exports": [
+    "_ofsn_alloc",
+    "_ofsn_free",
+    "_ofsn_status_message",
+    "_ofsn_status_name",
+    "_ofsn_random_bytes",
+    "_ofsn_abi_get_version",
+    "_ofsn_abi_get_capability_version"
+  ],
+  "module": "foundation",
+  "source": "dist/wasm/foundation/exports.cmake"
+}

@@ -1,0 +1,73 @@
+[
+  {
+    "id": "format-html-extract-text-strips-script-and-style",
+    "method": "extractText",
+    "input": {
+      "args": {
+        "input": "<p>Hi &amp; <script>evil()</script><style>a{}</style><b>OFSL</b></p>",
+        "maxOutputBytes": null
+      }
+    },
+    "expect": { "value": "Hi & OFSL" },
+    "tags": ["core", "html", "security"]
+  },
+  {
+    "id": "format-html-sanitize-drops-script-preserves-safe-paragraph",
+    "method": "sanitize",
+    "input": {
+      "args": {
+        "input": "<script>alert(1)</script><p>safe</p>",
+        "options": null
+      }
+    },
+    "expect": {
+      "json": {
+        "html": "<p>safe</p>",
+        "removedTagCount": { "$type": "integer" },
+        "removedAttributeCount": { "$type": "integer" },
+        "nodeCount": { "$type": "integer" },
+        "maxDepthObserved": { "$type": "integer" }
+      }
+    },
+    "tags": ["core", "html", "security"]
+  },
+  {
+    "id": "format-html-validate-safe-markup",
+    "method": "validate",
+    "input": {
+      "args": {
+        "input": "<p>Hello <b>OFSL</b></p>",
+        "options": null
+      }
+    },
+    "expect": {
+      "json": {
+        "safe": true,
+        "nodeCount": { "$type": "integer" },
+        "maxDepthObserved": { "$type": "integer" },
+        "violations": []
+      }
+    },
+    "tags": ["core", "html"]
+  },
+  {
+    "id": "format-html-sanitize-node-limit-exceeded",
+    "method": "sanitize",
+    "input": {
+      "args": {
+        "input": "<!--1--><!--2--><!--3-->",
+        "options": {
+          "allowLinks": true,
+          "allowImages": false,
+          "allowTables": true,
+          "allowFormatting": true,
+          "maxDepth": 64,
+          "maxNodes": 2,
+          "maxOutputBytes": null
+        }
+      }
+    },
+    "expect": { "error": { "code": -58002, "name": "OFSN_FORMAT_HTML_ERR_HTML_NODE_LIMIT_EXCEEDED" } },
+    "tags": ["core", "html", "security", "error"]
+  }
+]

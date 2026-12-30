@@ -1,0 +1,22 @@
+<%#
+OFSL-FILE: generator/templates/foundation/status_all_errors.inc.ejs
+TEMPLATE_VERSION: 1.0.0
+OUTPUT_PATH: cpp/runtime/ofsn_status_all_errors.inc
+READS_FIELDS:
+- contract.kind
+- errors.values
+%>
+<%# Foundation 运行时必须独立承载所有已登记模块的错误码文本，避免包内通过业务 .inc 建立依赖边。 %>
+// 由 OFSL Generator 从注册模块 IDL 自动生成；请勿手改。
+// Foundation Runtime uses this self-contained aggregate instead of business module includes.
+#ifdef OFSN_STATUS_MESSAGE_CASES
+<% for (const error of foundationStatusErrors) { %>
+    case <%= error.cCode %>: return "<%= error.message %>";
+<% } %>
+#endif
+
+#ifdef OFSN_STATUS_NAME_CASES
+<% for (const error of foundationStatusErrors) { %>
+    case <%= error.cCode %>: return "<%= error.cMacro %>";
+<% } %>
+#endif

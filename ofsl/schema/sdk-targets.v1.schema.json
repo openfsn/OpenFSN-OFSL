@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfsn.org/schemas/ofsl/sdk-targets/v1.0.0/schema.json",
+  "title": "OFSL SDK Target Registry v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contractVersion", "alwaysEmitTemplateGroups", "foundationAlwaysEmitTemplateGroups", "templateGroups", "targets"],
+  "properties": {
+    "contractVersion": {
+      "const": "1.0.0"
+    },
+    "alwaysEmitTemplateGroups": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "foundationAlwaysEmitTemplateGroups": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "templateGroups": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1,
+        "uniqueItems": true
+      },
+      "minProperties": 1
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/targetEntry"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  },
+  "$defs": {
+    "targetEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "supportStatus", "distSegment", "backend", "templateGroup"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "supportStatus": {
+          "enum": ["active"]
+        },
+        "distSegment": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "backend": {
+          "enum": [
+            "wasm",
+            "native_link"
+          ]
+        },
+        "templateGroup": {
+          "type": "string",
+          "minLength": 1
+        },
+        "foundationTemplateGroup": {
+          "type": "string",
+          "minLength": 1
+        },
+        "matrixAdapter": {
+          "type": "string",
+          "minLength": 1
+        },
+        "matrixInvoke": {
+          "enum": ["in_process", "in_process_wasm", "subprocess_json"]
+        },
+        "matrixTierDefault": {
+          "enum": [1, 2]
+        },
+        "pack": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": {
+            "kind": {
+              "enum": ["npm", "none"]
+            }
+          }
+        },
+        "buildRequires": {
+          "type": "array",
+          "items": {
+              "enum": ["wasm", "native"]
+          },
+          "uniqueItems": true
+        },
+        "security": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "subprocessNoShell": {
+              "type": "boolean"
+            },
+            "nativeLibAllowlistRoot": {
+              "type": "string",
+              "minLength": 1
+            },
+            "maxSubprocessBuffer": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1 @@
+\u{FFFFFF}\p{Invalid}[\z-\a

@@ -1,0 +1,67 @@
+[
+  {
+    "id": "filesystem-glob-match-double-star",
+    "method": "globMatch",
+    "input": {
+      "args": {
+        "pattern": "src/**/*.ts",
+        "pathText": "src/a/b/main.ts",
+        "caseSensitive": true
+      }
+    },
+    "expect": { "value": true },
+    "tags": ["core", "glob"]
+  },
+  {
+    "id": "filesystem-glob-match-case-insensitive",
+    "method": "globMatch",
+    "input": {
+      "args": {
+        "pattern": "src/*.TS",
+        "pathText": "src/main.ts",
+        "caseSensitive": false
+      }
+    },
+    "expect": { "value": true },
+    "tags": ["core", "glob"]
+  },
+  {
+    "id": "filesystem-glob-match-case-sensitive-miss",
+    "method": "globMatch",
+    "input": {
+      "args": {
+        "pattern": "src/*.TS",
+        "pathText": "src/main.ts",
+        "caseSensitive": true
+      }
+    },
+    "expect": { "value": false },
+    "tags": ["core", "glob"]
+  },
+  {
+    "id": "filesystem-glob-filter-candidates",
+    "method": "globFilter",
+    "input": {
+      "args": {
+        "pattern": "**/*.cpp",
+        "candidates": ["a.cpp", "dir/b.cpp", "dir/c.h"],
+        "caseSensitive": true
+      }
+    },
+    "expect": { "value": ["a.cpp", "dir/b.cpp"] },
+    "tags": ["core", "glob"]
+  },
+  {
+    "id": "filesystem-glob-unclosed-char-class-rejected",
+    "method": "globMatch",
+    "input": {
+      "args": {
+        "pattern": "unclosed[abc",
+        "pathText": "uncloseda",
+        "caseSensitive": true
+      }
+    },
+    "expect": { "error": { "code": -53001, "name": "OFSN_FILESYSTEM_GLOB_ERR_INVALID_PATTERN" } },
+    "tags": ["core", "glob", "error"]
+  }
+]

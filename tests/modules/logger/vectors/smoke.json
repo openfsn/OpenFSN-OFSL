@@ -1,0 +1,367 @@
+[
+  {
+    "id": "session-lifecycle-emit-span-query-diagnostics-flush-dispose",
+    "tags": ["smoke", "stateful", "lifecycle", "span", "diagnostics"],
+    "steps": [
+      {
+        "id": "create-session",
+        "method": "sessionCreate",
+        "input": {
+          "args": {
+            "options": {
+              "serviceName": "matrix-logger",
+              "minLevel": 3,
+              "capacity": 64
+            }
+          }
+        },
+        "expect": { "json": { "$type": "object" } },
+        "saveAs": "session"
+      },
+      {
+        "id": "begin-span",
+        "method": "sessionBeginSpan",
+        "input": {
+          "args": {
+            "session": { "$ref": "session" },
+            "name": "matrix-trace"
+          }
+        },
+        "context": { "permissions": ["logger.write"] },
+        "expect": { "json": { "$type": "string", "$regex": "^sp-[0-9a-f]{16}$" } },
+        "saveAs": "spanId"
+      },
+      {
+        "id": "emit-structured-with-redaction",
+        "method": "sessionEmit",
+        "input": {
+          "args": {
+            "session": { "$ref": "session" },
+            "record": {
+              "level": 2,
+              "message": "hello matrix",
+              "spanId": { "$ref": "spanId" },
+              "context": {
+                "trace": "42",
+                "api_token": "fixture-secret"
+              }
+            }
+          }
+        },
+        "context": { "permissions": ["logger.write"] },
+        "expect": { "null": true }
+      },
+      {
+        "id": "emit-debug-without-context",
+        "method": "sessionEmit",
+        "input": {
+          "args": {
+            "session": { "$ref": "session" },
+            "record": {
+              "level": 3,
+              "message": "debug detail",
+              "spanId": null,
+              "context": null
+            }
+          }
+        },
+        "context": { "permissions": ["logger.write"] },
+        "expect": { "null": true }
+      },
+      {
+        "id": "emit-invalid-level",
+        "method": "sessionEmit",
+        "input": {
+          "args": {
+            "session": { "$ref": "session" },
+            "record": {
+              "level": 4,
+              "message": "bad level",
+              "spanId": null,
+              "context": null
+            }
+          }
+        },
+        "context": { "permissions": ["logger.write"] },
+        "expect": {
+          "error": {
+            "code": -2,
+            "name": "OFSN_ERR_INVALID_ARG",
+            "module": "logger"
+          }
+        }
+      },
+      {
+        "id": "end-span-ok",
+        "method": "sessionEndSpan",
+        "input": {
+          "args": {
+            "session": { "$ref": "session" },
+            "spanId": { "$ref": "spanId" },
+            "ok": true
+          }
+        },
+        "context": { "permissions": ["logger.write"] },
+        "expect": { "null": true }
+      },
+      {
+        "id": "end-span-duplicate-rejected",
+        "method": "sessionEndSpan",
+        "input": {
+          "args": {
+            "session": { "$ref": "session" },
+            "spanId": { "$ref": "spanId" },
+            "ok": true
+          }
+        },
+        "context": { "permissions": ["logger.write"] },
+        "expect": {
+          "error": {
+            "code": -5002,
+            "name": "OFSN_LOGGER_ERR_INVALID_SPAN",
+            "module": "logger"
+          }
+        }
+      },
+      {
+        "id": "end-span-unknown-rejected",
+        "method": "sessionEndSpan",
+        "input": {
+          "args": {
+            "session": { "$ref": "session" },
+            "spanId": "sp-ffffffffffffffff",
+            "ok": false
+          }
+        },
+        "context": { "permissions": ["logger.write"] },
+        "expect": {
+          "error": {
+            "code": -5002,
+            "name": "OFSN_LOGGER_ERR_INVALID_SPAN",
+            "module": "logger"
+          }
+        }
+      },
+      {
+        "id": "query-recent-ordered",
+        "method": "sessionQueryRecent",
+        "input": {
+          "args": {
+            "session": { "$ref": "session" },
+            "limit": 10
+          }
+        },
+        "context": { "permissions": ["logger.read"] },
+        "expect": {
+          "json": [
+            {
+              "seq": "1",
+              "timestampNs": { "$type": "string", "$regex": "^[0-9]+$" },
+              "level": 2,
+              "message": "hello matrix",
+              "spanId": { "$type": "string", "$regex": "^sp-[0-9a-f]{16}$" },
+              "truncated": false
+            },
+            {
+              "seq": "2",
+              "timestampNs": { "$type": "string", "$regex": "^[0-9]+$" },
+              "level": 3,
+              "message": "debug detail",
+              "spanId": null,
+              "truncated": false
+            }
+          ]
+        }
+      },
+      {
+        "id": "dump-diagnostics-under-10kb",
+        "method": "sessionDumpDiagnostics",
+        "input": {
+          "args": {
+            "session": { "$ref": "session" }
+          }
+        },
+        "context": { "permissions": ["logger.read"] },
+        "expect": {
+          "json": { "$type": "string", "$regex": "^(?=.{1,10240}$)\\{\"bundleId\":\"bundle-[0-9a-f]{8}\",.*\"schemaVersion\":\"ofsl-diagnostic-bundle@1\",.*\\}$" }
+        }
+      },
+      {
+        "id": "bind-sink-rejects-path-traversal",
+        "method": "sessionBindSinkProfile",
+        "input": {
+          "args": {
+            "session": { "$ref": "session" },
+            "config": {
+              "kind": 3,
+              "slotId": "../escape",
+              "maxFileBytes": 4096,
+              "maxFiles": 2
+            }
+          }
+        },
+        "context": { "permissions": ["logger.admin"] },
+        "expect": {
+          "error": {
+            "code": -2,
+            "name": "OFSN_ERR_INVALID_ARG",
+            "module": "logger"
+          }
+        }
+      },
+      {
+        "id": "flush-session",
+        "method": "sessionFlush",
+        "input": {
+          "args": {
+            "session": { "$ref": "session" }
+          }
+        },
+        "context": { "permissions": ["logger.write"] },
+        "expect": { "null": true }
+      },
+      {
+        "id": "dispose-session",
+        "method": "sessionDestroy",
+        "input": {
+          "args": {
+            "session": { "$ref": "session" }
+          }
+        },
+        "expect": { "null": true }
+      }
+    ]
+  },
+  {
+    "id": "bind-sink-profile-web-unsupported",
+    "adapters": ["wasm"],
+    "tags": ["smoke", "sink", "wasm", "unsupported"],
+    "steps": [
+      {
+        "id": "create-web-session",
+        "method": "sessionCreate",
+        "input": {
+          "args": {
+            "options": {
+              "serviceName": "web-sink-check",
+              "minLevel": 2,
+              "capacity": 32
+            }
+          }
+        },
+        "expect": { "json": { "$type": "object" } },
+        "saveAs": "session"
+      },
+      {
+        "id": "bind-sink-returns-unsupported",
+        "method": "sessionBindSinkProfile",
+        "input": {
+          "args": {
+            "session": { "$ref": "session" },
+            "config": {
+              "kind": 3,
+              "slotId": "web-slot",
+              "maxFileBytes": 4096,
+              "maxFiles": 2
+            }
+          }
+        },
+        "context": { "permissions": ["logger.admin"] },
+        "expect": {
+          "error": {
+            "code": -5,
+            "name": "OFSN_ERR_NOT_SUPPORTED",
+            "module": "logger"
+          }
+        }
+      },
+      {
+        "id": "dispose-web-session",
+        "method": "sessionDestroy",
+        "input": {
+          "args": {
+            "session": { "$ref": "session" }
+          }
+        },
+        "expect": { "null": true }
+      }
+    ]
+  },
+  {
+    "id": "bind-sink-profile-native-memory-ring-and-flush",
+    "adapters": ["cpp"],
+    "tags": ["smoke", "sink", "native"],
+    "steps": [
+      {
+        "id": "create-native-session",
+        "method": "sessionCreate",
+        "input": {
+          "args": {
+            "options": {
+              "serviceName": "native-sink-check",
+              "minLevel": 2,
+              "capacity": 32
+            }
+          }
+        },
+        "expect": { "json": { "$type": "object" } },
+        "saveAs": "session"
+      },
+      {
+        "id": "bind-memory-ring",
+        "method": "sessionBindSinkProfile",
+        "input": {
+          "args": {
+            "session": { "$ref": "session" },
+            "config": {
+              "kind": 1,
+              "slotId": "ring-default",
+              "maxFileBytes": 0,
+              "maxFiles": 0
+            }
+          }
+        },
+        "context": { "permissions": ["logger.admin"] },
+        "expect": { "null": true }
+      },
+      {
+        "id": "emit-and-flush",
+        "method": "sessionEmit",
+        "input": {
+          "args": {
+            "session": { "$ref": "session" },
+            "record": {
+              "level": 2,
+              "message": "native memory ring",
+              "spanId": null,
+              "context": null
+            }
+          }
+        },
+        "context": { "permissions": ["logger.write"] },
+        "expect": { "null": true }
+      },
+      {
+        "id": "flush-native",
+        "method": "sessionFlush",
+        "input": {
+          "args": {
+            "session": { "$ref": "session" }
+          }
+        },
+        "context": { "permissions": ["logger.write"] },
+        "expect": { "null": true }
+      },
+      {
+        "id": "dispose-native-session",
+        "method": "sessionDestroy",
+        "input": {
+          "args": {
+            "session": { "$ref": "session" }
+          }
+        },
+        "expect": { "null": true }
+      }
+    ]
+  }
+]

@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfsn.org/schemas/openfsn-package.v1.schema.json",
+  "title": "OpenFSN 产品配置 v1",
+  "description": "OpenFSN 产品身份、版本、构建目录与扩展配置。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "name",
+    "version",
+    "directories",
+    "build"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^@[a-z0-9][a-z0-9._-]*/[a-z0-9][a-z0-9._-]*$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-((?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*))?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$"
+    },
+    "organization": {
+      "type": ["string", "null"],
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1
+    },
+    "private": {
+      "type": "boolean"
+    },
+    "repositoryURL": {
+      "type": ["string", "null"],
+      "pattern": "^https?://\\S+$"
+    },
+    "homepageURL": {
+      "type": ["string", "null"],
+      "pattern": "^https?://\\S+$"
+    },
+    "bugsURL": {
+      "type": ["string", "null"],
+      "pattern": "^https?://\\S+$"
+    },
+    "author": {
+      "type": ["string", "null"],
+      "minLength": 1
+    },
+    "authorEmail": {
+      "type": ["string", "null"],
+      "format": "email",
+      "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+    },
+    "documentation": {
+      "type": "string",
+      "default": "README.md",
+      "pattern": "^(?![/\\\\])(?!(?:[A-Za-z]:))(?!.*(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$))(?!.*(?:\\$(?:\\{[A-Za-z_][A-Za-z0-9_]*\\}|[A-Za-z_][A-Za-z0-9_]*)|%[A-Za-z_][A-Za-z0-9_]*%))(?!.*[<>:\\x22|?*\\u0000-\\u001f])(?!.*(?:^|[/\\\\])[^/\\\\]*[. ](?:[/\\\\]|$))(?!.*(?:^|[/\\\\])(?:[cC][oO][nN]|[pP][rR][nN]|[aA][uU][xX]|[nN][uU][lL]|[cC][oO][mM][1-9]|[lL][pP][tT][1-9])(?:\\.[^/\\\\]*)?(?:[/\\\\]|$))[^/\\\\]+(?:[/\\\\][^/\\\\]+)*$"
+    },
+    "api": {
+      "type": "string",
+      "default": "docs/api/base.api.json",
+      "pattern": "^(?=.*\\.json$)(?![/\\\\])(?!(?:[A-Za-z]:))(?!.*(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$))(?!.*(?:\\$(?:\\{[A-Za-z_][A-Za-z0-9_]*\\}|[A-Za-z_][A-Za-z0-9_]*)|%[A-Za-z_][A-Za-z0-9_]*%))(?!.*[<>:\\x22|?*\\u0000-\\u001f])(?!.*(?:^|[/\\\\])[^/\\\\]*[. ](?:[/\\\\]|$))(?!.*(?:^|[/\\\\])(?:[cC][oO][nN]|[pP][rR][nN]|[aA][uU][xX]|[nN][uU][lL]|[cC][oO][mM][1-9]|[lL][pP][tT][1-9])(?:\\.[^/\\\\]*)?(?:[/\\\\]|$))[^/\\\\]+(?:[/\\\\][^/\\\\]+)*$"
+    },
+    "keywords": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "dependencies": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "buildDependencies": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "directories": {
+      "oneOf": [{ "$ref": "#/$defs/legacyDirectories" }, { "$ref": "#/$defs/compactDirectories" }]
+    },
+    "build": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "platforms"],
+      "properties": {
+        "mode": { "enum": ["development", "release"] },
+        "platforms": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z0-9]+(?:[._-][a-z0-9]+)*$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["schemaVersion", "required", "options"],
+        "properties": {
+          "schemaVersion": { "type": "integer", "minimum": 1 },
+          "required": { "type": "boolean" },
+          "options": { "type": "object" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sourceDirectories": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/relativePath" }
+    },
+    "targetDirectories": {
+      "type": "object",
+      "propertyNames": { "pattern": "^(?!(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\\.|$))[a-z0-9](?:[a-z0-9._-]{0,126}[a-z0-9_-])?$" },
+      "properties": {
+        "web": { "$ref": "#/$defs/relativePath" },
+        "windows-x64": { "$ref": "#/$defs/relativePath" },
+        "linux-x64": { "$ref": "#/$defs/relativePath" },
+        "linux-arm64": { "$ref": "#/$defs/relativePath" },
+        "macos-x64": { "$ref": "#/$defs/relativePath" },
+        "macos-arm64": { "$ref": "#/$defs/relativePath" },
+        "android-arm64": { "$ref": "#/$defs/relativePath" },
+        "ios-arm64": { "$ref": "#/$defs/relativePath" }
+      },
+      "additionalProperties": { "$ref": "#/$defs/relativePath" }
+    },
+    "legacyDirectories": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "output", "generated", "build", "sdk", "libraries", "packages"],
+      "properties": {
+        "source": { "$ref": "#/$defs/sourceDirectories" },
+        "output": { "$ref": "#/$defs/relativePath" },
+        "generated": { "$ref": "#/$defs/relativePath" },
+        "build": { "$ref": "#/$defs/relativePath" },
+        "sdk": { "$ref": "#/$defs/relativePath" },
+        "libraries": { "$ref": "#/$defs/relativePath" },
+        "packages": { "$ref": "#/$defs/relativePath" }
+      }
+    },
+    "compactDirectories": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "output", "build", "modules"],
+      "properties": {
+        "source": { "$ref": "#/$defs/sourceDirectories" },
+        "output": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["default", "slots", "archives", "evidence"],
+          "properties": {
+            "default": { "$ref": "#/$defs/relativePath" },
+            "targets": { "$ref": "#/$defs/targetDirectories" },
+            "slots": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["development", "candidate", "release"],
+              "properties": {
+                "development": { "const": "dev-{version}" },
+                "candidate": { "const": "rc-{version}-{candidateKey}" },
+                "release": { "const": "{version}" }
+              }
+            },
+            "archives": { "$ref": "#/$defs/relativePath" },
+            "evidence": { "$ref": "#/$defs/relativePath" }
+          }
+        },
+        "build": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["default", "slot", "generated", "libraries", "sdk"],
+          "properties": {
+            "default": { "$ref": "#/$defs/relativePath" },
+            "targets": { "$ref": "#/$defs/targetDirectories" },
+            "slot": { "const": "{version}-{key}" },
+            "generated": { "$ref": "#/$defs/relativePath" },
+            "libraries": { "$ref": "#/$defs/relativePath" },
+            "sdk": { "$ref": "#/$defs/relativePath" }
+          }
+        },
+        "modules": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["default", "web", "native"],
+          "properties": {
+            "default": { "$ref": "#/$defs/relativePath" },
+            "targets": { "$ref": "#/$defs/targetDirectories" },
+            "web": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["js", "ts", "wasm"],
+              "properties": {
+                "js": { "$ref": "#/$defs/relativePath" },
+                "ts": { "$ref": "#/$defs/relativePath" },
+                "types": { "$ref": "#/$defs/relativePath" },
+                "wasm": { "$ref": "#/$defs/relativePath" }
+              }
+            },
+            "native": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["include", "lib", "bin"],
+              "properties": {
+                "include": { "$ref": "#/$defs/relativePath" },
+                "lib": { "$ref": "#/$defs/relativePath" },
+                "bin": { "$ref": "#/$defs/relativePath" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "relativePath": {
+      "type": "string",
+      "pattern": "^(?![/\\\\])(?!(?:[A-Za-z]:))(?!.*(?:^|[/\\\\])\\.{1,2}(?:[/\\\\]|$))(?!.*(?:\\$(?:\\{[A-Za-z_][A-Za-z0-9_]*\\}|[A-Za-z_][A-Za-z0-9_]*)|%[A-Za-z_][A-Za-z0-9_]*%))(?!.*[<>:\\x22|?*\\u0000-\\u001f])(?!.*(?:^|[/\\\\])[^/\\\\]*[. ](?:[/\\\\]|$))(?!.*(?:^|[/\\\\])(?:[cC][oO][nN]|[pP][rR][nN]|[aA][uU][xX]|[nN][uU][lL]|[cC][oO][mM][1-9]|[lL][pP][tT][1-9])(?:\\.[^/\\\\]*)?(?:[/\\\\]|$))[^/\\\\]+(?:[/\\\\][^/\\\\]+)*$"
+    }
+  }
+}

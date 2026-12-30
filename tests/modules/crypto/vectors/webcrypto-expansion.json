@@ -1,0 +1,279 @@
+[
+  {
+    "id": "blake2b256-empty-rfc7693",
+    "method": "blake2b256",
+    "input": { "hex": "" },
+    "expect": { "bytes": { "hex": "0e5751c026e543b2e8ab2eb06099daa1d1e5df47778f7787faab45cdf12fe3a8" } },
+    "tags": ["webcrypto-expansion", "blake2b"]
+  },
+  {
+    "id": "blake2b256-abc-rfc7693",
+    "method": "blake2b256",
+    "input": { "utf8": "abc" },
+    "expect": { "bytes": { "hex": "bddd813c634239723171ef3fee98579b94964e3bb1cb3e427262c8c068d52319" } },
+    "tags": ["webcrypto-expansion", "blake2b"]
+  },
+  {
+    "id": "blake2b512-empty-rfc7693",
+    "method": "blake2b512",
+    "input": { "hex": "" },
+    "expect": { "bytes": { "hex": "786a02f742015903c6c6fd852552d272912f4740e15847618a86e217f71f5419d25e1031afee585313896444934eb04b903a685b1448b755d56f701afe9be2ce" } },
+    "tags": ["webcrypto-expansion", "blake2b"]
+  },
+  {
+    "id": "blake2b512-abc-rfc7693",
+    "method": "blake2b512",
+    "input": { "utf8": "abc" },
+    "expect": { "bytes": { "hex": "ba80a53f981c4d0d6a2797b69f12f6e94c212f14685ac4b74b12bb6fdbffa2d17d87c5392aab792dc252d5de4533cc9518d38aa8dbf1925ab92386edd4009923" } },
+    "tags": ["webcrypto-expansion", "blake2b"]
+  },
+  {
+    "id": "scrypt-empty-rfc7914",
+    "method": "scryptDerive",
+    "input": {
+      "concat": [
+        { "be32": 0 },
+        { "be32": 0 },
+        { "be32": 16 },
+        { "be32": 1 },
+        { "be32": 1 },
+        { "be32": 64 }
+      ]
+    },
+    "expect": { "bytes": { "hex": "77d6576238657b203b19ca42c18a0497f16b4844e3074ae8dfdffa3fede21442fcd0069ded0948f8326a753a0fc81f17e8d3e0fb2e0d3628cf35e20c38d18906" } },
+    "tags": ["webcrypto-expansion", "scrypt"]
+  },
+  {
+    "id": "scrypt-sodiumchloride-rfc7914",
+    "method": "scryptDerive",
+    "input": {
+      "concat": [
+        { "be32": 13 },
+        { "utf8": "pleaseletmein" },
+        { "be32": 14 },
+        { "utf8": "SodiumChloride" },
+        { "be32": 16384 },
+        { "be32": 8 },
+        { "be32": 1 },
+        { "be32": 64 }
+      ]
+    },
+    "expect": { "bytes": { "hex": "7023bdcb3afd7348461c06cd81fd38ebfda8fbba904f8e3ea9b543f6545da1f2d5432955613f0fcf62d49705242a9af9e61e85dc0d651e40dfcf017b45575887" } },
+    "tags": ["webcrypto-expansion", "scrypt"]
+  },
+  {
+    "id": "scrypt-over-64mib-rejected",
+    "method": "scryptDerive",
+    "input": {
+      "concat": [
+        { "be32": 2 },
+        { "utf8": "pw" },
+        { "be32": 4 },
+        { "utf8": "salt" },
+        { "be32": 65536 },
+        { "be32": 8 },
+        { "be32": 2 },
+        { "be32": 32 }
+      ]
+    },
+    "expect": { "error": { "code": -6, "name": "OFSN_ERR_RESOURCE_EXHAUSTED" } },
+    "tags": ["webcrypto-expansion", "scrypt", "attack"]
+  },
+  {
+    "id": "scrypt-non-power-of-two-n-rejected",
+    "method": "scryptDerive",
+    "input": {
+      "concat": [
+        { "be32": 2 },
+        { "utf8": "pw" },
+        { "be32": 4 },
+        { "utf8": "salt" },
+        { "be32": 3 },
+        { "be32": 1 },
+        { "be32": 1 },
+        { "be32": 32 }
+      ]
+    },
+    "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG" } },
+    "tags": ["webcrypto-expansion", "scrypt", "attack"]
+  },
+  {
+    "id": "pem-encode-roundtrip",
+    "method": "pemEncode",
+    "input": {
+      "concat": [
+        { "be32": 10 },
+        { "utf8": "PUBLIC KEY" },
+        { "be32": 44 },
+        { "hex": "302a300506032b6570032100be8e6a95d614fd7453cc733754bf8324a915923c3b4c31b69d09f7e509a4d16f" }
+      ]
+    },
+    "expect": { "bytes": { "utf8": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAvo5qldYU/XRTzHM3VL+DJKkVkjw7TDG2nQn35Qmk0W8=\n-----END PUBLIC KEY-----\n" } },
+    "tags": ["webcrypto-expansion", "pem"]
+  },
+  {
+    "id": "pem-decode-roundtrip",
+    "method": "pemDecode",
+    "input": { "utf8": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAvo5qldYU/XRTzHM3VL+DJKkVkjw7TDG2nQn35Qmk0W8=\n-----END PUBLIC KEY-----\n" },
+    "expect": { "bytes": { "hex": "302a300506032b6570032100be8e6a95d614fd7453cc733754bf8324a915923c3b4c31b69d09f7e509a4d16f" } },
+    "tags": ["webcrypto-expansion", "pem"]
+  },
+  {
+    "id": "pem-encode-over-1mib-rejected",
+    "method": "pemEncode",
+    "input": {
+      "concat": [
+        { "be32": 4 },
+        { "utf8": "TEST" },
+        { "be32": 1048577 },
+        { "hex": "00" }
+      ]
+    },
+    "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG" } },
+    "tags": ["webcrypto-expansion", "pem", "attack"]
+  },
+  {
+    "id": "pem-decode-malformed-rejected",
+    "method": "pemDecode",
+    "input": { "utf8": "-----BEGIN PUBLIC KEY-----\n!invalid!\n-----END PRIVATE KEY-----\n" },
+    "expect": { "error": { "code": -1002, "name": "OFSN_CRYPTO_ERR_INVALID_KEY" } },
+    "tags": ["webcrypto-expansion", "pem", "attack"]
+  },
+  {
+    "id": "der-encode-from-pem-roundtrip",
+    "method": "derEncode",
+    "input": { "utf8": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAvo5qldYU/XRTzHM3VL+DJKkVkjw7TDG2nQn35Qmk0W8=\n-----END PUBLIC KEY-----\n" },
+    "expect": { "bytes": { "hex": "302a300506032b6570032100be8e6a95d614fd7453cc733754bf8324a915923c3b4c31b69d09f7e509a4d16f" } },
+    "tags": ["webcrypto-expansion", "der"]
+  },
+  {
+    "id": "der-decode-valid-roundtrip",
+    "method": "derDecode",
+    "input": { "hex": "302a300506032b6570032100be8e6a95d614fd7453cc733754bf8324a915923c3b4c31b69d09f7e509a4d16f" },
+    "expect": { "bytes": { "hex": "302a300506032b6570032100be8e6a95d614fd7453cc733754bf8324a915923c3b4c31b69d09f7e509a4d16f" } },
+    "tags": ["webcrypto-expansion", "der"]
+  },
+  {
+    "id": "der-decode-indefinite-length-rejected",
+    "method": "derDecode",
+    "input": { "hex": "30800000" },
+    "expect": { "error": { "code": -1002, "name": "OFSN_CRYPTO_ERR_INVALID_KEY" } },
+    "tags": ["webcrypto-expansion", "der", "attack"]
+  },
+  {
+    "id": "pkcs8-encrypted-encode-pem",
+    "method": "pkcs8EncryptedEncode",
+    "input": {
+      "concat": [
+        { "be32": 48 },
+        { "hex": "302e020100300506032b657004220420bdd4aa43c3f47348a7eaadc77b770720b1f7f2b188c7dbe06dc3dfd105ed7c77" },
+        { "be32": 19 },
+        { "utf8": "test-passphrase-213" },
+        { "be32": 1 }
+      ]
+    },
+    "expect": { "bytes": { "prefix": "2d2d2d2d2d424547494e20454e435259505445442050524956415445204b45592d2d2d2d2d" } },
+    "tags": ["webcrypto-expansion", "pkcs8"]
+  },
+  {
+    "id": "pkcs8-encrypted-decode-roundtrip",
+    "method": "pkcs8EncryptedDecode",
+    "input": {
+      "concat": [
+        { "be32": 399 },
+        { "hex": "2d2d2d2d2d424547494e20454e435259505445442050524956415445204b45592d2d2d2d2d0a4d4948734d4663474353714753496233445145464454424b4d436b474353714753496233445145464444416342416a346955736d636a743938414943434141770a444159494b6f5a496876634e41676b464144416442676c67686b67425a514d4541536f454544576a656b496f414464456f6a314f5248557a6d527345675a41470a494148394f373571795a466a763855596e4f4956343469357a52593853562f5a5a36536c72684d745258564e4749752f764f43617a76386377553969636534310a4f62334c454854705049356d75734945376d31535343507a4378353458356d515a71496c4c2f69554346544c4b2b4f7467542f526278706149756a324459356a0a736d576e5447697537474b34706a366a4374527a6643433956686c712f4f534548794445732b2f7169776452332b56385978396679623871656d706c5473383d0a2d2d2d2d2d454e4420454e435259505445442050524956415445204b45592d2d2d2d2d0a" },
+        { "be32": 19 },
+        { "utf8": "test-passphrase-213" }
+      ]
+    },
+    "expect": { "bytes": { "hex": "308187020100301306072a8648ce3d020106082a8648ce3d030107046d306b020101042056db601fba7a6766383bf49365e5a0158651d6bdce47a6f8d591a1253a226b75a144034200042f156a99227658eae59b48f68fee22df71417b93bcb414a69ad80d30fcfb014f4e9d61284e4fadc895cfc56310deb9b3eefb58764e8915184c9d886df661e995" } },
+    "tags": ["webcrypto-expansion", "pkcs8"]
+  },
+  {
+    "id": "pkcs8-encrypted-wrong-passphrase-rejected",
+    "method": "pkcs8EncryptedDecode",
+    "input": {
+      "concat": [
+        { "be32": 399 },
+        { "hex": "2d2d2d2d2d424547494e20454e435259505445442050524956415445204b45592d2d2d2d2d0a4d4948734d4663474353714753496233445145464454424b4d436b474353714753496233445145464444416342416a346955736d636a743938414943434141770a444159494b6f5a496876634e41676b464144416442676c67686b67425a514d4541536f454544576a656b496f414464456f6a314f5248557a6d527345675a41470a494148394f373571795a466a763855596e4f4956343469357a52593853562f5a5a36536c72684d745258564e4749752f764f43617a76386377553969636534310a4f62334c454854705049356d75734945376d31535343507a4378353458356d515a71496c4c2f69554346544c4b2b4f7467542f526278706149756a324459356a0a736d576e5447697537474b34706a366a4374527a6643433956686c712f4f534548794445732b2f7169776452332b56385978396679623871656d706c5473383d0a2d2d2d2d2d454e4420454e435259505445442050524956415445204b45592d2d2d2d2d0a" },
+        { "be32": 14 },
+        { "utf8": "wrong-password" }
+      ]
+    },
+    "expect": { "error": { "code": -1001, "name": "OFSN_CRYPTO_ERR_INVALID_CIPHERTEXT" } },
+    "tags": ["webcrypto-expansion", "pkcs8", "attack"]
+  },
+  {
+    "id": "jwk-encode-ec-p256-public",
+    "method": "jwkEncode",
+    "input": { "hex": "3059301306072a8648ce3d020106082a8648ce3d030107034200042f156a99227658eae59b48f68fee22df71417b93bcb414a69ad80d30fcfb014f4e9d61284e4fadc895cfc56310deb9b3eefb58764e8915184c9d886df661e995" },
+    "expect": { "bytes": { "utf8": "{\"crv\":\"P-256\",\"kty\":\"EC\",\"x\":\"LxVqmSJ2WOrlm0j2j-4i33FBe5O8tBSmmtgNMPz7AU8\",\"y\":\"Tp1hKE5PrciVz8VjEN65s-77WHZOiRUYTJ2IbfZh6ZU\"}" } },
+    "tags": ["webcrypto-expansion", "jwk"]
+  },
+  {
+    "id": "jwk-decode-ec-p256-public",
+    "method": "jwkDecode",
+    "input": { "utf8": "{\"crv\":\"P-256\",\"kty\":\"EC\",\"x\":\"LxVqmSJ2WOrlm0j2j-4i33FBe5O8tBSmmtgNMPz7AU8\",\"y\":\"Tp1hKE5PrciVz8VjEN65s-77WHZOiRUYTJ2IbfZh6ZU\"}" },
+    "expect": { "bytes": { "hex": "3059301306072a8648ce3d020106082a8648ce3d030107034200042f156a99227658eae59b48f68fee22df71417b93bcb414a69ad80d30fcfb014f4e9d61284e4fadc895cfc56310deb9b3eefb58764e8915184c9d886df661e995" } },
+    "tags": ["webcrypto-expansion", "jwk"]
+  },
+  {
+    "id": "jwk-encode-ed25519-private",
+    "method": "jwkEncode",
+    "input": { "hex": "302e020100300506032b657004220420bdd4aa43c3f47348a7eaadc77b770720b1f7f2b188c7dbe06dc3dfd105ed7c77" },
+    "expect": { "bytes": { "utf8": "{\"crv\":\"Ed25519\",\"d\":\"vdSqQ8P0c0in6q3He3cHILH38rGIx9vgbcPf0QXtfHc\",\"kty\":\"OKP\",\"x\":\"vo5qldYU_XRTzHM3VL-DJKkVkjw7TDG2nQn35Qmk0W8\"}" } },
+    "tags": ["webcrypto-expansion", "jwk"]
+  },
+  {
+    "id": "jwk-decode-ed25519-private",
+    "method": "jwkDecode",
+    "input": { "utf8": "{\"crv\":\"Ed25519\",\"d\":\"vdSqQ8P0c0in6q3He3cHILH38rGIx9vgbcPf0QXtfHc\",\"kty\":\"OKP\",\"x\":\"vo5qldYU_XRTzHM3VL-DJKkVkjw7TDG2nQn35Qmk0W8\"}" },
+    "expect": { "bytes": { "hex": "302e020100300506032b657004220420bdd4aa43c3f47348a7eaadc77b770720b1f7f2b188c7dbe06dc3dfd105ed7c77" } },
+    "tags": ["webcrypto-expansion", "jwk"]
+  },
+  {
+    "id": "jwk-decode-off-curve-rejected",
+    "method": "jwkDecode",
+    "input": { "utf8": "{\"crv\":\"P-256\",\"kty\":\"EC\",\"x\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"y\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"}" },
+    "expect": { "error": { "code": -1002, "name": "OFSN_CRYPTO_ERR_INVALID_KEY" } },
+    "tags": ["webcrypto-expansion", "jwk", "attack"]
+  },
+  {
+    "id": "csprng-random-int-range",
+    "method": "randomInt",
+    "input": {
+      "args": {
+        "minInclusive": { "$ofslI64": "10" },
+        "maxExclusive": { "$ofslI64": "20" }
+      }
+    },
+    "expect": { "json": { "$type": "string", "$regex": "^1[0-9]$" } },
+    "tags": ["webcrypto-expansion", "csprng"]
+  },
+  {
+    "id": "csprng-random-int-equal-bounds-rejected",
+    "method": "randomInt",
+    "input": {
+      "args": {
+        "minInclusive": { "$ofslI64": "5" },
+        "maxExclusive": { "$ofslI64": "5" }
+      }
+    },
+    "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG" } },
+    "tags": ["webcrypto-expansion", "csprng", "attack"]
+  },
+  {
+    "id": "csprng-random-float-type",
+    "method": "randomFloat",
+    "input": { "args": {} },
+    "expect": { "json": { "$type": "number" } },
+    "tags": ["webcrypto-expansion", "csprng"]
+  },
+  {
+    "id": "csprng-uuid-v4-format",
+    "method": "uuidV4",
+    "input": { "args": {} },
+    "expect": { "json": { "$type": "string", "$regex": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" } },
+    "tags": ["webcrypto-expansion", "csprng"]
+  }
+]

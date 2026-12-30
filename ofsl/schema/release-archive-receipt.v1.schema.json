@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfsn.invalid/ofsl/schema/release-archive-receipt.v1.schema.json",
+  "title": "OFSL Release Archive Receipt v1",
+  "type": "object",
+  "additionalProperties": false,
+  "not": { "required": ["candidateArchive", "sourceArchive"] },
+  "required": ["receiptType", "status", "version", "sourceCommit", "archiveTree", "releaseBinding", "requiredArchiveDigest", "sdkReceiptDigest", "freshReceiptDigest", "receiptDigest"],
+  "properties": {
+    "receiptType": { "const": "archive-receipt" },
+    "status": { "const": "GO" },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][A-Za-z0-9_.-]+)?$" },
+    "sourceCommit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "archiveTree": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "releaseBinding": { "type": "object", "additionalProperties": false, "required": ["anchorPath", "anchorDigest", "sessionId", "sourceTree"], "properties": { "anchorPath": { "type": "string" }, "anchorDigest": { "type": "string", "pattern": "^[0-9a-f]{64}$" }, "sessionId": { "type": "string", "minLength": 1 }, "sourceTree": { "type": "string", "pattern": "^[0-9a-f]{64}$" } } },
+    "requiredArchiveDigest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "sdkReceiptDigest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "freshReceiptDigest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "receiptDigest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "sourceArchive": {
+      "type": "object", "additionalProperties": false,
+      "required": ["mode", "candidateId", "outputRoot", "sourceOutputRoot", "inputs"],
+      "properties": {
+        "mode": { "const": "release" },
+        "candidateId": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$" },
+        "outputRoot": { "const": "." },
+        "sourceOutputRoot": { "type": "string", "minLength": 1 },
+        "inputs": {
+          "type": "object", "additionalProperties": false,
+          "required": ["sdkReceipt", "freshReceipt"],
+          "properties": {
+            "sdkReceipt": { "$ref": "#/$defs/rawInput" },
+            "freshReceipt": { "$ref": "#/$defs/rawInput" }
+          }
+        }
+      }
+    },
+    "candidateArchive": {
+      "type": "object", "additionalProperties": false,
+      "required": ["mode", "candidateId", "outputRoot", "sourceOutputRoot", "inputs"],
+      "properties": {
+        "mode": { "const": "release" },
+        "candidateId": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$" },
+        "outputRoot": { "const": "." },
+        "sourceOutputRoot": { "type": "string", "minLength": 1 },
+        "inputs": {
+          "type": "object", "additionalProperties": false,
+          "required": ["candidateManifest", "finalReceipt", "finalRawReceipt", "sdkReceipt", "freshReceipt"],
+          "properties": {
+            "candidateManifest": { "$ref": "#/$defs/rawInput" },
+            "finalReceipt": { "$ref": "#/$defs/rawInput" },
+            "finalRawReceipt": { "$ref": "#/$defs/rawInput" },
+            "sdkReceipt": { "$ref": "#/$defs/rawInput" },
+            "freshReceipt": { "$ref": "#/$defs/rawInput" }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "rawInput": { "type": "object", "additionalProperties": false, "required": ["path", "sha256"], "properties": {
+      "path": { "type": "string", "minLength": 1 },
+      "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+    } }
+  }
+}

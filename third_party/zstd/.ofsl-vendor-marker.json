@@ -1,0 +1,17 @@
+{
+  "schema": "ofsl.third-party.vendor-marker@1",
+  "id": "zstd",
+  "version": "1.5.7",
+  "tag": "v1.5.7",
+  "tagObjectSha": "ac66b19e6bd6b83238bf008eecc1298105298532",
+  "commit": "f8745da6ff1ad1e7bab384bd1f9d742439278e99",
+  "sourceUrl": "https://github.com/facebook/zstd.git",
+  "licenseSpdx": "BSD-3-Clause",
+  "noticeFile": "LICENSE",
+  "cmakeTarget": "ofsl_zstd",
+  "staticLink": true,
+  "subset": ["lib/", "LICENSE"],
+  "destDir": "third_party/zstd",
+  "patchPath": null,
+  "patchSha256": null
+}

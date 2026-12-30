@@ -1,0 +1,341 @@
+<%#
+OFSL-FILE: generator/templates/ts_sdk/sdk-owner.ejs
+TEMPLATE_VERSION: 1.2.0
+OUTPUT_PATH: dist/ts/<module>/owners/<OwnerNamespace>/<PublicOwner>.ts
+READS_FIELDS:
+- namespace
+- types.*
+- services.*.functions
+%>
+<%# v2 TypeScript SDK owner、共享类型表和方法分片；跨边界编解码统一委托 ofsl-runtime。 %>
+<% if (tsSdkOwnerPart.shardMode === 'canonical') { %>
+import type { OfslNamedType } from '@openfsn/ofsl-runtime';
+export const OFSL_CANONICAL_JSON_TYPES = <%- tsSdkOwnerPart.canonicalJsonTypesLiteral %> as Record<string, OfslNamedType>;
+<% } else { %>
+<% if (tsSdkOwnerPart.functions.length !== 0) { %>
+<% const deferredCallbackProjection = deferredCallbackScopeProjectionForOwner(tsSdkOwnerPart.owner, tsSdkOwnerPart.functions); %>
+<% const deferredCallbackFunctions = deferredCallbackProjection.functions; %>
+<% const deferredCallbackMethods = deferredCallbackProjection.methods; %>
+<% const hasDeferredCallbackScope = deferredCallbackProjection.hasDeferredCallbackScope; %>
+<% const generatedCallbackBinderMethodName = deferredCallbackProjection.generatedCallbackBinderMethodName; %>
+<% } else { %>
+<% const deferredCallbackFunctions = tsSdkOwnerPart.functions; %>
+<% const deferredCallbackMethods = tsSdkOwnerPart.functions; %>
+<% const hasDeferredCallbackScope = false; %>
+<% const generatedCallbackBinderMethodName = 'bindDeferredDispatcher'; %>
+<% } %>
+<% const generatedCallbackScopeTypeName = `__Ofsl${tsSdkOwnerPart.className}DeferredCallbackScope`; %>
+<% const generatedCallbackHandlerTypeName = `__Ofsl${tsSdkOwnerPart.className}DeferredCallbackHandler`; %>
+<% const generatedCallbackBinderName = `bind${tsSdkOwnerPart.className}DeferredDispatcher`; %>
+<% if (tsSdkOwnerPart.shardMode === 'barrel') { %>
+<% if (tsSdkOwnerPart.resource) { %>import { OFSLError } from '@openfsn/ofsl-runtime';
+import type { OfslHandle, OfslWasmModule } from '@openfsn/ofsl-runtime';
+<% } %>import { <%= tsSdkOwnerPart.shardClassName %> } from '<%= tsSdkOwnerPart.shardModuleSpecifier %>';
+<% if (hasDeferredCallbackScope) { %>import { <%= generatedCallbackBinderName %> } from '<%= tsSdkOwnerPart.shardBaseModuleSpecifier %>';
+import type { <%= generatedCallbackScopeTypeName %>, <%= generatedCallbackHandlerTypeName %> } from '<%= tsSdkOwnerPart.shardBaseModuleSpecifier %>';
+import type { OfslDeferredDispatcher } from '@openfsn/ofsl-runtime';
+<% } %>
+<% for (const result of tsSdkOwnerPart.resultModels) { %>export type { <%= result.name %> } from '<%= tsSdkOwnerPart.shardBaseModuleSpecifier %>';
+<% } %><% if (tsSdkOwnerPart.resource) { %>export class <%= tsSdkOwnerPart.className %> extends <%= tsSdkOwnerPart.shardClassName %> {
+  private constructor(
+    wasm: OfslWasmModule,
+    liveHandle: OfslHandle,
+    token: OfslWasmModule,
+    onDispose?: () => void,
+<% if (!!tsSdkOwnerPart.resourceCompanion) { %>    resourceOwner?: Uint8Array,
+    resourceCompanion?: Uint8Array,
+<% } %>  ) {
+    super(wasm, liveHandle, token, onDispose<% if (!!tsSdkOwnerPart.resourceCompanion) { %>, resourceOwner, resourceCompanion<% } %>);
+  }
+
+  static createFromOwner(
+    factory: OfslWasmModule,
+    wasm: OfslWasmModule,
+    rawHandle: OfslHandle,
+    ownerToken: OfslWasmModule,
+    onDispose?: () => void,
+<% if (!!tsSdkOwnerPart.resourceCompanion) { %>    resourceBinding?: { owner: Uint8Array; companion: Uint8Array },
+<% } %>  ): <%= tsSdkOwnerPart.className %> {
+    if (factory !== wasm || rawHandle === null || rawHandle === undefined || ownerToken !== wasm) {
+      throw new OFSLError('<%= idl.module %>', -4, 'OFSN_ERR_NOT_INITIALIZED', 'resource factory is not initialized');
+    }
+    return new <%= tsSdkOwnerPart.className %>(wasm, rawHandle, ownerToken, onDispose<% if (!!tsSdkOwnerPart.resourceCompanion) { %>, resourceBinding?.owner, resourceBinding?.companion<% } %>);
+  }
+<% if (hasDeferredCallbackScope) { %>  static <%= generatedCallbackBinderMethodName %>(handler: <%= generatedCallbackHandlerTypeName %>): OfslDeferredDispatcher {
+    return <%= generatedCallbackBinderName %>(handler);
+  }
+<% } %>
+<% if (tsSdkOwnerPart.disposeKind === 'async') { %>  async [Symbol.asyncDispose](): Promise<void> {
+    await this.dispose();
+  }
+  static {
+    const fallbackSymbol = Symbol.for('Symbol.asyncDispose');
+    if (typeof Symbol.asyncDispose === 'undefined' && !(fallbackSymbol in this.prototype)) {
+      Object.defineProperty(this.prototype, fallbackSymbol, {
+        value(this: <%= tsSdkOwnerPart.className %>) { return this.dispose(); },
+        configurable: true,
+        writable: true,
+      });
+    }
+  }
+<% } %><% if (tsSdkOwnerPart.disposeKind === 'sync') { %>  [Symbol.dispose](): void {
+    this.dispose();
+  }
+  static {
+    const fallbackSymbol = Symbol.for('Symbol.dispose');
+    if (typeof Symbol.dispose === 'undefined' && !(fallbackSymbol in this.prototype)) {
+      Object.defineProperty(this.prototype, fallbackSymbol, {
+        value(this: <%= tsSdkOwnerPart.className %>) { return this.dispose(); },
+        configurable: true,
+        writable: true,
+      });
+    }
+  }
+<% } %>}
+<% } else { %>export class <%= tsSdkOwnerPart.className %> extends <%= tsSdkOwnerPart.shardClassName %> {
+  private constructor() { super(); }
+<% if (hasDeferredCallbackScope) { %>  static <%= generatedCallbackBinderMethodName %>(handler: <%= generatedCallbackHandlerTypeName %>): OfslDeferredDispatcher {
+    return <%= generatedCallbackBinderName %>(handler);
+  }
+<% } %>
+<% if (tsSdkOwnerPart.disposeKind === 'async') { %>  async [Symbol.asyncDispose](): Promise<void> {
+    await this.dispose();
+  }
+  static {
+    const fallbackSymbol = Symbol.for('Symbol.asyncDispose');
+    if (typeof Symbol.asyncDispose === 'undefined' && !(fallbackSymbol in this.prototype)) {
+      Object.defineProperty(this.prototype, fallbackSymbol, {
+        value(this: <%= tsSdkOwnerPart.className %>) { return this.dispose(); },
+        configurable: true,
+        writable: true,
+      });
+    }
+  }
+<% } %><% if (tsSdkOwnerPart.disposeKind === 'sync') { %>  [Symbol.dispose](): void {
+    this.dispose();
+  }
+  static {
+    const fallbackSymbol = Symbol.for('Symbol.dispose');
+    if (typeof Symbol.dispose === 'undefined' && !(fallbackSymbol in this.prototype)) {
+      Object.defineProperty(this.prototype, fallbackSymbol, {
+        value(this: <%= tsSdkOwnerPart.className %>) { return this.dispose(); },
+        configurable: true,
+        writable: true,
+      });
+    }
+  }
+<% } %>}
+<% } %>
+<% if (hasDeferredCallbackScope) { %>export namespace <%= tsSdkOwnerPart.className %> {
+  export type DeferredCallbackScope = <%= generatedCallbackScopeTypeName %>;
+  export type DeferredDispatcherHandler = <%= generatedCallbackHandlerTypeName %>;
+}
+<% } %>
+<% } else { %>
+// 由 OFSL Generator 自动生成的 <%= idl.namespace %> v2 <%= tsSdkOwnerPart.owner %> SDK 分片；请勿手改。
+// WHY：SDK 只复用 runtime 与唯一 canonical JSON adapter，不在 owner 分片复制编解码实现。
+declare global {
+  interface ImportMeta {
+    url: string;
+  }
+}
+declare const globalThis: {
+  readonly URL: { new (url: string, base?: string): string };
+};
+declare const TextEncoder: {
+  new (): { encode(input?: string): Uint8Array };
+};
+declare const TextDecoder: {
+  new (label?: string, options?: { fatal?: boolean }): { decode(input?: Uint8Array): string };
+};
+declare const setTimeout: (callback: (arg: undefined) => void, ms?: number) => unknown;
+import { decodeOfslCanonicalJson, encodeOfslCanonicalJson, loadOfslWasm, OFSLError, parseStrictJson } from '@openfsn/ofsl-runtime';
+import type { JsonValue, OfslContext, OfslHandle, OfslWasmModule<% if (hasDeferredCallbackScope) { %>, OfslDeferredDispatcher, OfslDeferredRequestTakeResult<% } %> } from '@openfsn/ofsl-runtime';
+import { OFSL_CANONICAL_JSON_TYPES } from '<%= tsSdkOwnerPart.canonicalJsonModuleSpecifier %>';
+<% for (const publicTypeImport of tsSdkOwnerPart.tsPublicTypeImports) { %>import type { <%= publicTypeImport.namesList %> } from '<%= publicTypeImport.moduleSpecifier %>';
+<% if (publicTypeImport.hasValueNames) { %>import { <%= publicTypeImport.valueNamesList %> } from '<%= publicTypeImport.moduleSpecifier %>';
+<% } %>
+<% } %>
+<% for (const dependency of tsSdkOwnerPart.typeDependencies) { %><% if (dependency.resource) { %>import { <%= dependency.className %> } from '<%= dependency.moduleSpecifier %>';
+<% } else { %><% if (dependency.typeKind === 'union') { %>import { decode<%= dependency.className %>Transport, encode<%= dependency.className %>Transport } from '<%= dependency.moduleSpecifier %>';
+import type { <%= dependency.className %> } from '<%= dependency.moduleSpecifier %>';
+<% } else { %>import type { <%= dependency.className %> } from '<%= dependency.moduleSpecifier %>';
+<% } %><% } %><% } %>
+<% if (tsSdkOwnerPart.shardMode === 'part' && !tsSdkOwnerPart.shardIsFirst) { %>import { <%= tsSdkOwnerPart.shardBaseClassName %> } from '<%= tsSdkOwnerPart.shardPreviousModuleSpecifier %>';
+<% for (const result of tsSdkOwnerPart.resultModels) { %>import type { <%= result.name %> } from '<%= tsSdkOwnerPart.shardResultModuleSpecifier %>';
+<% } %><% } %>
+<% if (hasDeferredCallbackScope && tsSdkOwnerPart.shardMode === 'part' && !tsSdkOwnerPart.shardIsFirst) { %>import { __ofsl<%= tsSdkOwnerPart.className %>DeferredDispatchers } from '<%= tsSdkOwnerPart.shardResultModuleSpecifier %>';
+<% } %>
+const OFSL_TEXT_ENCODER = new TextEncoder();
+<% if (hasDeferredCallbackScope) { %><% if (tsSdkOwnerPart.shardMode === 'part' && tsSdkOwnerPart.shardIsFirst) { %>export const __ofsl<%= tsSdkOwnerPart.className %>DeferredDispatchers = new WeakSet<OfslDeferredDispatcher>();
+<% } %><% if (tsSdkOwnerPart.shardMode !== 'part' && tsSdkOwnerPart.shardMode !== 'barrel') { %>const __ofsl<%= tsSdkOwnerPart.className %>DeferredDispatchers = new WeakSet<OfslDeferredDispatcher>();
+<% } %>const __ofslIs<%= tsSdkOwnerPart.className %>DeferredDispatcher = (dispatcher: OfslDeferredDispatcher): boolean => __ofsl<%= tsSdkOwnerPart.className %>DeferredDispatchers.has(dispatcher);
+<% } %>
+type OfslResourceBinding = { readonly liveHandle: OfslHandle };
+const readBindingHandle = (resource: object): OfslHandle => (resource as OfslResourceBinding).liveHandle;
+<% if (hasDeferredCallbackScope) { %>export type <%= generatedCallbackScopeTypeName %> = <%- deferredCallbackScopeProjectionForOwner(tsSdkOwnerPart.owner, tsSdkOwnerPart.functions).callbackScopeTypeUnion %>;
+export type <%= generatedCallbackHandlerTypeName %> = (
+  requestBytes: Uint8Array,
+  scope: <%= generatedCallbackScopeTypeName %>,
+) => ReturnType<OfslDeferredDispatcher>;
+export function <%= generatedCallbackBinderName %>(handler: <%= generatedCallbackHandlerTypeName %>): OfslDeferredDispatcher {
+  if (typeof handler !== 'function') throw new TypeError('生成的 deferred dispatcher 处理器必须是函数');
+  const dispatcher: OfslDeferredDispatcher = (requestBytes, scope) => {
+    const scoped = scope as OfslDeferredRequestTakeResult['scope'] & <%= generatedCallbackScopeTypeName %>;
+    const callbackScope = Object.freeze({
+      operation: scoped.operation,
+      invoke: scoped.invoke,
+    }) as <%= generatedCallbackScopeTypeName %>;
+    return handler(requestBytes, callbackScope);
+  };
+  __ofsl<%= tsSdkOwnerPart.className %>DeferredDispatchers.add(dispatcher);
+  return dispatcher;
+}
+<% } %>
+<% if (tsSdkOwnerPart.typeKind === 'union') { %><%- tsSdkOwnerPart.tsUnionWireCodec %>
+<% } %>
+<% if (tsSdkOwnerPart.usesResourceBinding) { %>type OfslOwnerToken = OfslWasmModule;
+<% } %>
+class CallbackScope {
+  constructor(readonly ownerToken: bigint, readonly generation: bigint, readonly requestToken: bigint, readonly causalToken: bigint, readonly requestBytes: Uint8Array = new Uint8Array()) {}
+}
+<% for (const fn of tsSdkOwnerPart.functions) { %><% if (fn.isAsyncOperation === true) { %>
+<%- fn.operationSdkProjection.tsWrapperCode %>
+<% } %><% } %>
+<% if (tsSdkOwnerPart.shardMode !== 'part' || tsSdkOwnerPart.shardIsFirst) { %><% for (const result of tsSdkOwnerPart.resultModels) { %>export interface <%= result.name %> {
+<% for (const field of result.fields) { %>  <%= field.name %>: <%= field.publicTypes.ts %>;
+<% } %>}
+
+<% } %><% } %><% if (tsSdkOwnerPart.typeKind === 'union') { %>export type <%= tsSdkOwnerPart.className %> =<% for (const variant of tsSdkOwnerPart.variants) { %>
+  <%= variant.tsSeparator %> { <%= tsSdkOwnerPart.discriminator %>: '<%= variant.tag %>'; <% for (const field of variant.fields) { %><%= field.name %>: <%= field.publicTypes.ts %>; <% } %>}<% } %>;
+<% } %><% if (tsSdkOwnerPart.typeKind === 'alias') { %>export type <%= tsSdkOwnerPart.className %> = <%= tsSdkOwnerPart.aliasPublicTypes.ts %>;
+<% } %><% if (tsSdkOwnerPart.typeKind === 'enum') { %>export enum <%= tsSdkOwnerPart.className %> {
+<% for (const value of tsSdkOwnerPart.values) { %>  <%= value.name %> = <%= value.value %>,
+<% } %>}
+<% } %><% if (tsSdkOwnerPart.typeKind !== 'alias' && tsSdkOwnerPart.typeKind !== 'enum' && tsSdkOwnerPart.typeKind !== 'union') { %>export class <% if (tsSdkOwnerPart.shardMode === 'part') { %><%= tsSdkOwnerPart.shardClassName %><% } else { %><%= tsSdkOwnerPart.className %><% } %><% if (tsSdkOwnerPart.shardMode === 'part' && !!tsSdkOwnerPart.shardBaseClassName) { %> extends <%= tsSdkOwnerPart.shardBaseClassName %><% } %> {
+<% if (tsSdkOwnerPart.typeKind === 'struct') { %><% for (const field of tsSdkOwnerPart.fields) { %>  readonly <%= field.name %>!: <%= field.publicTypes.ts %>;
+<% } %>  constructor(fields: {<% for (const field of tsSdkOwnerPart.fields) { %> <%= field.name %>: <%= field.publicTypes.ts %>;<% } %> }) {
+<% for (const field of tsSdkOwnerPart.fields) { %>    this.<%= field.name %> = fields.<%= field.name %>;
+<% } %>  }
+<% } else { %>
+<% if (tsSdkOwnerPart.resource && (tsSdkOwnerPart.shardMode !== 'part' || tsSdkOwnerPart.shardIsFirst)) { %>  protected destroyed = false;
+<% if (tsSdkOwnerPart.shardMode === 'part') { %>  protected constructor(
+    protected readonly wasm: OfslWasmModule,
+    protected liveHandle: OfslHandle,
+    protected readonly token: OfslOwnerToken,
+    protected readonly onDispose?: () => void,
+<% if (!!tsSdkOwnerPart.resourceCompanion) { %>    protected resourceOwner?: Uint8Array,
+    protected resourceCompanion?: Uint8Array,
+<% } %>  ) {}
+<% } else { %>  private constructor(
+    private readonly wasm: OfslWasmModule,
+    private liveHandle: OfslHandle,
+    private readonly token: OfslOwnerToken,
+    private readonly onDispose?: () => void,
+<% if (!!tsSdkOwnerPart.resourceCompanion) { %>    private resourceOwner?: Uint8Array,
+    private resourceCompanion?: Uint8Array,
+<% } %>  ) {}
+<% } %>
+
+<% if (tsSdkOwnerPart.shardMode !== 'part') { %>  static createFromOwner(
+    factory: OfslOwnerToken,
+    wasm: OfslWasmModule,
+    rawHandle: OfslHandle,
+    ownerToken: OfslOwnerToken,
+    onDispose?: () => void,
+<% if (!!tsSdkOwnerPart.resourceCompanion) { %>    resourceBinding?: { owner: Uint8Array; companion: Uint8Array },
+<% } %>  ): <%= tsSdkOwnerPart.className %> {
+    if (factory !== wasm || rawHandle === null || rawHandle === undefined || ownerToken !== wasm) {
+      throw new OFSLError('<%= idl.module %>', -4, 'OFSN_ERR_NOT_INITIALIZED', 'resource factory is not initialized');
+    }
+    return new <%= tsSdkOwnerPart.className %>(wasm, rawHandle, ownerToken, onDispose<% if (!!tsSdkOwnerPart.resourceCompanion) { %>, resourceBinding?.owner, resourceBinding?.companion<% } %>);
+  }
+<% } %>
+
+<% if (!!tsSdkOwnerPart.resourceCompanion && (tsSdkOwnerPart.shardMode !== 'part' || tsSdkOwnerPart.shardIsFirst)) { %>  async dispose(): Promise<void> {
+    if (this.destroyed || !this.resourceOwner || !this.resourceCompanion) return;
+    await this.wasm.callNoHandle('<%= tsSdkOwnerPart.resourceCompanion.cleanup %>', [this.resourceOwner, this.resourceCompanion], 'void', { copyBackInputs: 1 });
+    this.markDestroyed();
+  }
+<% } %>
+  get ownerToken(): OfslOwnerToken { return this.token; }
+  assertLive(): void {
+    if (this.destroyed || this.token !== this.wasm || this.liveHandle === null) {
+      throw new OFSLError('<%= idl.module %>', -4, 'OFSN_ERR_NOT_INITIALIZED', 'resource is not initialized');
+    }
+  }
+  assertOwner(ownerToken: OfslOwnerToken): void {
+    this.assertLive();
+    if (this.token !== ownerToken) {
+      throw new OFSLError('<%= idl.module %>', -4, 'OFSN_ERR_NOT_INITIALIZED', 'resource owner is not initialized');
+    }
+  }
+  isDestroyedFor(ownerToken: OfslOwnerToken): boolean {
+    return this.destroyed && this.token === ownerToken;
+  }
+  markDestroyed(): void {
+    this.destroyed = true;
+    this.liveHandle = 0;
+<% if (!!tsSdkOwnerPart.resourceCompanion) { %>    this.resourceOwner = undefined;
+    this.resourceCompanion = undefined;
+<% } %>
+    this.onDispose?.();
+  }
+<% } else { %><% if (tsSdkOwnerPart.shardMode === 'part' && tsSdkOwnerPart.shardIsFirst) { %>  protected constructor() {}
+<% } else { %><% if (tsSdkOwnerPart.shardMode !== 'part') { %>  private constructor() {}
+<% } %><% } %>
+<% } %>
+<% } %>
+<% if (hasDeferredCallbackScope && tsSdkOwnerPart.shardMode !== 'part') { %>  static <%= generatedCallbackBinderMethodName %>(handler: <%= generatedCallbackHandlerTypeName %>): OfslDeferredDispatcher {
+    return <%= generatedCallbackBinderName %>(handler);
+  }
+<% } %>
+<% for (const fn of deferredCallbackMethods) { %>
+<% if (fn.sdkSignatureModel.isDestroy) { %>  async dispose(): Promise<void> {
+<%- fn.sdk.v2WasmBody %>
+  }
+<% } else { %><% if (fn.hasDeferredCallbackScope) { %>  <% if (fn.sdkSignatureModel.isStatic) { %>static <% } %>async <%= fn.method %>(<%= fn.sdkSignatureModel.tsParamList %>): Promise<<%= fn.sdkSignatureModel.tsReturnType %>> {
+    return this.<%= fn.sdk.deferredScopeHelperName %>(null<%= fn.deferredScopeCallArguments %>);
+  }
+  private <% if (fn.sdkSignatureModel.isStatic) { %>static <% } %>async <%= fn.sdk.deferredScopeHelperName %>(<%= fn.sdk.deferredScopeParameterName %>: (OfslDeferredRequestTakeResult['scope'] & { readonly wasm: OfslWasmModule }) | null<% if (fn.sdkSignatureModel.tsParamList !== '') { %>, <%= fn.sdkSignatureModel.tsParamList %><% } %>): Promise<<%= fn.sdkSignatureModel.tsReturnType %>> {
+<%- fn.sdk.v2WasmScopedBody %>
+<% } else { %>  <% if (fn.sdkSignatureModel.isStatic) { %>static <% } %>async <%= fn.method %>(<%= fn.sdkSignatureModel.tsParamList %>): Promise<<%= fn.sdkSignatureModel.tsReturnType %>> {
+<%- fn.sdk.v2WasmBody %>
+<% } %>
+  }
+<% } %>
+<% } %><% if (tsSdkOwnerPart.shardMode !== 'part' && tsSdkOwnerPart.disposeKind === 'async') { %>  async [Symbol.asyncDispose](): Promise<void> {
+    await this.dispose();
+  }
+  static {
+    const fallbackSymbol = Symbol.for('Symbol.asyncDispose');
+    if (typeof Symbol.asyncDispose === 'undefined' && !(fallbackSymbol in this.prototype)) {
+      Object.defineProperty(this.prototype, fallbackSymbol, {
+        value(this: <%= tsSdkOwnerPart.className %>) { return this.dispose(); },
+        configurable: true,
+        writable: true,
+      });
+    }
+  }
+<% } %><% if (tsSdkOwnerPart.shardMode !== 'part' && tsSdkOwnerPart.disposeKind === 'sync') { %>  [Symbol.dispose](): void {
+    this.dispose();
+  }
+  static {
+    const fallbackSymbol = Symbol.for('Symbol.dispose');
+    if (typeof Symbol.dispose === 'undefined' && !(fallbackSymbol in this.prototype)) {
+      Object.defineProperty(this.prototype, fallbackSymbol, {
+        value(this: <%= tsSdkOwnerPart.className %>) { return this.dispose(); },
+        configurable: true,
+        writable: true,
+      });
+    }
+  }
+<% } %>}
+<% if (hasDeferredCallbackScope && tsSdkOwnerPart.shardMode !== 'part') { %>export namespace <%= tsSdkOwnerPart.className %> {
+  export type DeferredCallbackScope = <%= generatedCallbackScopeTypeName %>;
+  export type DeferredDispatcherHandler = <%= generatedCallbackHandlerTypeName %>;
+}
+<% } %>
+<% } %>
+<% } %>
+<% } %>

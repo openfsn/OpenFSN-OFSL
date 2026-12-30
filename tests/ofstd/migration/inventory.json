@@ -1,0 +1,184 @@
+{
+  "schemaVersion": "1.0.0",
+  "sourceCommit": "eca89ca88ca517410a64cadd4e0379e2aa429fa5",
+  "formalCandidateCommit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+  "scanRoots": [
+    "cpp/core",
+    "cpp/runtime"
+  ],
+  "excludedRoots": [
+    ".git",
+    "build",
+    "dist",
+    "node_modules",
+    "temp",
+    "third_party",
+    "vendor"
+  ],
+  "parts": [
+    "tests/ofstd/migration/inventory/part-001.jsonl",
+    "tests/ofstd/migration/inventory/part-002.jsonl",
+    "tests/ofstd/migration/inventory/part-003.jsonl",
+    "tests/ofstd/migration/inventory/part-004.jsonl",
+    "tests/ofstd/migration/inventory/part-005.jsonl",
+    "tests/ofstd/migration/inventory/part-006.jsonl",
+    "tests/ofstd/migration/inventory/part-007.jsonl",
+    "tests/ofstd/migration/inventory/part-008.jsonl",
+    "tests/ofstd/migration/inventory/part-009.jsonl",
+    "tests/ofstd/migration/inventory/part-010.jsonl",
+    "tests/ofstd/migration/inventory/part-011.jsonl",
+    "tests/ofstd/migration/inventory/part-012.jsonl",
+    "tests/ofstd/migration/inventory/part-013.jsonl",
+    "tests/ofstd/migration/inventory/part-014.jsonl",
+    "tests/ofstd/migration/inventory/part-015.jsonl",
+    "tests/ofstd/migration/inventory/part-016.jsonl",
+    "tests/ofstd/migration/inventory/part-017.jsonl",
+    "tests/ofstd/migration/inventory/part-018.jsonl",
+    "tests/ofstd/migration/inventory/part-019.jsonl",
+    "tests/ofstd/migration/inventory/part-020.jsonl",
+    "tests/ofstd/migration/inventory/part-021.jsonl"
+  ],
+  "writeSets": [
+    {
+      "owner": "M-Atomic",
+      "paths": [
+        "cpp/core/atomic/atomic_core.h"
+      ]
+    },
+    {
+      "owner": "M-Collections",
+      "paths": [
+        "cpp/core/collections/collections_core.cpp",
+        "cpp/core/collections/collections_core.h",
+        "cpp/core/collections/collections_value_access.cpp"
+      ]
+    },
+    {
+      "owner": "M-Composite",
+      "paths": [
+        "cpp/core/composite/composite_core.cpp",
+        "cpp/core/composite/composite_core.h"
+      ]
+    },
+    {
+      "owner": "M-Crypto",
+      "paths": [
+        "cpp/core/crypto/crypto_asymmetric.cpp",
+        "cpp/core/crypto/crypto_core.cpp",
+        "cpp/core/crypto/crypto_core.h",
+        "cpp/core/crypto/crypto_digest.cpp",
+        "cpp/core/crypto/crypto_hmac.cpp",
+        "cpp/core/crypto/crypto_internal.cpp",
+        "cpp/core/crypto/crypto_internal.h",
+        "cpp/core/crypto/crypto_kdf.cpp",
+        "cpp/core/crypto/crypto_symmetric.cpp",
+        "cpp/core/crypto/crypto_utility.cpp"
+      ]
+    },
+    {
+      "owner": "M-DeterministicRandom",
+      "paths": [
+        "cpp/core/deterministic_random/deterministic_random_core.cpp",
+        "cpp/core/deterministic_random/deterministic_random_core.h"
+      ]
+    },
+    {
+      "owner": "M-Execution",
+      "paths": [
+        "cpp/core/execution/execution_core.cpp",
+        "cpp/core/execution/execution_core.h"
+      ]
+    },
+    {
+      "owner": "M-Filesystem",
+      "paths": [
+        "cpp/core/filesystem/filesystem_core.cpp",
+        "cpp/core/filesystem/filesystem_core.h"
+      ]
+    },
+    {
+      "owner": "M-Language",
+      "paths": [
+        "cpp/core/language/language_core.cpp",
+        "cpp/core/language/language_core.h"
+      ]
+    },
+    {
+      "owner": "M-Logger",
+      "paths": [
+        "cpp/core/logger/logger_core.cpp",
+        "cpp/core/logger/logger_core.h"
+      ]
+    },
+    {
+      "owner": "M-Memory",
+      "paths": [
+        "cpp/core/memory/memory_core.cpp",
+        "cpp/core/memory/memory_core.h"
+      ]
+    },
+    {
+      "owner": "M-Numeric",
+      "paths": [
+        "cpp/core/numeric/numeric_core.cpp"
+      ]
+    },
+    {
+      "owner": "M-Ofstd",
+      "paths": [
+        "cpp/core/ofstd/ofstd_canonical_json.h",
+        "cpp/core/ofstd/ofstd_storage.h"
+      ]
+    },
+    {
+      "owner": "M-Runtime",
+      "paths": [
+        "cpp/runtime/ofsn_context.cpp",
+        "cpp/runtime/ofsn_runtime.cpp"
+      ]
+    },
+    {
+      "owner": "M-Storage",
+      "paths": [
+        "cpp/core/storage/storage_core.cpp",
+        "cpp/core/storage/storage_core.h"
+      ]
+    },
+    {
+      "owner": "M-Synchronization",
+      "paths": [
+        "cpp/core/synchronization/synchronization_core.cpp"
+      ]
+    }
+  ],
+  "summary": {
+    "entryCount": 801,
+    "fileCount": 36,
+    "owners": [
+      "M-Atomic",
+      "M-Collections",
+      "M-Composite",
+      "M-Crypto",
+      "M-DeterministicRandom",
+      "M-Execution",
+      "M-Filesystem",
+      "M-Language",
+      "M-Logger",
+      "M-Memory",
+      "M-Numeric",
+      "M-Ofstd",
+      "M-Runtime",
+      "M-Storage",
+      "M-Synchronization"
+    ],
+    "capabilities": {
+      "binary-helper": 43,
+      "exception-status": 60,
+      "map-set": 39,
+      "optional-value": 17,
+      "span-view": 11,
+      "string-text": 216,
+      "vector-bytes": 415
+    }
+  }
+}

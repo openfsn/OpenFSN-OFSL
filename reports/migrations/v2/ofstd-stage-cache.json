@@ -1,0 +1,48 @@
+{
+  "cacheDigest": "47eb3bb7ec5361b49fa6cc9af6259f116dc1f7483fcf9f139bae5a65595a7e0b",
+  "schemaVersion": "ofsl-ofstd-stage-cache-1",
+  "stages": {
+    "aggregate": {
+      "evidence": {
+        "deletedMethodCount": 24,
+        "resultDigest": "b35d8b6b12cf5ae93ec7f0c888b07899a365b8d95a38dc3d6d26d5357abbe3c3",
+        "stage": "ofstd-aggregate",
+        "targetRowCount": 42,
+        "unitCount": 11
+      },
+      "inputDigest": "d0c381353ef2c99dd9214555d6ee6df053c128769acef61581ba4dc74e54b98c"
+    },
+    "bindings": {
+      "evidence": {
+        "nativeVectorCount": 102,
+        "publicMethodCount": 158,
+        "resultDigest": "8d73fe4e084f59c57abfadef1138b630e4b611e3983ee387f67a0a14e77980b3",
+        "sharedVectorCount": 112,
+        "skippedVectorCount": 0,
+        "stage": "ofstd-bindings",
+        "unitCount": 11,
+        "wasmVectorCount": 102
+      },
+      "inputDigest": "ae5b48dffe0b03fb3244d10b0ce65a8384a27eca4ad4122328f079054feae31b"
+    },
+    "wave1": {
+      "evidence": {
+        "receiptName": "OFSTD_WAVE1_GREEN",
+        "resultDigest": "4a7fd03492933c1f2dd4e1fb789ade2b6b9c3abe03d8fd76802dbe20f73a1f1a",
+        "stage": "ofstd-wave1",
+        "targetRowCount": 70
+      },
+      "inputDigest": "d0c381353ef2c99dd9214555d6ee6df053c128769acef61581ba4dc74e54b98c"
+    },
+    "wave2": {
+      "evidence": {
+        "methodAnchorCount": 106,
+        "receiptName": "OFSTD_WAVE2_GREEN",
+        "resultDigest": "c7208c33b69285a1be990ec3cd3554805917ec5d9eabbc747df8b349cd89f644",
+        "stage": "ofstd-wave2",
+        "targetRowCount": 140
+      },
+      "inputDigest": "d0c381353ef2c99dd9214555d6ee6df053c128769acef61581ba4dc74e54b98c"
+    }
+  }
+}

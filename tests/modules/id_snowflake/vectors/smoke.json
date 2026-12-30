@@ -1,0 +1,376 @@
+[
+  {
+    "id": "parse-known-sequence-zero",
+    "method": "parse",
+    "input": {
+      "args": {
+        "id": { "$ofslU64": "251658653696" },
+        "epochMs": { "$ofslU64": "1735689600000" }
+      }
+    },
+    "expect": {
+      "value": {
+        "timestampMs": { "$ofslU64": "1735689660000" },
+        "datacenterId": 3,
+        "workerId": 5,
+        "sequence": 0
+      }
+    },
+    "tags": ["smoke", "parse", "uint64"]
+  },
+  {
+    "id": "parse-zero-id",
+    "method": "parse",
+    "input": {
+      "args": {
+        "id": { "$ofslU64": "0" },
+        "epochMs": { "$ofslU64": "1735689600000" }
+      }
+    },
+    "expect": {
+      "value": {
+        "timestampMs": { "$ofslU64": "1735689600000" },
+        "datacenterId": 0,
+        "workerId": 0,
+        "sequence": 0
+      }
+    },
+    "tags": ["smoke", "parse", "zero"]
+  },
+  {
+    "id": "parse-maximum-layout",
+    "method": "parse",
+    "input": {
+      "args": {
+        "id": { "$ofslU64": "9223372036854775807" },
+        "epochMs": { "$ofslU64": "1735689600000" }
+      }
+    },
+    "expect": {
+      "value": {
+        "timestampMs": { "$ofslU64": "3934712855551" },
+        "datacenterId": 31,
+        "workerId": 31,
+        "sequence": 4095
+      }
+    },
+    "tags": ["smoke", "parse", "boundary"]
+  },
+  {
+    "id": "stateful-sequence-zero-one-export-close",
+    "tags": ["smoke", "stateful", "sequence", "resource", "lifecycle"],
+    "steps": [
+      {
+        "id": "open",
+        "method": "open",
+        "input": {
+          "args": {
+            "epochMs": { "$ofslU64": "1735689600000" },
+            "datacenterId": 3,
+            "workerId": 5,
+            "state": null
+          }
+        },
+        "expect": { "json": { "$type": "object" } },
+        "saveAs": "generator"
+      },
+      {
+        "id": "export-initial-state",
+        "method": "exportState",
+        "input": { "args": { "handle": { "$ref": "generator" } } },
+        "expect": {
+          "value": {
+            "schemaVersion": 1,
+            "epochMs": { "$ofslU64": "1735689600000" },
+            "datacenterId": 3,
+            "workerId": 5,
+            "initialized": false,
+            "lastTimestampMs": { "$ofslU64": "0" },
+            "lastSequence": 0
+          }
+        }
+      },
+      {
+        "id": "next-sequence-zero",
+        "method": "next",
+        "input": {
+          "args": {
+            "handle": { "$ref": "generator" },
+            "timestampMs": { "$ofslU64": "1735689660000" }
+          }
+        },
+        "expect": { "value": { "$ofslU64": "251658653696" } }
+      },
+      {
+        "id": "next-sequence-one",
+        "method": "next",
+        "input": {
+          "args": {
+            "handle": { "$ref": "generator" },
+            "timestampMs": { "$ofslU64": "1735689660000" }
+          }
+        },
+        "expect": { "value": { "$ofslU64": "251658653697" } }
+      },
+      {
+        "id": "export-active-state",
+        "method": "exportState",
+        "input": { "args": { "handle": { "$ref": "generator" } } },
+        "expect": {
+          "value": {
+            "schemaVersion": 1,
+            "epochMs": { "$ofslU64": "1735689600000" },
+            "datacenterId": 3,
+            "workerId": 5,
+            "initialized": true,
+            "lastTimestampMs": { "$ofslU64": "1735689660000" },
+            "lastSequence": 1
+          }
+        }
+      },
+      {
+        "id": "close",
+        "method": "close",
+        "input": { "args": { "handle": { "$ref": "generator" } } },
+        "expect": { "null": true }
+      }
+    ]
+  },
+  {
+    "id": "uuid-parse-v4-uppercase-canonicalizes",
+    "method": "uuidParse",
+    "input": {
+      "args": {
+        "text": "550E8400-E29B-41D4-A716-446655440000"
+      }
+    },
+    "expect": {
+      "value": {
+        "canonical": "550e8400-e29b-41d4-a716-446655440000",
+        "version": 4,
+        "variant": 1,
+        "timestampMs": null
+      }
+    },
+    "tags": ["smoke", "uuid", "parse"]
+  },
+  {
+    "id": "uuid-parse-v7-extracts-timestamp",
+    "method": "uuidParse",
+    "input": {
+      "args": {
+        "text": "01941f29-7c00-7abc-8def-0123456789ab"
+      }
+    },
+    "expect": {
+      "value": {
+        "canonical": "01941f29-7c00-7abc-8def-0123456789ab",
+        "version": 7,
+        "variant": 1,
+        "timestampMs": { "$ofslU64": "1735689600000" }
+      }
+    },
+    "tags": ["smoke", "uuid", "v7", "parse"]
+  },
+  {
+    "id": "uuid-parse-non-rfc9562-variant-omits-v7-timestamp",
+    "method": "uuidParse",
+    "input": {
+      "args": {
+        "text": "01941f29-7c00-7abc-cdef-0123456789ab"
+      }
+    },
+    "expect": {
+      "value": {
+        "canonical": "01941f29-7c00-7abc-cdef-0123456789ab",
+        "version": 7,
+        "variant": 2,
+        "timestampMs": null
+      }
+    },
+    "tags": ["smoke", "uuid", "variant", "parse"]
+  },
+  {
+    "id": "uuid-v4-generates-and-parses",
+    "tags": ["smoke", "uuid", "v4", "stateful"],
+    "steps": [
+      {
+        "id": "generate-v4",
+        "method": "uuidV4",
+        "input": { "args": {} },
+        "expect": { "json": { "$type": "string", "$regex": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" } },
+        "saveAs": "generatedV4"
+      },
+      {
+        "id": "parse-v4",
+        "method": "uuidParse",
+        "input": {
+          "args": {
+            "text": { "$ref": "generatedV4" }
+          }
+        },
+        "expect": {
+          "json": {
+            "canonical": { "$type": "string", "$regex": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" },
+            "version": 4,
+            "variant": 1,
+            "timestampMs": null
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "uuid-v7-generates-and-parses-timestamp",
+    "tags": ["smoke", "uuid", "v7", "stateful"],
+    "steps": [
+      {
+        "id": "generate-v7",
+        "method": "uuidV7",
+        "input": {
+          "args": {
+            "timestampMs": { "$ofslU64": "1735689600000" }
+          }
+        },
+        "expect": { "json": { "$type": "string", "$regex": "^01941f29-7c00-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" } },
+        "saveAs": "generatedV7"
+      },
+      {
+        "id": "parse-v7",
+        "method": "uuidParse",
+        "input": {
+          "args": {
+            "text": { "$ref": "generatedV7" }
+          }
+        },
+        "expect": {
+          "json": {
+            "canonical": { "$type": "string", "$regex": "^01941f29-7c00-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" },
+            "version": 7,
+            "variant": 1,
+            "timestampMs": "1735689600000"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "parse128-known-layout",
+    "method": "parse128",
+    "input": {
+      "args": {
+        "idHex": "00000000ea60123456000007deadbeef",
+        "epochMs": { "$ofslU64": "1735689600000" }
+      }
+    },
+    "expect": {
+      "value": {
+        "timestampMs": { "$ofslU64": "1735689660000" },
+        "nodeId": 1193046,
+        "sequence": 7,
+        "randomBits": 3735928559
+      }
+    },
+    "tags": ["smoke", "snowflake128", "parse"]
+  },
+  {
+    "id": "stateful-128-sequence-roundtrip",
+    "tags": ["smoke", "snowflake128", "stateful", "resource", "lifecycle"],
+    "steps": [
+      {
+        "id": "open128",
+        "method": "open128",
+        "input": {
+          "args": {
+            "epochMs": { "$ofslU64": "1735689600000" },
+            "nodeId": 1193046,
+            "state": null
+          }
+        },
+        "expect": { "json": { "$type": "object" } },
+        "saveAs": "gen128"
+      },
+      {
+        "id": "export-initial-128",
+        "method": "exportState128",
+        "input": { "args": { "handle": { "$ref": "gen128" } } },
+        "expect": {
+          "value": {
+            "schemaVersion": 1,
+            "epochMs": { "$ofslU64": "1735689600000" },
+            "nodeId": 1193046,
+            "initialized": false,
+            "lastTimestampMs": { "$ofslU64": "0" },
+            "lastSequence": 0
+          }
+        }
+      },
+      {
+        "id": "next128-zero",
+        "method": "next128",
+        "input": {
+          "args": {
+            "handle": { "$ref": "gen128" },
+            "timestampMs": { "$ofslU64": "1735689660000" }
+          }
+        },
+        "expect": {
+          "json": { "$type": "string", "$regex": "^00000000ea60123456000000[0-9a-f]{8}$" }
+        },
+        "saveAs": "id128Zero"
+      },
+      {
+        "id": "parse128-zero",
+        "method": "parse128",
+        "input": {
+          "args": {
+            "idHex": { "$ref": "id128Zero" },
+            "epochMs": { "$ofslU64": "1735689600000" }
+          }
+        },
+        "expect": {
+          "json": {
+            "timestampMs": "1735689660000",
+            "nodeId": 1193046,
+            "sequence": 0,
+            "randomBits": { "$type": "number" }
+          }
+        }
+      },
+      {
+        "id": "next128-one",
+        "method": "next128",
+        "input": {
+          "args": {
+            "handle": { "$ref": "gen128" },
+            "timestampMs": { "$ofslU64": "1735689660000" }
+          }
+        },
+        "expect": {
+          "json": { "$type": "string", "$regex": "^00000000ea60123456000001[0-9a-f]{8}$" }
+        }
+      },
+      {
+        "id": "export-active-128",
+        "method": "exportState128",
+        "input": { "args": { "handle": { "$ref": "gen128" } } },
+        "expect": {
+          "value": {
+            "schemaVersion": 1,
+            "epochMs": { "$ofslU64": "1735689600000" },
+            "nodeId": 1193046,
+            "initialized": true,
+            "lastTimestampMs": { "$ofslU64": "1735689660000" },
+            "lastSequence": 1
+          }
+        }
+      },
+      {
+        "id": "close128",
+        "method": "close128",
+        "input": { "args": { "handle": { "$ref": "gen128" } } },
+        "expect": { "null": true }
+      }
+    ]
+  }
+]

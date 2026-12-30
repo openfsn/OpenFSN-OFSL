@@ -1,0 +1,19 @@
+{
+  "version": "ofsl.security.fuzz.v1",
+  "parser": "clipboard_html",
+  "maxInputBytes": 4194304,
+  "syntheticOversizeBytes": 4194304,
+  "seed": "2026122601",
+  "iterationBudget": 24,
+  "corpus": [
+    "corpus/valid_rich_clipboard.html",
+    "corpus/self_closing_script.html",
+    "corpus/mxss_svg_math_style.html",
+    "corpus/entity_obfuscated_js_uri.html",
+    "corpus/event_handlers_and_iframe.html",
+    "corpus/depth_65_nested_divs.html",
+    "corpus/data_uri_and_object_embed.html",
+    "corpus/form_base_meta_injection.html",
+    "corpus/unclosed_tag_confusion.html"
+  ]
+}

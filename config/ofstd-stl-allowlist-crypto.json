@@ -1,0 +1,1342 @@
+{
+  "schemaVersion": "1.0.0",
+  "gate": "ofstd-stl-usage",
+  "reviewByVersion": "2.19.0",
+  "entries": [
+    {
+      "path": "cpp/core/crypto_asymmetric/crypto_asymmetric_core.cpp",
+      "owner": "M-Crypto",
+      "categoryLines": {
+        "stl-include": [
+          33,
+          34,
+          36,
+          37
+        ],
+        "string-text": [
+          72,
+          105
+        ],
+        "span-view": [
+          77,
+          199,
+          206,
+          270,
+          271,
+          272,
+          609
+        ],
+        "exception-status": [
+          80,
+          87,
+          92,
+          132,
+          146,
+          162,
+          164,
+          166,
+          167,
+          180,
+          198,
+          200,
+          201,
+          207,
+          209,
+          210,
+          214,
+          215,
+          223,
+          231,
+          285,
+          316,
+          317,
+          318,
+          320,
+          322,
+          324,
+          338,
+          343,
+          352,
+          356,
+          388,
+          392,
+          393,
+          425,
+          432,
+          436,
+          437,
+          459,
+          487,
+          499,
+          512,
+          519,
+          531,
+          540,
+          545,
+          556,
+          567,
+          603,
+          608,
+          612,
+          613,
+          619,
+          637,
+          640,
+          648,
+          651,
+          652,
+          658,
+          685,
+          692,
+          706,
+          714,
+          731,
+          772,
+          777
+        ],
+        "vector-bytes": [
+          85,
+          121,
+          125,
+          129,
+          130,
+          135,
+          143,
+          144,
+          148,
+          251,
+          264,
+          268,
+          275,
+          276,
+          283,
+          287,
+          295,
+          340,
+          350,
+          365,
+          369,
+          380,
+          397,
+          408,
+          412,
+          413,
+          430,
+          435,
+          441,
+          452,
+          469,
+          480,
+          497,
+          510,
+          529,
+          554,
+          565,
+          574,
+          575,
+          579,
+          584,
+          596,
+          617,
+          626,
+          627,
+          631,
+          656,
+          673,
+          676,
+          680,
+          694,
+          704,
+          722,
+          726,
+          728,
+          774
+        ],
+        "optional-value": [
+          100,
+          414,
+          768
+        ]
+      },
+      "reason": "v2.20 单元拆分迁移既有 STL 基线 (crypto_asymmetric)",
+      "reviewByVersion": "2.19.0"
+    },
+    {
+      "path": "cpp/core/crypto_asymmetric/crypto_asymmetric_core.h",
+      "owner": "M-Crypto",
+      "categoryLines": {
+        "optional-value": [
+          50
+        ],
+        "stl-include": [
+          10,
+          12
+        ],
+        "vector-bytes": [
+          18,
+          19,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66
+        ]
+      },
+      "reason": "v2.20 单元拆分迁移既有 STL 基线 (crypto_asymmetric)",
+      "reviewByVersion": "2.19.0"
+    },
+    {
+      "path": "cpp/core/crypto_asymmetric/crypto_asymmetric_curve448.cpp",
+      "owner": "M-Crypto",
+      "categoryLines": {
+        "exception-status": [
+          87,
+          176,
+          178,
+          180,
+          182,
+          190,
+          199,
+          207,
+          216,
+          224,
+          233,
+          241,
+          250,
+          350,
+          367,
+          415,
+          422
+        ],
+        "span-view": [
+          33,
+          34,
+          36,
+          37,
+          39,
+          41,
+          42,
+          43,
+          83,
+          84,
+          103,
+          107,
+          120,
+          187,
+          204,
+          221,
+          238,
+          288,
+          289,
+          290,
+          310,
+          311,
+          332,
+          333,
+          334,
+          335,
+          359,
+          403,
+          404
+        ],
+        "stl-include": [
+          27,
+          29
+        ],
+        "string-text": [
+          78
+        ],
+        "vector-bytes": [
+          266,
+          383
+        ]
+      },
+      "reason": "v2.20 单元拆分迁移既有 STL 基线 (crypto_asymmetric)",
+      "reviewByVersion": "2.19.0"
+    },
+    {
+      "path": "cpp/core/crypto_gm/crypto_gm_core.cpp",
+      "owner": "M-Crypto",
+      "categoryLines": {
+        "exception-status": [
+          62,
+          145,
+          147,
+          149,
+          151,
+          175,
+          186,
+          194,
+          205,
+          346,
+          348,
+          363,
+          365,
+          460,
+          465,
+          523,
+          526
+        ],
+        "span-view": [
+          58,
+          59,
+          78,
+          82,
+          108,
+          172,
+          191,
+          231,
+          258,
+          259,
+          260,
+          261,
+          322,
+          323,
+          324,
+          325,
+          409,
+          411,
+          441,
+          443,
+          444,
+          483,
+          484,
+          513,
+          514
+        ],
+        "stl-include": [
+          29,
+          31,
+          32
+        ],
+        "string-text": [
+          53,
+          88,
+          95,
+          210,
+          211,
+          215,
+          216,
+          257,
+          321,
+          410,
+          416,
+          442,
+          450
+        ]
+      },
+      "reason": "v2.20 单元拆分迁移既有 STL 基线 (crypto_gm)",
+      "reviewByVersion": "2.19.0"
+    },
+    {
+      "path": "cpp/core/crypto_gm/crypto_gm_core.h",
+      "owner": "M-Crypto",
+      "categoryLines": {
+        "stl-include": [
+          10
+        ],
+        "vector-bytes": [
+          16,
+          17
+        ]
+      },
+      "reason": "v2.20 单元拆分迁移既有 STL 基线 (crypto_gm)",
+      "reviewByVersion": "2.19.0"
+    },
+    {
+      "path": "cpp/core/crypto_pqc/crypto_pqc_core.cpp",
+      "owner": "M-Crypto",
+      "categoryLines": {
+        "exception-status": [
+          78,
+          161,
+          163,
+          165,
+          167,
+          226,
+          233,
+          285,
+          295,
+          326,
+          329,
+          333,
+          341,
+          397,
+          399,
+          436,
+          439,
+          447,
+          452,
+          511,
+          513,
+          551,
+          554,
+          562,
+          567
+        ],
+        "span-view": [
+          74,
+          75,
+          94,
+          98,
+          124,
+          277,
+          315,
+          316,
+          386,
+          387,
+          423,
+          424,
+          425,
+          499,
+          500,
+          537,
+          538,
+          539
+        ],
+        "stl-include": [
+          24,
+          26,
+          27
+        ],
+        "string-text": [
+          69,
+          104,
+          111,
+          205,
+          213,
+          222,
+          249,
+          276,
+          314,
+          356,
+          385,
+          422,
+          468,
+          498,
+          536
+        ],
+        "vector-bytes": [
+          256,
+          291,
+          363,
+          476
+        ]
+      },
+      "reason": "v2.20 单元拆分迁移既有 STL 基线 (crypto_pqc)",
+      "reviewByVersion": "2.19.0"
+    },
+    {
+      "path": "cpp/core/crypto_pqc/crypto_pqc_core.h",
+      "owner": "M-Crypto",
+      "categoryLines": {
+        "stl-include": [
+          10
+        ],
+        "vector-bytes": [
+          16,
+          17,
+          22,
+          23
+        ]
+      },
+      "reason": "v2.20 单元拆分迁移既有 STL 基线 (crypto_pqc)",
+      "reviewByVersion": "2.19.0"
+    },
+    {
+      "path": "cpp/core/crypto_primitives/crypto_primitives_anchor.cpp",
+      "owner": "M-Crypto",
+      "categoryLines": {
+        "exception-status": [
+          30,
+          61,
+          62,
+          63,
+          65,
+          67,
+          81,
+          85
+        ],
+        "stl-include": [
+          14
+        ],
+        "vector-bytes": [
+          19,
+          20,
+          27,
+          32,
+          40
+        ]
+      },
+      "reason": "v2.20 单元拆分迁移既有 STL 基线 (crypto_primitives)",
+      "reviewByVersion": "2.19.0"
+    },
+    {
+      "path": "cpp/core/crypto_primitives/crypto_primitives_core.h",
+      "owner": "M-Crypto",
+      "categoryLines": {
+        "stl-include": [
+          11
+        ],
+        "vector-bytes": [
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52
+        ]
+      },
+      "reason": "v2.20 单元拆分迁移既有 STL 基线 (crypto_primitives)",
+      "reviewByVersion": "2.19.0"
+    },
+    {
+      "path": "cpp/core/crypto_primitives/crypto_primitives_digest.cpp",
+      "owner": "M-Crypto",
+      "categoryLines": {
+        "vector-bytes": [
+          8,
+          12,
+          16,
+          20,
+          24,
+          28,
+          32,
+          36,
+          40,
+          44,
+          48,
+          52
+        ]
+      },
+      "reason": "v2.20 单元拆分迁移既有 STL 基线 (crypto_primitives)",
+      "reviewByVersion": "2.19.0"
+    },
+    {
+      "path": "cpp/core/crypto_primitives/crypto_primitives_internal.cpp",
+      "owner": "M-Crypto",
+      "categoryLines": {
+        "exception-status": [
+          39,
+          76,
+          93,
+          98
+        ],
+        "span-view": [
+          35,
+          36,
+          109,
+          110,
+          111,
+          133,
+          137,
+          163,
+          188,
+          191
+        ],
+        "string-text": [
+          25,
+          61,
+          79,
+          80,
+          108,
+          143,
+          150,
+          183
+        ],
+        "vector-bytes": [
+          83,
+          91,
+          103,
+          112
+        ]
+      },
+      "reason": "v2.20 单元拆分迁移既有 STL 基线 (crypto_primitives)",
+      "reviewByVersion": "2.19.0"
+    },
+    {
+      "path": "cpp/core/crypto_primitives/crypto_primitives_internal.h",
+      "owner": "M-Crypto",
+      "categoryLines": {
+        "exception-status": [
+          162,
+          164,
+          166,
+          168
+        ],
+        "span-view": [
+          58,
+          140,
+          148,
+          157
+        ],
+        "stl-include": [
+          18,
+          19,
+          20,
+          21
+        ],
+        "string-text": [
+          53,
+          62,
+          63,
+          143,
+          152
+        ],
+        "vector-bytes": [
+          65,
+          66,
+          67
+        ]
+      },
+      "reason": "v2.20 单元拆分迁移既有 STL 基线 (crypto_primitives)",
+      "reviewByVersion": "2.19.0"
+    },
+    {
+      "path": "cpp/core/crypto_primitives/crypto_primitives_kdf.cpp",
+      "owner": "M-Crypto",
+      "categoryLines": {
+        "exception-status": [
+          19,
+          24,
+          42,
+          46,
+          61,
+          66,
+          81,
+          88,
+          102,
+          116
+        ],
+        "span-view": [
+          124
+        ],
+        "string-text": [
+          123
+        ],
+        "vector-bytes": [
+          15,
+          57,
+          95,
+          119,
+          130,
+          134,
+          138,
+          142,
+          146
+        ]
+      },
+      "reason": "v2.20 单元拆分迁移既有 STL 基线 (crypto_primitives)",
+      "reviewByVersion": "2.19.0"
+    },
+    {
+      "path": "cpp/core/crypto_primitives/crypto_primitives_mac.cpp",
+      "owner": "M-Crypto",
+      "categoryLines": {
+        "exception-status": [
+          15,
+          19,
+          36,
+          70
+        ],
+        "string-text": [
+          33
+        ],
+        "vector-bytes": [
+          13,
+          33,
+          34,
+          52,
+          56,
+          60,
+          64,
+          68
+        ]
+      },
+      "reason": "v2.20 单元拆分迁移既有 STL 基线 (crypto_primitives)",
+      "reviewByVersion": "2.19.0"
+    },
+    {
+      "path": "cpp/core/crypto_primitives/crypto_primitives_modern.cpp",
+      "owner": "M-Crypto",
+      "categoryLines": {
+        "exception-status": [
+          97,
+          99,
+          188,
+          190
+        ],
+        "span-view": [
+          85,
+          86,
+          123,
+          164,
+          165,
+          166,
+          220,
+          221
+        ],
+        "stl-include": [
+          16,
+          17,
+          18
+        ],
+        "string-text": [
+          32,
+          84,
+          92,
+          122,
+          138,
+          163,
+          186,
+          219,
+          275,
+          282,
+          290,
+          305,
+          306,
+          310
+        ]
+      },
+      "reason": "v2.20 单元拆分迁移既有 STL 基线 (crypto_primitives)",
+      "reviewByVersion": "2.19.0"
+    },
+    {
+      "path": "cpp/core/crypto_primitives/crypto_primitives_util.cpp",
+      "owner": "M-Crypto",
+      "categoryLines": {
+        "exception-status": [
+          12,
+          16
+        ],
+        "vector-bytes": [
+          10
+        ]
+      },
+      "reason": "v2.20 单元拆分迁移既有 STL 基线 (crypto_primitives)",
+      "reviewByVersion": "2.19.0"
+    },
+    {
+      "path": "cpp/core/crypto_primitives/crypto_primitives.hpp",
+      "owner": "M-Crypto",
+      "categoryLines": {
+        "exception-status": [
+          67,
+          96,
+          98,
+          100,
+          104,
+          130,
+          132
+        ],
+        "span-view": [
+          76
+        ],
+        "stl-include": [
+          16,
+          18,
+          19,
+          20
+        ],
+        "string-text": [
+          59,
+          71,
+          75,
+          81,
+          113
+        ],
+        "vector-bytes": [
+          58,
+          69,
+          80,
+          95,
+          123,
+          128
+        ]
+      },
+      "reason": "v2.20 单元拆分迁移既有 STL 基线 (crypto_primitives)",
+      "reviewByVersion": "2.19.0"
+    },
+    {
+      "path": "cpp/core/crypto_stream/crypto_stream_core.cpp",
+      "owner": "M-Crypto",
+      "categoryLines": {
+        "exception-status": [
+          98,
+          100,
+          102,
+          104,
+          124,
+          126,
+          128,
+          441,
+          446,
+          676,
+          678
+        ],
+        "span-view": [
+          45,
+          49,
+          361,
+          423,
+          424,
+          462,
+          525,
+          526,
+          527,
+          567,
+          639
+        ],
+        "stl-include": [
+          23,
+          25,
+          26,
+          28
+        ],
+        "string-text": [
+          55,
+          62,
+          225,
+          227,
+          232,
+          236,
+          254,
+          258,
+          261,
+          268,
+          277,
+          293,
+          297,
+          300,
+          341,
+          345,
+          419,
+          431,
+          521,
+          532
+        ],
+        "vector-bytes": [
+          172,
+          189
+        ]
+      },
+      "reason": "v2.20 单元拆分迁移既有 STL 基线 (crypto_stream)",
+      "reviewByVersion": "2.19.0"
+    },
+    {
+      "path": "cpp/core/crypto_symmetric/crypto_symmetric_core.cpp",
+      "owner": "M-Crypto",
+      "categoryLines": {
+        "exception-status": [
+          83,
+          88,
+          96,
+          103,
+          109,
+          115,
+          121,
+          130,
+          142,
+          164,
+          216,
+          218,
+          219,
+          226,
+          245,
+          248,
+          260,
+          277,
+          280,
+          284,
+          311,
+          315,
+          331,
+          344,
+          352,
+          357,
+          399,
+          430,
+          431,
+          432,
+          434,
+          436,
+          450,
+          455
+        ],
+        "stl-include": [
+          24,
+          25,
+          26
+        ],
+        "string-text": [
+          138,
+          139,
+          140,
+          141,
+          145,
+          155
+        ],
+        "vector-bytes": [
+          81,
+          93,
+          94,
+          119,
+          128,
+          145,
+          155,
+          161,
+          169,
+          171,
+          172,
+          182,
+          190,
+          198,
+          204,
+          209,
+          215,
+          224,
+          232,
+          235,
+          243,
+          258,
+          266,
+          268,
+          275,
+          292,
+          301,
+          309,
+          319,
+          327,
+          339,
+          350,
+          363,
+          372,
+          381,
+          389,
+          390,
+          397,
+          401,
+          409,
+          452,
+          462,
+          466,
+          470,
+          474,
+          478,
+          482,
+          486,
+          490,
+          494,
+          498,
+          502,
+          506,
+          510,
+          514,
+          518,
+          522,
+          526,
+          530,
+          534,
+          538,
+          542
+        ]
+      },
+      "reason": "v2.20 单元拆分迁移既有 STL 基线 (crypto_symmetric)",
+      "reviewByVersion": "2.19.0"
+    },
+    {
+      "path": "cpp/core/crypto_symmetric/crypto_symmetric_core.h",
+      "owner": "M-Crypto",
+      "categoryLines": {
+        "stl-include": [
+          11
+        ],
+        "vector-bytes": [
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50
+        ]
+      },
+      "reason": "v2.20 单元拆分迁移既有 STL 基线 (crypto_symmetric)",
+      "reviewByVersion": "2.19.0"
+    },
+    {
+      "path": "cpp/core/crypto_symmetric/crypto_symmetric_modern.cpp",
+      "owner": "M-Crypto",
+      "categoryLines": {
+        "exception-status": [
+          109,
+          111,
+          113,
+          115,
+          213,
+          215,
+          297,
+          299,
+          369,
+          375
+        ],
+        "span-view": [
+          31,
+          35,
+          48,
+          68,
+          153,
+          154,
+          155,
+          156,
+          192,
+          193,
+          194,
+          195,
+          237,
+          238,
+          239,
+          240,
+          276,
+          277,
+          278,
+          279,
+          318,
+          319,
+          354,
+          355
+        ],
+        "stl-include": [
+          18,
+          20
+        ],
+        "string-text": [
+          120,
+          128,
+          246,
+          285,
+          323,
+          359
+        ]
+      },
+      "reason": "v2.20 单元拆分迁移既有 STL 基线 (crypto_symmetric)",
+      "reviewByVersion": "2.19.0"
+    },
+    {
+      "path": "cpp/core/crypto_x509/crypto_x509_codec.cpp",
+      "owner": "M-Crypto",
+      "categoryLines": {
+        "exception-status": [
+          56
+        ],
+        "optional-value": [
+          166,
+          184
+        ],
+        "span-view": [
+          52,
+          53,
+          67,
+          71,
+          97,
+          122
+        ],
+        "string-text": [
+          42,
+          77,
+          84,
+          117
+        ],
+        "vector-bytes": [
+          184,
+          193
+        ]
+      },
+      "reason": "v2.20 单元拆分迁移既有 STL 基线 (crypto_x509)",
+      "reviewByVersion": "2.19.0"
+    },
+    {
+      "path": "cpp/core/crypto_x509/crypto_x509_core.cpp",
+      "owner": "M-Crypto",
+      "categoryLines": {
+        "exception-status": [
+          106,
+          110,
+          119,
+          127,
+          371,
+          374,
+          551,
+          556,
+          567,
+          573,
+          735,
+          743,
+          744,
+          749,
+          873,
+          878
+        ],
+        "optional-value": [
+          248,
+          249,
+          275,
+          276,
+          461,
+          561,
+          717
+        ],
+        "span-view": [
+          102,
+          115,
+          132,
+          138,
+          142,
+          143,
+          334,
+          392,
+          416,
+          417,
+          453,
+          645,
+          699,
+          700,
+          895
+        ],
+        "stl-include": [
+          37,
+          38,
+          39,
+          40
+        ],
+        "string-text": [
+          54,
+          60,
+          138,
+          149,
+          158,
+          165,
+          173,
+          185,
+          195,
+          196,
+          220,
+          221,
+          230,
+          236,
+          247,
+          248,
+          249,
+          250,
+          251,
+          252,
+          256,
+          257,
+          262,
+          274,
+          275,
+          276,
+          288,
+          478,
+          480,
+          482,
+          498,
+          613,
+          672,
+          675,
+          790,
+          809,
+          851,
+          869,
+          874,
+          896,
+          903
+        ],
+        "vector-bytes": [
+          132,
+          195,
+          196,
+          256,
+          257,
+          298,
+          459,
+          460,
+          480,
+          482,
+          483,
+          530,
+          561,
+          717,
+          734
+        ]
+      },
+      "reason": "v2.20 单元拆分迁移既有 STL 基线 (crypto_x509)",
+      "reviewByVersion": "2.19.0"
+    },
+    {
+      "path": "cpp/core/crypto_x509/crypto_x509_core.h",
+      "owner": "M-Crypto",
+      "categoryLines": {
+        "optional-value": [
+          45,
+          46,
+          47,
+          49,
+          67,
+          68,
+          76,
+          77,
+          78
+        ],
+        "stl-include": [
+          10,
+          11,
+          12
+        ],
+        "string-text": [
+          18,
+          19,
+          20,
+          23,
+          24,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          38,
+          39,
+          45,
+          48,
+          49,
+          50,
+          58,
+          61,
+          66,
+          67,
+          68,
+          69,
+          70,
+          75,
+          76,
+          77,
+          78,
+          82,
+          83
+        ],
+        "vector-bytes": [
+          23,
+          24,
+          27,
+          28,
+          33,
+          40,
+          48,
+          50,
+          51,
+          69,
+          70,
+          82,
+          83
+        ]
+      },
+      "reason": "v2.20 单元拆分迁移既有 STL 基线 (crypto_x509)",
+      "reviewByVersion": "2.19.0"
+    },
+    {
+      "path": "cpp/core/crypto_x509/crypto_x509_internal.hpp",
+      "owner": "M-Crypto",
+      "categoryLines": {
+        "exception-status": [
+          129,
+          131,
+          133,
+          135
+        ],
+        "optional-value": [
+          47,
+          65,
+          157,
+          169
+        ],
+        "span-view": [
+          99,
+          100,
+          107,
+          115
+        ],
+        "stl-include": [
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "string-text": [
+          94,
+          110,
+          120
+        ],
+        "vector-bytes": [
+          65,
+          71,
+          77,
+          169,
+          174
+        ]
+      },
+      "reason": "v2.20 单元拆分迁移既有 STL 基线 (crypto_x509)",
+      "reviewByVersion": "2.19.0"
+    }
+  ]
+}

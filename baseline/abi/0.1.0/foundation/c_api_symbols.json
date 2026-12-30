@@ -1,0 +1,34 @@
+{
+  "header": "cpp/runtime/ofsn_alloc.h,cpp/runtime/ofsn_random.h,cpp/runtime/ofsn_status.h,cpp/runtime/ofsn_abi.h",
+  "module": "foundation",
+  "symbols": [
+    {
+      "name": "ofsn_alloc",
+      "signature": "void* ofsn_alloc(uint64_t size)"
+    },
+    {
+      "name": "ofsn_free",
+      "signature": "void ofsn_free(void* ptr)"
+    },
+    {
+      "name": "ofsn_random_bytes",
+      "signature": "ofsn_status_t ofsn_random_bytes(uint8_t* out, uint64_t out_len)"
+    },
+    {
+      "name": "ofsn_status_message",
+      "signature": "const char* ofsn_status_message(ofsn_status_t status)"
+    },
+    {
+      "name": "ofsn_status_name",
+      "signature": "const char* ofsn_status_name(ofsn_status_t status)"
+    },
+    {
+      "name": "ofsn_abi_get_version",
+      "signature": "ofsn_status_t ofsn_abi_get_version(ofsn_version_t* out_version)"
+    },
+    {
+      "name": "ofsn_abi_get_capability_version",
+      "signature": "ofsn_status_t ofsn_abi_get_capability_version(ofsn_capability_t capability, ofsn_version_t* out_version, int32_t* out_supported)"
+    }
+  ]
+}

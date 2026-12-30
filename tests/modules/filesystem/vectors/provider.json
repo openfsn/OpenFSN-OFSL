@@ -1,0 +1,495 @@
+[
+  {
+    "id": "provider-osfile-read-controlled-root",
+    "tags": ["provider", "osfile", "controlled-root", "read"],
+    "method": "readFile",
+    "skipAdapters": ["wasm"],
+    "input": {
+      "args": {
+        "uri": "osfile://provider-smoke/read.txt",
+        "options": {
+          "encoding": "utf8"
+        }
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.grant_valid", "filesystem.read", "filesystem.scheme.osfile"],
+      "grants": [
+        {
+          "id": "provider-smoke",
+          "scheme": "osfile",
+          "root": "osfile://provider-smoke",
+          "mode": "read"
+        }
+      ]
+    },
+    "expect": { "bytes": { "utf8": "openfsn provider smoke" } }
+  },
+  {
+    "id": "provider-osfile-write-controlled-root",
+    "tags": ["provider", "osfile", "controlled-root", "write"],
+    "method": "writeFile",
+    "skipAdapters": ["wasm"],
+    "input": {
+      "args": {
+        "uri": "osfile://provider-smoke/written.txt",
+        "content": {
+          "utf8": "openfsn provider write"
+        }
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.grant_valid", "filesystem.write", "filesystem.scheme.osfile"],
+      "grants": [
+        {
+          "id": "provider-smoke",
+          "scheme": "osfile",
+          "root": "osfile://provider-smoke",
+          "mode": "read-write"
+        }
+      ]
+    },
+    "expect": { "bytes": { "hex": "" } }
+  },
+  {
+    "id": "provider-osfile-read-after-write",
+    "tags": ["provider", "osfile", "controlled-root", "read-after-write"],
+    "method": "readFile",
+    "skipAdapters": ["wasm"],
+    "input": {
+      "args": {
+        "uri": "osfile://provider-smoke/written.txt",
+        "options": {
+          "encoding": "utf8"
+        }
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.grant_valid", "filesystem.read", "filesystem.scheme.osfile"],
+      "grants": [
+        {
+          "id": "provider-smoke",
+          "scheme": "osfile",
+          "root": "osfile://provider-smoke",
+          "mode": "read"
+        }
+      ]
+    },
+    "expect": { "bytes": { "utf8": "openfsn provider write" } }
+  },
+  {
+    "id": "provider-osfile-destroyed-handle-before-call",
+    "tags": ["provider", "osfile", "destroyed-module", "grant-lifecycle", "deny"],
+    "method": "readFile",
+    "skipAdapters": ["wasm"],
+    "lifecycle": {
+      "destroyHandleBeforeCall": true
+    },
+    "input": {
+      "args": {
+        "uri": "osfile://provider-smoke/read.txt",
+        "options": {
+          "encoding": "utf8"
+        }
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.grant_valid", "filesystem.read", "filesystem.scheme.osfile"],
+      "grants": [
+        {
+          "id": "provider-smoke",
+          "scheme": "osfile",
+          "root": "osfile://provider-smoke",
+          "mode": "read"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    }
+  },
+  {
+    "id": "provider-osfile-env-root-outside-temp-rejected",
+    "tags": ["provider", "osfile", "controlled-root", "deny"],
+    "method": "readFile",
+    "skipAdapters": ["wasm", "node"],
+    "provider": {
+      "rootMode": "repo-root"
+    },
+    "input": {
+      "args": {
+        "uri": "osfile://provider-smoke/read.txt",
+        "options": {
+          "encoding": "utf8"
+        }
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.grant_valid", "filesystem.read", "filesystem.scheme.osfile"],
+      "grants": [
+        {
+          "id": "provider-smoke",
+          "scheme": "osfile",
+          "root": "osfile://provider-smoke",
+          "mode": "read"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    }
+  },
+  {
+    "id": "provider-osfile-host-drive-segment-rejected",
+    "tags": ["provider", "osfile", "host-path", "deny"],
+    "method": "readFile",
+    "skipAdapters": ["wasm"],
+    "input": {
+      "args": {
+        "uri": "osfile://provider-smoke/C:/Windows/win.ini",
+        "options": {
+          "encoding": "utf8"
+        }
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.grant_valid", "filesystem.read", "filesystem.scheme.osfile"],
+      "grants": [
+        {
+          "id": "provider-smoke",
+          "scheme": "osfile",
+          "root": "osfile://provider-smoke",
+          "mode": "read"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    }
+  },
+  {
+    "id": "provider-osfile-traversal-segment-rejected",
+    "tags": ["provider", "osfile", "traversal", "deny", "release-profile"],
+    "method": "readFile",
+    "skipAdapters": ["wasm"],
+    "input": {
+      "args": {
+        "uri": "osfile://provider-smoke/../outside.txt",
+        "options": {
+          "encoding": "utf8"
+        }
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.grant_valid", "filesystem.read", "filesystem.scheme.osfile"],
+      "grants": [
+        {
+          "id": "provider-smoke",
+          "scheme": "osfile",
+          "root": "osfile://provider-smoke",
+          "mode": "read"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    }
+  },
+  {
+    "id": "provider-osfile-backslash-unc-injection-rejected",
+    "tags": ["provider", "osfile", "host-path", "unc", "deny", "release-profile"],
+    "method": "readFile",
+    "skipAdapters": ["wasm"],
+    "input": {
+      "args": {
+        "uri": "osfile://provider-smoke/\\\\server\\\\share\\\\x",
+        "options": {
+          "encoding": "utf8"
+        }
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.grant_valid", "filesystem.read", "filesystem.scheme.osfile"],
+      "grants": [
+        {
+          "id": "provider-smoke",
+          "scheme": "osfile",
+          "root": "osfile://provider-smoke",
+          "mode": "read"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    }
+  },
+  {
+    "id": "provider-osfile-empty-root-fail-closed",
+    "tags": ["provider", "osfile", "root-missing", "deny", "release-profile"],
+    "method": "readFile",
+    "skipAdapters": ["wasm"],
+    "provider": {
+      "rootMode": "empty"
+    },
+    "input": {
+      "args": {
+        "uri": "osfile://provider-smoke/read.txt",
+        "options": {
+          "encoding": "utf8"
+        }
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.grant_valid", "filesystem.read", "filesystem.scheme.osfile"],
+      "grants": [
+        {
+          "id": "provider-smoke",
+          "scheme": "osfile",
+          "root": "osfile://provider-smoke",
+          "mode": "read"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    }
+  },
+  {
+    "id": "provider-osfile-nonexistent-root-fail-closed",
+    "tags": ["provider", "osfile", "root-missing", "deny", "release-profile"],
+    "method": "readFile",
+    "skipAdapters": ["wasm"],
+    "provider": {
+      "rootMode": "nonexistent"
+    },
+    "input": {
+      "args": {
+        "uri": "osfile://provider-smoke/read.txt",
+        "options": {
+          "encoding": "utf8"
+        }
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.grant_valid", "filesystem.read", "filesystem.scheme.osfile"],
+      "grants": [
+        {
+          "id": "provider-smoke",
+          "scheme": "osfile",
+          "root": "osfile://provider-smoke",
+          "mode": "read"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    }
+  },
+  {
+    "id": "provider-osfile-link-escape-read-rejected",
+    "tags": ["provider", "osfile", "link-escape", "deny"],
+    "method": "readFile",
+    "skipAdapters": ["wasm"],
+    "provider": {
+      "fixture": "link-escape"
+    },
+    "input": {
+      "args": {
+        "uri": "osfile://provider-smoke/escape-link/escape.txt",
+        "options": {
+          "encoding": "utf8"
+        }
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.grant_valid", "filesystem.read", "filesystem.scheme.osfile"],
+      "grants": [
+        {
+          "id": "provider-smoke",
+          "scheme": "osfile",
+          "root": "osfile://provider-smoke",
+          "mode": "read"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    }
+  },
+  {
+    "id": "provider-osfile-link-escape-write-rejected",
+    "tags": ["provider", "osfile", "link-escape", "deny"],
+    "method": "writeFile",
+    "skipAdapters": ["wasm"],
+    "provider": {
+      "fixture": "link-escape"
+    },
+    "input": {
+      "args": {
+        "uri": "osfile://provider-smoke/escape-link/write.txt",
+        "content": {
+          "utf8": "openfsn provider escape write"
+        }
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.grant_valid", "filesystem.write", "filesystem.scheme.osfile"],
+      "grants": [
+        {
+          "id": "provider-smoke",
+          "scheme": "osfile",
+          "root": "osfile://provider-smoke",
+          "mode": "read-write"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    }
+  },
+  {
+    "id": "provider-osfile-stat-directory-rejected",
+    "tags": ["provider", "osfile", "directory", "deny"],
+    "method": "stat",
+    "skipAdapters": ["wasm"],
+    "input": {
+      "args": {
+        "uri": "osfile://provider-smoke"
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.stat", "filesystem.scheme.osfile"],
+      "grants": [
+        {
+          "id": "provider-smoke",
+          "scheme": "osfile",
+          "root": "osfile://provider-smoke",
+          "mode": "read"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    }
+  },
+  {
+    "id": "provider-osfile-list-directory-rejected",
+    "tags": ["provider", "osfile", "directory", "deny"],
+    "method": "listDirectory",
+    "skipAdapters": ["wasm"],
+    "input": {
+      "args": {
+        "uri": "osfile://provider-smoke"
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.list", "filesystem.scheme.osfile"],
+      "grants": [
+        {
+          "id": "provider-smoke",
+          "scheme": "osfile",
+          "root": "osfile://provider-smoke",
+          "mode": "read"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    }
+  },
+  {
+    "id": "provider-osfile-read-grant-cannot-write",
+    "tags": ["provider", "osfile", "grant-mode", "deny"],
+    "method": "writeFile",
+    "skipAdapters": ["wasm"],
+    "input": {
+      "args": {
+        "uri": "osfile://provider-smoke/read-only-write.txt",
+        "content": {
+          "utf8": "openfsn"
+        }
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.grant_valid", "filesystem.write", "filesystem.scheme.osfile"],
+      "grants": [
+        {
+          "id": "provider-smoke",
+          "scheme": "osfile",
+          "root": "osfile://provider-smoke",
+          "mode": "read"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -9,
+        "name": "OFSN_ERR_PERMISSION_DENIED"
+      }
+    }
+  },
+  {
+    "id": "provider-osfile-unknown-grant-not-host-backed",
+    "tags": ["provider", "osfile", "unknown-grant", "deny"],
+    "method": "readFile",
+    "skipAdapters": ["wasm"],
+    "input": {
+      "args": {
+        "uri": "osfile://other-grant/read.txt",
+        "options": {
+          "encoding": "utf8"
+        }
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.grant_valid", "filesystem.read", "filesystem.scheme.osfile"],
+      "grants": [
+        {
+          "id": "other-grant",
+          "scheme": "osfile",
+          "root": "osfile://other-grant",
+          "mode": "read"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    }
+  }
+]

@@ -1,0 +1,20 @@
+{
+  "module": "math",
+  "idl": "ofsl/idl/math/math.json",
+  "sdkSurface": "Math",
+  "tier1": [
+    "wasm",
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "math"
+  ],
+  "sequential": true,
+  "stateful": false,
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs"
+  },
+  "vectorCoverage": "complete"
+}

@@ -1,0 +1,20 @@
+{
+  "module": "filesystem_lock",
+  "idl": "ofsl/idl/filesystem_lock/filesystem_lock.json",
+  "sdkSurface": "FilesystemLock",
+  "tier1": [
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "core"
+  ],
+  "sequential": true,
+  "stateful": true,
+  "vectorCoverage": "stateful",
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs",
+    "familyProvider": "none"
+  }
+}

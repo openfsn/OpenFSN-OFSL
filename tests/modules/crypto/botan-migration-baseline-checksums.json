@@ -1,0 +1,8 @@
+{
+  "schema": "ofsl.crypto.botan-migration-baseline-checksums@1",
+  "updatedAt": "2026-10-06T09:39:25.702Z",
+  "checksums": {
+    "tests/modules/crypto/vectors/smoke.json": "884b903649144b97cc2c31d81eed0ab321aa04c2cd6e6ce27942092cf8636061",
+    "tests/modules/crypto/vectors/attack.json": "ad0397a7d4f888057b9e28d258902ac3ff8e44fe4d243ec6f0be6b579caa75a5"
+  }
+}

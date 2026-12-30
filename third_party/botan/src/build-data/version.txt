@@ -1,0 +1,13 @@
+
+release_major = 3
+release_minor = 7
+release_patch = 1
+
+release_so_abi_rev = 7
+
+release_suffix = ''
+
+# These are set by the distribution script
+release_vc_rev = 'git:09cc7f97ceb828c19461b2a63f820d3226bb921b'
+release_datestamp = 20250205
+release_type = 'release'

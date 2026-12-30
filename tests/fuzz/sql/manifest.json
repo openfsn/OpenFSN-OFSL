@@ -1,0 +1,13 @@
+{
+  "version": "ofsl.security.fuzz.v1",
+  "parser": "sql",
+  "maxInputBytes": 16777216,
+  "syntheticOversizeBytes": 16777216,
+  "seed": "22008",
+  "iterationBudget": 24,
+  "corpus": [
+    "corpus/deep_parens_65.sql",
+    "corpus/long_ident_like.sql",
+    "corpus/injection_multi_stmt.sql"
+  ]
+}

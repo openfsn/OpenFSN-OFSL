@@ -1,0 +1,48 @@
+name: OFSL Community CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract-and-tooling:
+    name: Contract, Schema & Tooling Verification (Ubuntu + Node 22)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci || npm install
+
+      # 本工作流面向 GitHub 开源社区，仅运行标准 Node/npm 契约与工具链校验，
+      # 不依赖任何内部私有 CLI（如全局 aiaudit）或私有服务器资源。
+      - name: Build workspace packages
+        run: npm run build:packages
+
+      - name: Validate JSON Schemas, IR & IDL
+        run: npm run validate:schema
+
+      - name: Check DSL compiler determinism
+        run: npm run check:compiler
+
+      - name: Check Generator determinism
+        run: npm run check:generator
+
+      - name: Run executable contract tests
+        run: npm run test

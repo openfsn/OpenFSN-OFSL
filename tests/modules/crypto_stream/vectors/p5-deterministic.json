@@ -1,0 +1,15 @@
+[
+  {
+    "id": "p5-aead-stream-chunked-tamper-zero-rup",
+    "tags": ["p5", "stream", "rup"],
+    "steps": [
+      {"id":"enc-create","method":"aeadStreamCreate","input":{"args":{"algorithm":"AES-256-GCM","encryptMode":true,"key":{"$ofslBytesHex":"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"},"nonce":{"$ofslBytesHex":"000102030405060708090a0b"},"aad":{"$ofslBytesHex":""}}},"expect":{"json":{"$type":"object"}},"saveAs":"enc"},
+      {"id":"enc-finish","method":"aeadStreamFinish","input":{"args":{"stream":{"$ref":"enc"},"finalChunk":{"$ofslBytesHex":"00112233445566778899aabbccddeeff"}}},"expect":{"bytes":{"length":32}}},
+      {"id":"enc-destroy","method":"aeadStreamDestroy","input":{"args":{"stream":{"$ref":"enc"}}},"expect":{"null":true}},
+      {"id":"dec-create","method":"aeadStreamCreate","input":{"args":{"algorithm":"AES-256-GCM","encryptMode":false,"key":{"$ofslBytesHex":"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"},"nonce":{"$ofslBytesHex":"000102030405060708090a0b"},"aad":{"$ofslBytesHex":""}}},"expect":{"json":{"$type":"object"}},"saveAs":"dec"},
+      {"id":"dec-update-empty","method":"aeadStreamUpdate","input":{"args":{"stream":{"$ref":"dec"},"chunk":{"$ofslBytesHex":"00112233445566778899aabbccddeeff"}}},"expect":{"bytes":{"$ofslBytesHex":""}}},
+      {"id":"dec-finish-bad-tag","method":"aeadStreamFinish","input":{"args":{"stream":{"$ref":"dec"},"finalChunk":{"$ofslBytesHex":"00000000000000000000000000000000"}}},"expect":{"error":{"code":-30001,"name":"OFSN_CRYPTO_STREAM_ERR_INVALID_CIPHERTEXT"}}},
+      {"id":"dec-destroy","method":"aeadStreamDestroy","input":{"args":{"stream":{"$ref":"dec"}}},"expect":{"null":true}}
+    ]
+  }
+]

@@ -1,0 +1,8 @@
+{
+  "schema": "ofsl.third-party.vendor-marker@1",
+  "id": "botan-3.7.1",
+  "url": "https://botan.randombit.net/releases/Botan-3.7.1.tar.xz",
+  "sha256": "fc0620463461caaea8e60f06711d7e437a3ad1eebd6de4ac29c14bbd901ccd1b",
+  "destDir": "third_party/botan",
+  "fetchedAt": "2026-07-07T01:26:00+08:00"
+}

@@ -1,0 +1,15 @@
+{
+  "schema": "ofsl.third-party.vendor-marker@1",
+  "id": "llhttp",
+  "version": "9.5.0",
+  "tag": "release/v9.5.0",
+  "commit": "ef74aca5c673d6f682214a63ec9f5d23aff977f4",
+  "sourceUrl": "https://github.com/nodejs/llhttp.git",
+  "licenseSpdx": "MIT",
+  "noticeFile": "LICENSE",
+  "cmakeTarget": "ofsl_llhttp",
+  "staticLink": true,
+  "destDir": "third_party/llhttp",
+  "patchPath": null,
+  "patchSha256": null
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "ofsl-network-example@1",
+  "package": "@openfsn/ofsl-network-server",
+  "unit": "network_server",
+  "version": "2.6.0",
+  "gatewayDependency": {
+    "name": "@openfsn/ofsl-network-gateway",
+    "version": "2.5.0",
+    "artifact": "openfsn-ofsl-network-gateway-2.5.0.tgz",
+    "sha256": "bf2aa6131de7457548151bda8c2a30902362955cd260a3b98b80681cb5af1fda",
+    "sourceCommit": "0c8811a06fc29e128dee5756dbf3793cec1c7716",
+    "sourcePath": "packages/ofsl-network-gateway",
+    "files": {
+      "src/gateway.js": "469c7520e21dc84b131fb952ee96fd2427994737877411a4e71e6f62d2a6c597",
+      "src/index.js": "e651a32764fd2617cd406c0984be11400d6ddb7ce4185ca82428f34dff732324",
+      "src/policy.js": "3e1aebd5e8b5fa5d913c6d41046e82b399b5783b8b7f86e30f2b57ba35037933",
+      "src/websocket-server.js": "04e5bd203a81cbdb4a599c9d4b82ca4d320fb67514fe4cccf1702a9410f113e0",
+      "package.json": "a0474ca39469f24111afab14863149857c861447b883189a5ce7694293ed82aa"
+    }
+  },
+  "caseIds": ["NET-SRV-LISTEN-001", "NET-SRV-LISTENER-DISPOSE-001"],
+  "target": "ofsl_network_server_example",
+  "typescript": "case.ts",
+  "cpp": "cpp/main.cpp",
+  "cmake": "cpp/CMakeLists.txt",
+  "requiredArtifacts": ["@openfsn/ofsl-network-server tgz", "@openfsn/ofsl-network tgz", "network_server.wasm", "OpenFSNOFSLNetwork CMake package", "ofsl_network_server_static"]
+}

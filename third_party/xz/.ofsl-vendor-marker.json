@@ -1,0 +1,8 @@
+{
+  "schema": "ofsl.third-party.vendor-marker@1",
+  "id": "xz-5.6.3",
+  "url": "https://github.com/tukaani-project/xz/releases/download/v5.6.3/xz-5.6.3.tar.gz",
+  "sha256": "b1d45295d3f71f25a4c9101bd7c8d16cb56348bbef3bbc738da0351e17c73317",
+  "destDir": "third_party/xz",
+  "fetchedAt": "2026-07-06T19:54:33.793Z"
+}

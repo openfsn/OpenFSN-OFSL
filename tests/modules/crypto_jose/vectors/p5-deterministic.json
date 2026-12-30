@@ -1,0 +1,39 @@
+[
+  {
+    "id": "p5-jose-hs256-compact-sign",
+    "method": "jwsSignCompact",
+    "input": {
+      "args": {
+        "algorithm": "HS256",
+        "headerJson": "{\"typ\":\"JWT\"}",
+        "payload": { "$ofslBytesHex": "7b22697373223a2268747470733a2f2f6973737565722e74657374222c22617564223a226f66736c2d617070222c22737562223a22757365722d31222c226e6266223a313730303030303030302c22657870223a313730303030333630307d" },
+        "keyMaterial": { "$ofslBytesHex": "6f66736c2d6a6f73652d6d61747269782d686d61632d7365637265742d6b65792d333262" }
+      }
+    },
+    "expect": {
+      "value": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL2lzc3Vlci50ZXN0IiwiYXVkIjoib2ZzbC1hcHAiLCJzdWIiOiJ1c2VyLTEiLCJuYmYiOjE3MDAwMDAwMDAsImV4cCI6MTcwMDAwMzYwMH0.y2-esyMB_042QM00QahOLiPvtEIO8hrU3Aeulss4xZE"
+    },
+    "tags": ["p5", "jose", "rfc7515"]
+  },
+  {
+    "id": "p5-jose-hs256-compact-verify",
+    "method": "jwsVerifyCompact",
+    "input": {
+      "args": {
+        "compactJws": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2lzc3Vlci50ZXN0IiwiYXVkIjoib2ZzbC1hcHAiLCJzdWIiOiJ1c2VyLTEiLCJuYmYiOjE3MDAwMDAwMDAsImV4cCI6MTcwMDAwMzYwMH0.IPlV9zarHPlbEPiXZbK9NTH6qJJdbHDU9qUwayZSSm0",
+        "allowedAlgorithms": ["HS256"],
+        "keyMaterial": { "$ofslBytesHex": "6f66736c2d6a6f73652d6d61747269782d686d61632d7365637265742d6b65792d333262" }
+      }
+    },
+    "expect": {
+      "value": {
+        "valid": true,
+        "algorithm": "HS256",
+        "headerJson": "{\"alg\":\"HS256\",\"typ\":\"JWT\"}",
+        "payloadBase64Url": "eyJpc3MiOiJodHRwczovL2lzc3Vlci50ZXN0IiwiYXVkIjoib2ZzbC1hcHAiLCJzdWIiOiJ1c2VyLTEiLCJuYmYiOjE3MDAwMDAwMDAsImV4cCI6MTcwMDAwMzYwMH0",
+        "errorReason": ""
+      }
+    },
+    "tags": ["p5", "jose", "rfc7515"]
+  }
+]

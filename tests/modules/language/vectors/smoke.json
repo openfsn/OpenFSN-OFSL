@@ -1,0 +1,106 @@
+[
+  {
+    "id": "language-v2-smoke-configure-and-trans",
+    "tags": ["smoke", "stateful", "v2"],
+    "steps": [
+      {
+        "id": "create-instance",
+        "method": "create",
+        "input": { "args": {} },
+        "expect": { "json": { "$type": "object" } },
+        "saveAs": "lang"
+      },
+      {
+        "id": "configure-en-us-catalog",
+        "method": "configure",
+        "input": {
+          "args": {
+            "language": { "$ref": "lang" },
+            "config": {
+              "catalogs": [
+                {
+                  "schemaVersion": 1,
+                  "sourceLocale": "en",
+                  "targetLocale": "en-US",
+                  "revision": null,
+                  "entries": [
+                    { "source": "Hello :name", "context": "", "translation": "Hello :name" },
+                    { "source": "welcome", "context": "menu", "translation": "Welcome Menu" }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "expect": { "null": true }
+      },
+      {
+        "id": "trans-with-params",
+        "method": "trans",
+        "input": {
+          "args": {
+            "language": { "$ref": "lang" },
+            "value": "Hello :name",
+            "options": {
+              "sourceLocale": "en",
+              "targetLocale": "en-US",
+              "params": { "name": "World" },
+              "onMissing": "error"
+            }
+          }
+        },
+        "expect": { "json": { "$type": "string", "$regex": "^Hello World$" } }
+      },
+      {
+        "id": "trans-with-context",
+        "method": "trans",
+        "input": {
+          "args": {
+            "language": { "$ref": "lang" },
+            "value": "welcome",
+            "options": {
+              "sourceLocale": "en",
+              "targetLocale": "en-US",
+              "context": "menu",
+              "onMissing": "error"
+            }
+          }
+        },
+        "expect": { "json": { "$type": "string", "$regex": "^Welcome Menu$" } }
+      },
+      {
+        "id": "trans-missing-key-error",
+        "method": "trans",
+        "input": {
+          "args": {
+            "language": { "$ref": "lang" },
+            "value": "missing",
+            "options": {
+              "sourceLocale": "en",
+              "targetLocale": "en-US",
+              "onMissing": "error"
+            }
+          }
+        },
+        "expect": { "error": { "code": -6001, "name": "OFSN_LANGUAGE_ERR_KEY_NOT_FOUND" } }
+      },
+      {
+        "id": "configure-invalid-options-rejected",
+        "method": "configure",
+        "input": {
+          "args": {
+            "language": { "$ref": "lang" },
+            "config": { "process": null }
+          }
+        },
+        "expect": { "error": { "code": -6003, "name": "OFSN_LANGUAGE_ERR_INVALID_OPTIONS" } }
+      },
+      {
+        "id": "destroy-instance",
+        "method": "destroy",
+        "input": { "args": { "language": { "$ref": "lang" } } },
+        "expect": { "null": true }
+      }
+    ]
+  }
+]

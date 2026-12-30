@@ -1,0 +1,680 @@
+[
+  {
+    "id": "open-without-required-scope",
+    "method": "open",
+    "context": {
+      "permissions": []
+    },
+    "input": {
+      "args": {
+        "databaseId": "matrix",
+        "options": null
+      }
+    },
+    "expect": {
+      "error": {
+        "code": -9,
+        "name": "OFSN_ERR_PERMISSION_DENIED"
+      }
+    },
+    "tags": [
+      "permission",
+      "open"
+    ]
+  },
+  {
+    "id": "sqlite-open-unknown-option-rejected-before-io",
+    "adapters": [
+      "cpp"
+    ],
+    "tags": [
+      "permission",
+      "open",
+      "stateful"
+    ],
+    "context": {
+      "permissions": [
+        "database.open"
+      ]
+    },
+    "lifecycle": {
+      "observeOpenAdmission": true
+    },
+    "steps": [
+      {
+        "id": "reject-self-reported-role",
+        "method": "open",
+        "input": {
+          "args": {
+            "databaseId": "matrix",
+            "options": {
+              "timeoutMs": null,
+              "serverRole": true,
+              "poolProfile": null,
+              "readOnlyPoolSize": null,
+              "writePoolSize": null
+            }
+          }
+        },
+        "expect": {
+          "json": {
+            "entryStatus": -2,
+            "optionsByteLength": {
+              "$type": "integer"
+            },
+            "operationPublished": false,
+            "connectionObserved": false,
+            "fileBefore": {
+              "$type": "boolean"
+            },
+            "fileAfter": {
+              "$type": "boolean"
+            },
+            "fileCreated": false,
+            "filePresenceUnchanged": true,
+            "takeStatus": null,
+            "sessionPublished": false,
+            "sessionDestroyStatus": null,
+            "operationDestroyStatus": null
+          }
+        }
+      },
+      {
+        "id": "reject-malformed-options-raw",
+        "method": "open",
+        "input": {
+          "args": {
+            "databaseId": "matrix",
+            "options": "{\"timeoutMs\":"
+          }
+        },
+        "expect": {
+          "json": {
+            "entryStatus": -2,
+            "optionsByteLength": 13,
+            "operationPublished": false,
+            "connectionObserved": false,
+            "fileBefore": {
+              "$type": "boolean"
+            },
+            "fileAfter": {
+              "$type": "boolean"
+            },
+            "fileCreated": false,
+            "filePresenceUnchanged": true,
+            "takeStatus": null,
+            "sessionPublished": false,
+            "sessionDestroyStatus": null,
+            "operationDestroyStatus": null
+          }
+        }
+      },
+      {
+        "id": "reject-options-over-1024-bytes",
+        "method": "open",
+        "input": {
+          "args": {
+            "databaseId": "matrix",
+            "options": "                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             null"
+          }
+        },
+        "expect": {
+          "json": {
+            "entryStatus": -6,
+            "optionsByteLength": 1025,
+            "operationPublished": false,
+            "connectionObserved": false,
+            "fileBefore": {
+              "$type": "boolean"
+            },
+            "fileAfter": {
+              "$type": "boolean"
+            },
+            "fileCreated": false,
+            "filePresenceUnchanged": true,
+            "takeStatus": null,
+            "sessionPublished": false,
+            "sessionDestroyStatus": null,
+            "operationDestroyStatus": null
+          }
+        }
+      },
+      {
+        "id": "accept-valid-options",
+        "method": "open",
+        "input": {
+          "args": {
+            "databaseId": "matrix",
+            "options": {
+              "timeoutMs": null,
+              "poolProfile": null,
+              "readOnlyPoolSize": null,
+              "writePoolSize": null
+            }
+          }
+        },
+        "expect": {
+          "json": {
+            "entryStatus": 0,
+            "optionsByteLength": {
+              "$type": "integer"
+            },
+            "operationPublished": true,
+            "connectionObserved": true,
+            "fileBefore": {
+              "$type": "boolean"
+            },
+            "fileAfter": true,
+            "fileCreated": {
+              "$type": "boolean"
+            },
+            "filePresenceUnchanged": {
+              "$type": "boolean"
+            },
+            "takeStatus": 0,
+            "sessionPublished": true,
+            "sessionDestroyStatus": 0,
+            "operationDestroyStatus": 0
+          }
+        }
+      },
+      {
+        "id": "reject-missing-file-without-create",
+        "method": "open",
+        "lifecycle": {
+          "verifyMissingFileNoCreate": true
+        },
+        "input": {
+          "args": {
+            "databaseId": "matrix",
+            "options": null
+          }
+        },
+        "expect": {
+          "json": {
+            "entryStatus": 0,
+            "takeStatus": {
+              "$type": "integer"
+            },
+            "operationDestroyStatus": 0,
+            "missingRejected": true,
+            "sessionPublished": false,
+            "fileAfter": false,
+            "noDatabaseArtifactsAfter": true,
+            "resultStatus": {
+              "$type": "integer"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "sqlite-abi-entry-deadline-before-core",
+    "adapters": [
+      "cpp"
+    ],
+    "tags": [
+      "permission",
+      "sqlite",
+      "timeout",
+      "stateful"
+    ],
+    "steps": [
+      {
+        "id": "entry-budget-expires",
+        "method": "open",
+        "context": {
+          "permissions": [
+            "database.open"
+          ]
+        },
+        "lifecycle": {
+          "observeAbiEntryDeadline": true
+        },
+        "input": {
+          "args": {
+            "databaseId": "matrix",
+            "options": {
+              "timeoutMs": 50,
+              "poolProfile": null,
+              "readOnlyPoolSize": null,
+              "writePoolSize": null
+            }
+          }
+        },
+        "expect": {
+          "json": {
+            "gateHit": true,
+            "targetAllocation": true,
+            "waitCompleted": true,
+            "entryStatus": 0,
+            "connectionObserved": false,
+            "fileCreated": false,
+            "filePresenceUnchanged": true,
+            "pollStatus": 0,
+            "failedState": true,
+            "takeStatus": -8,
+            "outputUntouched": true,
+            "destroyStatus": 0
+          }
+        }
+      },
+      {
+        "id": "timely-open",
+        "method": "open",
+        "context": {
+          "permissions": [
+            "database.open"
+          ]
+        },
+        "input": {
+          "args": {
+            "databaseId": "matrix",
+            "options": {
+              "timeoutMs": null,
+              "poolProfile": null,
+              "readOnlyPoolSize": null,
+              "writePoolSize": null
+            }
+          }
+        },
+        "expect": {
+          "json": {
+            "$type": "object"
+          }
+        },
+        "saveAs": "timely"
+      },
+      {
+        "id": "timely-repository",
+        "method": "getRepository",
+        "context": {
+          "permissions": [
+            "database.open"
+          ]
+        },
+        "input": {
+          "args": {
+            "session": {
+              "$ref": "timely"
+            },
+            "entityId": "records"
+          }
+        },
+        "expect": {
+          "json": {
+            "$type": "object"
+          }
+        },
+        "saveAs": "timelyRecords"
+      },
+      {
+        "id": "timely-find",
+        "method": "find",
+        "context": {
+          "permissions": [
+            "database.query"
+          ]
+        },
+        "input": {
+          "args": {
+            "repository": {
+              "$ref": "timelyRecords"
+            },
+            "id": {
+              "key": {
+                "id": {
+                  "tag": 3,
+                  "boolValue": null,
+                  "int64Value": {
+                    "$ofslI64": "91"
+                  },
+                  "uint64Value": null,
+                  "float64Value": null,
+                  "textValue": null,
+                  "bytesValue": null,
+                  "decimalValue": null,
+                  "dateValue": null,
+                  "utcDateTimeValue": null
+                }
+              }
+            }
+          }
+        },
+        "expect": {
+          "null": true
+        }
+      },
+      {
+        "id": "dispose-repository",
+        "method": "entityRepositoryDispose",
+        "input": {
+          "args": {
+            "repository": {
+              "$ref": "timelyRecords"
+            }
+          }
+        },
+        "expect": {
+          "null": true
+        }
+      },
+      {
+        "id": "dispose-session",
+        "method": "entityManagerDispose",
+        "input": {
+          "args": {
+            "session": {
+              "$ref": "timely"
+            }
+          }
+        },
+        "expect": {
+          "null": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "entity-entry-deadline-preserves-business-errors",
+    "adapters": [
+      "cpp"
+    ],
+    "tags": [
+      "permission",
+      "timeout",
+      "stateful"
+    ],
+    "steps": [
+      {
+        "id": "open",
+        "method": "open",
+        "context": {
+          "permissions": [
+            "database.open"
+          ]
+        },
+        "input": {
+          "args": {
+            "databaseId": "matrix",
+            "options": {
+              "timeoutMs": null,
+              "poolProfile": null,
+              "readOnlyPoolSize": null,
+              "writePoolSize": null
+            }
+          }
+        },
+        "expect": {
+          "json": {
+            "$type": "object"
+          }
+        },
+        "saveAs": "entrySetup"
+      },
+      {
+        "id": "get-repository",
+        "method": "getRepository",
+        "context": {
+          "permissions": [
+            "database.open"
+          ]
+        },
+        "input": {
+          "args": {
+            "session": {
+              "$ref": "entrySetup"
+            },
+            "entityId": "records"
+          }
+        },
+        "expect": {
+          "json": {
+            "$type": "object"
+          }
+        },
+        "saveAs": "entryRecords"
+      },
+      {
+        "id": "insert-without-execute-scope",
+        "method": "insert",
+        "context": {
+          "permissions": [
+            "database.query"
+          ]
+        },
+        "input": {
+          "args": {
+            "repository": {
+              "$ref": "entryRecords"
+            },
+            "record": {
+              "id": {
+                "tag": 3,
+                "boolValue": null,
+                "int64Value": {
+                  "$ofslI64": "92"
+                },
+                "uint64Value": null,
+                "float64Value": null,
+                "textValue": null,
+                "bytesValue": null,
+                "decimalValue": null,
+                "dateValue": null,
+                "utcDateTimeValue": null
+              },
+              "value": {
+                "tag": 3,
+                "boolValue": null,
+                "int64Value": {
+                  "$ofslI64": "1"
+                },
+                "uint64Value": null,
+                "float64Value": null,
+                "textValue": null,
+                "bytesValue": null,
+                "decimalValue": null,
+                "dateValue": null,
+                "utcDateTimeValue": null
+              }
+            }
+          }
+        },
+        "expect": {
+          "error": {
+            "code": -9,
+            "name": "OFSN_ERR_PERMISSION_DENIED"
+          }
+        }
+      },
+      {
+        "id": "commit-without-transaction",
+        "method": "commit",
+        "context": {
+          "permissions": [
+            "database.transaction"
+          ]
+        },
+        "lifecycle": {
+          "observeAbiEntryFailure": true
+        },
+        "input": {
+          "args": {
+            "session": {
+              "$ref": "entrySetup"
+            }
+          }
+        },
+        "expect": {
+          "json": {
+            "gateHit": true,
+            "targetAllocation": true,
+            "waitCompleted": true,
+            "entryStatus": 0,
+            "pollStatus": 0,
+            "failedState": true,
+            "takeStatus": -4,
+            "destroyStatus": 0
+          }
+        }
+      },
+      {
+        "id": "dispose-repository",
+        "method": "entityRepositoryDispose",
+        "input": {
+          "args": {
+            "repository": {
+              "$ref": "entryRecords"
+            }
+          }
+        },
+        "expect": {
+          "null": true
+        }
+      },
+      {
+        "id": "dispose-session",
+        "method": "entityManagerDispose",
+        "input": {
+          "args": {
+            "session": {
+              "$ref": "entrySetup"
+            }
+          }
+        },
+        "expect": {
+          "null": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "different-real-owner-cannot-find-session-repository",
+    "tags": [
+      "permission",
+      "owner",
+      "stateful"
+    ],
+    "steps": [
+      {
+        "id": "open",
+        "method": "open",
+        "context": {
+          "permissions": [
+            "database.open"
+          ]
+        },
+        "input": {
+          "args": {
+            "databaseId": "matrix",
+            "options": {
+              "timeoutMs": null,
+              "poolProfile": null,
+              "readOnlyPoolSize": null,
+              "writePoolSize": null
+            }
+          }
+        },
+        "expect": {
+          "json": {
+            "$type": "object"
+          }
+        },
+        "saveAs": "owned"
+      },
+      {
+        "id": "get-repository",
+        "method": "getRepository",
+        "context": {
+          "permissions": [
+            "database.open"
+          ]
+        },
+        "input": {
+          "args": {
+            "session": {
+              "$ref": "owned"
+            },
+            "entityId": "records"
+          }
+        },
+        "expect": {
+          "json": {
+            "$type": "object"
+          }
+        },
+        "saveAs": "ownedRecords"
+      },
+      {
+        "id": "find-other-owner",
+        "method": "find",
+        "context": {
+          "permissions": [
+            "database.query"
+          ],
+          "owner": "other"
+        },
+        "input": {
+          "args": {
+            "repository": {
+              "$ref": "ownedRecords"
+            },
+            "id": {
+              "key": {
+                "id": {
+                  "tag": 3,
+                  "boolValue": null,
+                  "int64Value": {
+                    "$ofslI64": "93"
+                  },
+                  "uint64Value": null,
+                  "float64Value": null,
+                  "textValue": null,
+                  "bytesValue": null,
+                  "decimalValue": null,
+                  "dateValue": null,
+                  "utcDateTimeValue": null
+                }
+              }
+            }
+          }
+        },
+        "expect": {
+          "error": {
+            "code": -9,
+            "name": "OFSN_ERR_PERMISSION_DENIED"
+          }
+        }
+      },
+      {
+        "id": "dispose-repository",
+        "method": "entityRepositoryDispose",
+        "input": {
+          "args": {
+            "repository": {
+              "$ref": "ownedRecords"
+            }
+          }
+        },
+        "expect": {
+          "null": true
+        }
+      },
+      {
+        "id": "dispose-session",
+        "method": "entityManagerDispose",
+        "input": {
+          "args": {
+            "session": {
+              "$ref": "owned"
+            }
+          }
+        },
+        "expect": {
+          "null": true
+        }
+      }
+    ]
+  }
+]

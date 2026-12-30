@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "ofsl-network-example@1",
+  "package": "@openfsn/ofsl-network",
+  "unit": "network_tcp",
+  "version": "2.6.0",
+  "caseIds": ["NET-TCP-CONNECT-001", "NET-TCP-PERMISSION-DENIED-001"],
+  "target": "ofsl_network_tcp_example",
+  "typescript": "case.ts",
+  "cpp": "cpp/main.cpp",
+  "cmake": "cpp/CMakeLists.txt",
+  "requiredArtifacts": ["@openfsn/ofsl-network tgz", "network_tcp.wasm", "OpenFSNOFSLNetwork CMake package", "ofsl_network_static"]
+}

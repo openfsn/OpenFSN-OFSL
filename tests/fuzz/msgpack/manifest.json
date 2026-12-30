@@ -1,0 +1,18 @@
+{
+  "version": "ofsl.security.fuzz.v1",
+  "parser": "msgpack",
+  "maxInputBytes": 16777216,
+  "syntheticOversizeBytes": 16777216,
+  "seed": "2026122506",
+  "iterationBudget": 24,
+  "corpus": [
+    "corpus/depth_65_array.mp",
+    "corpus/forged_array32_oom.mp",
+    "corpus/forged_map32_oom.mp",
+    "corpus/forged_str32_oom.mp",
+    "corpus/invalid_utf8_str.mp",
+    "corpus/reserved_c1.mp",
+    "corpus/truncated_float64.mp",
+    "corpus/valid_map.mp"
+  ]
+}

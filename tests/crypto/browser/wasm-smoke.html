@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>OFSL crypto WASM browser smoke</title>
+  </head>
+  <body>
+    <script type="module">
+      import { loadOfslWasm } from "/packages/ofsl-runtime/dist/index.js";
+
+      const OFSN_OK = 0;
+      const OFSN_ERR_BUFFER_TOO_SMALL = -3;
+
+      async function run() {
+        const phase = "current-v1";
+        const profile = "canonical";
+        const moduleUrl = "/dist/wasm/ofsl_crypto/ofsl_crypto.js";
+        const wasm = await loadOfslWasm("crypto_primitives", {
+          binaryUnit: "ofsl_crypto",
+          moduleUrl,
+        });
+        const auth = await wasm.createContext(["crypto_primitives.sha256"]);
+        try {
+          const runtimeSymbols = [
+            "ofsn_alloc",
+            "ofsn_free",
+            "ofsn_status_message_get",
+            "ofsn_status_name_get",
+            "ofsn_random_fill",
+            "ofsn_version_get",
+            "ofsn_capability_query",
+            "ofsn_sha256",
+          ];
+          const retiredSymbols = [
+            "ofsn_crypto_create",
+            "ofsn_crypto_destroy",
+            "ofsn_sha256_with_auth",
+            "ofsn_crypto_sha256",
+          ];
+          const sha256Vectors = [
+            {
+              name: "empty",
+              data: new TextEncoder().encode(""),
+              digest: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            },
+            {
+              name: "abc",
+              data: new TextEncoder().encode("abc"),
+              digest: "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+            },
+          ];
+          const sha256Results = [];
+          for (const vector of sha256Vectors) {
+            sha256Results.push(await runSha256Case(wasm, auth, vector));
+          }
+          const ok =
+            runtimeSymbols.every((symbol) => typeof wasm.exports[symbol] === "function") &&
+            sha256Results.every((result) => result.ok) &&
+            retiredSymbols.every((symbol) => !hasWasmExport(wasm.instance, symbol));
+          window.__OFSL_BROWSER_SMOKE__ = {
+            ok,
+            phase,
+            profile,
+            module: "crypto_primitives",
+            moduleUrl,
+            runtimeSymbols,
+            retiredSymbols,
+            sha256Vectors: sha256Results.map(({ name, actual }) => ({ name, digest: actual })),
+          };
+        } finally {
+          await auth.destroy();
+          wasm.mem.releaseAll();
+        }
+      }
+
+      run().catch((error) => {
+        window.__OFSL_BROWSER_SMOKE__ = { ok: false, phase: "current-v1", profile: "canonical", error: String(error) };
+      });
+
+      function hasWasmExport(instance, symbol) {
+        return typeof (instance[symbol] ?? instance[`_${symbol}`] ?? instance.exports?.[symbol] ?? instance.exports?.[`_${symbol}`]) === "function";
+      }
+
+      async function runSha256Case(wasm, auth, vector) {
+        const inputPtr = wasm.mem.alloc(Math.max(vector.data.byteLength, 1));
+        const shortOutputPtr = wasm.mem.alloc(31);
+        const outputPtr = wasm.mem.alloc(32);
+        const lengthPtr = wasm.mem.alloc(8);
+        wasm.mem.write(inputPtr, vector.data);
+
+        const probeStatus = await callSha256(
+          wasm, auth, inputPtr, BigInt(vector.data.byteLength), 0, 0n, lengthPtr,
+        );
+        const requiredLength = wasm.mem.readU64AsSafeNumber(lengthPtr);
+        if (probeStatus !== OFSN_OK || requiredLength !== 32) {
+          throw new Error(`ofsn_sha256 ${vector.name} probe failed: status=${probeStatus}, length=${requiredLength}`);
+        }
+
+        const shortStatus = await callSha256(
+          wasm, auth, inputPtr, BigInt(vector.data.byteLength), shortOutputPtr, 31n, lengthPtr,
+        );
+        if (shortStatus !== OFSN_ERR_BUFFER_TOO_SMALL || wasm.mem.readU64AsSafeNumber(lengthPtr) !== 32) {
+          throw new Error(`ofsn_sha256 ${vector.name} short-buffer failed: status=${shortStatus}`);
+        }
+
+        const retryStatus = await callSha256(
+          wasm, auth, inputPtr, BigInt(vector.data.byteLength), outputPtr, 32n, lengthPtr,
+        );
+        const actual = toHex(wasm.mem.read(outputPtr, wasm.mem.readU64AsSafeNumber(lengthPtr)));
+        if (retryStatus !== OFSN_OK || actual !== vector.digest) {
+          throw new Error(`ofsn_sha256 ${vector.name} retry failed: status=${retryStatus}, digest=${actual}`);
+        }
+        return { ok: true, name: vector.name, actual };
+      }
+
+      async function callSha256(wasm, auth, ...inputs) {
+        try {
+          await wasm.callNoHandle("ofsn_sha256", [auth, ...inputs], "void");
+          return OFSN_OK;
+        } catch (error) {
+          if (typeof error?.code === "number") return error.code;
+          throw error;
+        }
+      }
+
+      function toHex(bytes) {
+        return Array.from(bytes, (value) => value.toString(16).padStart(2, "0")).join("");
+      }
+    </script>
+  </body>
+</html>

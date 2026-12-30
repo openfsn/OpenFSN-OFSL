@@ -1,0 +1,20 @@
+{
+  "module": "time",
+  "idl": "ofsl/idl/time/time.json",
+  "sdkSurface": "Time",
+  "tier1": [
+    "wasm",
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "time"
+  ],
+  "sequential": true,
+  "stateful": false,
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs"
+  },
+  "vectorCoverage": "partial"
+}

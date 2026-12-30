@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfsn.org/schema/package-api.v1.schema.json",
+  "title": "OpenFSN 包公开 API catalog v1",
+  "description": "描述包内实际交付的公开 API binding 与符号；分类 fragment 只承载符号。",
+  "oneOf": [
+    { "$ref": "#/$defs/catalog" },
+    { "$ref": "#/$defs/fragment" }
+  ],
+  "$defs": {
+    "schemaVersion": { "const": 1 },
+    "nonBlankText": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "language": { "type": "string", "minLength": 1, "pattern": "\\S", "not": { "const": "wasm" } },
+    "relativePath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?![A-Za-z]:)(?!.*(?:^|/)\\.\\.?(?:/|$))(?!.*(?:^|/)[^/]*[. ](?:/|$))(?!.*(?:^|/)(?:[cC][oO][nN]|[pP][rR][nN]|[aA][uU][xX]|[nN][uU][lL]|[cC][oO][mM][1-9]|[lL][pP][tT][1-9])(?:\\.[^/]*)?(?:/|$))(?!.*[\\\\:*?\"<>|\\u0000-\\u001f])[^/]+(?:/[^/]+)*$"
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "format", "entry"],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonBlankText" },
+        "language": { "$ref": "#/$defs/language" },
+        "format": { "$ref": "#/$defs/nonBlankText" },
+        "runtime": { "$ref": "#/$defs/nonBlankText" },
+        "entry": { "$ref": "#/$defs/relativePath" }
+      }
+    },
+    "symbolBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonBlankText" },
+        "name": { "$ref": "#/$defs/nonBlankText" },
+        "declaration": { "$ref": "#/$defs/relativePath" }
+      }
+    },
+    "targetSupport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["web"],
+      "properties": {
+        "windows": { "enum": ["supported", "degraded", "gateway", "unsupported"] },
+        "linux": { "enum": ["supported", "degraded", "gateway", "unsupported"] },
+        "macos": { "enum": ["supported", "degraded", "gateway", "unsupported"] },
+        "web": { "enum": ["supported", "degraded", "gateway", "unsupported"] },
+        "android": { "enum": ["supported", "degraded", "gateway", "unsupported"] },
+        "ios": { "enum": ["supported", "degraded", "gateway", "unsupported"] },
+        "windowsReason": { "type": "string", "minLength": 1, "maxLength": 256, "pattern": "\\S" },
+        "linuxReason": { "type": "string", "minLength": 1, "maxLength": 256, "pattern": "\\S" },
+        "macosReason": { "type": "string", "minLength": 1, "maxLength": 256, "pattern": "\\S" },
+        "webReason": { "type": "string", "minLength": 1, "maxLength": 256, "pattern": "\\S" },
+        "androidReason": { "type": "string", "minLength": 1, "maxLength": 256, "pattern": "\\S" },
+        "iosReason": { "type": "string", "minLength": 1, "maxLength": 256, "pattern": "\\S" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "windows": { "enum": ["degraded", "gateway", "unsupported"] } }, "required": ["windows"] },
+          "then": { "required": ["windowsReason"] }
+        },
+        {
+          "if": { "properties": { "linux": { "enum": ["degraded", "gateway", "unsupported"] } }, "required": ["linux"] },
+          "then": { "required": ["linuxReason"] }
+        },
+        {
+          "if": { "properties": { "macos": { "enum": ["degraded", "gateway", "unsupported"] } }, "required": ["macos"] },
+          "then": { "required": ["macosReason"] }
+        },
+        {
+          "if": { "properties": { "web": { "enum": ["degraded", "gateway", "unsupported"] } }, "required": ["web"] },
+          "then": { "required": ["webReason"] }
+        },
+        {
+          "if": { "properties": { "android": { "enum": ["degraded", "gateway", "unsupported"] } }, "required": ["android"] },
+          "then": { "required": ["androidReason"] }
+        },
+        {
+          "if": { "properties": { "ios": { "enum": ["degraded", "gateway", "unsupported"] } }, "required": ["ios"] },
+          "then": { "required": ["iosReason"] }
+        }
+      ]
+    },
+    "symbol": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "name", "bindings"],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonBlankText" },
+        "kind": { "$ref": "#/$defs/nonBlankText" },
+        "name": { "$ref": "#/$defs/nonBlankText" },
+        "owner": { "$ref": "#/$defs/nonBlankText" },
+        "summary": { "$ref": "#/$defs/nonBlankText" },
+        "targetSupport": { "$ref": "#/$defs/targetSupport" },
+        "bindings": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/symbolBinding" }
+        }
+      }
+    },
+    "catalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "package", "bindings", "symbols", "includes"],
+      "properties": {
+        "schemaVersion": { "$ref": "#/$defs/schemaVersion" },
+        "package": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "version"],
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^@[a-z0-9][a-z0-9._-]*/[a-z0-9][a-z0-9._-]*$"
+            },
+            "version": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-((?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*))?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$"
+            }
+          }
+        },
+        "bindings": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/binding" }
+        },
+        "symbols": { "type": "array", "items": { "$ref": "#/$defs/symbol" } },
+        "includes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["category", "file"],
+            "properties": {
+              "category": { "$ref": "#/$defs/nonBlankText" },
+              "file": { "$ref": "#/$defs/relativePath" }
+            }
+          }
+        }
+      }
+    },
+    "fragment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "symbols"],
+      "properties": {
+        "schemaVersion": { "$ref": "#/$defs/schemaVersion" },
+        "symbols": { "type": "array", "items": { "$ref": "#/$defs/symbol" } }
+      }
+    }
+  }
+}

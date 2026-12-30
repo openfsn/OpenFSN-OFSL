@@ -1,0 +1,18 @@
+<%#
+OFSL-FILE: generator/templates/foundation/status_global_errors.inc.ejs
+TEMPLATE_VERSION: 1.0.0
+OUTPUT_PATH: cpp/runtime/ofsn_status_global_errors.inc
+READS_FIELDS:
+- contract.globalErrors
+%>
+// 由 Foundation DSL/IDL 生成；名称与消息 switch 复用同一集合。
+#ifdef OFSN_STATUS_MESSAGE_CASES
+<% for (const error of foundationGlobalErrors) { %>
+    case <%= error.name %>: return "<%= error.message %>";
+<% } %>
+#endif
+#ifdef OFSN_STATUS_NAME_CASES
+<% for (const error of foundationGlobalErrors) { %>
+    case <%= error.name %>: return "<%= error.name %>";
+<% } %>
+#endif

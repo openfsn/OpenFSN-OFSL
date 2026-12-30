@@ -1,0 +1,26 @@
+[
+  {
+    "id": "atomic-stateful-kat",
+    "method": "valueCreate",
+    "scenario": "atomicKat",
+    "input": { "args": { "type": 5, "initialValue": { "$ofslU64": "1" } } },
+    "expect": {
+      "json": {
+        "previous": { "$ofslU64": "1" },
+        "observed": { "$ofslU64": "3" },
+        "exchanged": true,
+        "value": { "$ofslU64": "5" }
+      }
+    },
+    "tags": ["atomic", "stateful", "kat", "positive"]
+  },
+  {
+    "id": "atomic-invalid-type",
+    "method": "valueCreate",
+    "stateless": true,
+    "input": { "args": { "type": 99, "initialValue": { "$ofslU64": "1" } } },
+    "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG", "module": "atomic" } },
+    "tags": ["atomic", "value-create", "invalid-type", "negative"],
+    "boundary": { "sentinel": true }
+  }
+]

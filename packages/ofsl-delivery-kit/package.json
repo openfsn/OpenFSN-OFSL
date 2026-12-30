@@ -1,0 +1,43 @@
+{
+  "name": "@openfsn/ofsl-delivery-kit",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "OFSL SDK 三槽交付、四条件 exports 构造、Web 声明投影与三槽纯净度校验工具包",
+  "license": "Apache-2.0",
+  "openfsn": {
+    "kind": "tooling",
+    "owner": "ofsl",
+    "visibility": "public",
+    "modules": [
+      "_tooling"
+    ],
+    "supportedHosts": [
+      "node",
+      "cli",
+      "build"
+    ],
+    "dependencyTier": "minimal",
+    "dependencyNotes": "runtime dependency `typescript` 用于 types/web 声明投影 AST 改写与 ts/js/types 三槽纯净度检查；不启动外部子进程。",
+    "officialMaintainer": "OpenFSN OFSL Maintainers",
+    "summary": "OFSL 交付工具包：提供三槽布局、四条件 exports、OfslWebUnsupported<Msg> 投影及纯净度校验"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "typescript": "^5.8.3"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  }
+}

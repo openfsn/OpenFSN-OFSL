@@ -1,0 +1,78 @@
+# OFSL project-local Codex configuration.
+#
+# Purpose:
+# - Keep this repository's startup behavior explicit and reviewable.
+# - Pair with .codex/hooks.json, which injects the startup reminder for new
+#   conversations in this project.
+
+[project]
+name = "OpenFSN-OFSL"
+role = "OFSL Development Engineer"
+instruction_file = "AGENTS.md"
+
+[project.startup]
+must_read_project_instructions = true
+must_report_read_documents = true
+reading_policy = "minimal-task-scoped"
+must_check_codex_files = [
+  ".codex/config.toml",
+  ".codex/hooks.json",
+]
+
+[project.startup.required_documents]
+instructions = [
+  "AGENTS.md",
+]
+default_architecture = [
+  "docs/architecture/OFSL-Architecture.md",
+]
+default_architecture_applies_to = [
+  "architecture_decision",
+  "development_with_architecture_impact",
+  "formal_acceptance_or_completion_claim",
+  "release_or_rfc",
+]
+architecture_decision = [
+  "docs/architecture/OFSL-Core.md",
+]
+task_scoped_specs = [
+  "docs/architecture/SPEC-DSL.md",
+  "docs/architecture/SPEC-IDL-IR.md",
+  "docs/architecture/SPEC-Compiler.md",
+  "docs/architecture/SPEC-CAPI.md",
+  "docs/architecture/SPEC-SDK.md",
+  "docs/architecture/SPEC-Repo.md",
+  "docs/architecture/SPEC-Executable-Contracts.md",
+  "docs/architecture/SPEC-Runtime-PAL.md",
+  "docs/architecture/SPEC-Modules.md",
+  "docs/architecture/META-Acceptance.md",
+  "docs/architecture/META-Governance-Release.md",
+  "docs/ci/OFSL-CI-MVP.md",
+]
+task_scoped_specs_policy = "read only when the active task needs field-level rules, failure diagnosis, implementation changes, or formal acceptance evidence; do not expand a command-only test run into this full list"
+
+[project.startup.command_only]
+description = "For rerunning existing scripts, regenerating artifacts, or checking current test behavior, prefer package.json, the invoked script, and failure-related files before architecture/spec/development documents."
+do_not_auto_read = [
+  "docs/architecture/OFSL-Core.md",
+  "docs/architecture/SPEC-*.md",
+  "docs/architecture/META-*.md",
+  "docs/development/README.md",
+]
+
+[project.output]
+required_sections = [
+  "需求复述",
+  "已读取文档",
+  "本次回复定位",
+  "正文",
+  "硬约束自检",
+  "下一步建议",
+]
+compact_command_sections = [
+  "需求复述",
+  "执行证据",
+  "结论",
+  "风险 / 下一步",
+  "读取文件",
+]

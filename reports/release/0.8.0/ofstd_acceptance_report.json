@@ -1,0 +1,552 @@
+{
+  "audit": {
+    "blockingItems": 0,
+    "gates": [
+      {
+        "name": "schema",
+        "receipt": {
+          "artifactManifestDigest": "6a75b13086dd4ef05acae9a0646c814d2d86b0bff01acc1c7655d9158464c60e",
+          "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+          "configurationDigest": "f272bc06660ef94710be3fc73d624df4cd3cd7a6007421a8c4852b486da30d72",
+          "version": "0.8.0",
+          "worktreeStatus": ""
+        },
+        "status": "passed",
+        "summary": "scripts/schema/validate-ofsl-schemas.mjs"
+      },
+      {
+        "name": "compiler",
+        "receipt": {
+          "artifactManifestDigest": "6a75b13086dd4ef05acae9a0646c814d2d86b0bff01acc1c7655d9158464c60e",
+          "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+          "configurationDigest": "f272bc06660ef94710be3fc73d624df4cd3cd7a6007421a8c4852b486da30d72",
+          "version": "0.8.0",
+          "worktreeStatus": ""
+        },
+        "status": "passed",
+        "summary": "scripts/compiler/compile-dsl.mjs"
+      },
+      {
+        "name": "generator",
+        "receipt": {
+          "artifactManifestDigest": "6a75b13086dd4ef05acae9a0646c814d2d86b0bff01acc1c7655d9158464c60e",
+          "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+          "configurationDigest": "f272bc06660ef94710be3fc73d624df4cd3cd7a6007421a8c4852b486da30d72",
+          "version": "0.8.0",
+          "worktreeStatus": ""
+        },
+        "status": "passed",
+        "summary": "scripts/generator/generate-from-idl.mjs + scripts/generator/check-template-contracts.mjs"
+      },
+      {
+        "name": "registry",
+        "receipt": {
+          "artifactManifestDigest": "6a75b13086dd4ef05acae9a0646c814d2d86b0bff01acc1c7655d9158464c60e",
+          "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+          "configurationDigest": "f272bc06660ef94710be3fc73d624df4cd3cd7a6007421a8c4852b486da30d72",
+          "version": "0.8.0",
+          "worktreeStatus": ""
+        },
+        "status": "passed",
+        "summary": "scripts/quality/check-sdk-target-registry.mjs"
+      },
+      {
+        "name": "foundation-package",
+        "receipt": {
+          "artifactManifestDigest": "6a75b13086dd4ef05acae9a0646c814d2d86b0bff01acc1c7655d9158464c60e",
+          "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+          "configurationDigest": "f272bc06660ef94710be3fc73d624df4cd3cd7a6007421a8c4852b486da30d72",
+          "version": "0.8.0",
+          "worktreeStatus": ""
+        },
+        "status": "passed",
+        "summary": "scripts/sdk/pack.mjs + scripts/tooling/pack-codegen-kit.mjs + scripts/sdk/materialize-delivery.mjs + tests/build/check-independent-install.mjs"
+      },
+      {
+        "name": "baseline",
+        "receipt": {
+          "artifactManifestDigest": "6a75b13086dd4ef05acae9a0646c814d2d86b0bff01acc1c7655d9158464c60e",
+          "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+          "configurationDigest": "f272bc06660ef94710be3fc73d624df4cd3cd7a6007421a8c4852b486da30d72",
+          "version": "0.8.0",
+          "worktreeStatus": ""
+        },
+        "status": "passed",
+        "summary": "对 0.8.0 add-only"
+      },
+      {
+        "name": "foundation-matrix",
+        "receipt": {
+          "artifactManifestDigest": "6a75b13086dd4ef05acae9a0646c814d2d86b0bff01acc1c7655d9158464c60e",
+          "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+          "configurationDigest": "f272bc06660ef94710be3fc73d624df4cd3cd7a6007421a8c4852b486da30d72",
+          "version": "0.8.0",
+          "worktreeStatus": ""
+        },
+        "status": "passed",
+        "summary": "tests/modules/ofstd/check-matrix.mjs"
+      },
+      {
+        "name": "ofstd-sanitizer",
+        "receipt": {
+          "artifactManifestDigest": "6a75b13086dd4ef05acae9a0646c814d2d86b0bff01acc1c7655d9158464c60e",
+          "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+          "configurationDigest": "f272bc06660ef94710be3fc73d624df4cd3cd7a6007421a8c4852b486da30d72",
+          "version": "0.8.0",
+          "worktreeStatus": ""
+        },
+        "status": "passed",
+        "summary": "numeric/math/binary/memory/time/deterministic_random/atomic/synchronization/execution ASAN+UBSAN(Emscripten/WSL), TSan(WSL) and LSan(WSL) completed without reports"
+      },
+      {
+        "name": "release-commit-binding",
+        "receipt": {
+          "artifactManifestDigest": "6a75b13086dd4ef05acae9a0646c814d2d86b0bff01acc1c7655d9158464c60e",
+          "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+          "configurationDigest": "f272bc06660ef94710be3fc73d624df4cd3cd7a6007421a8c4852b486da30d72",
+          "version": "0.8.0",
+          "worktreeStatus": ""
+        },
+        "status": "passed",
+        "summary": "artifact_manifest.gitCommit 已绑定当前 checkout de7f83e1bdc00869e1a349356fb24f3ed51b7059"
+      }
+    ],
+    "path": "reports/release/0.8.0/audit_report.json",
+    "status": "passed"
+  },
+  "baseline": "0.8.0",
+  "candidateCommit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+  "environment": {
+    "configuration": {
+      "activeAdapters": [
+        "wasm",
+        "cpp"
+      ],
+      "activeTargets": [
+        "ts",
+        "cpp_sdk"
+      ],
+      "contractUnits": [
+        "foundation",
+        "numeric",
+        "math",
+        "binary",
+        "memory",
+        "collections",
+        "time",
+        "deterministic_random",
+        "atomic",
+        "synchronization",
+        "execution"
+      ],
+      "frozenTargets": [
+        "node",
+        "php",
+        "java",
+        "python"
+      ],
+      "module": "ofstd",
+      "sdkSurface": "OFSTD",
+      "tier1": [
+        "wasm",
+        "cpp"
+      ],
+      "tier2": []
+    },
+    "toolVersions": {
+      "node": "22.16.0",
+      "npm": "10.9.2"
+    },
+    "worktreeStatus": ""
+  },
+  "evidence": [
+    {
+      "args": [],
+      "command": "node tests/ofstd/contracts/check-prerequisites.mjs",
+      "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+      "exitCode": 0,
+      "level": "L1",
+      "observedCommit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+      "path": "tests/ofstd/contracts/check-prerequisites.mjs",
+      "receipt": {
+        "artifactManifestDigest": "6a75b13086dd4ef05acae9a0646c814d2d86b0bff01acc1c7655d9158464c60e",
+        "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+        "configurationDigest": "f272bc06660ef94710be3fc73d624df4cd3cd7a6007421a8c4852b486da30d72",
+        "version": "0.8.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "stderr": "",
+      "stdout": "[OFSTD v0.8 prerequisites] 7 versions, 7 RFCs, candidate=c2f8c1c0ce2ddf14e8c78d281a78a76e47d8927f",
+      "summary": "[OFSTD v0.8 prerequisites] 7 versions, 7 RFCs, candidate=c2f8c1c0ce2ddf14e8c78d281a78a76e47d8927f",
+      "worktreeStatus": ""
+    },
+    {
+      "args": [],
+      "command": "node tests/ofstd/contracts/check-surface-inventory.mjs",
+      "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+      "exitCode": 0,
+      "level": "L1",
+      "observedCommit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+      "path": "tests/ofstd/contracts/check-surface-inventory.mjs",
+      "receipt": {
+        "artifactManifestDigest": "6a75b13086dd4ef05acae9a0646c814d2d86b0bff01acc1c7655d9158464c60e",
+        "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+        "configurationDigest": "f272bc06660ef94710be3fc73d624df4cd3cd7a6007421a8c4852b486da30d72",
+        "version": "0.8.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "stderr": "",
+      "stdout": "[OFSTD v0.8 surface] 188 public functions (181 service + 7 Foundation global), 52 types, 132 constants, 11 errors, 22 resources, 20 archive parts",
+      "summary": "[OFSTD v0.8 surface] 188 public functions (181 service + 7 Foundation global), 52 types, 132 constants, 11 errors, 22 resources, 20 archive parts",
+      "worktreeStatus": ""
+    },
+    {
+      "args": [],
+      "command": "node tests/ofstd/check-abi-capability.mjs",
+      "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+      "exitCode": 0,
+      "level": "L1",
+      "observedCommit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+      "path": "tests/ofstd/check-abi-capability.mjs",
+      "receipt": {
+        "artifactManifestDigest": "6a75b13086dd4ef05acae9a0646c814d2d86b0bff01acc1c7655d9158464c60e",
+        "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+        "configurationDigest": "f272bc06660ef94710be3fc73d624df4cd3cd7a6007421a8c4852b486da30d72",
+        "version": "0.8.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "stderr": "",
+      "stdout": "[OFSTD ABI] generated type, constant and query surface is closed",
+      "summary": "[OFSTD ABI] generated type, constant and query surface is closed",
+      "worktreeStatus": ""
+    },
+    {
+      "args": [],
+      "command": "node tests/ofstd/generator/check-reproducibility.mjs",
+      "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+      "exitCode": 0,
+      "level": "L2",
+      "observedCommit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+      "path": "tests/ofstd/generator/check-reproducibility.mjs",
+      "receipt": {
+        "artifactManifestDigest": "6a75b13086dd4ef05acae9a0646c814d2d86b0bff01acc1c7655d9158464c60e",
+        "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+        "configurationDigest": "f272bc06660ef94710be3fc73d624df4cd3cd7a6007421a8c4852b486da30d72",
+        "version": "0.8.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "stderr": "",
+      "stdout": "[OFSTD generator reproducibility] modules=17 compilerFiles=35 generatorFiles=204 comparisonItems=239 active=cpp_sdk,ts frozen=java,node,php,python gates=compiler:0,generator:0,schema:0,sdk-target-registry:0,template-contract:0 shadowHeaders=20 defaultFrozen=0",
+      "summary": "[OFSTD generator reproducibility] modules=17 compilerFiles=35 generatorFiles=204 comparisonItems=239 active=cpp_sdk,ts frozen=java,node,php,python gates=compiler:0,generator:0,schema:0,sdk-target-registry:0,template-contract:0 shadowHeaders=20 defaultFrozen=0",
+      "worktreeStatus": ""
+    },
+    {
+      "args": [],
+      "command": "node tests/ofstd/core/check-core-conformance.mjs",
+      "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+      "exitCode": 0,
+      "level": "L3",
+      "observedCommit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+      "path": "tests/ofstd/core/check-core-conformance.mjs",
+      "receipt": {
+        "artifactManifestDigest": "6a75b13086dd4ef05acae9a0646c814d2d86b0bff01acc1c7655d9158464c60e",
+        "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+        "configurationDigest": "f272bc06660ef94710be3fc73d624df4cd3cd7a6007421a8c4852b486da30d72",
+        "version": "0.8.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "stderr": "",
+      "stdout": "utcome=success status=0 caseId=core:execution:function:futureWait ok=1\r\nOFSTD_RECEIPT id=core:execution:function:futureGetState path=core-direct outcome=success status=0 caseId=core:execution:function:futureGetState ok=1\r\nOFSTD_RECEIPT id=core:execution:function:futureTakeResult path=core-direct outcome=success status=0 caseId=core:execution:function:futureTakeResult ok=1\r\nOFSTD_RECEIPT id=core:execution:function:futureDestroy path=core-direct outcome=success status=0 caseId=core:execution:function:futureDestroy ok=1\r\nOFSTD_RECEIPT id=core:execution:function:taskDestroy path=core-direct outcome=success status=0 caseId=core:execution:function:taskDestroy ok=1\r\nOFSTD_RECEIPT id=core:execution:function:taskRequestCancellation path=core-direct outcome=success status=0 caseId=core:execution:function:taskRequestCancellation ok=1\r\nOFSTD_RECEIPT id=core:execution:function:channelCreate path=core-direct outcome=success status=0 caseId=core:execution:function:channelCreate ok=1\r\nOFSTD_RECEIPT id=core:execution:function:channelPut path=core-direct outcome=success status=0 caseId=core:execution:function:channelPut ok=1\r\nOFSTD_RECEIPT id=core:execution:function:channelTake path=core-direct outcome=success status=0 caseId=core:execution:function:channelTake ok=1\r\nOFSTD_RECEIPT id=core:execution:function:channelClose path=core-direct outcome=success status=0 caseId=core:execution:function:channelClose ok=1\r\nOFSTD_RECEIPT id=core:execution:function:channelDestroy path=core-direct outcome=success status=0 caseId=core:execution:function:channelDestroy ok=1\r\nOFSTD_RECEIPT id=core:execution:function:threadCreate path=core-direct outcome=success status=0 caseId=core:execution:function:threadCreate ok=1\r\nOFSTD_RECEIPT id=core:execution:function:threadJoin path=core-direct outcome=success status=0 caseId=core:execution:function:threadJoin ok=1\r\nOFSTD_RECEIPT id=core:execution:function:threadGetState path=core-direct outcome=success status=0 caseId=core:execution:function:threadGetState ok=1\r\nOFSTD_RECEIPT id=core:execution:function:threadGetIdentifier path=core-direct outcome=success status=0 caseId=core:execution:function:threadGetIdentifier ok=1\r\nOFSTD_RECEIPT id=core:execution:function:threadDestroy path=core-direct outcome=success status=0 caseId=core:execution:function:threadDestroy ok=1\r\nOFSTD_RECEIPT id=core:execution:function:threadDetach path=core-direct outcome=success status=0 caseId=core:execution:function:threadDetach ok=1\r\nOFSTD_RECEIPT id=core:execution:function:getCurrentThreadIdentifier path=core-direct outcome=success status=0 caseId=core:execution:function:getCurrentThreadIdentifier ok=1\r\nOFSTD_RECEIPT id=core:execution:function:yieldThread path=core-direct outcome=success status=0 caseId=core:execution:function:yieldThread ok=1\r\nOFSTD_RECEIPT id=core:execution:function:sleep path=core-direct outcome=success status=0 caseId=core:execution:function:sleep ok=1\r\nOFSTD_RECEIPT id=core:execution:function:getHardwareConcurrency path=core-direct outcome=success status=0 caseId=core:execution:function:getHardwareConcurrency ok=1\r\nOFSTD_RECEIPT id=core:execution:function:capabilityQuery path=core-direct outcome=success status=0 caseId=core:execution:function:capabilityQuery ok=1\r\nOFSTD_RECEIPT id=core:execution:function:executorShutdown path=core-direct outcome=success status=0 caseId=core:execution:function:executorShutdown ok=1\r\nOFSTD_RECEIPT id=core:execution:function:executorDestroy path=core-direct outcome=success status=0 caseId=core:execution:function:executorDestroy ok=1\r\nOFSTD_RECEIPT id=core:execution:function:callbackUnregister path=core-direct outcome=success status=0 caseId=core:execution:function:callbackUnregister ok=1\r\nOFSTD_RECEIPT id=core:execution:function:cancellationTokenDestroy path=core-direct outcome=success status=0 caseId=core:execution:function:cancellationTokenDestroy ok=1\r\nOFSTD_CORE_CAPI_RECEIPTS unit=execution-core cases=36 failures=0\nOFSTD_CORE_CONFORMANCE units=11 publicFunctions=188 resources=22 failures=0",
+      "summary": "utcome=success status=0 caseId=core:execution:function:futureWait ok=1\r\nOFSTD_RECEIPT id=core:execution:function:futureGetState path=core-direct outcome=success status=0 caseId=core:execution:function:futureGetState ok=1\r\nOFSTD_RECEIPT id=core:execution:function:futureTakeResult path=core-direct outcome=success status=0 caseId=core:execution:function:futureTakeResult ok=1\r\nOFSTD_RECEIPT id=core:execution:function:futureDestroy path=core-direct outcome=success status=0 caseId=core:execution:function:futureDestroy ok=1\r\nOFSTD_RECEIPT id=core:execution:function:taskDestroy path=core-direct outcome=success status=0 caseId=core:execution:function:taskDestroy ok=1\r\nOFSTD_RECEIPT id=core:execution:function:taskRequestCancellation path=core-direct outcome=success status=0 caseId=core:execution:function:taskRequestCancellation ok=1\r\nOFSTD_RECEIPT id=core:execution:function:channelCreate path=core-direct outcome=success status=0 caseId=core:execution:function:channelCreate ok=1\r\nOFSTD_RECEIPT id=core:execution:function:channelPut path=core-direct outcome=success status=0 caseId=core:execution:function:channelPut ok=1\r\nOFSTD_RECEIPT id=core:execution:function:channelTake path=core-direct outcome=success status=0 caseId=core:execution:function:channelTake ok=1\r\nOFSTD_RECEIPT id=core:execution:function:channelClose path=core-direct outcome=success status=0 caseId=core:execution:function:channelClose ok=1\r\nOFSTD_RECEIPT id=core:execution:function:channelDestroy path=core-direct outcome=success status=0 caseId=core:execution:function:channelDestroy ok=1\r\nOFSTD_RECEIPT id=core:execution:function:threadCreate path=core-direct outcome=success status=0 caseId=core:execution:function:threadCreate ok=1\r\nOFSTD_RECEIPT id=core:execution:function:threadJoin path=core-direct outcome=success status=0 caseId=core:execution:function:threadJoin ok=1\r\nOFSTD_RECEIPT id=core:execution:function:threadGetState path=core-direct outcome=success status=0 caseId=core:execution:function:threadGetState ok=1\r\nOFSTD_RECEIPT id=core:execution:function:threadGetIdentifier path=core-direct outcome=success status=0 caseId=core:execution:function:threadGetIdentifier ok=1\r\nOFSTD_RECEIPT id=core:execution:function:threadDestroy path=core-direct outcome=success status=0 caseId=core:execution:function:threadDestroy ok=1\r\nOFSTD_RECEIPT id=core:execution:function:threadDetach path=core-direct outcome=success status=0 caseId=core:execution:function:threadDetach ok=1\r\nOFSTD_RECEIPT id=core:execution:function:getCurrentThreadIdentifier path=core-direct outcome=success status=0 caseId=core:execution:function:getCurrentThreadIdentifier ok=1\r\nOFSTD_RECEIPT id=core:execution:function:yieldThread path=core-direct outcome=success status=0 caseId=core:execution:function:yieldThread ok=1\r\nOFSTD_RECEIPT id=core:execution:function:sleep path=core-direct outcome=success status=0 caseId=core:execution:function:sleep ok=1\r\nOFSTD_RECEIPT id=core:execution:function:getHardwareConcurrency path=core-direct outcome=success status=0 caseId=core:execution:function:getHardwareConcurrency ok=1\r\nOFSTD_RECEIPT id=core:execution:function:capabilityQuery path=core-direct outcome=success status=0 caseId=core:execution:function:capabilityQuery ok=1\r\nOFSTD_RECEIPT id=core:execution:function:executorShutdown path=core-direct outcome=success status=0 caseId=core:execution:function:executorShutdown ok=1\r\nOFSTD_RECEIPT id=core:execution:function:executorDestroy path=core-direct outcome=success status=0 caseId=core:execution:function:executorDestroy ok=1\r\nOFSTD_RECEIPT id=core:execution:function:callbackUnregister path=core-direct outcome=success status=0 caseId=core:execution:function:callbackUnregister ok=1\r\nOFSTD_RECEIPT id=core:execution:function:cancellationTokenDestroy path=core-direct outcome=success status=0 caseId=core:execution:function:cancellationTokenDestroy ok=1\r\nOFSTD_CORE_CAPI_RECEIPTS unit=execution-core cases=36 failures=0\nOFSTD_CORE_CONFORMANCE units=11 publicFunctions=188 resources=22 failures=0",
+      "worktreeStatus": ""
+    },
+    {
+      "args": [],
+      "command": "node tests/ofstd/capi/check-capi-conformance.mjs",
+      "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+      "exitCode": 0,
+      "level": "L3",
+      "observedCommit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+      "path": "tests/ofstd/capi/check-capi-conformance.mjs",
+      "receipt": {
+        "artifactManifestDigest": "6a75b13086dd4ef05acae9a0646c814d2d86b0bff01acc1c7655d9158464c60e",
+        "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+        "configurationDigest": "f272bc06660ef94710be3fc73d624df4cd3cd7a6007421a8c4852b486da30d72",
+        "version": "0.8.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "stderr": "",
+      "stdout": "xecution:function:getCurrentThreadIdentifier ok=1\r\nOFSTD_RECEIPT id=capi-live:execution:function:yieldThread path=direct-raw outcome=success status=0 caseId=capi-live:execution:function:yieldThread ok=1\r\nOFSTD_RECEIPT id=capi-live:execution:function:sleep path=direct-raw outcome=success status=0 caseId=capi-live:execution:function:sleep ok=1\r\nOFSTD_RECEIPT id=capi-live:execution:function:getHardwareConcurrency path=direct-raw outcome=success status=0 caseId=capi-live:execution:function:getHardwareConcurrency ok=1\r\nOFSTD_RECEIPT id=capi-live:execution:function:capabilityQuery path=direct-raw outcome=success status=0 caseId=capi-live:execution:function:capabilityQuery ok=1\r\nOFSTD_RECEIPT id=capi-live:execution:function:executorShutdown path=direct-raw outcome=success status=0 caseId=capi-live:execution:function:executorShutdown ok=1\r\nOFSTD_RECEIPT id=capi-live:execution:function:executorDestroy path=direct-raw outcome=success status=0 caseId=capi-live:execution:function:executorDestroy ok=1\r\nOFSTD_RECEIPT id=lifecycle:execution:resource:Executor:repeated-destroy path=direct-raw outcome=success status=0 caseId=lifecycle:execution:resource:Executor:repeated-destroy ok=1\r\nOFSTD_RECEIPT id=lifecycle:execution:resource:Executor:use-after-destroy path=direct-raw outcome=success status=0 caseId=lifecycle:execution:resource:Executor:use-after-destroy ok=1\r\nOFSTD_RECEIPT id=lifecycle:execution:resource:Executor:destroy-race path=direct-raw outcome=success status=0 caseId=lifecycle:execution:resource:Executor:destroy-race ok=1\r\nOFSTD_RECEIPT id=capi-live:execution:function:callbackUnregister path=direct-raw outcome=success status=0 caseId=capi-live:execution:function:callbackUnregister ok=1\r\nOFSTD_RECEIPT id=lifecycle:execution:resource:Callback:repeated-destroy path=direct-raw outcome=success status=0 caseId=lifecycle:execution:resource:Callback:repeated-destroy ok=1\r\nOFSTD_RECEIPT id=lifecycle:execution:resource:Callback:use-after-destroy path=direct-raw outcome=success status=0 caseId=lifecycle:execution:resource:Callback:use-after-destroy ok=1\r\nOFSTD_RECEIPT id=lifecycle:execution:resource:Callback:destroy-race path=direct-raw outcome=success status=0 caseId=lifecycle:execution:resource:Callback:destroy-race ok=1\r\nOFSTD_RECEIPT id=capi-live:execution:function:cancellationTokenDestroy path=direct-raw outcome=success status=0 caseId=capi-live:execution:function:cancellationTokenDestroy ok=1\r\nOFSTD_RECEIPT id=lifecycle:execution:resource:CancellationToken:repeated-destroy path=direct-raw outcome=success status=0 caseId=lifecycle:execution:resource:CancellationToken:repeated-destroy ok=1\r\nOFSTD_RECEIPT id=lifecycle:execution:resource:CancellationToken:use-after-destroy path=direct-raw outcome=success status=0 caseId=lifecycle:execution:resource:CancellationToken:use-after-destroy ok=1\r\nOFSTD_RECEIPT id=lifecycle:execution:resource:CancellationToken:destroy-race path=direct-raw outcome=success status=0 caseId=lifecycle:execution:resource:CancellationToken:destroy-race ok=1\r\nOFSTD_CORE_CAPI_RECEIPTS unit=execution-capi cases=57 failures=0\n[Memory malformed UTF-8 C ABI 编译] ofsn_runtime.cpp\r\nofsn_context.cpp\r\nmemory_core.cpp\r\nmemory_c_api.cpp\r\nmemory-invalid-utf8-receipt.cpp\r\n�������ɴ���...\n[Memory malformed UTF-8 C ABI 运行] OFSTD_RECEIPT id=requirement:memory-invalid-utf8:capi path=direct-raw outcome=specified-negative status=-2 caseId=requirement:memory-invalid-utf8:capi ok=1\n[Execution Core direct conformance 编译] ofsn_runtime.cpp\r\nexecution_core.cpp\r\nexecution-core-conformance.cpp\r\n�������ɴ���...\n[Execution Core direct conformance 运行] OFSTD_RECEIPT id=execution-core:future-two-phase path=core-direct outcome=success status=0 caseId=execution-core:future-two-phase ok=1\r\nOFSTD_RECEIPT id=execution-core:callback-exception path=core-direct outcome=specified-negative status=-999 caseId=execution-core:callback-exception ok=1\r\nEXECUTION_CORE_CONFORMANCE checks=10 failures=0\nOFSTD_CAPI_CONFORMANCE units=11 publicFunctions=188 resources=22 failures=0",
+      "summary": "xecution:function:getCurrentThreadIdentifier ok=1\r\nOFSTD_RECEIPT id=capi-live:execution:function:yieldThread path=direct-raw outcome=success status=0 caseId=capi-live:execution:function:yieldThread ok=1\r\nOFSTD_RECEIPT id=capi-live:execution:function:sleep path=direct-raw outcome=success status=0 caseId=capi-live:execution:function:sleep ok=1\r\nOFSTD_RECEIPT id=capi-live:execution:function:getHardwareConcurrency path=direct-raw outcome=success status=0 caseId=capi-live:execution:function:getHardwareConcurrency ok=1\r\nOFSTD_RECEIPT id=capi-live:execution:function:capabilityQuery path=direct-raw outcome=success status=0 caseId=capi-live:execution:function:capabilityQuery ok=1\r\nOFSTD_RECEIPT id=capi-live:execution:function:executorShutdown path=direct-raw outcome=success status=0 caseId=capi-live:execution:function:executorShutdown ok=1\r\nOFSTD_RECEIPT id=capi-live:execution:function:executorDestroy path=direct-raw outcome=success status=0 caseId=capi-live:execution:function:executorDestroy ok=1\r\nOFSTD_RECEIPT id=lifecycle:execution:resource:Executor:repeated-destroy path=direct-raw outcome=success status=0 caseId=lifecycle:execution:resource:Executor:repeated-destroy ok=1\r\nOFSTD_RECEIPT id=lifecycle:execution:resource:Executor:use-after-destroy path=direct-raw outcome=success status=0 caseId=lifecycle:execution:resource:Executor:use-after-destroy ok=1\r\nOFSTD_RECEIPT id=lifecycle:execution:resource:Executor:destroy-race path=direct-raw outcome=success status=0 caseId=lifecycle:execution:resource:Executor:destroy-race ok=1\r\nOFSTD_RECEIPT id=capi-live:execution:function:callbackUnregister path=direct-raw outcome=success status=0 caseId=capi-live:execution:function:callbackUnregister ok=1\r\nOFSTD_RECEIPT id=lifecycle:execution:resource:Callback:repeated-destroy path=direct-raw outcome=success status=0 caseId=lifecycle:execution:resource:Callback:repeated-destroy ok=1\r\nOFSTD_RECEIPT id=lifecycle:execution:resource:Callback:use-after-destroy path=direct-raw outcome=success status=0 caseId=lifecycle:execution:resource:Callback:use-after-destroy ok=1\r\nOFSTD_RECEIPT id=lifecycle:execution:resource:Callback:destroy-race path=direct-raw outcome=success status=0 caseId=lifecycle:execution:resource:Callback:destroy-race ok=1\r\nOFSTD_RECEIPT id=capi-live:execution:function:cancellationTokenDestroy path=direct-raw outcome=success status=0 caseId=capi-live:execution:function:cancellationTokenDestroy ok=1\r\nOFSTD_RECEIPT id=lifecycle:execution:resource:CancellationToken:repeated-destroy path=direct-raw outcome=success status=0 caseId=lifecycle:execution:resource:CancellationToken:repeated-destroy ok=1\r\nOFSTD_RECEIPT id=lifecycle:execution:resource:CancellationToken:use-after-destroy path=direct-raw outcome=success status=0 caseId=lifecycle:execution:resource:CancellationToken:use-after-destroy ok=1\r\nOFSTD_RECEIPT id=lifecycle:execution:resource:CancellationToken:destroy-race path=direct-raw outcome=success status=0 caseId=lifecycle:execution:resource:CancellationToken:destroy-race ok=1\r\nOFSTD_CORE_CAPI_RECEIPTS unit=execution-capi cases=57 failures=0\n[Memory malformed UTF-8 C ABI 编译] ofsn_runtime.cpp\r\nofsn_context.cpp\r\nmemory_core.cpp\r\nmemory_c_api.cpp\r\nmemory-invalid-utf8-receipt.cpp\r\n�������ɴ���...\n[Memory malformed UTF-8 C ABI 运行] OFSTD_RECEIPT id=requirement:memory-invalid-utf8:capi path=direct-raw outcome=specified-negative status=-2 caseId=requirement:memory-invalid-utf8:capi ok=1\n[Execution Core direct conformance 编译] ofsn_runtime.cpp\r\nexecution_core.cpp\r\nexecution-core-conformance.cpp\r\n�������ɴ���...\n[Execution Core direct conformance 运行] OFSTD_RECEIPT id=execution-core:future-two-phase path=core-direct outcome=success status=0 caseId=execution-core:future-two-phase ok=1\r\nOFSTD_RECEIPT id=execution-core:callback-exception path=core-direct outcome=specified-negative status=-999 caseId=execution-core:callback-exception ok=1\r\nEXECUTION_CORE_CONFORMANCE checks=10 failures=0\nOFSTD_CAPI_CONFORMANCE units=11 publicFunctions=188 resources=22 failures=0",
+      "worktreeStatus": ""
+    },
+    {
+      "args": [],
+      "command": "node tests/ofstd/native/check-native.mjs",
+      "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+      "exitCode": 0,
+      "level": "L4",
+      "observedCommit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+      "path": "tests/ofstd/native/check-native.mjs",
+      "receipt": {
+        "artifactManifestDigest": "6a75b13086dd4ef05acae9a0646c814d2d86b0bff01acc1c7655d9158464c60e",
+        "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+        "configurationDigest": "f272bc06660ef94710be3fc73d624df4cd3cd7a6007421a8c4852b486da30d72",
+        "version": "0.8.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "stderr": "",
+      "stdout": "{\n  \"lane\": \"native\",\n  \"foundation\": {\n    \"vectors\": 10,\n    \"abiVersion\": \"281474976710656\",\n    \"ofstdVersion\": \"30064771072\"\n  },\n  \"vectors\": {\n    \"total\": 100,\n    \"positive\": 79,\n    \"negative\": 21,\n    \"skipped\": 2\n  },\n  \"collections\": {\n    \"checks\": 22,\n    \"suite\": \"COLLECTIONS_RESOURCE_SDK\"\n  },\n  \"execution\": 1,\n  \"activeTargets\": [\n    \"cpp_sdk\",\n    \"ts\"\n  ],\n  \"frozenTargetsNotStartedByDefault\": [\n    \"java\",\n    \"node\",\n    \"php\",\n    \"python\"\n  ]\n}",
+      "summary": "{\n  \"lane\": \"native\",\n  \"foundation\": {\n    \"vectors\": 10,\n    \"abiVersion\": \"281474976710656\",\n    \"ofstdVersion\": \"30064771072\"\n  },\n  \"vectors\": {\n    \"total\": 100,\n    \"positive\": 79,\n    \"negative\": 21,\n    \"skipped\": 2\n  },\n  \"collections\": {\n    \"checks\": 22,\n    \"suite\": \"COLLECTIONS_RESOURCE_SDK\"\n  },\n  \"execution\": 1,\n  \"activeTargets\": [\n    \"cpp_sdk\",\n    \"ts\"\n  ],\n  \"frozenTargetsNotStartedByDefault\": [\n    \"java\",\n    \"node\",\n    \"php\",\n    \"python\"\n  ]\n}",
+      "worktreeStatus": ""
+    },
+    {
+      "args": [],
+      "command": "node tests/ofstd/wasm/check-wasm.mjs",
+      "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+      "exitCode": 0,
+      "level": "L4",
+      "observedCommit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+      "path": "tests/ofstd/wasm/check-wasm.mjs",
+      "receipt": {
+        "artifactManifestDigest": "6a75b13086dd4ef05acae9a0646c814d2d86b0bff01acc1c7655d9158464c60e",
+        "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+        "configurationDigest": "f272bc06660ef94710be3fc73d624df4cd3cd7a6007421a8c4852b486da30d72",
+        "version": "0.8.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "stderr": "(node:25352) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///<repo-root>/temp/ofstd-v08-acceptance-de7f83e1/temp/tests/ofstd/wasm/numeric-25352-GolRyu/NumericTypes.js is not specified and it doesn't parse as CommonJS.\nReparsing as ES module because module syntax was detected. This incurs a performance overhead.\nTo eliminate this warning, add \"type\": \"module\" to D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\ofstd-v08-acceptance-de7f83e1\\package.json.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "stdout": "{\n  \"lane\": \"wasm\",\n  \"foundation\": {\n    \"vectors\": 10,\n    \"abiVersion\": \"281474976710656\",\n    \"ofstdVersion\": \"30064771072\"\n  },\n  \"vectors\": {\n    \"total\": 100,\n    \"positive\": 77,\n    \"negative\": 23,\n    \"skipped\": 2\n  },\n  \"skipped\": [\n    \"atomic/atomic-stateful-kat\",\n    \"synchronization/bounded-queue-stateful-kat\"\n  ],\n  \"collections\": {\n    \"checks\": 26,\n    \"suite\": \"COLLECTIONS_WASM_RUNTIME\"\n  },\n  \"execution\": 1,\n  \"activeTargets\": [\n    \"cpp_sdk\",\n    \"ts\"\n  ],\n  \"frozenTargetsNotStartedByDefault\": [\n    \"java\",\n    \"node\",\n    \"php\",\n    \"python\"\n  ]\n}",
+      "summary": "{\n  \"lane\": \"wasm\",\n  \"foundation\": {\n    \"vectors\": 10,\n    \"abiVersion\": \"281474976710656\",\n    \"ofstdVersion\": \"30064771072\"\n  },\n  \"vectors\": {\n    \"total\": 100,\n    \"positive\": 77,\n    \"negative\": 23,\n    \"skipped\": 2\n  },\n  \"skipped\": [\n    \"atomic/atomic-stateful-kat\",\n    \"synchronization/bounded-queue-stateful-kat\"\n  ],\n  \"collections\": {\n    \"checks\": 26,\n    \"suite\": \"COLLECTIONS_WASM_RUNTIME\"\n  },\n  \"execution\": 1,\n  \"activeTargets\": [\n    \"cpp_sdk\",\n    \"ts\"\n  ],\n  \"frozenTargetsNotStartedByDefault\": [\n    \"java\",\n    \"node\",\n    \"php\",\n    \"python\"\n  ]\n}\n\n(node:25352) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///<repo-root>/temp/ofstd-v08-acceptance-de7f83e1/temp/tests/ofstd/wasm/numeric-25352-GolRyu/NumericTypes.js is not specified and it doesn't parse as CommonJS.\nReparsing as ES module because module syntax was detected. This incurs a performance overhead.\nTo eliminate this warning, add \"type\": \"module\" to D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\ofstd-v08-acceptance-de7f83e1\\package.json.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "worktreeStatus": ""
+    },
+    {
+      "args": [],
+      "command": "node tests/ofstd/wasm/check-parity.mjs",
+      "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+      "exitCode": 0,
+      "level": "L4",
+      "observedCommit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+      "path": "tests/ofstd/wasm/check-parity.mjs",
+      "receipt": {
+        "artifactManifestDigest": "6a75b13086dd4ef05acae9a0646c814d2d86b0bff01acc1c7655d9158464c60e",
+        "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+        "configurationDigest": "f272bc06660ef94710be3fc73d624df4cd3cd7a6007421a8c4852b486da30d72",
+        "version": "0.8.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "stderr": "(node:16504) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///<repo-root>/temp/ofstd-v08-acceptance-de7f83e1/temp/tests/ofstd/wasm/numeric-16504-Pfp2Ok/NumericTypes.js is not specified and it doesn't parse as CommonJS.\nReparsing as ES module because module syntax was detected. This incurs a performance overhead.\nTo eliminate this warning, add \"type\": \"module\" to D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\ofstd-v08-acceptance-de7f83e1\\package.json.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "stdout": "{\n  \"lane\": \"parity\",\n  \"foundation\": {\n    \"vectors\": 10,\n    \"abiVersion\": \"281474976710656\",\n    \"ofstdVersion\": \"30064771072\"\n  },\n  \"foundationMemoryIsolation\": true,\n  \"vectors\": {\n    \"native\": {\n      \"total\": 100,\n      \"positive\": 79,\n      \"negative\": 21,\n      \"skipped\": 2\n    },\n    \"wasm\": {\n      \"total\": 100,\n      \"positive\": 77,\n      \"negative\": 23,\n      \"skipped\": 2\n    },\n    \"nativeSkipped\": [\n      \"atomic/atomic-wasm-fail-closed\",\n      \"synchronization/synchronization-wasm-fail-closed\"\n    ],\n    \"wasmSkipped\": [\n      \"atomic/atomic-stateful-kat\",\n      \"synchronization/bounded-queue-stateful-kat\"\n    ],\n    \"compared\": 98,\n    \"errorParity\": 21\n  },\n  \"collections\": {\n    \"native\": {\n      \"checks\": 22,\n      \"suite\": \"COLLECTIONS_RESOURCE_SDK\"\n    },\n    \"wasm\": {\n      \"checks\": 26,\n      \"suite\": \"COLLECTIONS_WASM_RUNTIME\"\n    }\n  },\n  \"execution\": 1,\n  \"activeTargets\": [\n    \"cpp_sdk\",\n    \"ts\"\n  ],\n  \"frozenTargetsNotStartedByDefault\": [\n    \"java\",\n    \"node\",\n    \"php\",\n    \"python\"\n  ]\n}",
+      "summary": "{\n  \"lane\": \"parity\",\n  \"foundation\": {\n    \"vectors\": 10,\n    \"abiVersion\": \"281474976710656\",\n    \"ofstdVersion\": \"30064771072\"\n  },\n  \"foundationMemoryIsolation\": true,\n  \"vectors\": {\n    \"native\": {\n      \"total\": 100,\n      \"positive\": 79,\n      \"negative\": 21,\n      \"skipped\": 2\n    },\n    \"wasm\": {\n      \"total\": 100,\n      \"positive\": 77,\n      \"negative\": 23,\n      \"skipped\": 2\n    },\n    \"nativeSkipped\": [\n      \"atomic/atomic-wasm-fail-closed\",\n      \"synchronization/synchronization-wasm-fail-closed\"\n    ],\n    \"wasmSkipped\": [\n      \"atomic/atomic-stateful-kat\",\n      \"synchronization/bounded-queue-stateful-kat\"\n    ],\n    \"compared\": 98,\n    \"errorParity\": 21\n  },\n  \"collections\": {\n    \"native\": {\n      \"checks\": 22,\n      \"suite\": \"COLLECTIONS_RESOURCE_SDK\"\n    },\n    \"wasm\": {\n      \"checks\": 26,\n      \"suite\": \"COLLECTIONS_WASM_RUNTIME\"\n    }\n  },\n  \"execution\": 1,\n  \"activeTargets\": [\n    \"cpp_sdk\",\n    \"ts\"\n  ],\n  \"frozenTargetsNotStartedByDefault\": [\n    \"java\",\n    \"node\",\n    \"php\",\n    \"python\"\n  ]\n}\n\n(node:16504) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///<repo-root>/temp/ofstd-v08-acceptance-de7f83e1/temp/tests/ofstd/wasm/numeric-16504-Pfp2Ok/NumericTypes.js is not specified and it doesn't parse as CommonJS.\nReparsing as ES module because module syntax was detected. This incurs a performance overhead.\nTo eliminate this warning, add \"type\": \"module\" to D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\ofstd-v08-acceptance-de7f83e1\\package.json.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "worktreeStatus": ""
+    },
+    {
+      "args": [],
+      "command": "node tests/ofstd/sdk/check-sdk-runtime-matrix.mjs",
+      "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+      "exitCode": 0,
+      "level": "L5",
+      "observedCommit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+      "path": "tests/ofstd/sdk/check-sdk-runtime-matrix.mjs",
+      "receipt": {
+        "artifactManifestDigest": "6a75b13086dd4ef05acae9a0646c814d2d86b0bff01acc1c7655d9158464c60e",
+        "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+        "configurationDigest": "f272bc06660ef94710be3fc73d624df4cd3cd7a6007421a8c4852b486da30d72",
+        "version": "0.8.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "stderr": "",
+      "stdout": "TAP version 13\n# Subtest: OFSTD SDK runtime matrix 从 registry 驱动 active target 并默认排除 frozen target\nok 1 - OFSTD SDK runtime matrix 从 registry 驱动 active target 并默认排除 frozen target\n  ---\n  duration_ms: 70194.0751\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 70207.9223",
+      "summary": "TAP version 13\n# Subtest: OFSTD SDK runtime matrix 从 registry 驱动 active target 并默认排除 frozen target\nok 1 - OFSTD SDK runtime matrix 从 registry 驱动 active target 并默认排除 frozen target\n  ---\n  duration_ms: 70194.0751\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 70207.9223",
+      "worktreeStatus": ""
+    },
+    {
+      "args": [],
+      "command": "node tests/modules/ofstd/check-matrix.mjs",
+      "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+      "exitCode": 0,
+      "level": "L5",
+      "observedCommit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+      "path": "tests/modules/ofstd/check-matrix.mjs",
+      "receipt": {
+        "artifactManifestDigest": "6a75b13086dd4ef05acae9a0646c814d2d86b0bff01acc1c7655d9158464c60e",
+        "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+        "configurationDigest": "f272bc06660ef94710be3fc73d624df4cd3cd7a6007421a8c4852b486da30d72",
+        "version": "0.8.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "stderr": "",
+      "stdout": "-unknown-algorithm/cpp\n  ---\n  duration_ms: 2.0312\n  type: 'test'\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 45.9643\n[OFSTD SDK runtime] deterministic_random.matrix.manifest.json/cpp passed cleanup=verified\nTAP version 13\n# Subtest: atomic/atomic-wasm-fail-closed/wasm\nok 1 - atomic/atomic-wasm-fail-closed/wasm\n  ---\n  duration_ms: 201.5897\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 212.7155\n(node:9752) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///<repo-root>/temp/ofstd-v08-acceptance-de7f83e1/temp/tests/matrix/ofsl-matrix-atomic-skSeC1/AtomicTypes.js is not specified and it doesn't parse as CommonJS.\nReparsing as ES module because module syntax was detected. This incurs a performance overhead.\nTo eliminate this warning, add \"type\": \"module\" to D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\ofstd-v08-acceptance-de7f83e1\\package.json.\n(Use `node --trace-warnings ...` to show where the warning was created)\n[OFSTD SDK runtime] atomic.matrix.manifest.json/wasm passed cleanup=verified\nTAP version 13\n# Subtest: atomic/atomic-stateful-kat/cpp\nok 1 - atomic/atomic-stateful-kat/cpp\n  ---\n  duration_ms: 38.8775\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 53.5111\n[OFSTD SDK runtime] atomic.matrix.manifest.json/cpp passed cleanup=verified\nTAP version 13\n# Subtest: synchronization/synchronization-wasm-fail-closed/wasm\nok 1 - synchronization/synchronization-wasm-fail-closed/wasm\n  ---\n  duration_ms: 334.7589\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 347.9846\n(node:12960) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///<repo-root>/temp/ofstd-v08-acceptance-de7f83e1/temp/tests/matrix/ofsl-matrix-synchronization-EqVaZ1/SynchronizationTypes.js is not specified and it doesn't parse as CommonJS.\nReparsing as ES module because module syntax was detected. This incurs a performance overhead.\nTo eliminate this warning, add \"type\": \"module\" to D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\ofstd-v08-acceptance-de7f83e1\\package.json.\n(Use `node --trace-warnings ...` to show where the warning was created)\n[OFSTD SDK runtime] synchronization.matrix.manifest.json/wasm passed cleanup=verified\nTAP version 13\n# Subtest: synchronization/bounded-queue-stateful-kat/cpp\nok 1 - synchronization/bounded-queue-stateful-kat/cpp\n  ---\n  duration_ms: 39.237\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 53.2814\n[OFSTD SDK runtime] synchronization.matrix.manifest.json/cpp passed cleanup=verified\n[OFSL native build] frozen Node addon 与 Java JNI 未进入默认 Native 构建\n[OFSL native build] scrubbed absolute build path text from build/native/execution/ofsl_execution_static.lib\n[OFSL native build] skip node prebuild copy by request (--skip-node-prebuild-copy)\n[OFSL native build] execution active artifacts ready under build/native/execution/\n-- Configuring done (3.2s)\n-- Generating done (0.1s)\n-- Build files have been written to: <repo-root>/temp/ofstd-v08-acceptance-de7f83e1/build/cmake/wasm\n[0/2] Re-checking globbed directories...\r\n[1/3] Building CXX object CMakeFiles/ofsl_execution_wasm.dir/dist/cpp/execution/execution_c_api.cpp.o\r\n[2/3] Linking CXX executable D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\ofstd-v08-acceptance-de7f83e1\\dist\\wasm\\execution\\execution.js\r\nbuilt dist/wasm/execution/execution.js\nbuilt dist/wasm/execution/execution.wasm\n[OFSL sdk] 编译 @openfsn/ofsl-execution …\n[OFSL sdk] active SDK 包 tsc 编译完成（.js + .d.ts 已就地产出）\nEXECUTION_CPP checks=23 failures=0\r\nWASM_TS_CALLBACK checks=13 failures=0\nEXECUTION_ACTIVE_SDK runtime=passed\n[OFSTD SDK runtime matrix] activeTargets=ts,cpp_sdk adapters=wasm,cpp frozenTargets=node,php,java,python defaultStarted=none cleanup=verified",
+      "summary": "-unknown-algorithm/cpp\n  ---\n  duration_ms: 2.0312\n  type: 'test'\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 45.9643\n[OFSTD SDK runtime] deterministic_random.matrix.manifest.json/cpp passed cleanup=verified\nTAP version 13\n# Subtest: atomic/atomic-wasm-fail-closed/wasm\nok 1 - atomic/atomic-wasm-fail-closed/wasm\n  ---\n  duration_ms: 201.5897\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 212.7155\n(node:9752) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///<repo-root>/temp/ofstd-v08-acceptance-de7f83e1/temp/tests/matrix/ofsl-matrix-atomic-skSeC1/AtomicTypes.js is not specified and it doesn't parse as CommonJS.\nReparsing as ES module because module syntax was detected. This incurs a performance overhead.\nTo eliminate this warning, add \"type\": \"module\" to D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\ofstd-v08-acceptance-de7f83e1\\package.json.\n(Use `node --trace-warnings ...` to show where the warning was created)\n[OFSTD SDK runtime] atomic.matrix.manifest.json/wasm passed cleanup=verified\nTAP version 13\n# Subtest: atomic/atomic-stateful-kat/cpp\nok 1 - atomic/atomic-stateful-kat/cpp\n  ---\n  duration_ms: 38.8775\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 53.5111\n[OFSTD SDK runtime] atomic.matrix.manifest.json/cpp passed cleanup=verified\nTAP version 13\n# Subtest: synchronization/synchronization-wasm-fail-closed/wasm\nok 1 - synchronization/synchronization-wasm-fail-closed/wasm\n  ---\n  duration_ms: 334.7589\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 347.9846\n(node:12960) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///<repo-root>/temp/ofstd-v08-acceptance-de7f83e1/temp/tests/matrix/ofsl-matrix-synchronization-EqVaZ1/SynchronizationTypes.js is not specified and it doesn't parse as CommonJS.\nReparsing as ES module because module syntax was detected. This incurs a performance overhead.\nTo eliminate this warning, add \"type\": \"module\" to D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\ofstd-v08-acceptance-de7f83e1\\package.json.\n(Use `node --trace-warnings ...` to show where the warning was created)\n[OFSTD SDK runtime] synchronization.matrix.manifest.json/wasm passed cleanup=verified\nTAP version 13\n# Subtest: synchronization/bounded-queue-stateful-kat/cpp\nok 1 - synchronization/bounded-queue-stateful-kat/cpp\n  ---\n  duration_ms: 39.237\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 53.2814\n[OFSTD SDK runtime] synchronization.matrix.manifest.json/cpp passed cleanup=verified\n[OFSL native build] frozen Node addon 与 Java JNI 未进入默认 Native 构建\n[OFSL native build] scrubbed absolute build path text from build/native/execution/ofsl_execution_static.lib\n[OFSL native build] skip node prebuild copy by request (--skip-node-prebuild-copy)\n[OFSL native build] execution active artifacts ready under build/native/execution/\n-- Configuring done (3.2s)\n-- Generating done (0.1s)\n-- Build files have been written to: <repo-root>/temp/ofstd-v08-acceptance-de7f83e1/build/cmake/wasm\n[0/2] Re-checking globbed directories...\r\n[1/3] Building CXX object CMakeFiles/ofsl_execution_wasm.dir/dist/cpp/execution/execution_c_api.cpp.o\r\n[2/3] Linking CXX executable D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\ofstd-v08-acceptance-de7f83e1\\dist\\wasm\\execution\\execution.js\r\nbuilt dist/wasm/execution/execution.js\nbuilt dist/wasm/execution/execution.wasm\n[OFSL sdk] 编译 @openfsn/ofsl-execution …\n[OFSL sdk] active SDK 包 tsc 编译完成（.js + .d.ts 已就地产出）\nEXECUTION_CPP checks=23 failures=0\r\nWASM_TS_CALLBACK checks=13 failures=0\nEXECUTION_ACTIVE_SDK runtime=passed\n[OFSTD SDK runtime matrix] activeTargets=ts,cpp_sdk adapters=wasm,cpp frozenTargets=node,php,java,python defaultStarted=none cleanup=verified",
+      "worktreeStatus": ""
+    },
+    {
+      "args": [],
+      "command": "node tests/ofstd/fuzz/check-fuzz.mjs",
+      "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+      "exitCode": 0,
+      "level": "L6",
+      "observedCommit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+      "path": "tests/ofstd/fuzz/check-fuzz.mjs",
+      "receipt": {
+        "artifactManifestDigest": "6a75b13086dd4ef05acae9a0646c814d2d86b0bff01acc1c7655d9158464c60e",
+        "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+        "configurationDigest": "f272bc06660ef94710be3fc73d624df4cd3cd7a6007421a8c4852b486da30d72",
+        "version": "0.8.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "stderr": "",
+      "stdout": "[ofstd:fuzz] passed: OFSTD_FUZZ seed=31031 iterations=96 corpus=6 maxInputBytes=256 digest=c998a351040ff6b2 failures=0 deterministic=passed",
+      "summary": "[ofstd:fuzz] passed: OFSTD_FUZZ seed=31031 iterations=96 corpus=6 maxInputBytes=256 digest=c998a351040ff6b2 failures=0 deterministic=passed",
+      "worktreeStatus": ""
+    },
+    {
+      "args": [],
+      "command": "node tests/ofstd/sanitizer/check-sanitizers.mjs",
+      "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+      "exitCode": 0,
+      "level": "L6",
+      "observedCommit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+      "path": "tests/ofstd/sanitizer/check-sanitizers.mjs",
+      "receipt": {
+        "artifactManifestDigest": "6a75b13086dd4ef05acae9a0646c814d2d86b0bff01acc1c7655d9158464c60e",
+        "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+        "configurationDigest": "f272bc06660ef94710be3fc73d624df4cd3cd7a6007421a8c4852b486da30d72",
+        "version": "0.8.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "stderr": "",
+      "stdout": "[ofstd:sanitizer:fuzz] passed: asan-ubsan OFSTD_FUZZ seed=31031 iterations=96 corpus=6 maxInputBytes=256 digest=c998a351040ff6b2 failures=0\n[ofstd:sanitizer] passed: numeric/math/binary/memory/time/deterministic_random/atomic/synchronization/execution ASAN+UBSAN(Emscripten/WSL), TSan(WSL) and LSan(WSL) completed without reports",
+      "summary": "[ofstd:sanitizer:fuzz] passed: asan-ubsan OFSTD_FUZZ seed=31031 iterations=96 corpus=6 maxInputBytes=256 digest=c998a351040ff6b2 failures=0\n[ofstd:sanitizer] passed: numeric/math/binary/memory/time/deterministic_random/atomic/synchronization/execution ASAN+UBSAN(Emscripten/WSL), TSan(WSL) and LSan(WSL) completed without reports",
+      "worktreeStatus": ""
+    },
+    {
+      "args": [],
+      "command": "node tests/ofstd/stress/check-stress.mjs",
+      "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+      "exitCode": 0,
+      "level": "L6",
+      "observedCommit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+      "path": "tests/ofstd/stress/check-stress.mjs",
+      "receipt": {
+        "artifactManifestDigest": "6a75b13086dd4ef05acae9a0646c814d2d86b0bff01acc1c7655d9158464c60e",
+        "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+        "configurationDigest": "f272bc06660ef94710be3fc73d624df4cd3cd7a6007421a8c4852b486da30d72",
+        "version": "0.8.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "stderr": "(node:20896) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///<repo-root>/temp/ofstd-v08-acceptance-de7f83e1/temp/tests/ofstd/stress/in-process-timeout-qE55yP/MemoryTypes.js is not specified and it doesn't parse as CommonJS.\nReparsing as ES module because module syntax was detected. This incurs a performance overhead.\nTo eliminate this warning, add \"type\": \"module\" to D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\ofstd-v08-acceptance-de7f83e1\\package.json.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "stdout": "\n      \"capability\": {\n        \"id\": 8,\n        \"version\": \"30064771072\",\n        \"supported\": false,\n        \"failClosed\": true\n      }\n    },\n    \"execution\": {\n      \"label\": \"wasm/execution\",\n      \"workers\": 4,\n      \"iterations\": 256,\n      \"calls\": 11778,\n      \"peakLive\": {\n        \"callback\": 4,\n        \"executor\": 4,\n        \"cancellation-token\": 8,\n        \"task\": 8,\n        \"future\": 8,\n        \"channel\": 4\n      },\n      \"peakLiveTotal\": 32,\n      \"expectedErrors\": 768,\n      \"capacityFailures\": 0,\n      \"backpressureTimeouts\": 256,\n      \"unsupported\": 0,\n      \"capabilityFailClosed\": false,\n      \"sharedInstance\": true,\n      \"durationElapsedMs\": 573,\n      \"maxProgressGapMs\": 153,\n      \"peakProcessRssBytes\": 128503808,\n      \"liveness\": {\n        \"deadlock\": \"bounded-no-timeout\",\n        \"livelock\": \"progress-observed\",\n        \"starvation\": \"all-workers-completed\"\n      },\n      \"cleanup\": \"verified\"\n    }\n  },\n  \"native\": {\n    \"repetitions\": 4,\n    \"receipts\": [\n      \"OFSTD_STRESS_NATIVE_RESOURCES seed=31031 workers=4 iterations=64 completed=256 expectedCompleted=256 durationMs=9 failures=0 live=0 peak=12 memoryCompleted=64,64,64,64 collectionsCompleted=64,64,64,64 workerCompleted=64,64,64,64 errorCodes=-6,-4,-2 errorTuples=verified deadlock=bounded livelock=progress starvation=none cleanup=verified\",\n      \"OFSTD_STRESS_NATIVE_RESOURCES seed=31031 workers=4 iterations=64 completed=256 expectedCompleted=256 durationMs=7 failures=0 live=0 peak=8 memoryCompleted=64,64,64,64 collectionsCompleted=64,64,64,64 workerCompleted=64,64,64,64 errorCodes=-6,-4,-2 errorTuples=verified deadlock=bounded livelock=progress starvation=none cleanup=verified\",\n      \"OFSTD_STRESS_NATIVE_RESOURCES seed=31031 workers=4 iterations=64 completed=256 expectedCompleted=256 durationMs=9 failures=0 live=0 peak=10 memoryCompleted=64,64,64,64 collectionsCompleted=64,64,64,64 workerCompleted=64,64,64,64 errorCodes=-6,-4,-2 errorTuples=verified deadlock=bounded livelock=progress starvation=none cleanup=verified\",\n      \"OFSTD_STRESS_NATIVE_RESOURCES seed=31031 workers=4 iterations=64 completed=256 expectedCompleted=256 durationMs=10 failures=0 live=0 peak=12 memoryCompleted=64,64,64,64 collectionsCompleted=64,64,64,64 workerCompleted=64,64,64,64 errorCodes=-6,-4,-2 errorTuples=verified deadlock=bounded livelock=progress starvation=none cleanup=verified\",\n      \"OFSTD_STRESS_NATIVE_EXECUTION seed=31031 workers=4 iterations=64 completed=256 expectedCompleted=256 durationMs=35 failures=0 live=0 peak=6 memoryCompleted=0 collectionsCompleted=0 workerCompleted=64,64,64,64 errorCodes=-2 errorTuples=verified deadlock=bounded livelock=progress starvation=none cleanup=verified\",\n      \"OFSTD_STRESS_NATIVE_EXECUTION seed=31031 workers=4 iterations=64 completed=256 expectedCompleted=256 durationMs=37 failures=0 live=0 peak=6 memoryCompleted=0 collectionsCompleted=0 workerCompleted=64,64,64,64 errorCodes=-2 errorTuples=verified deadlock=bounded livelock=progress starvation=none cleanup=verified\",\n      \"OFSTD_STRESS_NATIVE_EXECUTION seed=31031 workers=4 iterations=64 completed=256 expectedCompleted=256 durationMs=37 failures=0 live=0 peak=6 memoryCompleted=0 collectionsCompleted=0 workerCompleted=64,64,64,64 errorCodes=-2 errorTuples=verified deadlock=bounded livelock=progress starvation=none cleanup=verified\",\n      \"OFSTD_STRESS_NATIVE_EXECUTION seed=31031 workers=4 iterations=64 completed=256 expectedCompleted=256 durationMs=35 failures=0 live=0 peak=6 memoryCompleted=0 collectionsCompleted=0 workerCompleted=64,64,64,64 errorCodes=-2 errorTuples=verified deadlock=bounded livelock=progress starvation=none cleanup=verified\",\n      \"synchronization-lifecycle:verified\"\n    ],\n    \"cleanup\": \"verified\",\n    \"liveness\": \"native-observed-bounded-progress-no-starvation\"\n  },\n  \"timeoutCleanup\": \"forced-timeout:cleanup-verified\",\n  \"cleanup\": \"verified\"\n}\nOFSTD_STRESS seed=31031 workers=4 iterations=64 cleanup=verified liveness=bounded-observable failures=0",
+      "summary": "supported\": 0,\n      \"capabilityFailClosed\": false,\n      \"sharedInstance\": true,\n      \"durationElapsedMs\": 573,\n      \"maxProgressGapMs\": 153,\n      \"peakProcessRssBytes\": 128503808,\n      \"liveness\": {\n        \"deadlock\": \"bounded-no-timeout\",\n        \"livelock\": \"progress-observed\",\n        \"starvation\": \"all-workers-completed\"\n      },\n      \"cleanup\": \"verified\"\n    }\n  },\n  \"native\": {\n    \"repetitions\": 4,\n    \"receipts\": [\n      \"OFSTD_STRESS_NATIVE_RESOURCES seed=31031 workers=4 iterations=64 completed=256 expectedCompleted=256 durationMs=9 failures=0 live=0 peak=12 memoryCompleted=64,64,64,64 collectionsCompleted=64,64,64,64 workerCompleted=64,64,64,64 errorCodes=-6,-4,-2 errorTuples=verified deadlock=bounded livelock=progress starvation=none cleanup=verified\",\n      \"OFSTD_STRESS_NATIVE_RESOURCES seed=31031 workers=4 iterations=64 completed=256 expectedCompleted=256 durationMs=7 failures=0 live=0 peak=8 memoryCompleted=64,64,64,64 collectionsCompleted=64,64,64,64 workerCompleted=64,64,64,64 errorCodes=-6,-4,-2 errorTuples=verified deadlock=bounded livelock=progress starvation=none cleanup=verified\",\n      \"OFSTD_STRESS_NATIVE_RESOURCES seed=31031 workers=4 iterations=64 completed=256 expectedCompleted=256 durationMs=9 failures=0 live=0 peak=10 memoryCompleted=64,64,64,64 collectionsCompleted=64,64,64,64 workerCompleted=64,64,64,64 errorCodes=-6,-4,-2 errorTuples=verified deadlock=bounded livelock=progress starvation=none cleanup=verified\",\n      \"OFSTD_STRESS_NATIVE_RESOURCES seed=31031 workers=4 iterations=64 completed=256 expectedCompleted=256 durationMs=10 failures=0 live=0 peak=12 memoryCompleted=64,64,64,64 collectionsCompleted=64,64,64,64 workerCompleted=64,64,64,64 errorCodes=-6,-4,-2 errorTuples=verified deadlock=bounded livelock=progress starvation=none cleanup=verified\",\n      \"OFSTD_STRESS_NATIVE_EXECUTION seed=31031 workers=4 iterations=64 completed=256 expectedCompleted=256 durationMs=35 failures=0 live=0 peak=6 memoryCompleted=0 collectionsCompleted=0 workerCompleted=64,64,64,64 errorCodes=-2 errorTuples=verified deadlock=bounded livelock=progress starvation=none cleanup=verified\",\n      \"OFSTD_STRESS_NATIVE_EXECUTION seed=31031 workers=4 iterations=64 completed=256 expectedCompleted=256 durationMs=37 failures=0 live=0 peak=6 memoryCompleted=0 collectionsCompleted=0 workerCompleted=64,64,64,64 errorCodes=-2 errorTuples=verified deadlock=bounded livelock=progress starvation=none cleanup=verified\",\n      \"OFSTD_STRESS_NATIVE_EXECUTION seed=31031 workers=4 iterations=64 completed=256 expectedCompleted=256 durationMs=37 failures=0 live=0 peak=6 memoryCompleted=0 collectionsCompleted=0 workerCompleted=64,64,64,64 errorCodes=-2 errorTuples=verified deadlock=bounded livelock=progress starvation=none cleanup=verified\",\n      \"OFSTD_STRESS_NATIVE_EXECUTION seed=31031 workers=4 iterations=64 completed=256 expectedCompleted=256 durationMs=35 failures=0 live=0 peak=6 memoryCompleted=0 collectionsCompleted=0 workerCompleted=64,64,64,64 errorCodes=-2 errorTuples=verified deadlock=bounded livelock=progress starvation=none cleanup=verified\",\n      \"synchronization-lifecycle:verified\"\n    ],\n    \"cleanup\": \"verified\",\n    \"liveness\": \"native-observed-bounded-progress-no-starvation\"\n  },\n  \"timeoutCleanup\": \"forced-timeout:cleanup-verified\",\n  \"cleanup\": \"verified\"\n}\nOFSTD_STRESS seed=31031 workers=4 iterations=64 cleanup=verified liveness=bounded-observable failures=0\n\n(node:20896) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///<repo-root>/temp/ofstd-v08-acceptance-de7f83e1/temp/tests/ofstd/stress/in-process-timeout-qE55yP/MemoryTypes.js is not specified and it doesn't parse as CommonJS.\nReparsing as ES module because module syntax was detected. This incurs a performance overhead.\nTo eliminate this warning, add \"type\": \"module\" to D:\\wamp\\www\\openFSN\\OpenFSN-OFSL\\temp\\ofstd-v08-acceptance-de7f83e1\\package.json.\n(Use `node --trace-warnings ...` to show where the warning was created)",
+      "worktreeStatus": ""
+    },
+    {
+      "args": [],
+      "command": "node tests/ofstd/abi/check-baseline.mjs",
+      "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+      "exitCode": 0,
+      "level": "L7",
+      "observedCommit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+      "path": "tests/ofstd/abi/check-baseline.mjs",
+      "receipt": {
+        "artifactManifestDigest": "6a75b13086dd4ef05acae9a0646c814d2d86b0bff01acc1c7655d9158464c60e",
+        "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+        "configurationDigest": "f272bc06660ef94710be3fc73d624df4cd3cd7a6007421a8c4852b486da30d72",
+        "version": "0.8.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "stderr": "",
+      "stdout": "OFSTD_ABI_FINDINGS_CONTRACT version=0.8.0 module=foundation firstReleaseSelector=filesystem:true candidateAgainst=0.6.0\nTAP version 13\n# Subtest: OFSTD 0.8.0 候选 baseline 必须由现有抽取链完整生成\nok 1 - OFSTD 0.8.0 候选 baseline 必须由现有抽取链完整生成\n  ---\n  duration_ms: 24.0984\n  type: 'test'\n  ...\n# Subtest: 首发选择必须显式、且不能把已有模块 baseline 当作首发\nok 2 - 首发选择必须显式、且不能把已有模块 baseline 当作首发\n  ---\n  duration_ms: 1.846\n  type: 'test'\n  ...\n# Subtest: 缺失或误用版本必须 fail-closed，不得借用其它模块 baseline\nok 3 - 缺失或误用版本必须 fail-closed，不得借用其它模块 baseline\n  ---\n  duration_ms: 153.0376\n  type: 'test'\n  ...\n# Subtest: 首发、旧基线和候选基线的 CLI 语义必须可观察\nok 4 - 首发、旧基线和候选基线的 CLI 语义必须可观察\n  ---\n  duration_ms: 199.1261\n  type: 'test'\n  ...\n# Subtest: IDL 类型定义的 kind、struct fields、enum values 与嵌套结构必须 deep add-only\nok 5 - IDL 类型定义的 kind、struct fields、enum values 与嵌套结构必须 deep add-only\n  ---\n  duration_ms: 15.8579\n  type: 'test'\n  ...\n# Subtest: IDL contract.globalErrors 删除、改值与重排必须判定为 breaking\nok 6 - IDL contract.globalErrors 删除、改值与重排必须判定为 breaking\n  ---\n  duration_ms: 9.4889\n  type: 'test'\n  ...\n# Subtest: 抽取链必须拒绝覆盖已有候选 baseline\nok 7 - 抽取链必须拒绝覆盖已有候选 baseline\n  ---\n  duration_ms: 0.5848\n  type: 'test'\n  ...\n# Subtest: IDL 删除、改签名与重排必须判定为 breaking\nok 8 - IDL 删除、改签名与重排必须判定为 breaking\n  ---\n  duration_ms: 8.018\n  type: 'test'\n  ...\n# Subtest: C ABI 删除、改签名与重排以及 WASM 缺失必须判定为 breaking\nok 9 - C ABI 删除、改签名与重排以及 WASM 缺失必须判定为 breaking\n  ---\n  duration_ms: 16.3952\n  type: 'test'\n  ...\n# Subtest: 历史 0.6.0 C ABI baseline 必须包含受管 constants 快照\nok 10 - 历史 0.6.0 C ABI baseline 必须包含受管 constants 快照\n  ---\n  duration_ms: 0.9337\n  type: 'test'\n  ...\n# Subtest: C ABI baseline 缺少 constants 时必须 fail-closed，不能降级为空数组\nok 11 - C ABI baseline 缺少 constants 时必须 fail-closed，不能降级为空数组\n  ---\n  duration_ms: 10.0262\n  type: 'test'\n  ...\n# Subtest: WASM 清单与实际 binary 漂移、binary 缺失及清单缺失必须 fail-closed\nok 12 - WASM 清单与实际 binary 漂移、binary 缺失及清单缺失必须 fail-closed\n  ---\n  duration_ms: 2.3816\n  type: 'test'\n  ...\n# Subtest: partial baseline 与首发当前输入缺失必须 fail-closed\nok 13 - partial baseline 与首发当前输入缺失必须 fail-closed\n  ---\n  duration_ms: 1.3378\n  type: 'test'\n  ...\n# Subtest: none 首发选择必须联合扫描 IDL 与 ABI 目录并拒绝 ABI-only orphan\nok 14 - none 首发选择必须联合扫描 IDL 与 ABI 目录并拒绝 ABI-only orphan\n  ---\n  duration_ms: 0.8457\n  type: 'test'\n  ...\n1..14\n# tests 14\n# suites 0\n# pass 14\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 456.5353",
+      "summary": "OFSTD_ABI_FINDINGS_CONTRACT version=0.8.0 module=foundation firstReleaseSelector=filesystem:true candidateAgainst=0.6.0\nTAP version 13\n# Subtest: OFSTD 0.8.0 候选 baseline 必须由现有抽取链完整生成\nok 1 - OFSTD 0.8.0 候选 baseline 必须由现有抽取链完整生成\n  ---\n  duration_ms: 24.0984\n  type: 'test'\n  ...\n# Subtest: 首发选择必须显式、且不能把已有模块 baseline 当作首发\nok 2 - 首发选择必须显式、且不能把已有模块 baseline 当作首发\n  ---\n  duration_ms: 1.846\n  type: 'test'\n  ...\n# Subtest: 缺失或误用版本必须 fail-closed，不得借用其它模块 baseline\nok 3 - 缺失或误用版本必须 fail-closed，不得借用其它模块 baseline\n  ---\n  duration_ms: 153.0376\n  type: 'test'\n  ...\n# Subtest: 首发、旧基线和候选基线的 CLI 语义必须可观察\nok 4 - 首发、旧基线和候选基线的 CLI 语义必须可观察\n  ---\n  duration_ms: 199.1261\n  type: 'test'\n  ...\n# Subtest: IDL 类型定义的 kind、struct fields、enum values 与嵌套结构必须 deep add-only\nok 5 - IDL 类型定义的 kind、struct fields、enum values 与嵌套结构必须 deep add-only\n  ---\n  duration_ms: 15.8579\n  type: 'test'\n  ...\n# Subtest: IDL contract.globalErrors 删除、改值与重排必须判定为 breaking\nok 6 - IDL contract.globalErrors 删除、改值与重排必须判定为 breaking\n  ---\n  duration_ms: 9.4889\n  type: 'test'\n  ...\n# Subtest: 抽取链必须拒绝覆盖已有候选 baseline\nok 7 - 抽取链必须拒绝覆盖已有候选 baseline\n  ---\n  duration_ms: 0.5848\n  type: 'test'\n  ...\n# Subtest: IDL 删除、改签名与重排必须判定为 breaking\nok 8 - IDL 删除、改签名与重排必须判定为 breaking\n  ---\n  duration_ms: 8.018\n  type: 'test'\n  ...\n# Subtest: C ABI 删除、改签名与重排以及 WASM 缺失必须判定为 breaking\nok 9 - C ABI 删除、改签名与重排以及 WASM 缺失必须判定为 breaking\n  ---\n  duration_ms: 16.3952\n  type: 'test'\n  ...\n# Subtest: 历史 0.6.0 C ABI baseline 必须包含受管 constants 快照\nok 10 - 历史 0.6.0 C ABI baseline 必须包含受管 constants 快照\n  ---\n  duration_ms: 0.9337\n  type: 'test'\n  ...\n# Subtest: C ABI baseline 缺少 constants 时必须 fail-closed，不能降级为空数组\nok 11 - C ABI baseline 缺少 constants 时必须 fail-closed，不能降级为空数组\n  ---\n  duration_ms: 10.0262\n  type: 'test'\n  ...\n# Subtest: WASM 清单与实际 binary 漂移、binary 缺失及清单缺失必须 fail-closed\nok 12 - WASM 清单与实际 binary 漂移、binary 缺失及清单缺失必须 fail-closed\n  ---\n  duration_ms: 2.3816\n  type: 'test'\n  ...\n# Subtest: partial baseline 与首发当前输入缺失必须 fail-closed\nok 13 - partial baseline 与首发当前输入缺失必须 fail-closed\n  ---\n  duration_ms: 1.3378\n  type: 'test'\n  ...\n# Subtest: none 首发选择必须联合扫描 IDL 与 ABI 目录并拒绝 ABI-only orphan\nok 14 - none 首发选择必须联合扫描 IDL 与 ABI 目录并拒绝 ABI-only orphan\n  ---\n  duration_ms: 0.8457\n  type: 'test'\n  ...\n1..14\n# tests 14\n# suites 0\n# pass 14\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 456.5353",
+      "worktreeStatus": ""
+    },
+    {
+      "args": [
+        "--release-version",
+        "0.8.0"
+      ],
+      "command": "node tests/ofstd/consumer/check-fresh-offline.mjs --release-version 0.8.0",
+      "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+      "exitCode": 0,
+      "level": "L7",
+      "observedCommit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+      "path": "tests/ofstd/consumer/check-fresh-offline.mjs",
+      "receipt": {
+        "artifactManifestDigest": "6a75b13086dd4ef05acae9a0646c814d2d86b0bff01acc1c7655d9158464c60e",
+        "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+        "configurationDigest": "f272bc06660ef94710be3fc73d624df4cd3cd7a6007421a8c4852b486da30d72",
+        "version": "0.8.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "stderr": "",
+      "stdout": "[OFSTD fresh consumer] manifest pass modules=11 packages=13 nativeAssets=99 routes=c,cpp,ts,wasm",
+      "summary": "[OFSTD fresh consumer] manifest pass modules=11 packages=13 nativeAssets=99 routes=c,cpp,ts,wasm",
+      "worktreeStatus": ""
+    }
+  ],
+  "manifest": {
+    "artifactCount": 43,
+    "consumerManifest": "dist/sdk/consumer/consumer-manifest.json",
+    "gitCommit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+    "path": "reports/release/0.8.0/artifact_manifest.json"
+  },
+  "module": "ofstd",
+  "releaseGate": {
+    "command": "node scripts/release/release-gate.mjs 0.8.0 --against=0.8.0 --module=ofstd",
+    "exitCode": 0,
+    "receipt": {
+      "artifactManifestDigest": "6a75b13086dd4ef05acae9a0646c814d2d86b0bff01acc1c7655d9158464c60e",
+      "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+      "configurationDigest": "f272bc06660ef94710be3fc73d624df4cd3cd7a6007421a8c4852b486da30d72",
+      "version": "0.8.0",
+      "worktreeStatus": ""
+    },
+    "status": "passed",
+    "stderr": "",
+    "stdout": "[check:release] foundation 0.8.0（against=0.8.0）\n  - schema: passed (scripts/schema/validate-ofsl-schemas.mjs)\n  - compiler: passed (scripts/compiler/compile-dsl.mjs)\n  - generator: passed (scripts/generator/generate-from-idl.mjs + scripts/generator/check-template-contracts.mjs)\n  - registry: passed (scripts/quality/check-sdk-target-registry.mjs)\n  - foundation-package: passed (scripts/sdk/pack.mjs + scripts/tooling/pack-codegen-kit.mjs + scripts/sdk/materialize-delivery.mjs + tests/build/check-independent-install.mjs)\n  - baseline: passed (对 0.8.0 add-only)\n  - foundation-matrix: passed (tests/modules/ofstd/check-matrix.mjs)\n  - ofstd-sanitizer: passed (numeric/math/binary/memory/time/deterministic_random/atomic/synchronization/execution ASAN+UBSAN(Emscripten/WSL), TSan(WSL) and LSan(WSL) completed without reports)\n  - release-commit-binding: passed (artifact_manifest.gitCommit 已绑定当前 checkout de7f83e1bdc00869e1a349356fb24f3ed51b7059)\n[check:release] audit_report: reports/release/0.8.0/audit_report.json\n[check:release] 结论: PASSED",
+    "summary": "[check:release] foundation 0.8.0（against=0.8.0）\n  - schema: passed (scripts/schema/validate-ofsl-schemas.mjs)\n  - compiler: passed (scripts/compiler/compile-dsl.mjs)\n  - generator: passed (scripts/generator/generate-from-idl.mjs + scripts/generator/check-template-contracts.mjs)\n  - registry: passed (scripts/quality/check-sdk-target-registry.mjs)\n  - foundation-package: passed (scripts/sdk/pack.mjs + scripts/tooling/pack-codegen-kit.mjs + scripts/sdk/materialize-delivery.mjs + tests/build/check-independent-install.mjs)\n  - baseline: passed (对 0.8.0 add-only)\n  - foundation-matrix: passed (tests/modules/ofstd/check-matrix.mjs)\n  - ofstd-sanitizer: passed (numeric/math/binary/memory/time/deterministic_random/atomic/synchronization/execution ASAN+UBSAN(Emscripten/WSL), TSan(WSL) and LSan(WSL) completed without reports)\n  - release-commit-binding: passed (artifact_manifest.gitCommit 已绑定当前 checkout de7f83e1bdc00869e1a349356fb24f3ed51b7059)\n[check:release] audit_report: reports/release/0.8.0/audit_report.json\n[check:release] 结论: PASSED"
+  },
+  "result": {
+    "candidateCommit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+    "claimCeiling": "仅可声明 OFSTD v0.8.0 GO；不得由本入口移交或启动 Plan 0032/0033。",
+    "currentCommit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+    "passedLevels": [
+      "L1",
+      "L2",
+      "L3",
+      "L4",
+      "L5",
+      "L6",
+      "L7"
+    ],
+    "reasons": [],
+    "requiredLevels": [
+      "L1",
+      "L2",
+      "L3",
+      "L4",
+      "L5",
+      "L6",
+      "L7"
+    ],
+    "status": "GO",
+    "worktreeStatus": ""
+  },
+  "version": "0.8.0"
+}

@@ -1,0 +1,373 @@
+[
+  {
+    "id": "generic-aes256-gcm-decrypt-invalid-bytes",
+    "method": "aes256GcmDecrypt",
+    "input": {
+      "hex": "6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b010203"
+    },
+    "expect": {
+      "error": {
+        "code": -1001,
+        "name": "OFSN_CRYPTO_ERR_INVALID_CIPHERTEXT"
+      }
+    },
+    "tags": [
+      "attack"
+    ]
+  },
+  {
+    "id": "aes256-gcm-tag-flip",
+    "method": "aes256GcmDecrypt",
+    "input": {
+      "concat": [
+        {
+          "hex": "6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b"
+        },
+        {
+          "hex": "dd0d4c13cbeaf0a9fa2d3d0eb7c9e8e0031c2a53641f5aa814b0f41ea59d3f02d23da994b4964d9e31a8"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -1001,
+        "name": "OFSN_CRYPTO_ERR_INVALID_CIPHERTEXT"
+      }
+    },
+    "tags": [
+      "attack"
+    ]
+  },
+  {
+    "id": "aes256-gcm-wire-too-short",
+    "method": "aes256GcmDecrypt",
+    "input": {
+      "concat": [
+        {
+          "hex": "6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b"
+        },
+        {
+          "hex": "aabbccddee0102030405"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -1001,
+        "name": "OFSN_CRYPTO_ERR_INVALID_CIPHERTEXT"
+      }
+    },
+    "tags": [
+      "attack"
+    ]
+  },
+  {
+    "id": "aes256-cbc-non-block-aligned",
+    "method": "aes256CbcDecrypt",
+    "input": {
+      "concat": [
+        {
+          "hex": "6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b"
+        },
+        {
+          "hex": "00112233445566778899aabbccddeeff00112233445566778899aabbcc"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -1001,
+        "name": "OFSN_CRYPTO_ERR_INVALID_CIPHERTEXT"
+      }
+    },
+    "tags": [
+      "attack"
+    ]
+  },
+  {
+    "id": "aes128-gcm-tag-flip",
+    "method": "aes128GcmDecrypt",
+    "input": {
+      "concat": [
+        {
+          "hex": "30313233343536373839616263646566"
+        },
+        {
+          "hex": "bbc40b06c7fb831a3d3ce935ab1a6f5c53c94f236f27d518887ef233ba289057b854"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -1001,
+        "name": "OFSN_CRYPTO_ERR_INVALID_CIPHERTEXT"
+      }
+    },
+    "tags": [
+      "attack"
+    ]
+  },
+  {
+    "id": "hmac-keylen-overflow",
+    "method": "hmacSha256",
+    "input": {
+      "concat": [
+        {
+          "be32": 100
+        },
+        {
+          "hex": "00112233445566778899aabbccddeeff"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    },
+    "tags": [
+      "attack"
+    ]
+  },
+  {
+    "id": "pbkdf2-iterations-zero",
+    "method": "pbkdf2Sha256",
+    "input": {
+      "concat": [
+        {
+          "be32": 2
+        },
+        {
+          "utf8": "pw"
+        },
+        {
+          "be32": 4
+        },
+        {
+          "utf8": "salt"
+        },
+        {
+          "be32": 0
+        },
+        {
+          "be32": 32
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    },
+    "tags": [
+      "attack"
+    ]
+  },
+  {
+    "id": "aes256-gcm-decrypt-garbage-tag",
+    "method": "aes256GcmDecrypt",
+    "input": {
+      "concat": [
+        {
+          "hex": "6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b"
+        },
+        {
+          "hex": "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff00112233445566778899aabbcc"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -1001,
+        "name": "OFSN_CRYPTO_ERR_INVALID_CIPHERTEXT"
+      }
+    },
+    "tags": [
+      "attack"
+    ]
+  },
+  {
+    "id": "ec-generate-unsupported-curve",
+    "method": "ecGenerateKeyPair",
+    "input": {
+      "be32": 99
+    },
+    "expect": {
+      "error": {
+        "code": -1004,
+        "name": "OFSN_CRYPTO_ERR_UNSUPPORTED_CURVE"
+      }
+    },
+    "tags": [
+      "/batch1",
+      "/rfc0003",
+      "attack"
+    ]
+  },
+  {
+    "id": "rsa-oaep-invalid-pub-der",
+    "method": "rsaOaepEncrypt",
+    "input": {
+      "concat": [
+        {
+          "be32": 4
+        },
+        {
+          "hex": "00112233"
+        },
+        {
+          "utf8": "x"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -1002,
+        "name": "OFSN_CRYPTO_ERR_INVALID_KEY"
+      }
+    },
+    "tags": [
+      "/batch1",
+      "/rfc0003",
+      "attack"
+    ]
+  },
+  {
+    "id": "aes192-gcm-tag-flip",
+    "method": "aes192GcmDecrypt",
+    "input": {
+      "hex": "000102030405060708090a0b0c0d0e0f10111213141516170000000c101112131415161718191a1b00000014616561642d6173736f6369617465642d64617461000000103518d90025d0a8d43c6d658e93a6dff55b3653676af0ee9985e7bba120b04884e8995ce990"
+    },
+    "expect": {
+      "error": {
+        "code": -1001,
+        "name": "OFSN_CRYPTO_ERR_INVALID_CIPHERTEXT"
+      }
+    },
+    "tags": [
+      "attack",
+      "/symmetric-expanded"
+    ]
+  },
+  {
+    "id": "aes192-cbc-malformed-ciphertext",
+    "method": "aes192CbcDecrypt",
+    "input": {
+      "hex": "000102030405060708090a0b0c0d0e0f1011121314151617000102030405060708090a0b0c0d0e0ff1d2285c1640b101b5043a71c48831d000"
+    },
+    "expect": {
+      "error": {
+        "code": -1001,
+        "name": "OFSN_CRYPTO_ERR_INVALID_CIPHERTEXT"
+      }
+    },
+    "tags": [
+      "attack",
+      "/symmetric-expanded"
+    ]
+  },
+  {
+    "id": "aes128-ctr-payload-too-short",
+    "method": "aes128CtrCrypt",
+    "input": {
+      "hex": "2b7e151628aed2a6abf7158809cf4f3cf0f1f2f3f4f5f6f7f8f9fafbfcfdfe"
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    },
+    "tags": [
+      "attack",
+      "/symmetric-expanded"
+    ]
+  },
+  {
+    "id": "aes128-ccm-invalid-nonce-length",
+    "method": "aes128CcmEncrypt",
+    "input": {
+      "hex": "2b7e151628aed2a6abf7158809cf4f3c0000000610111213141500000000"
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    },
+    "tags": [
+      "attack",
+      "/symmetric-expanded"
+    ]
+  },
+  {
+    "id": "aes256-ccm-tag-flip",
+    "method": "aes256CcmDecrypt",
+    "input": {
+      "hex": "603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff40000000c101112131415161718191a1b00000014616561642d6173736f6369617465642d6461746100000010d9b50e453ede42c14038c862aa505484b5628d0f933f51daf574d181d62ef799aa9f8e40"
+    },
+    "expect": {
+      "error": {
+        "code": -1001,
+        "name": "OFSN_CRYPTO_ERR_INVALID_CIPHERTEXT"
+      }
+    },
+    "tags": [
+      "attack",
+      "/symmetric-expanded"
+    ]
+  },
+  {
+    "id": "chacha20-payload-too-short",
+    "method": "chacha20Crypt",
+    "input": {
+      "hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f000000090000004a000000"
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    },
+    "tags": [
+      "attack",
+      "/symmetric-expanded"
+    ]
+  },
+  {
+    "id": "poly1305-short-key",
+    "method": "poly1305Mac",
+    "input": {
+      "hex": "00112233"
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    },
+    "tags": [
+      "attack",
+      "/symmetric-expanded"
+    ]
+  },
+  {
+    "id": "chacha20-poly1305-tag-flip",
+    "method": "chacha20Poly1305Decrypt",
+    "input": {
+      "hex": "808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f0000000c0700000040414243444546470000000c50515253c0c1c2c3c4c5c6c7000000101ae10b594f09e26a7e902ecbd0600690d31a8d34648e60db7b86afbc53ef7ec2a4aded51296e08fea9e2b5a736ee62d63dbea45e8ca9671282fafb69da92728b1a71de0a9e060b2905d6a5b67ecd3b3692ddbd7f2d778b8c9803aee328091b58fab324e4fad675945585808b4831d7bc3ff4def08e4b7a9de576d26586cec64b6116"
+    },
+    "expect": {
+      "error": {
+        "code": -1001,
+        "name": "OFSN_CRYPTO_ERR_INVALID_CIPHERTEXT"
+      }
+    },
+    "tags": [
+      "attack",
+      "/symmetric-expanded"
+    ]
+  }
+]

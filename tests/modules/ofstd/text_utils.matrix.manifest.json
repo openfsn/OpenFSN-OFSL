@@ -1,0 +1,20 @@
+{
+  "module": "text_utils",
+  "idl": "ofsl/idl/text_utils/text_utils.json",
+  "sdkSurface": "TextUtils",
+  "tier1": [
+    "wasm",
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "text_utils"
+  ],
+  "sequential": true,
+  "stateful": false,
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs"
+  },
+  "vectorCoverage": "complete"
+}

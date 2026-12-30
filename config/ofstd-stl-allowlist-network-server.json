@@ -1,0 +1,230 @@
+{
+  "schemaVersion": "1.0.0",
+  "gate": "ofstd-stl-usage",
+  "reviewByVersion": "2.9.0",
+  "entries": [
+    {
+      "path": "cpp/core/network_server/network_server_c_api_anchor.cpp",
+      "owner": "M-Network",
+      "categoryLines": {
+        "exception-status": [
+          50,
+          75,
+          216,
+          224,
+          294,
+          320,
+          336,
+          396,
+          397,
+          398,
+          399,
+          400,
+          427,
+          434,
+          439,
+          444,
+          448,
+          453,
+          462
+        ],
+        "optional-value": [
+          229,
+          234,
+          279,
+          280,
+          402,
+          463
+        ],
+        "span-view": [
+          299,
+          375,
+          388
+        ],
+        "stl-include": [
+          11,
+          13
+        ],
+        "string-text": [
+          279,
+          280,
+          317,
+          338,
+          407,
+          410
+        ],
+        "vector-bytes": [
+          338,
+          339,
+          384
+        ]
+      },
+      "reason": "Network PAL/Core STL边界 (v2.17统一事件循环服务端)",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/network_server/network_server_core.cpp",
+      "owner": "M-Network",
+      "categoryLines": {
+        "exception-status": [
+          25,
+          77,
+          191,
+          295,
+          302,
+          363,
+          371,
+          382,
+          386,
+          395,
+          400,
+          407,
+          409,
+          415,
+          424,
+          426,
+          428,
+          431,
+          453,
+          465,
+          473,
+          484,
+          493,
+          507,
+          514,
+          518,
+          525,
+          548,
+          551,
+          570,
+          574,
+          581,
+          601,
+          606,
+          610,
+          616,
+          659,
+          662,
+          665,
+          668,
+          672,
+          698,
+          711,
+          719,
+          731
+        ],
+        "optional-value": [
+          311,
+          421,
+          593
+        ],
+        "span-view": [
+          83,
+          121,
+          173,
+          182,
+          269,
+          322,
+          708
+        ],
+        "stl-include": [
+          13,
+          14,
+          15
+        ],
+        "string-text": [
+          35,
+          43,
+          45,
+          50,
+          55,
+          57,
+          65,
+          67,
+          70,
+          76,
+          120,
+          173,
+          177,
+          182,
+          196,
+          269,
+          270,
+          272,
+          287,
+          291,
+          298,
+          301,
+          311,
+          313,
+          344,
+          594
+        ],
+        "vector-bytes": [
+          177,
+          197,
+          320,
+          323,
+          620,
+          675,
+          691
+        ]
+      },
+      "reason": "Network PAL/Core STL边界 (v2.17统一事件循环服务端)",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/network_server/network_server_core.h",
+      "owner": "M-Network",
+      "categoryLines": {
+        "optional-value": [
+          32,
+          103,
+          104,
+          105,
+          117,
+          118,
+          119,
+          120,
+          121,
+          122,
+          134,
+          208,
+          244
+        ],
+        "stl-include": [
+          17,
+          18,
+          20
+        ],
+        "string-text": [
+          31,
+          41,
+          42,
+          58,
+          103,
+          104,
+          105,
+          107,
+          123,
+          134,
+          166,
+          167,
+          168,
+          175,
+          245,
+          284
+        ],
+        "vector-bytes": [
+          46,
+          55,
+          107,
+          123,
+          286
+        ]
+      },
+      "reason": "Network PAL/Core STL边界 (v2.17统一事件循环服务端)",
+      "reviewByVersion": "2.9.0"
+    }
+  ]
+}

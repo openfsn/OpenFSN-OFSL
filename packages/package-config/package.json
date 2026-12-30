@@ -1,0 +1,63 @@
+{
+  "name": "@openfsn/package-config",
+  "version": "1.1.0",
+  "type": "module",
+  "description": "OpenFSN 产品配置校验与版本隔离路径解析",
+  "license": "Apache-2.0",
+  "openfsn": {
+    "kind": "tooling",
+    "owner": "ofsl",
+    "visibility": "public",
+    "modules": ["_tooling"],
+    "supportedHosts": ["node", "cli", "build"],
+    "dependencyTier": "zero",
+    "officialMaintainer": "OpenFSN OFSL Maintainers",
+    "summary": "OpenFSN 产品配置校验与版本隔离目录解析"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./api": {
+      "types": "./dist/apiCatalog.d.ts",
+      "import": "./dist/apiCatalog.js"
+    },
+    "./api-schema": "./schema/package-api.v1.schema.json",
+    "./schema": "./schema/openfsn-package.v1.schema.json",
+    "./schema/*.json": "./schema/*.json",
+    "./directory-roots": {
+      "types": "./dist/directoryRoots.d.ts",
+      "import": "./dist/directoryRoots.js"
+    },
+    "./internal": {
+      "types": "./dist/internal.d.ts",
+      "import": "./dist/internal.js"
+    },
+    "./errors": {
+      "types": "./dist/errors.d.ts",
+      "import": "./dist/errors.js"
+    },
+    "./package-config": {
+      "types": "./dist/packageConfig.d.ts",
+      "import": "./dist/packageConfig.js"
+    },
+    "./package-paths": {
+      "types": "./dist/packagePaths.d.ts",
+      "import": "./dist/packagePaths.js"
+    },
+    "./*": {
+      "types": "./dist/*.d.ts",
+      "import": "./dist/*.js"
+    }
+  },
+  "files": [
+    "dist",
+    "schema",
+    "README.md"
+  ],
+  "dependencies": {}
+}

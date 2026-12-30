@@ -1,0 +1,19 @@
+{
+  "module": "format_cbor",
+  "idl": "ofsl/idl/format_cbor/format_cbor.json",
+  "sdkSurface": "FormatCbor",
+  "tier1": [
+    "wasm",
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "core"
+  ],
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs",
+    "familyProvider": "none"
+  },
+  "vectorCoverage": "complete"
+}

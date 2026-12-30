@@ -1,0 +1,317 @@
+[
+  {
+    "id": "smoke-v2-resource-lifecycle",
+    "tags": ["smoke", "resource", "sequence", "context"],
+    "steps": [
+      {
+        "id": "create",
+        "method": "create",
+        "input": {
+          "args": {
+            "payload": {
+              "concat": [
+                { "be32": 12 },
+                { "utf8": "matrix-smoke" }
+              ]
+            }
+          }
+        },
+        "context": { "permissions": ["storage.init"] },
+        "expect": { "json": { "$type": "object" } },
+        "saveAs": "store"
+      },
+      {
+        "id": "set",
+        "method": "set",
+        "input": {
+          "args": {
+            "store": { "$ref": "store" },
+            "key": { "utf8": "smoke-key" },
+            "value": { "utf8": "openfsn" }
+          }
+        },
+        "context": { "permissions": ["storage.secure_set"] },
+        "expect": { "null": true }
+      },
+      {
+        "id": "get-roundtrip",
+        "method": "get",
+        "input": {
+          "args": {
+            "store": { "$ref": "store" },
+            "key": { "utf8": "smoke-key" }
+          }
+        },
+        "context": { "permissions": ["storage.secure_get"] },
+        "expect": { "bytes": { "$ofslBytesHex": "6f70656e66736e" } }
+      },
+      {
+        "id": "remove",
+        "method": "remove",
+        "input": {
+          "args": {
+            "store": { "$ref": "store" },
+            "key": { "utf8": "smoke-key" }
+          }
+        },
+        "context": { "permissions": ["storage.secure_remove"] },
+        "expect": { "null": true }
+      },
+      {
+        "id": "get-removed",
+        "method": "get",
+        "input": {
+          "args": {
+            "store": { "$ref": "store" },
+            "key": { "utf8": "smoke-key" }
+          }
+        },
+        "context": { "permissions": ["storage.secure_get"] },
+        "expect": {
+          "error": {
+            "code": -2001,
+            "name": "OFSN_STORAGE_ERR_NOT_FOUND"
+          }
+        }
+      },
+      {
+        "id": "remove-missing",
+        "method": "remove",
+        "input": {
+          "args": {
+            "store": { "$ref": "store" },
+            "key": { "utf8": "smoke-key" }
+          }
+        },
+        "context": { "permissions": ["storage.secure_remove"] },
+        "expect": {
+          "error": {
+            "code": -2001,
+            "name": "OFSN_STORAGE_ERR_NOT_FOUND"
+          }
+        }
+      },
+      {
+        "id": "set-before-clear",
+        "method": "set",
+        "input": {
+          "args": {
+            "store": { "$ref": "store" },
+            "key": { "utf8": "clear-key" },
+            "value": { "utf8": "clear-value" }
+          }
+        },
+        "context": { "permissions": ["storage.secure_set"] },
+        "expect": { "null": true }
+      },
+      {
+        "id": "clear",
+        "method": "clear",
+        "input": {
+          "args": {
+            "store": { "$ref": "store" }
+          }
+        },
+        "context": { "permissions": ["storage.secure_clear"] },
+        "expect": { "null": true }
+      },
+      {
+        "id": "get-cleared",
+        "method": "get",
+        "input": {
+          "args": {
+            "store": { "$ref": "store" },
+            "key": { "utf8": "clear-key" }
+          }
+        },
+        "context": { "permissions": ["storage.secure_get"] },
+        "expect": {
+          "error": {
+            "code": -2001,
+            "name": "OFSN_STORAGE_ERR_NOT_FOUND"
+          }
+        }
+      },
+      {
+        "id": "dispose",
+        "method": "dispose",
+        "input": {
+          "args": {
+            "store": { "$ref": "store" }
+          }
+        },
+        "expect": { "null": true }
+      }
+    ]
+  },
+  {
+    "id": "smoke-v2-snapshot-aead-roundtrip-and-wrong-password",
+    "tags": ["smoke", "resource", "sequence", "context", "aead"],
+    "steps": [
+      {
+        "id": "create-source",
+        "method": "create",
+        "input": {
+          "args": {
+            "payload": {
+              "concat": [
+                { "be32": 14 },
+                { "utf8": "vault-pass-001" }
+              ]
+            }
+          }
+        },
+        "context": { "permissions": ["storage.init"] },
+        "expect": { "json": { "$type": "object" } },
+        "saveAs": "srcStore"
+      },
+      {
+        "id": "set-entry",
+        "method": "set",
+        "input": {
+          "args": {
+            "store": { "$ref": "srcStore" },
+            "key": { "utf8": "token" },
+            "value": { "utf8": "botan-aes256gcm-ok" }
+          }
+        },
+        "context": { "permissions": ["storage.secure_set"] },
+        "expect": { "null": true }
+      },
+      {
+        "id": "export-snapshot",
+        "method": "exportSnapshot",
+        "input": {
+          "args": {
+            "store": { "$ref": "srcStore" }
+          }
+        },
+        "context": { "permissions": ["storage.secure_get"] },
+        "expect": { "bytes": { "prefix": "4f46534c5354320000020101" } },
+        "saveAs": "snapshot"
+      },
+      {
+        "id": "create-restored",
+        "method": "create",
+        "input": {
+          "args": {
+            "payload": {
+              "concat": [
+                { "be32": 14 },
+                { "utf8": "vault-pass-001" }
+              ]
+            }
+          }
+        },
+        "context": { "permissions": ["storage.init"] },
+        "expect": { "json": { "$type": "object" } },
+        "saveAs": "dstStore"
+      },
+      {
+        "id": "import-snapshot",
+        "method": "importSnapshot",
+        "input": {
+          "args": {
+            "store": { "$ref": "dstStore" },
+            "snapshot": { "$ref": "snapshot" }
+          }
+        },
+        "context": { "permissions": ["storage.secure_set"] },
+        "expect": { "null": true }
+      },
+      {
+        "id": "get-restored",
+        "method": "get",
+        "input": {
+          "args": {
+            "store": { "$ref": "dstStore" },
+            "key": { "utf8": "token" }
+          }
+        },
+        "context": { "permissions": ["storage.secure_get"] },
+        "expect": { "bytes": { "utf8": "botan-aes256gcm-ok" } }
+      },
+      {
+        "id": "create-wrong-pass",
+        "method": "create",
+        "input": {
+          "args": {
+            "payload": {
+              "concat": [
+                { "be32": 14 },
+                { "utf8": "vault-pass-999" }
+              ]
+            }
+          }
+        },
+        "context": { "permissions": ["storage.init"] },
+        "expect": { "json": { "$type": "object" } },
+        "saveAs": "wrongStore"
+      },
+      {
+        "id": "import-wrong-pass-rejected",
+        "method": "importSnapshot",
+        "input": {
+          "args": {
+            "store": { "$ref": "wrongStore" },
+            "snapshot": { "$ref": "snapshot" }
+          }
+        },
+        "context": { "permissions": ["storage.secure_set"] },
+        "expect": {
+          "error": {
+            "code": -2003,
+            "name": "OFSN_STORAGE_ERR_CORRUPT_BLOB"
+          }
+        }
+      },
+      {
+        "id": "import-truncated-corrupt-rejected",
+        "method": "importSnapshot",
+        "input": {
+          "args": {
+            "store": { "$ref": "dstStore" },
+            "snapshot": { "hex": "4f46534c5354320000020101000186a0" }
+          }
+        },
+        "context": { "permissions": ["storage.secure_set"] },
+        "expect": {
+          "error": {
+            "code": -2003,
+            "name": "OFSN_STORAGE_ERR_CORRUPT_BLOB"
+          }
+        }
+      },
+      {
+        "id": "verify-dst-atomic-intact",
+        "method": "get",
+        "input": {
+          "args": {
+            "store": { "$ref": "dstStore" },
+            "key": { "utf8": "token" }
+          }
+        },
+        "context": { "permissions": ["storage.secure_get"] },
+        "expect": { "bytes": { "utf8": "botan-aes256gcm-ok" } }
+      },
+      {
+        "id": "dispose-src",
+        "method": "dispose",
+        "input": { "args": { "store": { "$ref": "srcStore" } } },
+        "expect": { "null": true }
+      },
+      {
+        "id": "dispose-dst",
+        "method": "dispose",
+        "input": { "args": { "store": { "$ref": "dstStore" } } },
+        "expect": { "null": true }
+      },
+      {
+        "id": "dispose-wrong",
+        "method": "dispose",
+        "input": { "args": { "store": { "$ref": "wrongStore" } } },
+        "expect": { "null": true }
+      }
+    ]
+  }
+]

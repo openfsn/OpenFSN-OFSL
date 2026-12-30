@@ -1,0 +1,573 @@
+{
+  "$schema": "../schema/error-registry.v1.schema.json",
+  "registryVersion": "1.0.0",
+  "global": [
+    {
+      "name": "OFSN_OK",
+      "code": 0,
+      "message": "ok"
+    },
+    {
+      "name": "OFSN_ERR_NULL_PTR",
+      "code": -1,
+      "message": "null pointer"
+    },
+    {
+      "name": "OFSN_ERR_INVALID_ARG",
+      "code": -2,
+      "message": "invalid argument"
+    },
+    {
+      "name": "OFSN_ERR_BUFFER_TOO_SMALL",
+      "code": -3,
+      "message": "buffer too small"
+    },
+    {
+      "name": "OFSN_ERR_NOT_INITIALIZED",
+      "code": -4,
+      "message": "not initialized"
+    },
+    {
+      "name": "OFSN_ERR_NOT_SUPPORTED",
+      "code": -5,
+      "message": "not supported"
+    },
+    {
+      "name": "OFSN_ERR_RESOURCE_EXHAUSTED",
+      "code": -6,
+      "message": "resource exhausted"
+    },
+    {
+      "name": "OFSN_ERR_BUSY",
+      "code": -7,
+      "message": "busy"
+    },
+    {
+      "name": "OFSN_ERR_TIMEOUT",
+      "code": -8,
+      "message": "timeout"
+    },
+    {
+      "name": "OFSN_ERR_PERMISSION_DENIED",
+      "code": -9,
+      "message": "permission denied"
+    },
+    {
+      "name": "OFSN_ERR_INTERNAL",
+      "code": -999,
+      "message": "internal error"
+    }
+  ],
+  "modules": {
+    "crypto_primitives": {
+      "base": 1000,
+      "range": [
+        -1000,
+        -1999
+      ]
+    },
+    "storage": {
+      "base": 2000,
+      "range": [
+        -2000,
+        -2999
+      ]
+    },
+    "network": {
+      "base": 3000,
+      "range": [
+        -3000,
+        -3999
+      ]
+    },
+    "platform": {
+      "base": 4000,
+      "range": [
+        -4000,
+        -4999
+      ]
+    },
+    "logger": {
+      "base": 5000,
+      "range": [
+        -5000,
+        -5999
+      ]
+    },
+    "language": {
+      "base": 6000,
+      "range": [
+        -6000,
+        -6999
+      ]
+    },
+    "composite": {
+      "base": 7000,
+      "range": [
+        -7000,
+        -7999
+      ]
+    },
+    "filesystem_io": {
+      "base": 8000,
+      "range": [
+        -8000,
+        -8999
+      ]
+    },
+    "numeric": {
+      "base": 9000,
+      "range": [
+        -9000,
+        -9999
+      ]
+    },
+    "math": {
+      "base": 10000,
+      "range": [
+        -10000,
+        -10999
+      ]
+    },
+    "binary": {
+      "base": 11000,
+      "range": [
+        -11000,
+        -11999
+      ]
+    },
+    "memory_buffer": {
+      "base": 12000,
+      "range": [
+        -12000,
+        -12999
+      ]
+    },
+    "collections": {
+      "base": 13000,
+      "range": [
+        -13000,
+        -13999
+      ]
+    },
+    "time": {
+      "base": 14000,
+      "range": [
+        -14000,
+        -14999
+      ]
+    },
+    "deterministic_random": {
+      "base": 15000,
+      "range": [
+        -15000,
+        -15999
+      ]
+    },
+    "atomic": {
+      "base": 16000,
+      "range": [
+        -16000,
+        -16999
+      ]
+    },
+    "synchronization": {
+      "base": 17000,
+      "range": [
+        -17000,
+        -17999
+      ]
+    },
+    "execution": {
+      "base": 18000,
+      "range": [
+        -18000,
+        -18999
+      ]
+    },
+    "database": {
+      "base": 19000,
+      "range": [
+        -19000,
+        -19999
+      ]
+    },
+    "config": {
+      "base": 20000,
+      "range": [
+        -20000,
+        -20999
+      ]
+    },
+    "uri": {
+      "base": 21000,
+      "range": [
+        -21000,
+        -21999
+      ]
+    },
+    "regexp": {
+      "base": 22000,
+      "range": [
+        -22000,
+        -22999
+      ]
+    },
+    "debug": {
+      "base": 23000,
+      "range": [
+        -23000,
+        -23999
+      ]
+    },
+    "compression": {
+      "base": 24000,
+      "range": [
+        -24000,
+        -24999
+      ]
+    },
+    "process": {
+      "base": 26000,
+      "range": [
+        -26000,
+        -26999
+      ]
+    },
+    "crypto_symmetric": {
+      "base": 28000,
+      "range": [
+        -28000,
+        -28999
+      ]
+    },
+    "crypto_asymmetric": {
+      "base": 29000,
+      "range": [
+        -29000,
+        -29999
+      ]
+    },
+    "crypto_stream": {
+      "base": 30000,
+      "range": [
+        -30000,
+        -30999
+      ]
+    },
+    "crypto_gm": {
+      "base": 31000,
+      "range": [
+        -31000,
+        -31999
+      ]
+    },
+    "crypto_pqc": {
+      "base": 32000,
+      "range": [
+        -32000,
+        -32999
+      ]
+    },
+    "crypto_x509": {
+      "base": 33000,
+      "range": [
+        -33000,
+        -33999
+      ]
+    },
+    "filesystem_meta": {
+      "base": 34000,
+      "range": [
+        -34000,
+        -34999
+      ]
+    },
+    "filesystem_watch": {
+      "base": 35000,
+      "range": [
+        -35000,
+        -35999
+      ]
+    },
+    "filesystem_lock": {
+      "base": 36000,
+      "range": [
+        -36000,
+        -36999
+      ]
+    },
+    "filesystem_acl": {
+      "base": 37000,
+      "range": [
+        -37000,
+        -37999
+      ]
+    },
+    "collections_concurrent": {
+      "base": 38000,
+      "range": [
+        -38000,
+        -38999
+      ]
+    },
+    "json": {
+      "base": 39000,
+      "range": [
+        -39000,
+        -39999
+      ]
+    },
+    "execution_channel": {
+      "base": 40000,
+      "range": [
+        -40000,
+        -40999
+      ]
+    },
+    "execution_timer": {
+      "base": 41000,
+      "range": [
+        -41000,
+        -41999
+      ]
+    },
+    "text_codec": {
+      "base": 42000,
+      "range": [
+        -42000,
+        -42999
+      ]
+    },
+    "compression_xz_bzip2": {
+      "base": 43000,
+      "range": [
+        -43000,
+        -43999
+      ]
+    },
+    "secret_store": {
+      "base": 44000,
+      "range": [
+        -44000,
+        -44999
+      ]
+    },
+    "app_shell": {
+      "base": 45000,
+      "range": [
+        -45000,
+        -45999
+      ]
+    },
+    "hardware": {
+      "base": 46000,
+      "range": [
+        -46000,
+        -46999
+      ]
+    },
+    "device_identity": {
+      "base": 47000,
+      "range": [
+        -47000,
+        -47999
+      ]
+    },
+    "archive": {
+      "base": 48000,
+      "range": [
+        -48000,
+        -48999
+      ]
+    },
+    "ipc": {
+      "base": 49000,
+      "range": [
+        -49000,
+        -49999
+      ]
+    },
+    "text_utils": {
+      "base": 50000,
+      "range": [
+        -50000,
+        -50999
+      ]
+    },
+    "crypto_otp": {
+      "base": 51000,
+      "range": [
+        -51000,
+        -51999
+      ]
+    },
+    "crypto_jose": {
+      "base": 52000,
+      "range": [
+        -52000,
+        -52999
+      ]
+    },
+    "filesystem_glob": {
+      "base": 53000,
+      "range": [
+        -53000,
+        -53999
+      ]
+    },
+    "filesystem_mmap": {
+      "base": 54000,
+      "range": [
+        -54000,
+        -54999
+      ]
+    },
+    "terminal": {
+      "base": 55000,
+      "range": [
+        -55000,
+        -55999
+      ]
+    },
+    "format_csv": {
+      "base": 56000,
+      "range": [
+        -56000,
+        -56999
+      ]
+    },
+    "format_xml": {
+      "base": 57000,
+      "range": [
+        -57000,
+        -57999
+      ]
+    },
+    "format_html": {
+      "base": 58000,
+      "range": [
+        -58000,
+        -58999
+      ]
+    },
+    "format_toml_ini": {
+      "base": 59000,
+      "range": [
+        -59000,
+        -59999
+      ]
+    },
+    "format_cbor": {
+      "base": 60000,
+      "range": [
+        -60000,
+        -60999
+      ]
+    },
+    "format_msgpack": {
+      "base": 61000,
+      "range": [
+        -61000,
+        -61999
+      ]
+    },
+    "intl": {
+      "base": 62000,
+      "range": [
+        -62000,
+        -62999
+      ]
+    },
+    "hardware_attestation": {
+      "base": 63000,
+      "range": [
+        -63000,
+        -63999
+      ]
+    },
+    "app_lifecycle": {
+      "base": 64000,
+      "range": [
+        -64000,
+        -64999
+      ]
+    },
+    "app_connectivity": {
+      "base": 65000,
+      "range": [
+        -65000,
+        -65999
+      ]
+    },
+    "app_permissions": {
+      "base": 66000,
+      "range": [
+        -66000,
+        -66999
+      ]
+    },
+    "app_deeplink": {
+      "base": 67000,
+      "range": [
+        -67000,
+        -67999
+      ]
+    },
+    "device_biometrics": {
+      "base": 68000,
+      "range": [
+        -68000,
+        -68999
+      ]
+    },
+    "hardware_keystore": {
+      "base": 69000,
+      "range": [
+        -69000,
+        -69999
+      ]
+    },
+    "hardware_peripherals": {
+      "base": 70000,
+      "range": [
+        -70000,
+        -70999
+      ]
+    },
+    "cache": {
+      "base": 71000,
+      "range": [
+        -71000,
+        -71999
+      ]
+    },
+    "observability": {
+      "base": 72000,
+      "range": [
+        -72000,
+        -72999
+      ]
+    }
+  },
+  "reserved": [
+    {
+      "name": "OFSN_RETIRED_CRYPTO_EXT",
+      "module": "crypto_ext",
+      "range": [
+        -25000,
+        -25999
+      ],
+      "reason": "v2.20 模块拆分退役（由 crypto_primitives/symmetric/asymmetric/stream/gm/pqc/x509 替代，禁止复用 -25000..-25999）"
+    },
+    {
+      "name": "OFSN_RETIRED_FILESYSTEM_EXT",
+      "module": "filesystem_ext",
+      "range": [
+        -27000,
+        -27999
+      ],
+      "reason": "v2.20 模块拆分退役（由 filesystem_io/meta/watch/lock/acl 替代，禁止复用 -27000..-27999）"
+    }
+  ]
+}

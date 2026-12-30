@@ -1,0 +1,368 @@
+---
+id: ofsl-root-index-progress
+type: doc.progress
+protocol: aiep@1.0
+template: ProgressV1
+status: active
+module: root
+version: "2.48"
+datetime: "2026-10-03T07:08:13+08:00"
+---
+
+# title [OFSL 根进度索引]
+> 要求：用一句话概括本进度表覆盖的项目或范围。H1 左段固定为 title，方括号内填写简短、可读的本地化标题。软件项目示例：开发进度表；文档项目示例：书稿进度表。
+
+## overview [说明]
+> 要求：概述本文档的目的、背景、目标读者、范围与边界。
+
+### purpose [目的]
+> 要求：说明本文档为何存在，需要解决、记录或约束什么问题。
+
+本文档是 `OpenFSN-OFSL` 根级共享进度索引，用于给 AIAudit 和协作者提供稳定入口，避免根级进度入口缺失导致审计门禁无法运行。
+
+### background [背景]
+> 要求：说明文档产生的上下文、触发条件或已有事实基础。
+
+本索引在 Restricted TS Core 最小切片验收阶段补齐。详细跨工作项进度已经存在于 `docs/collaboration/Progress.md`，本文只登记根级状态摘要和本轮新增工作项。
+
+### targetAudience [目标读者]
+> 要求：说明谁应该阅读本文档，以及读者需要从文档中获得什么信息。
+
+目标读者是 OFSL 维护者、AI 协作代理和 AIAudit 审计流程。读者应从本文获取根级进度摘要，并按需跳转到详细协作进度表。
+
+### scopeBoundary [范围与边界]
+> 要求：说明本文档覆盖什么、不覆盖什么，以及需要遵守的边界。
+
+本文只覆盖根级索引与当前最小切片状态；不替代 `docs/collaboration/Progress.md` 的完整跨工作项对账。
+
+## reconciliation [最近对账]
+> 要求：记录最近一次对账：写明对账日期（YYYY-MM-DD 格式）、核对方式与结论。对账指逐项核对工作项状态与当前实际产出是否一致。多次对账按时间倒序排列（最新在上），过旧的对账记录移出至同模板的归档文档。
+
+- 2026-09-30：回归基线 `main@ab0c1988`；Plan0006 `ABI_GREEN` 与 Plan0041 退役已闭合。唯一 full CI RED，V1 release NO-GO；详见当前 checkpoint。
+- 2026-09-25：`OpenFSN` 以 OFSL 核心维护者及 OFSC 6.3 消费方负责人身份逐项批准 Plan0004 G0-1 至 G0-8，并接受 RFC-0025/0026；治理阻断解除，但可信身份、安全 Provider、同步 I/O、增量 SHA、required Native/Browser、包和消费者证据仍未闭合，产品与 release 保持 NO-GO。
+- 2026-09-09：`id_snowflake` 已完成G1契约/生成与G2 Core；Native、C++ Matrix 20/20及C++ source-free通过，19产物双生成摘要`d1091e...ae92`，通用缺口remaining=0。required WASM缺Emscripten，导致profile pack/materialize与TS/WASM消费blocked；scorecard三项verdict均为null，formal release为pending。
+- 2026-09-08：建立 `id` 能力家族首个 `id_snowflake` Snowflake64 与通用接入链双目标计划；当前仅 docs-only，`id` 仍为 RFC 候选，未新增 DSL/registry/Core/产物。计划以单一 `modules.json`、通用工具链零 `id` 特判、零专用 runner、零手改生成物、零剩余通用缺口和两类 source-free consumers 为简单度硬门槛。
+- 2026-09-08：P001/P002/P005/P006/P025共5项形成本机候选链，P003、P004及P007—P024共20项未做。P005 CPU.list已完成DSL→Compiler→IR/IDL→Generator→C ABI/SDK→共享Core/PAL→Windows Native/C++与TS/WASM consumer/readback，复用OFSTD canonical JSON、既有PAL/CMake、profile pack/materialize和source-free consumer；架构闭集为`X86`/`X64`/`ARM`/`ARM64`/`RISCV64`/`LOONGARCH64`/`UNKNOWN`，WASM返回-5且不混入WASM32/64。8行同一候选聚合为3 pass/5 blocked：Windows C++、Chromium/WebKit通过；Firefox启动崩溃blocked，Linux/macOS/Android/iOS当前宿主不可用blocked。最新P005 focused 27 pass/0 fail/1环境条件skip，`ci:tooling` 19/19、`ci:fast` 16/16与full CI 28/28阶段通过；G0未获批准，2.1.0仅本地候选，P005 max/max+1预算冲突blocked，不宣称audit/release。
+- 2026-09-08：P002 Runtime.info Native/WASM/package局部证据已回写；公共PAL、OFSTD budget、MatrixMain、artifact、matcher与materialize链通过，缺权-9/fresh `ageMs=0`；其余24项、required宿主与release未完成。
+- 2026-09-07：platform方案审计收紧null、混合错误、固定时间、敏感顺序与runtime ABI；仍仅文档/计划边界。
+- 2026-09-07：platform原总览、API契约与验收矩阵建立；25项实现与真实宿主待执行。
+- 2026-09-07：Network 2.8.0完成AArch64交叉编译/链接及clean-source七lane消费；仅compile/link，macOS与release未授权。
+- 2026-09-07：RFC-0022 HTTPS/WSS与Linux WASM/Gateway回归通过；Firefox基础路径仍blocked，ARM64与release未闭合。
+- 2026-09-07：Network Browser projection与Server生命周期回归通过；Firefox、Linux WASM、其他required平台及release仍未闭合。
+## statusLegend [状态图例]
+> 要求：声明状态符号图例，四个符号必须齐备：✅ 已落地、🟡 简化形态、❌ 未实现、📋 后续项。工作项状态表的状态列只使用这四个符号。
+
+- ✅ 已落地
+- 🟡 简化形态
+- ❌ 未实现
+- 📋 后续项
+
+## itemStatus [工作项状态]
+> 要求：每个工作项一个三级标题，格式 ### itemId [名称]，itemId 用简短英数 id 且全文唯一。子节正文放该工作项的状态表，表头为 项、状态、备注三列，状态列只使用状态图例中的符号。本节须始终保留至少一个工作项子节。接近容量上限时，把已完结的工作项移出至同模板的归档文档（原文档名加 -archive-1 这类后缀）。
+
+- 2026-09-29 Plan0006：canonical 实现/生成、active14 本机交付及 D1/D6 验收完成，`ABI_GREEN` 已签发。此前记录的 RFC-0024 Language v2 `check:ofstd-usage` 183 findings + 1 stale（`ci:tooling` exit 1）是已被后续 Plan0006 验收状态取代的历史阻塞；正式 baseline、安全、OFSC、release 与跨平台仍独立判定。见 [计划](../../_cross-module/plan/0006-canonical-context-c-abi-cutover-plan.md)。
+### ofsc-filesystem-impact [文件模块依赖影响与横向回归]
+
+| 项目 | 状态 | 证据与下一步 |
+|---|---|---|
+| 范围与工作包 | ✅ | [Plan0004](../../_cross-module/plan/0004-ofsc-6-3-sync-filesystem-sha256-plan.md) 增加依赖分类、缺陷种子、回归与交接约束；仅文档完成 |
+| 完整依赖台账 | 📋 | [A0 静态首版](../../_cross-module/log/0002-ofsc-6-3-dependency-impact-a0.md) 已记录直接、组合、共享依赖与 unknown；实际调用、版本、宿主分母和反向回归仍待闭合 |
+| 关联修复与消费者回归 | 📋 | 静态发现尚未完成运行复现；按主计划门禁实施，确认关联 BUG 同批修复，必需链路未闭合保持 NO-GO |
+### ofsc-6-3-sync-delivery [OFSC 6.3 同步 SDK 上游交付]
+
+| 项目 | 状态 | 证据与下一步 |
+|---|---|---|
+| 方案与源码缺口核对 | ✅ | [Plan0004](../../_cross-module/plan/0004-ofsc-6-3-sync-filesystem-sha256-plan.md) 统一记录文件 cursor/position、句柄写、受控 Provider、增量 SHA 与 manifest 异构；本轮仅文档 |
+| G0-5 / RFC-0026 | ✅ | `OpenFSN` 已接受同 SID 非同 OFSL identity 进程不可信边界及 RFC-0026；可信 issuer、owner 绑定、Native Broker/OS 隔离与攻击验收仍待实施 |
+| Gate 0 / RFC-0025 | ✅ | `OpenFSN` 已逐项批准 G0-1 至 G0-8 并接受 RFC-0025；批准人、角色、UTC 时间和权威版本已写入 [Plan0004](../../_cross-module/plan/0004-ofsc-6-3-sync-filesystem-sha256-plan.md) |
+| 实现与真实消费者 | 📋 | 旧 Plan0004 历史候选曾进入实施；Plan0006 canonical 切换已完成并签发 `ABI_GREEN`；Plan0005 产品未开始，须满足其 G0/RED 与维护者授权条件；OFSL delivery、OFSC 6.3 GO 与正式 release 分开 |
+### ofsl-frozen-generator-compatibility [frozen v1 兼容生成器与 CallbackScope 收口]
+
+| 项 | 状态 | 备注 |
+|---|---|---|
+| 受管 Plan0040 | ✅ | Plan0040 记录的 9 文件范围、CallbackScope namespace 与 frozenIdl 安全合同仅属历史计划；其兼容入口已由 RFC-0029 / Plan0041 取代 |
+| 通用 Generator 修复 | 📋 | Plan0040 批次记录仅作历史留档；当前 Generator 按 Plan0041 / RFC-0029 的 exact set 门禁，不以旧兼容路径授权新增或恢复资产 |
+| 批量验收 | 📋 | 18/18、38/38、`check:generator`、`ci:tooling` 等是 Plan0040 的历史验收目标，不作为当前 frozen SDK 路径或入口 |
+| frozen Node addon | ❌ | frozen SDK target 与兼容入口已由 RFC-0029 / Plan0041 退役；`--include-frozen` 仅见于历史记录，不是现行命令；禁止恢复资产、alias、shim 或 fallback |
+### language-unified-translation [language统一翻译与外部回调]
+
+- 入口：[Plan0002](../../language/plan/0002-language-v2-unified-translation-plan.md)。
+- 状态：G0-D done/accepted；G0-T 通用 deferred 40/40、JSON 10/10、runtime 35/35 及 `ci:tooling`/`ci:fast` 已通过，三项终审 P1 已修复且独立复核 P0/P1 为 0；最新 full CI 在 required WASM 因缺少 Emscripten 退出 1，故 G0-T 整体仍 blocked，language 产品实现及独立运行验收 pending。
+- 范围：先补齐真实 Emscripten 环境并闭合 G0-T Native/WASM 同向量；再按 v2.0.0→v2.1.0 累计推进。仅 `trans`/`transAsync`、动态 JSON、字段规则、通用外部回调与词典读写；不得以 focused 或文档证据替代双轨、候选、消费者或 release。
+- 判定：执行细则、命令与本轮文档验证结论以Plan0002最新记录为准；不宣称审计通过、Native/WASM、包消费或产品实现完成；不提供AI/HTTP/文件适配器。
+### id-snowflake-intake-validation [ID Snowflake64 与通用接入链验证]
+
+| 项 | 状态 | 备注 |
+|---|---|---|
+| 受管双目标计划 | ✅ | `docs/id/plan/0001-id-snowflake-and-module-intake-validation-plan.md` 已补足 v2 projection、Commons 兼容、状态生命周期、精确向量、命令与互斥 verdict 约束 |
+| RFC 准入 | ✅ | RFC-0023 已由 OFSL-maintainer accepted，五份 SSOT 已同步 |
+| Snowflake64 模块 | 🟡 | DSL/IR/IDL/Core、Native 与 C++ Matrix 20/20 已通过；required WASM 因缺 Emscripten blocked |
+| 通用链与简单度 | 🟡 | 单一 registry、零目标特判、零专用 runner、零手改生成物及通用缺口 remaining=0；C++ source-free 通过，profile/TS-WASM 与第六项指标 blocked/null |
+
+### platform-v2-native-api [platform系统API附加方案]
+
+| 项 | 状态 | 备注 |
+|---|---|---|
+| 实施计划与API/验收明细 | ✅ | `docs/platform/plan/`总计划及两份逐项附录，`docs/platform/spec/`两份规范入口；P002实装证据已回写计划 |
+| 复用/权限/RFC前置 | 🟡 | 版本、输出预算、权限顺序与通用PAL/MatrixMain/artifact、动态matcher和materialize version机制已落地；Web异步桥、移动宿主准入与完整required矩阵仍未关闭 |
+| 25项API及系统适配 | 🟡 | P001 `System.info`、P002 `Runtime.info`、P005 `CPU.list`、P006 `RAM.info`与P025 `Capability.list`形成局部候选链；P005架构闭集/WASM-5已固定，其余20项未实施 |
+| 全平台与隔离consumer验收 | 🟡 | P005 Windows C++、Chromium/WebKit source-free consumer通过；Firefox启动崩溃blocked，Linux/macOS/Android/iOS Native当前宿主不可用blocked；G0预算、移动准入和release未授权 |
+### ofstd-v2-console-executable-example [OFSTD v2 TypeScript 与 C++ 消费者示例]
+
+| 项 | 状态 | 备注 |
+|---|---|---|
+| 受管Plan0037 | ✅ | v5.2已回写独立验收、AIAudit、两次主题提交与五项OFSL/tooling发现；总体为active/package-first-success-path-green-with-blockers |
+| live API与可信RED | ✅ | registry、consumer manifest、public TS/C++ surfaces已回读，source contract和真实交付阻塞RED可信 |
+| TS/Web/WASM示例 | ✅ | fresh tgz consumer与同一suite完成CLI及真实浏览器11/11 PASS，receipt记录WASM路径与digest |
+| C++/Windows EXE示例 | ✅ | 10个非Foundation wrapper archive已物化；11个source-free target均生成并实跑独立`OFSTD.CPP.<unit>.Example.exe` |
+| parity与最终readback | 📋 | example tests 10/10、11包成功路径parity、独立验收与AIAudit已GREEN；`ci:tooling`预算、aggregate重打与Foundation错误路径不纳入GREEN |
+
+### ofsl-v2-vault-realworld-acceptance [OFSL v2 Vault可复用库驱动实战验收]
+
+| 项 | 状态 | 备注 |
+|---|---|---|
+| 受管Plan0039 | ✅ | v1.2已把一次性example验收重构为可复用上层库、薄消费者、真实产品与独立证据层 |
+| capability与首个消费者锁定 | 📋 | 先验证candidate链、真实owned目录和进程重启并尽早锁定获授权产品；能力非`READY_PACKAGE`停止，consumer未绑定时最多`PACKAGE_GREEN` |
+| Vault package与fresh install | 📋 | 业务唯一真源进入`packages/vault`，pack产物须在无workspace/Junction污染的消费者中安装 |
+| 真实产品与关键安全/故障 | 📋 | 同一pack产物必须进入reference CLI和至少一个真实产品，闭合路径、篡改、错误key与中断 |
+| 可选强化与最终readback | 📋 | G0-G4先签可复用实战结论；第二宿主、性能、规模与24小时soak按需后置 |
+
+### ofsl-v2-breaking-public-surface [OFSL v2 Breaking Public Surface]
+
+| 项 | 状态 | 备注 |
+|---|---|---|
+| RFC/major/verb registry | ✅ | RFC-0020 accepted，major固定为`2.0.0`；Spec0003版本化closed registry与六个Time verb已接受 |
+| 公共API评审模板/标杆 | ✅ | V1+四语言合理并集、Time/Random标杆及机器case graph已闭合 |
+| 完整人工对照与机器清单 | ✅ | 351/351 target rows、anchor235=OFSTD158+modules77及15-case唯一graph已闭合 |
+| `CONTRACT_GREEN` | ✅ | Generator通用bridge修复后已在新run按r1→r2重签，未产生contract r3 |
+| `OFSTD_GREEN` | ✅ | 同run r3绑定178-path与11 units/158 methods/112 vectors；Bindings变化时100552ms，未变输入完整readback 22ms |
+| `MODULES_GREEN` | ✅ | 同run r4绑定crypto65/75/75、filesystem11/44/28、logger1/3/3；22064ms低于120秒预算 |
+| `CUTOVER_READY/CUTOVER_APPLIED` | ✅ | 同一受保护receipt链已完成breaking cutover、negative readback与post-cutover source/tree绑定；当前最终候选承接有效`CUTOVER_APPLIED` |
+| `FINAL_GREEN`本地候选验收 | ✅ | 唯一候选`ofsl-v2-d3f9c01446cebb7b`的32个stage、1369个artifact、manifest与final receipt摘要闭合；允许声明本地最终主线验收通过 |
+| 历史failed candidate manifest归档 | ❌ | Plan保留candidate ID/digest与失败记录，但`reports/migrations/v2/candidates/**`原始manifest不存在且Git对象有界恢复无结果；不得伪造或宣称已归档 |
+| 正式archive `F`与push/tag/publish/release | 📋 | `FINAL_GREEN`不自动授权外向动作；正式archive verifier与发布授权仍需单独闭合 |
+| Plan0042 v0.6 | 📋 | 首批独立闭合23条VIR实现映射与fixture，补VIR-003/016/020、贯通v2 profile、逐条正反例并拒绝额外解析/Schema错误；不改DSL/API/VERSION/Core/产品名或候选证据。G0/G1及命名/交付仍pending；根日志入口已恢复；受管文档诊断与主代理复核待完成；仍不代表产品验收；`DOCUMENT_READY`。[计划](../../_tooling/plan/0042-v2-public-naming-freeze-optimization-plan.md) |
+
+### sdk-artifact-coexistence-active-target-build [SDK Artifact Coexistence]
+
+| 项 | 状态 | 备注 |
+|---|---|---|
+| module/target owned clean | ✅ | 普通 generate/build/pack 只删除 selected contract unit owned paths；Junction/symlink、traversal 与共享 package artifact 均 fail-closed |
+| profile coexistence materialization | ✅ | `dist/sdk/modules/<module>` 增量更新并合并 manifest；异常 scoped rollback，不再递归删除整个交付根 |
+| active target command closure | ✅ | 默认只运行 TS/C++、C ABI、Native、WASM；Node/PHP/Java/Python frozen 资产保留且默认目录不存在 |
+| required profile delivery | ✅ | OFSTD、crypto、filesystem、logger 的 V1.0.0 NPM/C/C++/WASM/Windows Native 制品共存，四 profile strict offline install 通过 |
+| V1 release closure | 📋 | 本项只证明本机 Windows x64 与 focused delivery；Plan0033 required readback 仍缺 Linux ARM64 与 macOS x64/arm64 |
+
+### ofstd-v0-9-module-migration [OFSTD v0.9 Module Migration]
+
+| 项 | 状态 | 备注 |
+|---|---|---|
+| v0.8 prerequisite rebind | ✅ | `de7f83e1` formal GO、`5f2d01f6` closeout、`c2→13b→eca` 历史链与 `c2→de7→5f2` recovery 链已由 focused checker 验证 |
+| inventory / harness / M3 waves | ✅ | eca preimage inventory、usage baseline、snapshot 与七个 M3 波次 focused 通过；精确计数保留在 Plan0032 receipts |
+| shared usage gate | ✅ | `npm run check:ofstd-usage` PASS，scannedFiles=60、baselineFindings=1124、allowlistEntries=112、findings=0 |
+| post-migration regression / docs handoff / v0.9 GO | ✅ | `0e315f...` clean 双复核 GO、55/55 commands 全通过，usage findings=0，M5 docs-v1-handoff 已完成；`test/v0-9-go: pass` 与 Nietzsche P0/P1/P2=0 已记录，Plan0033 active；V1.0.0 GO 仍 pending |
+| release prerequisite freeze | ✅ | freeze record commit/head=`1080518197b0` 已完成 same-record clean refresh，checker GO 绑定 source/head=`ea267e041bca`；仅关闭 prerequisite-freeze，不代表 V1.0.0 GO |
+| version sync/materialization batch | ✅ | commit=`5e9760dcf195`；strict checker、14个package、13项consumer manifest、44/44 focused通过；完整release证据仍pending |
+| reproducible offline/native checkpoint | ✅ | clean HEAD `23e5223296a0` 完整 reproducible checker exit 0/GO，lane-a/lane-b 四项 entrypoint 均 exit 0，`realAcceptance=RUN`；`toolchainReceipt=NOT-RECORDED`，该项只关闭 reproducible double-clean feature/test，不构成 V1 GO |
+| native release artifacts | ❌ | legacy post-link scrub 已移除、Plan 指定 checker 已落地、native/C++ SDK artifact 规格已接入 artifact manifest owner，source commit manifest checkpoint 已通过；clean HEAD `38d8e61cb15e` 的 Windows x64 与 WSL Linux x64 host receipts 已通过；required readback 仍缺 `linux-aarch64`、macOS x64/arm64 receipts；required 多平台/架构 runtime readback 与 final commit binding 仍缺，Plan0033 仍 NO-GO/blocked |
+| Plan0033 checker/protocol logic | ✅ | changed/full/focused/audit与两轮审查已通过；compat historical checker仍NO-GO且无receipt，只表示logic/evidence accepted；V1 technical GO=NO-GO |
+
+### ofstd-v0-8-evidence-aggregation [OFSTD v0.8 Evidence Aggregation]
+
+| 项 | 状态 | 备注 |
+|---|---|---|
+| 唯一 evidence aggregation/release profile | ✅ | 同 commit、配置、registry、artifact、gate 与 worktree 证据聚合，未知/冻结/缺失输入 fail-closed |
+| RED→GREEN 与独立终审 | ✅ | 当前 evidence aggregation 24/24、matrix 23/23、blocker/generator 31/31、usage gate 6/6、`ci:fast` 16 stages、306 叶路径 allowlist 漏项为零；fresh luna 独立审计 P0/P1/P2=0 |
+| serial recovery corrective | ✅ | `f33` 判定非法，`c2` 为 recovery base，legal candidate `de7f83e1` 与 closeout `5f2d01f6` 通过 |
+| clean-HEAD L1–L8 formal GO | ✅ | `de7f83e1` clean pack/full acceptance GO；仅解锁 Plan0032，不代表 v0.9/V1.0.0 GO |
+
+### ofstd-v0-7-execution [OFSTD v0.7 Execution]
+
+| 项 | 状态 | 备注 |
+|---|---|---|
+| 契约与唯一实现链 | ✅ | Task/Future/Cancellation/Channel/Thread走唯一生成链，Core不保存raw host callback pointer |
+| callback与worker生命周期 | ✅ | 唯一registry/envelope、active-operation、稳定token、WorkerProvider与join/detach/destroy线性化闭环 |
+| 双轨、六SDK与sanitizer | ✅ | Native23、Node12、WASM10、PHP12、Python9、Java9及ASAN/UBSAN/LSan通过 |
+| v0.7 release | ✅ | 九项release gate全过，receipt绑定`a509414d`，独立复审P0/P1/P2为零 |
+| 下一版本 | 📋 | 严格进入Plan0031完整API验收；普通模块迁移仍锁定到Plan0032 |
+
+### ofstd-v0-6-atomic-synchronization [OFSTD v0.6 Atomic/Synchronization]
+
+| 项 | 状态 | 备注 |
+|---|---|---|
+| 契约与唯一实现链 | ✅ | Atomic及七类Synchronization资源复用唯一DSL→IR→IDL→Generator→C ABI→Core链路 |
+| 生命周期与并发 | ✅ | 统一registry/envelope、active operation、shutdown唤醒、BUSY/重试/wrong-owner与CAS order边界闭环 |
+| 双轨、六SDK与sanitizer | ✅ | Native/WASM、两模块六端matrix及8模块ASAN/UBSAN/LSan通过 |
+| v0.6 release | ✅ | 九项release gate全过，receipt绑定`008b7c83`，独立终审P0/P1/P2为零 |
+| 下一版本 | 📋 | 严格进入Plan0030 v0.7 Task/Thread；普通模块迁移仍锁定到v0.9 |
+
+### ofstd-v0-5-time-random [OFSTD v0.5 Time/Random]
+
+| 项 | 状态 | 备注 |
+|---|---|---|
+| 契约与唯一实现链 | ✅ | Time/Duration/secure random/deterministic PRNG 已通过唯一生成链实现，无第二 registry/Core/allocator/entropy source |
+| 双轨与六 SDK | ✅ | Native/WASM 与 C++/TS-Node/PHP/Java/Python 真实运行证据通过 |
+| sanitizer | ✅ | MSVC ASAN 与 WSL UBSAN/LSan 均通过，Core focused 为 51/51 |
+| v0.5 release | ✅ | 九项release gate全过，receipt绑定`3f0150ed`，独立终审P0/P1/P2为零 |
+| 下一版本 | 📋 | Plan0029已解锁，严格按序开始并发语义批次 |
+
+### ofstd-v0-4-collections [OFSTD v0.4 Collections]
+
+| 项 | 状态 | 备注 |
+|---|---|---|
+| 契约与唯一实现链 | ✅ | RFC-0016、ValueKind registry、DSL→IR→IDL→Generator→C ABI→Core 闭环，无第二 registry/Core/allocator |
+| 双轨与六 SDK | ✅ | Native/WASM 与 C++/TS-Node/PHP/Java/Python 真实 stateful matrix 通过 |
+| 所有权与负例 | ✅ | independent 结果、optional resource、wrong/dead owner、Map/Set 与 close 边界已覆盖 |
+| v0.4 release | ✅ | add-only baseline、package、matrix、commit binding 与 `reports/release/0.4.0` receipt 通过 |
+| 下一版本 | 📋 | 严格进入 Plan 0028 v0.5 Time/Random；普通模块迁移仍锁定到 v0.9 |
+
+### ofsl-0-1-0-stability [OFSL 0.1.0 稳定化与 OFSC 解阻]
+
+| 项 | 状态 | 备注 |
+|---|---|---|
+| OFSC development unblock | ✅ | 正式 SDK 派生物、真实 N-API SHA-256 与 OFSC CI/smoke 已通过 |
+| compatibility baseline | ✅ | owner 确认未发布后，RFC-0011 受管 reset 完成，当前 diff add-only |
+| 0017 复合类型基础 | 🟡 | focused/WASM/browser、typed args 分发、G1 负向 DSL fixture fail-fast、test-only WASM/Native/Node harness、六 target temp artifact、Node addon bridge artifact、fixture-scoped Node N-API runtime lane、fixture prebuild proof、正式/fixture manifest 分离、正式 Node product delivery conformance 与 `ci:plan0017` 23 stages 通过；独立 DTO、六 target runtime matrix、0018 RC 与 release 仍 pending |
+| clean checkout generator gate | ✅ | 无根 `dist/` 时在仓内 `temp/**` 物化复核，不弱化 stale/missing 检查 |
+| packed consumer / repro | 🟡 | 基础工具包 packed smoke 通过；完整 SDK consumer/repro 待闭合 |
+| 正式 release | 📋 | 跨平台 required gate、完整 audit report/manifest 未闭合 |
+
+### reusable-ts-native-tooling [0014 可复用 TypeScript Native tooling]
+
+| 项 | 状态 | 备注 |
+|---|---|---|
+| parser wrapper | ✅ | 复用 `@openfsn/codegen-kit/restricted-ts`，不建立第二套 parser/compiler |
+| canonical AST projection | ✅ | 输出 `restricted-ts-canonical-ast-v1`，只表达 Restricted TS 语法/事实投影 |
+| type facts / effect facts | ✅ | 领域中立 type/effect facts 已版本化输出 |
+| schema allowlist | ✅ | 显式 JSON Schema allowlist；额外字段 fail-fast |
+| semantic leakage fixtures | ✅ | NativeProfile policy、action/state、Business IR、lowering、ABI/内存、runtime helper 泄漏均拒绝 |
+| deterministic serialization | ✅ | 稳定键序列化并保留版本字段 |
+| package export / fresh offline smoke | ✅ | `@openfsn/codegen-kit/restricted-ts` fresh install 后可导入并输出版本字段 |
+| `src/native/**` pure primitives | 📋 | 未发现两个领域中立消费者证据，本轮未新增 |
+| OFSC Native Profile / Business IR / backend | 📋 | 由 OFSC plan 0003 后续实现，不在 OFSL 中落地 |
+
+### ci-profile-layering [CI 分层与耗时控制]
+
+| 项 | 状态 | 备注 |
+|---|---|---|
+| full profile 慢点定位 | ✅ | `test:crypto-wasm` 167.4s、`test:matrix:crypto` 267.9s、`test:crypto-batch1` 149.5s，随后 `build:node:all` 进入多模块 prebuild |
+| `ci:tooling` profile | ✅ | 覆盖 fast + codegen-kit focused tests + tooling pack；本轮 38.2s 通过 |
+| stage budget 硬超时 | ✅ | `runCiProfile` 传入 `spawnSync.timeout`，超时返回 124 |
+| full native CI | ✅ | 当前源码run-13在本仓EMSDK 6.0.1、Node 22.16.0、Python 3.13.3与BuildTools MSVC14.44.35207下完成27 stages、797.4秒、退出0；run-12错误EMSDK路由失败保留。这是Windows本机全局门禁，不替代Network required平台/HTTPS/release |
+
+### network-unified-sdk-provider [network V2 分版本并行交付、统一 Provider 与 Web Gateway]
+
+2026-09-07 更新：`0010` v2.7已闭合RFC-0022 HTTPS/WSS、Firefox自定义CA、TLS材料/端口/明文/半握手停止/keep-alive/流式边界和Linux x64 TS/WASM；Windows/Linux x64 Native与既有full CI继续有效。用户批准Linux ARM64只作真实交叉编译/链接门禁、macOS转外部平台后续。当前只余ARM64门禁与clean source candidate；正式release不在授权范围。
+
+| 项 | 状态 | 备注 |
+|---|---|---|
+| RFC-0007 | ✅ | owner 已确认统一 SDK、OFSL-owned Provider 与 Standard Web Gateway 方向 |
+| RFC-0008 | ✅ | owner 已确认 SDK 模块可显式组合多契约单元，server 独立 SDK，并使用显式 placement |
+| V2 predecessor | ✅ | `2.0.0` 当前历史 candidate 为 `FINAL_GREEN`；不等于 network 已交付，也不得在原 candidate 上重试 |
+| 总控与版本卡 | 🟡 | RFC-0021 已 accepted；当前dirty checkout已完成V2.1-V2.6实现及本地集成，正式Family GREEN仍受clean S/F谱系和目标平台receipts约束 |
+| API companion spec | ✅ | rowId 字段级 owner/verb/signature/type/error/permission、Provider、package、command、receipt SSOT 已建立；公开类固定为 Network/DNS/TCP/UDP/HTTP/WebSocket/Server，RFC-0021 已 accepted，registry/projection 实施状态另见下行 |
+| delivery companion spec | ✅ | 七 unit Core owner、C/C++共用 shared/static、Generator C++ façade及wrapper object同库、WASM、四包来源、逐 unit package-first TS/WASM+C++ EXE 与 receipt 绑定已冻结；公开库名无 `_cpp_sdk`，实现证据为零 |
+| projection/example specs | ✅ | `spec/0003`-`0008` 已补齐 unit-local operation、destroy/RAII/dispose、raw bytes、C ABI/C++/TS声明、完整示例、fixture和测试向量；仍仅为文档契约 |
+| API freeze / verb RFC | 🟡 | RFC-0021 已获维护者 accepted；五个 verb 的唯一 registry 与 28/28 production 投影正在实施 |
+| SDK composition / active profile | ✅ | `modules.json.sdkCompositions` 已形成四个staged profile，未新增第二registry；四profile `2.6.0` Native/WASM/pack/materialize通过 |
+| DSL / IDL / C API / Core | ✅ | 七个契约单元已由DSL→IR/IDL→Generator形成C ABI/Core/TS/C++公开面，compiler与Generator check通过 |
+| 共享 Provider 基座 | ✅ | `2.1.0` capability/provider基座已实现，Native与Standard Web provider复用同一公开语义 |
+| 核心传输 / HTTP / WebSocket / Server | ✅ | Windows/Linux x64 Native、Linux x64 TS/WASM、WS、授权、流式/背压/取消/关闭、资源归零及RFC-0022 HTTPS/WSS正负例均通过；Firefox自定义CA未绕过验证 |
+| Native 依赖盘点 | ✅ | libuv 1.49.2、libcurl 8.10.1、CivetWeb 1.16.0、Mbed TLS 3.6.3 的source hash/license/marker/patch/static target已锁定并进入SBOM/readback |
+| `2.7.0` Native Provider迁移 | ✅ | libuv/libcurl/CivetWeb迁移、Windows/Linux x86、三浏览器、四profile、公开Schema冻结、供应链回读与changed-set blocking 0均通过；clean源码提交`0c8811a0`上的family consumer及10项制品hash复验通过，签发本地Provider候选，不包含静态站点或release |
+| Gateway 安全 | 🟡 | `2.8.0` Gateway已在完整family final run-10通过；回执仍为consumer-execution-only，正式receipt服从上位门禁 |
+| cross-platform / packages / consumers | 🟡 | 2.8.0四包、Windows/Linux x64 Native、Linux x64 TS/WASM、三浏览器、Firefox自定义CA、七lane、familyCpp与Gateway通过；只余Linux ARM64编译/链接和clean candidate。macOS为外部平台后续，正式release未授权 |
+| `2.6.0` successor candidate | 📋 | 只允许在所有功能 receipts 通过后由 `0007` 创建一个新 candidate；release/push 未授权 |
+| `2.8.0` successor candidate | 📋 | G0已分配，Native/consumer/TLS及Linux WASM已闭合；Linux ARM64编译/链接与clean-source正式family receipt通过后才可签限定范围candidate |
+
+### module-template-ecosystem [模块扩展模板与官方包生态]
+
+| 项 | 状态 | 备注 |
+|---|---|---|
+| 模块扩展方案 | ✅ | `docs/_tooling/plan/0011-module-template-and-official-package-ecosystem-plan.md` |
+| 标准化模板文件 | ✅ | `docs/_tooling/template/module-overview-template.md`、`module-vector-template.md`、`module-registry-patch-guide.md` |
+| 开发入口路由 | ✅ | `docs/development/README.md` 已新增任务路由 |
+| 本地验证 | ✅ | `npm run audit`、`npm run ci:fast`、`npm run test:executable-contracts`、`git diff --check` exit 0 |
+| 依赖最小化策略 | ✅ | 已定义官方基础包零依赖优先、工具包依赖需说明、公开包 fresh install |
+| 官方内置扩展准入 | ✅ | 已定义 official-review、技术审查、契约迁移、维护接管、内置发布流程 |
+| 模块脚手架 | 📋 | 后续实现模板生成命令；当前已有稳定模板文件 |
+| package metadata gate | ✅ | 已实现 `package.json.openfsn` schema、check 脚本、workspace 包元数据、模块归属 / 宿主面必填、`minimal` 依赖说明和 `zero` tier runtime / peer / bundled dependency cap，并接入 `ci:fast` |
+| 依赖树门禁 | 📋 | 后续实现 `npm ls --all` 审计 |
+
+### logger-language-rfc-0004 [logger / language 白名单 RFC-0004]
+
+| 项 | 状态 | 备注 |
+|---|---|---|
+| RFC-0004 采纳 | ✅ | `docs/rfc/RFC-0004-logger-language-whitelist.md` |
+| SSOT 同步 | ✅ | `SPEC-Modules.md`、`OFSL-Architecture.md`、`AGENTS.md` |
+| 模块概览卡 | ✅ | `docs/logger/plan/0001-logger-overview.md`、`docs/language/plan/0001-language-overview.md` |
+| Commons 桥接总卡 | ✅ | `docs/_cross-module/plan/0002-commons-ofsl-facade-bridge.md` |
+| Phase1 契约 / Core | 📋 | 子代理编码中 |
+| Commons 门面接线 | 📋 | OpenFSN-Commons 子代理 |
+
+### storage-v2-phase1-phase2 [storage v2 Phase1 / Phase2]
+
+| 项 | 状态 | 备注 |
+|---|---|---|
+| Phase1 契约与 stub Core | ✅ | `ofsl/dsl/modules/storage/storage.ofsl.ts`、`modules.json`、`cpp/core/storage/`、smoke 向量；WASM matrix 5/5 绿 |
+| Phase2 Native / 真实 Core | 🟡 | `docs/storage/plan/0001-storage-overview.md` 已落盘；Native 构建待修（demo `Crypto.hpp`）；RFC（`storage`→`crypto`）与扩展向量待闭合 |
+
+### restricted-ts-core [Restricted TS Core 最小切片]
+
+| 项 | 状态 | 备注 |
+|---|---|---|
+| parser wrapper / UTF-8 BOM 处理 | ✅ | `packages/codegen-kit/src/restricted-ts/index.js` |
+| AST default-deny allowlist | ✅ | 调用方显式传入 allowlist，默认拒绝未知节点 |
+| tag 解析与前缀过滤 | ✅ | 中立 API，不内置 OFSL tag 语义 |
+| 类型闭集归一 | ✅ | 覆盖 string / bool / number alias / bytes / array / map / optional / struct |
+| OFSL 主链路保护 | ✅ | `npm run ci:fast` exit 0 |
+| 0014 MVP 扩展 | ✅ | canonical AST projection、type/effect facts、schema allowlist、deterministic serialization 与 leakage fail-fast 已完成 |
+| OFSUI / OFSC 自仓消费证明 | 📋 | fresh installed package export 已证明；消费方自仓 fixture / smoke 仍是后续项 |
+
+### canonical-context-c-abi [canonical Context C ABI 切换]
+
+| 项 | 状态 | 备注 |
+|---|---|---|
+| 全局方案与事实清单 | ✅ | [RFC-0028](../../rfc/RFC-0028-canonical-context-c-abi-single-symbol.md) 已 accepted；[Plan0006](../../_cross-module/plan/0006-canonical-context-c-abi-cutover-plan.md) 已完成并签发 `ABI_GREEN`；[Report0003](../../_cross-module/report/0003-canonical-context-permission-compatibility-inventory.md) 记录 109 项 V2 + 10 项 V1 迁移覆盖。 |
+| 基线与治理 | ✅ | G-1/A0 已以 19/19、22/22、1/1 闭合；Plan0006 的 D1/D6 已闭合并签发 `ABI_GREEN`。安全、OFSC、release 与跨平台门仍独立判定。 |
+| filesystem 协作 | 📋 | [Plan0005](../../_cross-module/plan/0005-filesystem-original-chain-cross-platform-plan.md) 产品实施仍属独立后续批次，须满足其启动条件；当前 `ABI_GREEN` 不自动授权该批次。 |
+| canonical ABI 切换与验收 | ✅ | 10 项 V1 经现有 Compiler 主链迁 V2，与 109 项 V2 合成 119 项 exact-set；单一 Generator 切换、调用迁移和 ABI 验收已完成，`ABI_GREEN` 于 2026-09-29 签发。119 不是新增功能；filesystem、安全、OFSC runtime 与 release 仍单独判定。 |
+
+### ofsl-v1-release-current-checkpoint [OFSTD V1.0 release 当前核对]
+
+- 本轮回归绑定 source 基线 `main@ab0c1988`；后续本地治理/修复 commit 与工作副本产物不构成 release source `S`、archive `F`、manifest、receipt 或 immutable baseline。
+- `Plan0006` 已完成并于 2026-09-29 签发 `ABI_GREEN`；RFC-0029 / Plan0041 已退役 Node/Java/PHP/Python SDK target 与兼容入口，active Generator target 仅 `ts`、`cpp_sdk`，C ABI/Native/WASM always-emit。`VERSION=1.0.0` 是产品版本唯一默认来源，显式 CLI 参数优先；ABI、IDL、Schema、baseline、candidate 版本域独立。
+
+| 命令或证据 | 实际结果 |
+|---|---|
+| VERSION focused：`node --test --test-concurrency=1 tests/release/versionSync.test.mjs tests/release/repositoryVersionDefaults.test.mjs tests/release/ofstdReleaseVersion.test.mjs tests/release/cmakeVersionReadback.test.mjs` | exit 0；11.749s；46/46 |
+| `node scripts/quality/check-version-sync.mjs`；`npm run check:package-metadata` | exit 0；0.095s；exit 0；0.943s |
+| 独立 `npm run ci:fast` | exit 0；52.225s；16/16（在新增 Crypto contract gate 前）；当前 17 fast stages 与 Crypto 4/4 已包含于末次 tooling runner |
+| `npm run test:crypto-wasm` | exit 0；93.085s；2/2 |
+| `node --test tests/crypto/cryptoActiveVectorContract.test.mjs tests/crypto/cryptoV2CoreBinding.test.mjs` | RED 后 GREEN；GREEN 为 4/4、0.937s；`node --test tests/build/ci-profile-contract.test.mjs` 为 9/9、0.587s |
+| `node tests/framework/matrix-runner.mjs crypto`（无 build） | exit 0；8.942s；144/144，CPP 72、WASM 72，无 skip |
+| 最终 `npm run ci:tooling` | exit 0；81.777s（runner 80.7s）；20/20；显式设置 `OPENFSN_CODEGEN_KIT_ARTIFACT_DIR=temp/ci-tooling-final-1790741831965/artifacts`，包含当前 17 fast stages；本轮临时日志路径为 `temp/ci-tooling-final-1790741831965/tooling.log`，结论已记入本表，收尾清理该临时目录，不作为持久 proof。默认历史 0.8.0 manifest-bound pack 目标 fail-closed，不能将此结果写成默认无条件 GREEN。 |
+| 唯一 `npm run ci` | exit 1；352.692s；runner计划28 stages。Crypto Native 3/3 通过；首次在 `test:matrix:crypto` 停止，150中 C++ 75通过、WASM 75失败，原因是 native generator 清理 owner 派生 JS。后续 OFSTD 与 contracts 阶段未运行，未重跑 full。 |
+| 修复阶段顺序后的 `npm run test:matrix:crypto` | exit 1；276.733s；150中142通过、8失败、0 skip（当时仍有旧 delete 向量）。随后 AES 五向量迁到 canonical 方法、移除三个 retired random 向量；当前无 build matrix 如上 144/144 GREEN。 |
+| fresh/offline consumer：`node --test tests/ofstd/release/fresh-offline-consumers-model.test.mjs tests/ofstd/release/fresh-offline-consumers-integration.test.mjs` | 普通环境22/23，唯一 fixture 被 Microsoft SDK 目录权限拒绝；授权环境23/23、23.673s。未更改 ACL、未形成 formal Native receipt。 |
+
+Windows 工具盘点已找到 `D:/Windows Kits/10/bin/10.0.22000.0/x64/rc.exe`（10.0.10011.16384），普通 PATH 无 rc，`vcvars64` 子进程可解析；未安装/升级工具或改 PATH。Fresh CMake 读取 `VERSION=1.0.0`，指定 rc 后底层 configure/build 与 resource probe 成功。`node temp/windows-native-rc-forward-20260930-111225-800/run-probe.mjs temp/windows-native-rc-forward-20260930-111225-800` 外层 exit 1/8.647s，因 wrapper 查错 `runtime.lib` 输出位置；不可记整 probe 或完整 Native fresh/offline 发布验收为 GREEN；上表 23/23 仅为两份 focused fixture。
+
+历史 v0.8.0 manifest 绑定 source commit `de7f83e1bdc00869e1a349356fb24f3ed51b7059`，归档 manifest commit 为 `bcfdfa96d93e63f9041968c15ff22c689ded698e`；两者均在当前 Git object database。43 项 manifest 记录 size 总和 5,458,553 bytes；S 与 F tree 各有14条 manifest 路径存储（47,511 bytes、size 均匹配），各缺29项，缺失记录尺寸和5,411,042 bytes。当前 worktree 为29/43路径存在、14项缺失；历史 digest 未重算。测试删除了当前 ignored 路径 `dist/_artifacts/openfsn-codegen-kit-0.8.0.tgz`；manifest记录 SHA-256 `338dfbf71fbbb2de85d3479b507fd5a8eba655d8454f1b1831eb55bbd3b3ea81`、17,936 bytes，但删除前未取该文件摘要，不能证明被删字节与历史记录相同；不重建冒充旧制品。
+
+当前 `reports/release/1.0.0` 只有既有 freeze record；source declaration/anchor、artifact manifest、audit/build/archive/SDK/fresh receipts 与 `baseline/idl/1.0.0`、`baseline/abi/1.0.0` 未闭合。Linux ARM64、macOS x64、macOS ARM64 本轮未执行；V1 technical GO = NO-GO。Plan0033 正文（94,203 bytes）和 root log index（113,340 bytes）超出 AIAudit 40,960-byte failure cap，本补充不替代正式 release SSOT，root log 未改。
+
+### ofstd-four-gates-2026-09-30 [OFSTD 四门禁复验]
+
+基线：`main@f9a62e71`。本轮四项独立门禁实测：
+
+| 阶段 | 命令与结果 |
+|---|---|
+| Native | `node tests/ofstd/native/check-native.mjs --build`；exit 0 / 237933 ms；Foundation 10，vectors 102（79 正、23 负、skip 0），Collections 18，Execution 1。 |
+| WASM | `node tests/ofstd/wasm/check-wasm.mjs --build`；exit 0 / 92945 ms；Foundation 10，vectors 102（79 正、23 负、skip 0），Collections 20，Execution 1。 |
+| Matrix | `node tests/modules/ofstd/check-matrix.mjs`；exit 0 / 111439 ms；8 suites × 2 adapters 共 204 TAP tests，零 fail/skip；Foundation shared 10 / SDK runtime 20，Collections 38，Execution 62；16 项 cleanup verified。 |
+| Executable 前置检查 | `node tests/ofstd/contracts/check-prerequisites.mjs`；exit 0 / 693 ms；7 versions、7 RFCs，candidate `298195fdb62fedba59d25d3f1a3a93ace4837c29`。 |
+
+修复：WASM composition 后编译 registry TS SDK；构建版复用 Collections/Execution WASM，Execution 仅跳过重复 WASM build，保留 Native/SDK/freshness/runtime；WASM unit materialize 固定 unit profile，避免 ambient `ofstd` argv 污染单模块选择。8 个代码/测试文件；focused tests 13/13 与 delivery helper 4/4 均通过。普通 offline sandbox 的 Emscripten cache lock 受限；相同输入在授权 context、`EMCC_DEBUG=0` 通过，未改 ACL/PATH。
+
+`npm run ci` 未重跑，既有 full CI RED 保留；四门禁不代表 full CI 或 release GO，Plan0033 的 V1 technical GO 仍 NO-GO，Plan0042 未动。

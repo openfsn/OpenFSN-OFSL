@@ -1,0 +1,319 @@
+{
+  "modules": {
+    "foundation": {
+      "contractKind": "foundation",
+      "coreBinding": "generated_core_anchor",
+      "idl": "ofsl/idl/foundation/foundation.json",
+      "sdkSurface": "Foundation",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["foundation"],
+        "vectorCoverage": "complete"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs"
+      }
+    },
+    "numeric": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "idl": "ofsl/idl/numeric/numeric.json",
+      "sdkSurface": "Numeric",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["numeric"],
+        "vectorCoverage": "complete"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs"
+      }
+    },
+    "math": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "idl": "ofsl/idl/math/math.json",
+      "sdkSurface": "Math",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["math"],
+        "vectorCoverage": "complete"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs"
+      }
+    },
+    "binary": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "idl": "ofsl/idl/binary/binary.json",
+      "sdkSurface": "Binary",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["binary"],
+        "vectorCoverage": "complete"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs"
+      }
+    },
+    "memory_buffer": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "binaryUnit": "ofsl_memory_buffer",
+      "idl": "ofsl/idl/memory_buffer/memory_buffer.json",
+      "sdkSurface": "MemoryBuffer",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["memory_buffer"],
+        "vectorCoverage": "complete"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs"
+      }
+    },
+    "text_codec": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "binaryUnit": "ofsl_text_codec",
+      "idl": "ofsl/idl/text_codec/text_codec.json",
+      "sdkSurface": "TextCodec",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["text_codec"],
+        "vectorCoverage": "complete"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs"
+      }
+    },
+    "collections": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "binaryUnit": "ofsl_collections",
+      "idl": "ofsl/idl/collections/collections.json",
+      "sdkSurface": "Collections",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["collections"],
+        "vectorCoverage": "stateful"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs"
+      }
+    },
+    "collections_concurrent": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "binaryUnit": "ofsl_collections_concurrent",
+      "idl": "ofsl/idl/collections_concurrent/collections_concurrent.json",
+      "sdkSurface": "CollectionsConcurrent",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["collections_concurrent"],
+        "vectorCoverage": "stateful"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs"
+      }
+    },
+    "json": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "binaryUnit": "ofsl_json",
+      "idl": "ofsl/idl/json/json.json",
+      "sdkSurface": "Json",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["json"],
+        "vectorCoverage": "complete"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs"
+      }
+    },
+    "time": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "idl": "ofsl/idl/time/time.json",
+      "sdkSurface": "Time",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["time"],
+        "vectorCoverage": "partial"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs"
+      }
+    },
+    "deterministic_random": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "idl": "ofsl/idl/deterministic_random/deterministic_random.json",
+      "sdkSurface": "DeterministicRandom",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["deterministic-random"],
+        "vectorCoverage": "stateful"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs"
+      }
+    },
+    "atomic": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "idl": "ofsl/idl/atomic/atomic.json",
+      "sdkSurface": "Atomic",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["atomic"],
+        "vectorCoverage": "stateful"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs"
+      }
+    },
+    "synchronization": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "idl": "ofsl/idl/synchronization/synchronization.json",
+      "sdkSurface": "Synchronization",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["synchronization"],
+        "vectorCoverage": "stateful"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs"
+      }
+    },
+    "execution": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "binaryUnit": "ofsl_execution",
+      "idl": "ofsl/idl/execution/execution.json",
+      "sdkSurface": "Execution",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["execution"],
+        "vectorCoverage": "stateful"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs"
+      }
+    },
+    "execution_channel": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "binaryUnit": "ofsl_execution_channel",
+      "idl": "ofsl/idl/execution_channel/execution_channel.json",
+      "sdkSurface": "ExecutionChannel",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["execution_channel"],
+        "vectorCoverage": "stateful"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs"
+      }
+    },
+    "execution_timer": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "binaryUnit": "ofsl_execution_timer",
+      "idl": "ofsl/idl/execution_timer/execution_timer.json",
+      "sdkSurface": "ExecutionTimer",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["execution_timer"],
+        "vectorCoverage": "stateful"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs"
+      }
+    },
+    "debug": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "idl": "ofsl/idl/debug/debug.json",
+      "sdkSurface": "Debug",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["debug"],
+        "vectorCoverage": "stateful"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs"
+      }
+    },
+    "text_utils": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "binaryUnit": "ofsl_text_utils",
+      "idl": "ofsl/idl/text_utils/text_utils.json",
+      "sdkSurface": "TextUtils",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["text_utils"],
+        "vectorCoverage": "complete"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs"
+      }
+    }
+  }
+}

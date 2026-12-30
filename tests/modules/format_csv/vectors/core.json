@@ -1,0 +1,105 @@
+[
+  {
+    "id": "format-csv-parse-strict-crlf-with-header",
+    "method": "parse",
+    "input": {
+      "args": {
+        "input": "name,note\r\nAlice,\"hi, \"\"OFSL\"\"\"\r\nBob,ok\r\n",
+        "options": {
+          "delimiter": null,
+          "quote": null,
+          "hasHeader": true,
+          "strictCrlf": true,
+          "maxRows": null,
+          "maxColumns": null,
+          "maxFieldBytes": null
+        }
+      }
+    },
+    "expect": {
+      "json": {
+        "headers": ["name", "note"],
+        "rowsJson": { "$type": "string" },
+        "rowCount": 2,
+        "columnCount": 2
+      }
+    },
+    "tags": ["core", "csv", "rfc4180"]
+  },
+  {
+    "id": "format-csv-parse-strict-crlf-rejects-bare-lf",
+    "method": "parse",
+    "input": {
+      "args": {
+        "input": "a,b\n1,2\n",
+        "options": {
+          "delimiter": null,
+          "quote": null,
+          "hasHeader": true,
+          "strictCrlf": true,
+          "maxRows": null,
+          "maxColumns": null,
+          "maxFieldBytes": null
+        }
+      }
+    },
+    "expect": { "error": { "code": -56001, "name": "OFSN_FORMAT_CSV_ERR_CSV_SYNTAX_ERROR" } },
+    "tags": ["core", "csv", "error"]
+  },
+  {
+    "id": "format-csv-stringify-escapes-formula-by-default",
+    "method": "stringify",
+    "input": {
+      "args": {
+        "rowsJson": "[[\"user\",\"formula\"],[\"alice\",\"=CMD()\"]]",
+        "options": null
+      }
+    },
+    "expect": { "value": "user,formula\r\nalice,'=CMD()" },
+    "tags": ["core", "csv", "security"]
+  },
+  {
+    "id": "format-csv-escape-formula-trigger",
+    "method": "escapeFormula",
+    "input": {
+      "args": {
+        "cell": "=1+1"
+      }
+    },
+    "expect": { "value": "'=1+1" },
+    "tags": ["core", "csv", "security"]
+  },
+  {
+    "id": "format-csv-escape-formula-benign",
+    "method": "escapeFormula",
+    "input": {
+      "args": {
+        "cell": "normal"
+      }
+    },
+    "expect": { "value": "normal" },
+    "tags": ["core", "csv"]
+  },
+  {
+    "id": "format-csv-validate-valid-document",
+    "method": "validate",
+    "input": {
+      "args": {
+        "input": "a,b\r\n1,2\r\n",
+        "options": null
+      }
+    },
+    "expect": {
+      "json": {
+        "valid": true,
+        "rowCount": 2,
+        "columnCount": 2,
+        "errorCode": null,
+        "errorMessage": null,
+        "errorRow": null,
+        "errorColumn": null
+      }
+    },
+    "tags": ["core", "csv"]
+  }
+]

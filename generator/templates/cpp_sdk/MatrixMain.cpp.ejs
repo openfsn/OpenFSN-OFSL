@@ -1,0 +1,84 @@
+<%#
+OFSL-FILE: generator/templates/cpp_sdk/MatrixMain.cpp.ejs
+TEMPLATE_VERSION: 1.1.0
+OUTPUT_PATH: dist/cpp_sdk/<module>/MatrixMain.cpp
+READS_FIELDS:
+- module
+- services.*.functions
+%>
+<% if (cppMatrixMain.shardMode === 'normalizer-part') { %><%= cppMatrixMain.normalizerFunctions %>
+<% } else { %>
+<% if (cppMatrixMain.shardMode === 'part') { %>std::string <%= cppMatrixMain.partSymbol %>(const jsonline::Request& request, jsonline::ResourceStore& resources) {
+<% for (const method of cppMatrixMain.methods) { %>  if (request.method == <%= method.methodLiteral %>) {
+<% if (method.supported) { %><%= method.dispatchBody %>
+<% } else { %>    return jsonline::errorResponse(<%= cppMatrixMain.moduleLiteral %>, OFSN_ERR_NOT_SUPPORTED,
+        "generated matrix driver does not support this C ABI shape");
+<% } %>  }
+<% } %>  return {};
+}
+<% } else { %>// 由 OFSL Generator 自动生成的 <%= idl.module %> C++ matrix 驱动；请勿手改。
+#include "json_line_driver.h"
+#include "ofsn_<%= moduleName %>.h"
+
+#include <iostream>
+#include <string>
+#include <string_view>
+#include <vector>
+<% if (cppMatrixMain.requiresThread) { %>#include <thread>
+<% } %>
+
+namespace {
+namespace jsonline = ofsl::test::jsonline;
+
+<%= cppMatrixMain.normalizerFunctions %>
+<% if (cppMatrixMain.shardMode === 'aggregate') { %>
+<% for (const includeName of cppMatrixMain.normalizerPartIncludes) { %>#include "<%= includeName %>"
+<% } %>
+<% for (const includeName of cppMatrixMain.partIncludes) { %>#include "<%= includeName %>"
+<% } %><% } %>
+std::string dispatch(const jsonline::Request& request, jsonline::ResourceStore& resources) {
+<% if (cppMatrixMain.shardMode === 'aggregate') { %>  std::string response;
+<% for (const partSymbol of cppMatrixMain.partSymbols) { %>  response = <%= partSymbol %>(request, resources);
+  if (!response.empty()) return response;
+<% } %><% } else { %><% for (const method of cppMatrixMain.methods) { %>  if (request.method == <%= method.methodLiteral %>) {
+<% if (method.supported) { %><%= method.dispatchBody %>
+<% } else { %>    return jsonline::errorResponse(<%= cppMatrixMain.moduleLiteral %>, OFSN_ERR_NOT_SUPPORTED,
+        "generated matrix driver does not support this C ABI shape");
+<% } %>  }
+<% } %><% } %>  return jsonline::errorResponse(<%= cppMatrixMain.moduleLiteral %>, OFSN_ERR_NOT_SUPPORTED, "unsupported matrix method");
+}
+
+int runMatrix() {
+  jsonline::ResourceStore resources;
+  std::string line;
+  while (std::getline(std::cin, line)) {
+    try {
+      jsonline::emitLine(dispatch(jsonline::parseRequest(line), resources));
+    } catch (...) {
+      jsonline::emitLine(jsonline::errorFromCurrentException(<%= cppMatrixMain.moduleLiteral %>));
+    }
+  }
+  return 0;
+}
+
+}
+
+int main(int argc, char** argv) {
+  if (argc < 2 || std::string_view(argv[1]) != "--matrix") return 2;
+  if (argc == 3) {
+    constexpr std::string_view prefix = "--matrix-startup-ready=";
+    const std::string_view option(argv[2]);
+    if (option.size() != prefix.size() + 32 || option.substr(0, prefix.size()) != prefix) return 2;
+    const auto nonce = option.substr(prefix.size());
+    for (const char ch : nonce) {
+      if (!((ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f'))) return 2;
+    }
+    std::cout << "{\"protocol\":\"ofsl.matrix.startupReady\",\"version\":1,\"module\":\""
+              << <%= cppMatrixMain.moduleLiteral %> << "\",\"nonce\":\"" << nonce << "\"}" << std::endl;
+  } else if (argc != 2) {
+    return 2;
+  }
+  return runMatrix();
+}
+<% } %>
+<% } %>

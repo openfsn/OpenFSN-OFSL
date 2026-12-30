@@ -1,0 +1,16 @@
+<%#
+OFSL-FILE: generator/templates/foundation/Foundation.hpp.ejs
+TEMPLATE_VERSION: 1.0.0
+OUTPUT_PATH: dist/cpp_sdk/foundation/Foundation.hpp
+READS_FIELDS:
+- contract.globalSymbols
+%>
+<%# 保留 Foundation 聚合头文件，类型定义由同名头文件提供。 %>
+#ifndef OPENFSN_OFSL_FOUNDATION_HPP
+#define OPENFSN_OFSL_FOUNDATION_HPP
+
+#include "SecureRandom.hpp"
+<% for (const owner of foundationSdkOwners) { %>#include "<%= owner.className %>.hpp"
+<% } %>
+
+#endif

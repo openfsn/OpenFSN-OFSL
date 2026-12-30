@@ -1,0 +1,326 @@
+[
+  {
+    "id": "meta-exists-missing-file-false",
+    "tags": ["smoke", "metadata"],
+    "method": "exists",
+    "input": {
+      "args": {
+        "uri": "datafile://app/private/nonexistent.txt"
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.stat", "filesystem.scheme.datafile"],
+      "grants": [
+        {
+          "scheme": "datafile",
+          "root": "datafile://app/private",
+          "mode": "read"
+        }
+      ]
+    },
+    "expect": { "value": false }
+  },
+  {
+    "id": "meta-missing-context-stat",
+    "tags": ["permission", "missing-context"],
+    "method": "stat",
+    "input": {
+      "args": {
+        "uri": "datafile://app/private/report.txt"
+      }
+    },
+    "expect": {
+      "error": {
+        "code": -9,
+        "name": "OFSN_ERR_PERMISSION_DENIED"
+      }
+    }
+  },
+  {
+    "id": "meta-wrong-scheme-miniapp",
+    "tags": ["permission", "wrong-scheme", "miniapp"],
+    "method": "stat",
+    "input": {
+      "args": {
+        "uri": "miniapp://open/settings"
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.stat", "filesystem.scheme.datafile"]
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    }
+  },
+  {
+    "id": "meta-missing-scheme-datafile",
+    "tags": ["permission", "deny", "scheme-scope"],
+    "method": "exists",
+    "input": {
+      "args": {
+        "uri": "datafile://app/private/report.txt"
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.stat"]
+    },
+    "expect": {
+      "error": {
+        "code": -9,
+        "name": "OFSN_ERR_PERMISSION_DENIED"
+      }
+    }
+  },
+  {
+    "id": "meta-path-dot-segment-rejected",
+    "tags": ["path-model", "canonicalization", "dot-segment"],
+    "method": "stat",
+    "input": {
+      "args": {
+        "uri": "datafile://app/private/./report.txt"
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.stat", "filesystem.scheme.datafile"],
+      "grants": [
+        {
+          "scheme": "datafile",
+          "root": "datafile://app/private",
+          "mode": "read"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    }
+  },
+  {
+    "id": "meta-path-percent-encoded-traversal-rejected",
+    "tags": ["path-model", "canonicalization", "percent-encoding"],
+    "method": "stat",
+    "input": {
+      "args": {
+        "uri": "datafile://app/private/%2e%2e/report.txt"
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.stat", "filesystem.scheme.datafile"],
+      "grants": [
+        {
+          "scheme": "datafile",
+          "root": "datafile://app/private",
+          "mode": "read"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    }
+  },
+  {
+    "id": "meta-path-empty-path-rejected",
+    "tags": ["path-model", "canonicalization", "empty-path"],
+    "method": "exists",
+    "input": {
+      "args": {
+        "uri": "datafile://"
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.stat", "filesystem.scheme.datafile"],
+      "grants": [
+        {
+          "scheme": "datafile",
+          "root": "datafile://app/private",
+          "mode": "read"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    }
+  },
+  {
+    "id": "meta-path-repeated-separator-rejected",
+    "tags": ["path-model", "canonicalization", "separator"],
+    "method": "stat",
+    "input": {
+      "args": {
+        "uri": "datafile://app//private/report.txt"
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.stat", "filesystem.scheme.datafile"],
+      "grants": [
+        {
+          "scheme": "datafile",
+          "root": "datafile://app/private",
+          "mode": "read"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    }
+  },
+  {
+    "id": "meta-path-windows-reserved-name-rejected",
+    "tags": ["path-model", "canonicalization", "reserved-name"],
+    "method": "stat",
+    "input": {
+      "args": {
+        "uri": "datafile://app/private/CON"
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.stat", "filesystem.scheme.datafile"],
+      "grants": [
+        {
+          "scheme": "datafile",
+          "root": "datafile://app/private",
+          "mode": "read"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    }
+  },
+  {
+    "id": "meta-osfile-stat-directory-rejected",
+    "tags": ["provider", "osfile", "directory", "deny"],
+    "method": "stat",
+    "skipAdapters": ["wasm"],
+    "input": {
+      "args": {
+        "uri": "osfile://provider-smoke"
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.stat", "filesystem.scheme.osfile"],
+      "grants": [
+        {
+          "id": "provider-smoke",
+          "scheme": "osfile",
+          "root": "osfile://provider-smoke",
+          "mode": "read"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    }
+  },
+  {
+    "id": "meta-osfile-list-directory-controlled-root",
+    "tags": ["provider", "osfile", "directory"],
+    "method": "listDirectory",
+    "skipAdapters": ["wasm"],
+    "input": {
+      "args": {
+        "uri": "osfile://provider-smoke"
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.list", "filesystem.scheme.osfile"],
+      "grants": [
+        {
+          "id": "provider-smoke",
+          "scheme": "osfile",
+          "root": "osfile://provider-smoke",
+          "mode": "read"
+        }
+      ]
+    },
+    "expect": {
+      "json": [
+        {
+          "uri": "osfile://provider-smoke/read.txt",
+          "name": "read.txt",
+          "kind": "file"
+        }
+      ]
+    }
+  },
+  {
+    "id": "meta-osfile-list-file-rejected",
+    "tags": ["provider", "osfile", "directory", "deny"],
+    "method": "listDirectory",
+    "skipAdapters": ["wasm"],
+    "input": {
+      "args": {
+        "uri": "osfile://provider-smoke/read.txt"
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.list", "filesystem.scheme.osfile"],
+      "grants": [
+        {
+          "id": "provider-smoke",
+          "scheme": "osfile",
+          "root": "osfile://provider-smoke",
+          "mode": "read"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    }
+  },
+  {
+    "id": "meta-readonly-managed-write-deny-chmod",
+    "tags": ["permission", "deny", "managed-r1", "readonly-grant"],
+    "method": "chmod",
+    "input": {
+      "args": {
+        "owner": { "$ofslBytesHex": "0000000000000000000000000000000000000000000000000000000000000000" },
+        "request": { "uri": "datafile://root/private/tree/keep.txt", "mode": 384 }
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.grant_valid", "filesystem.metadata", "filesystem.write", "filesystem.scheme.datafile"],
+      "grants": [{ "scheme": "datafile", "root": "datafile://root/private", "mode": "read" }]
+    },
+    "expect": { "error": { "code": -9, "name": "OFSN_ERR_PERMISSION_DENIED" } }
+  },
+  {
+    "id": "meta-readonly-managed-write-deny-utimes",
+    "tags": ["permission", "deny", "managed-r1", "readonly-grant"],
+    "method": "utimes",
+    "input": {
+      "args": {
+        "owner": { "$ofslBytesHex": "0000000000000000000000000000000000000000000000000000000000000000" },
+        "request": { "uri": "datafile://root/private/tree/keep.txt", "atimeMs": 1, "mtimeMs": 2 }
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.grant_valid", "filesystem.metadata", "filesystem.write", "filesystem.scheme.datafile"],
+      "grants": [{ "scheme": "datafile", "root": "datafile://root/private", "mode": "read" }]
+    },
+    "expect": { "error": { "code": -9, "name": "OFSN_ERR_PERMISSION_DENIED" } }
+  }
+]

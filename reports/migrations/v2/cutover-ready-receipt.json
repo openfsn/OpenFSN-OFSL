@@ -1,0 +1,72 @@
+{
+  "schemaVersion": "ofsl-v2-cutover-ready-receipt-1",
+  "receiptName": "CUTOVER_READY",
+  "status": "cutover-ready",
+  "migrationRunId": "0c9ed595d5527d636db8bfda9361b26b7c655e03d6d86b4a97dd1739ab633106",
+  "releaseVersion": "2.0.0",
+  "cutoverDigest": null,
+  "candidateManifest": {
+    "path": "reports/migrations/v2/candidate-manifest.json",
+    "manifestDigest": "b9799c937da6eaa8f740800f9946a1408f85a281e15ca46bec387fe7e440139d",
+    "manifestRevision": 4
+  },
+  "previousManifestDigest": "b9799c937da6eaa8f740800f9946a1408f85a281e15ca46bec387fe7e440139d",
+  "contractReceipt": {
+    "path": "reports/migrations/v2/contract-receipt.json",
+    "receiptDigest": "8fcd4261306e24af2781fe2ef9f334a60eb46ed9b01d38dcbcbdebca1e0ba308",
+    "coverageDigest": "b178dfd0f4d0adb6ef3097520747f8415b46f3c044ab3fe4fa5316262e3e3aa1"
+  },
+  "ofstdReceipt": {
+    "path": "reports/migrations/v2/ofstd-receipt.json",
+    "receiptDigest": "a2fa37b8e797a063f777de81831517a3dfe5a9af9ab9fd01a296f9fb4e12dee2",
+    "coverageDigest": "0cbc66c1191229fd5b99e7c67e85bd82dfc3b7e5519b6ed9225cc21801ba572c"
+  },
+  "moduleReceipt": {
+    "path": "reports/migrations/v2/modules-receipt.json",
+    "receiptDigest": "f037f5135a292a58acaefac2f981caac8b740890c6fe14a4274f9bedd42eaf92",
+    "coverageDigest": "746697e84ed5e1da89b3b292142eb5c1381ca0089bd1d22254ce68a7c01d1947"
+  },
+  "deletionAllowlist": {
+    "path": "reports/migrations/v2/modules-deletion-allowlist.json",
+    "allowlistDigest": "98d789371fba895237cda6388a0d2de200e15870bbbbe1f03d716373d6f617e0",
+    "entryCount": 94
+  },
+  "profileClosure": {
+    "path": "reports/migrations/v2/profile-closure.json",
+    "closureDigest": "06b027cc2a7cc96c81f517e958cb2ba456bc15fba30bbcf3e1929713d7bd0cb7"
+  },
+  "targetDecisions": {
+    "path": "tests/migration/v2/target-decisions.json",
+    "indexDigest": "76023a9ff81a4531c22cee41066a335b1300127a2027c4a329a7c4fab1f8e095",
+    "aggregateDigest": "d6242e4bf24adc23f9dc74d9cebb447162ef1cc1cb3aa9006a5113b1bcfee348",
+    "rowCount": 351
+  },
+  "requiredProfiles": [
+    "crypto",
+    "filesystem",
+    "logger",
+    "ofstd"
+  ],
+  "coverage": {
+    "migrationRunId": "0c9ed595d5527d636db8bfda9361b26b7c655e03d6d86b4a97dd1739ab633106",
+    "requiredProfiles": [
+      "crypto",
+      "filesystem",
+      "logger",
+      "ofstd"
+    ],
+    "contractReceiptDigest": "8fcd4261306e24af2781fe2ef9f334a60eb46ed9b01d38dcbcbdebca1e0ba308",
+    "contractCoverageDigest": "b178dfd0f4d0adb6ef3097520747f8415b46f3c044ab3fe4fa5316262e3e3aa1",
+    "ofstdReceiptDigest": "a2fa37b8e797a063f777de81831517a3dfe5a9af9ab9fd01a296f9fb4e12dee2",
+    "ofstdCoverageDigest": "0cbc66c1191229fd5b99e7c67e85bd82dfc3b7e5519b6ed9225cc21801ba572c",
+    "modulesReceiptDigest": "f037f5135a292a58acaefac2f981caac8b740890c6fe14a4274f9bedd42eaf92",
+    "modulesCoverageDigest": "746697e84ed5e1da89b3b292142eb5c1381ca0089bd1d22254ce68a7c01d1947",
+    "caseAllocationCoverageDigest": "5043d934cd21c9e1150d0c528f9521490bfd89ec9830352412355adb65c92475",
+    "deletionAllowlistDigest": "98d789371fba895237cda6388a0d2de200e15870bbbbe1f03d716373d6f617e0",
+    "profileClosureDigest": "06b027cc2a7cc96c81f517e958cb2ba456bc15fba30bbcf3e1929713d7bd0cb7",
+    "targetDecisionIndexDigest": "76023a9ff81a4531c22cee41066a335b1300127a2027c4a329a7c4fab1f8e095",
+    "targetDecisionAggregateDigest": "d6242e4bf24adc23f9dc74d9cebb447162ef1cc1cb3aa9006a5113b1bcfee348"
+  },
+  "coverageDigest": "78f4a1d5bdf30e1be240938b76169337e8919e70d244544718c10c8d212eb5b7",
+  "receiptDigest": "6ab9eb30ecc5e1d79ef19b8819a17ceb3d06af65a551cba6dc9e3a6b1c3253d8"
+}

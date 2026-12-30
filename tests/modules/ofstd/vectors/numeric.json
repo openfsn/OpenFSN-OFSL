@@ -1,0 +1,443 @@
+[
+  {
+    "id": "convert-int32-zero-to-uint64",
+    "method": "convert",
+    "input": { "args": { "sourceType": 5, "sourcePayload": { "$ofslU64": "0" }, "targetType": 8 } },
+    "expect": { "value": { "payload": { "$ofslU64": "0" } } },
+    "tags": ["convert", "zero"]
+  },
+  {
+    "id": "convert-uint64-maximum-identity",
+    "method": "convert",
+    "input": { "args": { "sourceType": 8, "sourcePayload": { "$ofslU64": "18446744073709551615" }, "targetType": 8 } },
+    "expect": { "value": { "payload": { "$ofslU64": "18446744073709551615" } } },
+    "tags": ["convert", "boundary"]
+  },
+  {
+    "id": "convert-invalid-type-sentinel",
+    "method": "convert",
+    "input": { "args": { "sourceType": 99, "sourcePayload": { "$ofslU64": "7" }, "targetType": 5 } },
+    "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG", "module": "numeric" } },
+    "tags": ["convert", "error"],
+    "boundary": { "sentinel": true }
+  },
+  {
+    "id": "parse-zero-decimal",
+    "method": "parse",
+    "input": { "args": { "text": "0", "targetType": 5, "radix": 10 } },
+    "expect": { "value": { "payload": { "$ofslU64": "0" } } },
+    "tags": ["parse", "zero"]
+  },
+  {
+    "id": "parse-uint64-maximum",
+    "method": "parse",
+    "input": { "args": { "text": "18446744073709551615", "targetType": 8, "radix": 10 } },
+    "expect": { "value": { "payload": { "$ofslU64": "18446744073709551615" } } },
+    "tags": ["parse", "boundary"]
+  },
+  {
+    "id": "parse-empty-sentinel",
+    "method": "parse",
+    "input": { "args": { "text": "", "targetType": 5, "radix": 10 } },
+    "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG", "module": "numeric" } },
+    "tags": ["parse", "error"],
+    "boundary": { "sentinel": true }
+  },
+  {
+    "id": "format-zero-shortest",
+    "method": "format",
+    "input": { "args": { "type": 5, "payload": { "$ofslU64": "0" }, "radix": 10, "notation": 1, "precision": 0 } },
+    "expect": { "value": "0" },
+    "tags": ["format", "zero", "buffer"],
+    "boundary": { "cardinality": "one" }
+  },
+  {
+    "id": "format-one-shortest",
+    "method": "format",
+    "input": { "args": { "type": 5, "payload": { "$ofslU64": "1" }, "radix": 10, "notation": 1, "precision": 0 } },
+    "expect": { "value": "1" },
+    "tags": ["format", "one", "buffer"],
+    "boundary": { "cardinality": "one" }
+  },
+  {
+    "id": "format-many-digits-probe",
+    "method": "format",
+    "input": { "args": { "type": 6, "payload": { "$ofslU64": "123456789" }, "radix": 10, "notation": 1, "precision": 0 } },
+    "expect": { "value": "123456789" },
+    "tags": ["format", "many", "buffer"],
+    "boundary": {
+      "cardinality": "many",
+      "twoPhase": { "scenario": "format-many-digits", "phase": "probe", "capacity": { "$ofslU64": "0" }, "cAbi": { "status": { "code": 0, "name": "OFSN_OK" }, "required": { "$ofslU64": "9" }, "outputUnchanged": true } }
+    }
+  },
+  {
+    "id": "format-many-digits-exact",
+    "method": "format",
+    "input": { "args": { "type": 6, "payload": { "$ofslU64": "123456789" }, "radix": 10, "notation": 1, "precision": 0 } },
+    "expect": { "value": "123456789" },
+    "tags": ["format", "many", "buffer"],
+    "boundary": {
+      "cardinality": "many",
+      "twoPhase": { "scenario": "format-many-digits", "phase": "exact", "capacity": { "$ofslU64": "9" }, "cAbi": { "status": { "code": 0, "name": "OFSN_OK" }, "required": { "$ofslU64": "9" }, "outputUnchanged": false } }
+    }
+  },
+  {
+    "id": "format-many-digits-undersized",
+    "method": "format",
+    "input": { "args": { "type": 6, "payload": { "$ofslU64": "123456789" }, "radix": 10, "notation": 1, "precision": 0 } },
+    "expect": { "value": "123456789" },
+    "tags": ["format", "many", "buffer"],
+    "boundary": {
+      "cardinality": "many",
+      "twoPhase": { "scenario": "format-many-digits", "phase": "undersized", "capacity": { "$ofslU64": "8" }, "cAbi": { "status": { "code": -3, "name": "OFSN_ERR_BUFFER_TOO_SMALL" }, "required": { "$ofslU64": "9" }, "outputUnchanged": true } }
+    }
+  },
+  {
+    "id": "unary-negate-int32",
+    "method": "unary",
+    "input": { "args": { "operation": 6, "type": 5, "valuePayload": { "$ofslU64": "1" } } },
+    "expect": { "value": { "payload": { "$ofslU64": "18446744073709551615" } } },
+    "tags": ["unary", "negate"]
+  },
+  {
+    "id": "unary-absolute-int32",
+    "method": "unary",
+    "input": { "args": { "operation": 7, "type": 5, "valuePayload": { "$ofslU64": "18446744073709551615" } } },
+    "expect": { "value": { "payload": { "$ofslU64": "1" } } },
+    "tags": ["unary", "absolute"]
+  },
+  {
+    "id": "unary-invalid-operation-sentinel",
+    "method": "unary",
+    "input": { "args": { "operation": 99, "type": 5, "valuePayload": { "$ofslU64": "1" } } },
+    "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG", "module": "numeric" } },
+    "tags": ["unary", "error"],
+    "boundary": { "sentinel": true }
+  },
+  {
+    "id": "binary-add",
+    "method": "binary",
+    "input": { "args": { "operation": 1, "leftType": 5, "leftPayload": { "$ofslU64": "2" }, "rightType": 5, "rightPayload": { "$ofslU64": "3" } } },
+    "expect": { "value": { "type": 5, "payload": { "$ofslU64": "5" } } },
+    "tags": ["binary", "operation-add", "supported"]
+  },
+  {
+    "id": "binary-subtract",
+    "method": "binary",
+    "input": { "args": { "operation": 2, "leftType": 5, "leftPayload": { "$ofslU64": "3" }, "rightType": 5, "rightPayload": { "$ofslU64": "2" } } },
+    "expect": { "value": { "type": 5, "payload": { "$ofslU64": "1" } } },
+    "tags": ["binary", "operation-subtract", "supported"]
+  },
+  {
+    "id": "binary-multiply",
+    "method": "binary",
+    "input": { "args": { "operation": 3, "leftType": 5, "leftPayload": { "$ofslU64": "2" }, "rightType": 5, "rightPayload": { "$ofslU64": "3" } } },
+    "expect": { "value": { "type": 5, "payload": { "$ofslU64": "6" } } },
+    "tags": ["binary", "operation-multiply", "supported"]
+  },
+  {
+    "id": "binary-divide",
+    "method": "binary",
+    "input": { "args": { "operation": 4, "leftType": 5, "leftPayload": { "$ofslU64": "6" }, "rightType": 5, "rightPayload": { "$ofslU64": "3" } } },
+    "expect": { "value": { "type": 5, "payload": { "$ofslU64": "2" } } },
+    "tags": ["binary", "operation-divide", "supported"]
+  },
+  {
+    "id": "binary-modulo",
+    "method": "binary",
+    "input": { "args": { "operation": 5, "leftType": 5, "leftPayload": { "$ofslU64": "7" }, "rightType": 5, "rightPayload": { "$ofslU64": "3" } } },
+    "expect": { "value": { "type": 5, "payload": { "$ofslU64": "1" } } },
+    "tags": ["binary", "operation-modulo", "supported"]
+  },
+  {
+    "id": "binary-negate-rejected",
+    "method": "binary",
+    "input": { "args": { "operation": 6, "leftType": 5, "leftPayload": { "$ofslU64": "2" }, "rightType": 5, "rightPayload": { "$ofslU64": "3" } } },
+    "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG", "module": "numeric" } },
+    "tags": ["binary", "operation-negate", "unsupported"],
+    "boundary": { "sentinel": true }
+  },
+  {
+    "id": "binary-absolute-rejected",
+    "method": "binary",
+    "input": { "args": { "operation": 7, "leftType": 5, "leftPayload": { "$ofslU64": "2" }, "rightType": 5, "rightPayload": { "$ofslU64": "3" } } },
+    "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG", "module": "numeric" } },
+    "tags": ["binary", "operation-absolute", "unsupported"],
+    "boundary": { "sentinel": true }
+  },
+  {
+    "id": "binary-minimum",
+    "method": "binary",
+    "input": { "args": { "operation": 8, "leftType": 5, "leftPayload": { "$ofslU64": "2" }, "rightType": 5, "rightPayload": { "$ofslU64": "3" } } },
+    "expect": { "value": { "type": 5, "payload": { "$ofslU64": "2" } } },
+    "tags": ["binary", "operation-minimum", "supported"]
+  },
+  {
+    "id": "binary-maximum",
+    "method": "binary",
+    "input": { "args": { "operation": 9, "leftType": 5, "leftPayload": { "$ofslU64": "2" }, "rightType": 5, "rightPayload": { "$ofslU64": "3" } } },
+    "expect": { "value": { "type": 5, "payload": { "$ofslU64": "3" } } },
+    "tags": ["binary", "operation-maximum", "supported"]
+  },
+  {
+    "id": "binary-divide-by-zero-sentinel",
+    "method": "binary",
+    "input": { "args": { "operation": 4, "leftType": 5, "leftPayload": { "$ofslU64": "1" }, "rightType": 5, "rightPayload": { "$ofslU64": "0" } } },
+    "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG", "module": "numeric" } },
+    "tags": ["binary", "divide-zero", "error"],
+    "boundary": { "sentinel": true }
+  },
+  {
+    "id": "compare-less",
+    "method": "compare",
+    "input": { "args": { "leftType": 5, "leftPayload": { "$ofslU64": "1" }, "rightType": 5, "rightPayload": { "$ofslU64": "2" } } },
+    "expect": { "value": { "order": -1 } },
+    "tags": ["compare", "less"]
+  },
+  {
+    "id": "compare-equal",
+    "method": "compare",
+    "input": { "args": { "leftType": 5, "leftPayload": { "$ofslU64": "2" }, "rightType": 5, "rightPayload": { "$ofslU64": "2" } } },
+    "expect": { "value": { "order": 0 } },
+    "tags": ["compare", "equal"]
+  },
+  {
+    "id": "compare-greater",
+    "method": "compare",
+    "input": { "args": { "leftType": 5, "leftPayload": { "$ofslU64": "3" }, "rightType": 5, "rightPayload": { "$ofslU64": "2" } } },
+    "expect": { "value": { "order": 1 } },
+    "tags": ["compare", "greater"]
+  },
+  {
+    "id": "clamp-below-minimum",
+    "method": "clamp",
+    "input": { "args": { "type": 5, "valuePayload": { "$ofslU64": "0" }, "minimumPayload": { "$ofslU64": "1" }, "maximumPayload": { "$ofslU64": "9" } } },
+    "expect": { "value": { "payload": { "$ofslU64": "1" } } },
+    "tags": ["clamp", "minimum"]
+  },
+  {
+    "id": "clamp-inside-range",
+    "method": "clamp",
+    "input": { "args": { "type": 5, "valuePayload": { "$ofslU64": "5" }, "minimumPayload": { "$ofslU64": "1" }, "maximumPayload": { "$ofslU64": "9" } } },
+    "expect": { "value": { "payload": { "$ofslU64": "5" } } },
+    "tags": ["clamp", "inside"]
+  },
+  {
+    "id": "clamp-above-maximum",
+    "method": "clamp",
+    "input": { "args": { "type": 5, "valuePayload": { "$ofslU64": "10" }, "minimumPayload": { "$ofslU64": "1" }, "maximumPayload": { "$ofslU64": "9" } } },
+    "expect": { "value": { "payload": { "$ofslU64": "9" } } },
+    "tags": ["clamp", "maximum"]
+  },
+  {
+    "id": "clamp-inverted-range-sentinel",
+    "method": "clamp",
+    "input": { "args": { "type": 5, "valuePayload": { "$ofslU64": "5" }, "minimumPayload": { "$ofslU64": "9" }, "maximumPayload": { "$ofslU64": "1" } } },
+    "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG", "module": "numeric" } },
+    "tags": ["clamp", "error"],
+    "boundary": { "sentinel": true }
+  },
+  {
+    "id": "bigint-parse-auto-hex",
+    "method": "bigIntParse",
+    "input": { "args": { "text": "-0x10000000000000000", "radix": 0 } },
+    "expect": { "value": "-18446744073709551616" },
+    "tags": ["bigint", "parse"]
+  },
+  {
+    "id": "bigint-parse-radix-36",
+    "method": "bigIntParse",
+    "input": { "args": { "text": "zzz", "radix": 36 } },
+    "expect": { "value": "46655" },
+    "tags": ["bigint", "parse", "radix36"]
+  },
+  {
+    "id": "bigint-parse-radix-2",
+    "method": "bigIntParse",
+    "input": { "args": { "text": "-101101", "radix": 2 } },
+    "expect": { "value": "-45" },
+    "tags": ["bigint", "parse", "radix2"]
+  },
+  {
+    "id": "bigint-parse-invalid-radix",
+    "method": "bigIntParse",
+    "input": { "args": { "text": "10", "radix": 37 } },
+    "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG", "module": "numeric" } },
+    "tags": ["bigint", "parse", "error"], "boundary": { "sentinel": true }
+  },
+  {
+    "id": "bigint-format-radix-36",
+    "method": "bigIntFormat",
+    "input": { "args": { "value": "-46655", "radix": 36 } },
+    "expect": { "value": "-zzz" },
+    "tags": ["bigint", "format", "radix36"]
+  },
+  {
+    "id": "bigint-format-radix-16",
+    "method": "bigIntFormat",
+    "input": { "args": { "value": "18446744073709551616", "radix": 16 } },
+    "expect": { "value": "10000000000000000" },
+    "tags": ["bigint", "format", "radix16"]
+  },
+  {
+    "id": "bigint-compare-negative-vs-positive",
+    "method": "bigIntCompare",
+    "input": { "args": { "left": "-100000000000000000000", "right": "1" } },
+    "expect": { "value": -1 },
+    "tags": ["bigint", "compare"]
+  },
+  {
+    "id": "bigint-add-large",
+    "method": "bigIntAdd",
+    "input": { "args": { "left": "999999999999999999999999999999", "right": "1" } },
+    "expect": { "value": "1000000000000000000000000000000" },
+    "tags": ["bigint", "add"]
+  },
+  {
+    "id": "bigint-subtract-large",
+    "method": "bigIntSubtract",
+    "input": { "args": { "left": "100000000000000000000", "right": "250000000000000000000" } },
+    "expect": { "value": "-150000000000000000000" },
+    "tags": ["bigint", "subtract"]
+  },
+  {
+    "id": "bigint-multiply-large",
+    "method": "bigIntMultiply",
+    "input": { "args": { "left": "18446744073709551616", "right": "-18446744073709551616" } },
+    "expect": { "value": "-340282366920938463463374607431768211456" },
+    "tags": ["bigint", "multiply"]
+  },
+  {
+    "id": "bigint-divide-trunc-zero",
+    "method": "bigIntDivide",
+    "input": { "args": { "left": "-10", "right": "3" } },
+    "expect": { "value": "-3" },
+    "tags": ["bigint", "divide"]
+  },
+  {
+    "id": "bigint-divide-by-zero-rejected",
+    "method": "bigIntDivide",
+    "input": { "args": { "left": "42", "right": "0" } },
+    "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG", "module": "numeric" } },
+    "tags": ["bigint", "divide", "error"], "boundary": { "sentinel": true }
+  },
+  {
+    "id": "bigint-modulo-dividend-sign",
+    "method": "bigIntModulo",
+    "input": { "args": { "left": "-10", "right": "3" } },
+    "expect": { "value": "-1" },
+    "tags": ["bigint", "modulo"]
+  },
+  {
+    "id": "bigint-modulo-by-zero-rejected",
+    "method": "bigIntModulo",
+    "input": { "args": { "left": "42", "right": "0" } },
+    "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG", "module": "numeric" } },
+    "tags": ["bigint", "modulo", "error"], "boundary": { "sentinel": true }
+  },
+  {
+    "id": "bigint-power-2-pow-128",
+    "method": "bigIntPower",
+    "input": { "args": { "base": "2", "exponent": "128" } },
+    "expect": { "value": "340282366920938463463374607431768211456" },
+    "tags": ["bigint", "power"]
+  },
+  {
+    "id": "bigint-power-4096-overflow-rejected",
+    "method": "bigIntPower",
+    "input": { "args": { "base": "2", "exponent": "4096" } },
+    "expect": { "error": { "code": -6, "name": "OFSN_ERR_RESOURCE_EXHAUSTED", "module": "numeric" } },
+    "tags": ["bigint", "power", "overflow", "error"], "boundary": { "sentinel": true }
+  },
+  {
+    "id": "bigint-power-negative-exponent-rejected",
+    "method": "bigIntPower",
+    "input": { "args": { "base": "2", "exponent": "-1" } },
+    "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG", "module": "numeric" } },
+    "tags": ["bigint", "power", "error"], "boundary": { "sentinel": true }
+  },
+  {
+    "id": "bigint-negate-and-abs",
+    "method": "bigIntNegate",
+    "input": { "args": { "value": "-98765432109876543210" } },
+    "expect": { "value": "98765432109876543210" },
+    "tags": ["bigint", "negate"]
+  },
+  {
+    "id": "bigint-abs-negative",
+    "method": "bigIntAbs",
+    "input": { "args": { "value": "-98765432109876543210" } },
+    "expect": { "value": "98765432109876543210" },
+    "tags": ["bigint", "abs"]
+  },
+  {
+    "id": "bigint-bitwise-and-twos-complement",
+    "method": "bigIntBitwiseAnd",
+    "input": { "args": { "left": "-5", "right": "3" } },
+    "expect": { "value": "3" },
+    "tags": ["bigint", "bitwise"]
+  },
+  {
+    "id": "bigint-bitwise-or-twos-complement",
+    "method": "bigIntBitwiseOr",
+    "input": { "args": { "left": "-5", "right": "2" } },
+    "expect": { "value": "-5" },
+    "tags": ["bigint", "bitwise"]
+  },
+  {
+    "id": "bigint-bitwise-xor-twos-complement",
+    "method": "bigIntBitwiseXor",
+    "input": { "args": { "left": "-5", "right": "3" } },
+    "expect": { "value": "-8" },
+    "tags": ["bigint", "bitwise"]
+  },
+  {
+    "id": "bigint-bitwise-not-twos-complement",
+    "method": "bigIntBitwiseNot",
+    "input": { "args": { "value": "-5" } },
+    "expect": { "value": "4" },
+    "tags": ["bigint", "bitwise"]
+  },
+  {
+    "id": "bigint-shift-left-and-right",
+    "method": "bigIntShiftLeft",
+    "input": { "args": { "value": "1", "shift": { "$ofslI64": "64" } } },
+    "expect": { "value": "18446744073709551616" },
+    "tags": ["bigint", "shift"]
+  },
+  {
+    "id": "bigint-shift-right-arithmetic-negative",
+    "method": "bigIntShiftRight",
+    "input": { "args": { "value": "-5", "shift": { "$ofslI64": "1" } } },
+    "expect": { "value": "-3" },
+    "tags": ["bigint", "shift"]
+  },
+  {
+    "id": "bigint-as-int-n-8bit",
+    "method": "bigIntAsIntN",
+    "input": { "args": { "bits": 8, "value": "255" } },
+    "expect": { "value": "-1" },
+    "tags": ["bigint", "asIntN"]
+  },
+  {
+    "id": "bigint-as-uint-n-8bit",
+    "method": "bigIntAsUintN",
+    "input": { "args": { "bits": 8, "value": "-1" } },
+    "expect": { "value": "255" },
+    "tags": ["bigint", "asUintN"]
+  },
+  {
+    "id": "bigint-as-int-n-over-4096-rejected",
+    "method": "bigIntAsIntN",
+    "input": { "args": { "bits": 4097, "value": "1" } },
+    "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG", "module": "numeric" } },
+    "tags": ["bigint", "asIntN", "error"], "boundary": { "sentinel": true }
+  },
+  {
+    "id": "bigint-bit-length-zero-and-256",
+    "method": "bigIntBitLength",
+    "input": { "args": { "value": "-256" } },
+    "expect": { "value": 9 },
+    "tags": ["bigint", "bitLength"]
+  }
+]

@@ -1,0 +1,20 @@
+{
+  "module": "json",
+  "idl": "ofsl/idl/json/json.json",
+  "sdkSurface": "Json",
+  "tier1": [
+    "wasm",
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "json"
+  ],
+  "sequential": false,
+  "stateful": false,
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs"
+  },
+  "vectorCoverage": "complete"
+}

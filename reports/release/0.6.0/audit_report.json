@@ -1,0 +1,60 @@
+{
+  "artifacts": {
+    "manifest": "reports/release/0.6.0/artifact_manifest.json"
+  },
+  "baselines": {
+    "abi": "diffed against 0.5.0",
+    "againstVersion": "0.5.0",
+    "idl": "diffed against 0.5.0"
+  },
+  "blockingItems": [],
+  "gates": [
+    {
+      "name": "schema",
+      "status": "passed",
+      "summary": "scripts/schema/validate-ofsl-schemas.mjs"
+    },
+    {
+      "name": "compiler",
+      "status": "passed",
+      "summary": "scripts/compiler/compile-dsl.mjs"
+    },
+    {
+      "name": "generator",
+      "status": "passed",
+      "summary": "scripts/generator/generate-from-idl.mjs + scripts/generator/check-template-contracts.mjs"
+    },
+    {
+      "name": "registry",
+      "status": "passed",
+      "summary": "scripts/quality/check-sdk-target-registry.mjs"
+    },
+    {
+      "name": "baseline",
+      "status": "passed",
+      "summary": "对 0.5.0 add-only"
+    },
+    {
+      "name": "foundation-package",
+      "status": "passed",
+      "summary": "scripts/tooling/pack-codegen-kit.mjs + scripts/sdk/pack.mjs + scripts/sdk/materialize-delivery.mjs + tests/build/check-independent-install.mjs"
+    },
+    {
+      "name": "foundation-matrix",
+      "status": "passed",
+      "summary": "tests/framework/matrix-runner.mjs"
+    },
+    {
+      "name": "ofstd-sanitizer",
+      "status": "passed",
+      "summary": "numeric/math/binary/memory/time/deterministic_random/atomic/synchronization ASAN+UBSAN(Emscripten/WSL) and LSan(WSL) completed without reports"
+    },
+    {
+      "name": "release-commit-binding",
+      "status": "passed",
+      "summary": "artifact_manifest.gitCommit 已绑定当前 checkout 008b7c832a13c2784f4024d780f48eba68a7c489"
+    }
+  ],
+  "status": "passed",
+  "version": "0.6.0"
+}

@@ -1,0 +1,20 @@
+{
+  "version": "ofsl.security.fuzz.v1",
+  "parser": "intl",
+  "maxInputBytes": 16777216,
+  "syntheticOversizeBytes": 16777216,
+  "seed": "2026122507",
+  "iterationBudget": 24,
+  "corpus": [
+    "corpus/01-overlong-utf8.bin",
+    "corpus/02-bidi-rlo-trojan-source.txt",
+    "corpus/03-isolated-surrogate.bin",
+    "corpus/04-overlong-bcp47-locale.txt",
+    "corpus/05-mixed-script-homograph.txt",
+    "corpus/06-zero-width-nfkc-confusable.txt",
+    "corpus/07-invalid-timezone-traversal.txt",
+    "corpus/08-extreme-number-and-epoch.json",
+    "corpus/09-deep-combining-zalgo.txt",
+    "corpus/10-zwj-emoji-flag-sequence.txt"
+  ]
+}

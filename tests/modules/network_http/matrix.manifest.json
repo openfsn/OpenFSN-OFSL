@@ -1,0 +1,18 @@
+{
+  "module": "network_http",
+  "idl": "ofsl/idl/network_http/network_http.json",
+  "sdkSurface": "HTTP",
+  "tier1": [
+    "wasm",
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "network-http"
+  ],
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs"
+  },
+  "vectorCoverage": "not_applicable"
+}

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "ofsl-network-example@1",
+  "package": "@openfsn/ofsl-network-websocket",
+  "unit": "network_websocket",
+  "version": "2.6.0",
+  "caseIds": ["NET-WS-CONNECT-001", "NET-WS-CLOSE-001"],
+  "target": "ofsl_network_websocket_example",
+  "typescript": "case.ts",
+  "cpp": "cpp/main.cpp",
+  "cmake": "cpp/CMakeLists.txt",
+  "requiredArtifacts": ["@openfsn/ofsl-network-websocket tgz", "@openfsn/ofsl-network tgz", "network_websocket.wasm", "OpenFSNOFSLNetwork CMake package", "ofsl_network_websocket_static"]
+}

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "capability": "span-view",
+  "migratedOwners": [],
+  "residualOwners": {
+    "M-Crypto": {
+      "migratable": false,
+      "reason": "11 条 std::span 命中均位于 Botan 第三方调用、Botan RNG override 或 Botan KDF/PBKDF adapter，签名由第三方接口固定；OFSTD public view 载体仍由生成 C++ SDK 的 std::span 提供"
+    }
+  }
+}

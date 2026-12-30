@@ -1,0 +1,90 @@
+[
+  {
+    "id": "mt19937-64-v1-stateful-kat",
+    "method": "engineCreate",
+    "scenario": "deterministicRandomKat",
+    "input": { "args": { "algorithm": 1, "seed": { "$ofslU64": "5489" } } },
+    "expect": {
+      "json": {
+        "bytes": { "$ofslBytesHex": "a6aef6f61c196dc91c0f" },
+        "next": { "$ofslU64": "13109570281517897720" }
+      }
+    },
+    "tags": ["engine", "stateful", "kat", "positive"]
+  },
+  {
+    "id": "engine-create-rejects-unknown-algorithm",
+    "method": "engineCreate",
+    "input": { "args": { "algorithm": 99, "seed": { "$ofslU64": "0" } } },
+    "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG", "module": "deterministic_random" } },
+    "tags": ["engine", "algorithm", "negative"],
+    "boundary": { "sentinel": true }
+  },
+  {
+    "id": "engine-uniform-and-uuid-stateful-kat",
+    "tags": ["engine", "uniform", "uuid", "kat", "stateful", "positive"],
+    "steps": [
+      {
+        "id": "create-engine",
+        "method": "engineCreate",
+        "input": { "args": { "seed": { "$ofslU64": "5489" }, "algorithm": 1 } },
+        "saveAs": "eng",
+        "expect": { "json": { "$type": "object" } }
+      },
+      {
+        "id": "uniform-int-1-to-6",
+        "method": "engineUniformInt",
+        "input": { "args": { "sequence": { "$ref": "eng" }, "minInclusive": { "$ofslI64": "1" }, "maxInclusive": { "$ofslI64": "6" } } },
+        "expect": { "value": { "$ofslI64": "5" } }
+      },
+      {
+        "id": "uniform-int-signed-range",
+        "method": "engineUniformInt",
+        "input": { "args": { "sequence": { "$ref": "eng" }, "minInclusive": { "$ofslI64": "-100" }, "maxInclusive": { "$ofslI64": "100" } } },
+        "expect": { "value": { "$ofslI64": "5" } }
+      },
+      {
+        "id": "uniform-int-singleton-range",
+        "method": "engineUniformInt",
+        "input": { "args": { "sequence": { "$ref": "eng" }, "minInclusive": { "$ofslI64": "42" }, "maxInclusive": { "$ofslI64": "42" } } },
+        "expect": { "value": { "$ofslI64": "42" } }
+      },
+      {
+        "id": "uniform-float-unit",
+        "method": "engineUniformFloat",
+        "input": { "args": { "sequence": { "$ref": "eng" }, "minInclusive": 0, "maxExclusive": 1 } },
+        "expect": { "value": 0.7106712289786554 }
+      },
+      {
+        "id": "uniform-float-signed-range",
+        "method": "engineUniformFloat",
+        "input": { "args": { "sequence": { "$ref": "eng" }, "minInclusive": -5.5, "maxExclusive": 10.5 } },
+        "expect": { "value": 9.646684815375526 }
+      },
+      {
+        "id": "uuid-from-engine",
+        "method": "engineUuidFromEngine",
+        "input": { "args": { "sequence": { "$ref": "eng" } } },
+        "expect": { "value": "cc60d8b5-b4f2-4e04-9672-d110beaaa767" }
+      },
+      {
+        "id": "uniform-int-inverted-range-rejected",
+        "method": "engineUniformInt",
+        "input": { "args": { "sequence": { "$ref": "eng" }, "minInclusive": { "$ofslI64": "10" }, "maxInclusive": { "$ofslI64": "5" } } },
+        "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG", "module": "deterministic_random" } }
+      },
+      {
+        "id": "uniform-float-empty-range-rejected",
+        "method": "engineUniformFloat",
+        "input": { "args": { "sequence": { "$ref": "eng" }, "minInclusive": 1.5, "maxExclusive": 1.5 } },
+        "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG", "module": "deterministic_random" } }
+      },
+      {
+        "id": "destroy-engine",
+        "method": "engineDestroy",
+        "input": { "args": { "sequence": { "$ref": "eng" } } },
+        "expect": { "null": true }
+      }
+    ]
+  }
+]

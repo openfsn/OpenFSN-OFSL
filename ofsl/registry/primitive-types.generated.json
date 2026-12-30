@@ -1,0 +1,371 @@
+{
+  "schemaVersion": 1,
+  "generatedFrom": "scripts/compiler/lib/type-registry.mjs",
+  "primitives": [
+    {
+      "id": "void",
+      "name": "void",
+      "qualifiedName": "ofsl.primitive.void",
+      "cCarrier": "void",
+      "widthBits": null,
+      "signed": null,
+      "floatingPoint": false,
+      "wireClass": "none",
+      "futureValueClass": "none"
+    },
+    {
+      "id": "bool",
+      "name": "bool",
+      "qualifiedName": "ofsl.primitive.bool",
+      "cCarrier": "int32_t",
+      "widthBits": 1,
+      "signed": false,
+      "floatingPoint": false,
+      "wireClass": "scalar",
+      "futureValueClass": "boolean"
+    },
+    {
+      "id": "int8",
+      "name": "int8",
+      "qualifiedName": "ofsl.primitive.int8",
+      "cCarrier": "int8_t",
+      "widthBits": 8,
+      "signed": true,
+      "floatingPoint": false,
+      "wireClass": "scalar",
+      "futureValueClass": "integer"
+    },
+    {
+      "id": "uint8",
+      "name": "uint8",
+      "qualifiedName": "ofsl.primitive.uint8",
+      "cCarrier": "uint8_t",
+      "widthBits": 8,
+      "signed": false,
+      "floatingPoint": false,
+      "wireClass": "scalar",
+      "futureValueClass": "integer"
+    },
+    {
+      "id": "int16",
+      "name": "int16",
+      "qualifiedName": "ofsl.primitive.int16",
+      "cCarrier": "int16_t",
+      "widthBits": 16,
+      "signed": true,
+      "floatingPoint": false,
+      "wireClass": "scalar",
+      "futureValueClass": "integer"
+    },
+    {
+      "id": "uint16",
+      "name": "uint16",
+      "qualifiedName": "ofsl.primitive.uint16",
+      "cCarrier": "uint16_t",
+      "widthBits": 16,
+      "signed": false,
+      "floatingPoint": false,
+      "wireClass": "scalar",
+      "futureValueClass": "integer"
+    },
+    {
+      "id": "int32",
+      "name": "int32",
+      "qualifiedName": "ofsl.primitive.int32",
+      "cCarrier": "int32_t",
+      "widthBits": 32,
+      "signed": true,
+      "floatingPoint": false,
+      "wireClass": "scalar",
+      "futureValueClass": "integer"
+    },
+    {
+      "id": "uint32",
+      "name": "uint32",
+      "qualifiedName": "ofsl.primitive.uint32",
+      "cCarrier": "uint32_t",
+      "widthBits": 32,
+      "signed": false,
+      "floatingPoint": false,
+      "wireClass": "scalar",
+      "futureValueClass": "integer"
+    },
+    {
+      "id": "int64",
+      "name": "int64",
+      "qualifiedName": "ofsl.primitive.int64",
+      "cCarrier": "int64_t",
+      "widthBits": 64,
+      "signed": true,
+      "floatingPoint": false,
+      "wireClass": "scalar",
+      "futureValueClass": "integer"
+    },
+    {
+      "id": "uint64",
+      "name": "uint64",
+      "qualifiedName": "ofsl.primitive.uint64",
+      "cCarrier": "uint64_t",
+      "widthBits": 64,
+      "signed": false,
+      "floatingPoint": false,
+      "wireClass": "scalar",
+      "futureValueClass": "integer"
+    },
+    {
+      "id": "float32",
+      "name": "float32",
+      "qualifiedName": "ofsl.primitive.float32",
+      "cCarrier": "float",
+      "widthBits": 32,
+      "signed": null,
+      "floatingPoint": true,
+      "wireClass": "scalar",
+      "futureValueClass": "float"
+    },
+    {
+      "id": "float64",
+      "name": "float64",
+      "qualifiedName": "ofsl.primitive.float64",
+      "cCarrier": "double",
+      "widthBits": 64,
+      "signed": null,
+      "floatingPoint": true,
+      "wireClass": "scalar",
+      "futureValueClass": "float"
+    },
+    {
+      "id": "string",
+      "name": "string",
+      "qualifiedName": "ofsl.primitive.string",
+      "cCarrier": "pointer+uint64_t",
+      "widthBits": null,
+      "signed": null,
+      "floatingPoint": false,
+      "wireClass": "utf8",
+      "futureValueClass": "string"
+    },
+    {
+      "id": "bytes",
+      "name": "bytes",
+      "qualifiedName": "ofsl.primitive.bytes",
+      "cCarrier": "pointer+uint64_t",
+      "widthBits": null,
+      "signed": null,
+      "floatingPoint": false,
+      "wireClass": "bytes",
+      "futureValueClass": "bytes"
+    }
+  ],
+  "valueKinds": [
+    {
+      "id": "null",
+      "enumName": "NULL",
+      "value": 1,
+      "primitiveName": null,
+      "carrier": "none",
+      "hashable": false,
+      "orderable": false,
+      "jsonClass": "null",
+      "sdkClass": "null"
+    },
+    {
+      "id": "boolean",
+      "enumName": "BOOLEAN",
+      "value": 2,
+      "primitiveName": "bool",
+      "carrier": "scalar",
+      "hashable": true,
+      "orderable": true,
+      "jsonClass": "boolean",
+      "sdkClass": "boolean"
+    },
+    {
+      "id": "int8",
+      "enumName": "INT8",
+      "value": 3,
+      "primitiveName": "int8",
+      "carrier": "scalar",
+      "hashable": true,
+      "orderable": true,
+      "jsonClass": "number",
+      "sdkClass": "integer"
+    },
+    {
+      "id": "uint8",
+      "enumName": "UINT8",
+      "value": 4,
+      "primitiveName": "uint8",
+      "carrier": "scalar",
+      "hashable": true,
+      "orderable": true,
+      "jsonClass": "number",
+      "sdkClass": "integer"
+    },
+    {
+      "id": "int16",
+      "enumName": "INT16",
+      "value": 5,
+      "primitiveName": "int16",
+      "carrier": "scalar",
+      "hashable": true,
+      "orderable": true,
+      "jsonClass": "number",
+      "sdkClass": "integer"
+    },
+    {
+      "id": "uint16",
+      "enumName": "UINT16",
+      "value": 6,
+      "primitiveName": "uint16",
+      "carrier": "scalar",
+      "hashable": true,
+      "orderable": true,
+      "jsonClass": "number",
+      "sdkClass": "integer"
+    },
+    {
+      "id": "int32",
+      "enumName": "INT32",
+      "value": 7,
+      "primitiveName": "int32",
+      "carrier": "scalar",
+      "hashable": true,
+      "orderable": true,
+      "jsonClass": "number",
+      "sdkClass": "integer"
+    },
+    {
+      "id": "uint32",
+      "enumName": "UINT32",
+      "value": 8,
+      "primitiveName": "uint32",
+      "carrier": "scalar",
+      "hashable": true,
+      "orderable": true,
+      "jsonClass": "number",
+      "sdkClass": "integer"
+    },
+    {
+      "id": "int64",
+      "enumName": "INT64",
+      "value": 9,
+      "primitiveName": "int64",
+      "carrier": "scalar",
+      "hashable": true,
+      "orderable": true,
+      "jsonClass": "integer-string",
+      "sdkClass": "bigint"
+    },
+    {
+      "id": "uint64",
+      "enumName": "UINT64",
+      "value": 10,
+      "primitiveName": "uint64",
+      "carrier": "scalar",
+      "hashable": true,
+      "orderable": true,
+      "jsonClass": "integer-string",
+      "sdkClass": "bigint"
+    },
+    {
+      "id": "float32",
+      "enumName": "FLOAT32",
+      "value": 11,
+      "primitiveName": "float32",
+      "carrier": "scalar",
+      "hashable": false,
+      "orderable": true,
+      "jsonClass": "number",
+      "sdkClass": "float"
+    },
+    {
+      "id": "float64",
+      "enumName": "FLOAT64",
+      "value": 12,
+      "primitiveName": "float64",
+      "carrier": "scalar",
+      "hashable": false,
+      "orderable": true,
+      "jsonClass": "number",
+      "sdkClass": "float"
+    },
+    {
+      "id": "code-point",
+      "enumName": "CODE_POINT",
+      "value": 13,
+      "primitiveName": null,
+      "carrier": "scalar",
+      "hashable": true,
+      "orderable": true,
+      "jsonClass": "string",
+      "sdkClass": "code-point"
+    },
+    {
+      "id": "string",
+      "enumName": "STRING",
+      "value": 14,
+      "primitiveName": "string",
+      "carrier": "bytes",
+      "hashable": true,
+      "orderable": true,
+      "jsonClass": "string",
+      "sdkClass": "string"
+    },
+    {
+      "id": "bytes",
+      "enumName": "BYTES",
+      "value": 15,
+      "primitiveName": "bytes",
+      "carrier": "bytes",
+      "hashable": true,
+      "orderable": true,
+      "jsonClass": "base64",
+      "sdkClass": "bytes"
+    },
+    {
+      "id": "list",
+      "enumName": "LIST",
+      "value": 16,
+      "primitiveName": null,
+      "carrier": "canonical-json",
+      "hashable": false,
+      "orderable": false,
+      "jsonClass": "array",
+      "sdkClass": "list"
+    },
+    {
+      "id": "deque",
+      "enumName": "DEQUE",
+      "value": 17,
+      "primitiveName": null,
+      "carrier": "canonical-json",
+      "hashable": false,
+      "orderable": false,
+      "jsonClass": "array",
+      "sdkClass": "deque"
+    },
+    {
+      "id": "map",
+      "enumName": "MAP",
+      "value": 18,
+      "primitiveName": null,
+      "carrier": "canonical-json",
+      "hashable": false,
+      "orderable": false,
+      "jsonClass": "object",
+      "sdkClass": "map"
+    },
+    {
+      "id": "set",
+      "enumName": "SET",
+      "value": 19,
+      "primitiveName": null,
+      "carrier": "canonical-json",
+      "hashable": false,
+      "orderable": false,
+      "jsonClass": "array",
+      "sdkClass": "set"
+    }
+  ]
+}

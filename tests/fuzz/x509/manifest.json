@@ -1,0 +1,12 @@
+{
+  "version": "ofsl.security.fuzz.v1",
+  "parser": "x509",
+  "maxInputBytes": 16777216,
+  "syntheticOversizeBytes": 16777216,
+  "seed": "22007",
+  "iterationBudget": 24,
+  "corpus": [
+    "corpus/truncated_der.der",
+    "corpus/bad_pem_ca_spoof.txt"
+  ]
+}

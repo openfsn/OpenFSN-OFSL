@@ -1,0 +1,122 @@
+{
+  "schema": "ofsl.third-party.vendor-marker@1",
+  "id": "lexbor-encoding-3.0.1",
+  "url": "https://github.com/lexbor/lexbor/archive/7e278c0188489bfce6b71ced0cc900cbb31e6244.tar.gz",
+  "upstreamRepo": "https://github.com/lexbor/lexbor",
+  "upstreamTag": "v3.0.1",
+  "upstreamCommit": "7e278c0188489bfce6b71ced0cc900cbb31e6244",
+  "license": "Apache-2.0",
+  "sha256": "be82eb87cb8929cdeac4d1e0b2d31dfe5f6a35ba0ab6a259519a45d6c08ad3aa",
+  "destDir": "third_party/lexbor-encoding",
+  "fetchedAt": "2026-12-14T14:47:58.884Z",
+  "files": {
+    "LICENSE": {
+      "bytes": 12261,
+      "sha256": "7321caa1f366dfbebf799b6c6c2604772dbb12ef10ed6a6b7cbb384b3401c4dd"
+    },
+    "source/lexbor/core/base.h": {
+      "bytes": 2582,
+      "sha256": "a736b7145e45cc53715ff1e5b65cdd066d691f7387997f7708c068b3acf6f8b2"
+    },
+    "source/lexbor/core/def.h": {
+      "bytes": 1418,
+      "sha256": "7bdf0764aed090b814f49df69d063a8ce17c05ba134c55b1e6938926db624301"
+    },
+    "source/lexbor/core/lexbor.h": {
+      "bytes": 909,
+      "sha256": "eecf7f4c2223000e94037b2075b64cc3a80fcaa3c52111612258a64b8d9c174f"
+    },
+    "source/lexbor/core/memory.c": {
+      "bytes": 1250,
+      "sha256": "946e22a87454ce161cf8ee2606f89477d67265b0a6c4782d623c0ec25faaf9e3"
+    },
+    "source/lexbor/core/shs.c": {
+      "bytes": 3670,
+      "sha256": "04735d06f7af954d87abd8fc822e63fe518abe6d67f9887a74da95134ac6adb0"
+    },
+    "source/lexbor/core/shs.h": {
+      "bytes": 1493,
+      "sha256": "b532e9638e0deac6e350b5cee1031e1ca29e010a5a95fb5569a383475f4b0317"
+    },
+    "source/lexbor/core/str_res.h": {
+      "bytes": 16928,
+      "sha256": "b4c00d57e0cc44c37a4316620e1864b94c6a836f2fd6448cdd95110dfbf2d2e9"
+    },
+    "source/lexbor/core/str.c": {
+      "bytes": 1156,
+      "sha256": "a4bee56875acac557892f0518dd8c2352217e9d3fac35565b506bd9d302f6065"
+    },
+    "source/lexbor/core/str.h": {
+      "bytes": 871,
+      "sha256": "bdc401b1de7e61eda71adaa9463d438c48b215b6f6eff2af80c7531083ae4e97"
+    },
+    "source/lexbor/core/types.h": {
+      "bytes": 711,
+      "sha256": "6fa2c696209ee3ac5bf3134cda0c61ac383d7926dacceede66696550fa099495"
+    },
+    "source/lexbor/encoding/base.h": {
+      "bytes": 5796,
+      "sha256": "f5164a0addaebe7e1bbe80e492fb6685e463674329a2bbae143799a7c973e8c2"
+    },
+    "source/lexbor/encoding/const.h": {
+      "bytes": 2117,
+      "sha256": "a142bf761ff9ed2c3e5cc2206ff21e55def244d308e6d8736846c4552ed50742"
+    },
+    "source/lexbor/encoding/decode.c": {
+      "bytes": 96611,
+      "sha256": "d74ca0faa6b0386b8d6d8c661eda31d753d64e8cc1dcd00181f00b6a82954313"
+    },
+    "source/lexbor/encoding/decode.h": {
+      "bytes": 14991,
+      "sha256": "2ee1f5a5799e60480fe4ad8daa4e2eec8c1ded35086231c6cd7972786e9f3e1e"
+    },
+    "source/lexbor/encoding/encode.c": {
+      "bytes": 63369,
+      "sha256": "a6e3a6606e4cb737f2a0d483e30340cf4804ed3b6e5f5d3fdb1bb57ed6b8c2e7"
+    },
+    "source/lexbor/encoding/encode.h": {
+      "bytes": 15728,
+      "sha256": "ab28f615480208198ae8a6d9c9f9a0d12bd68e7f0d6275f6fae7d814379d1625"
+    },
+    "source/lexbor/encoding/encoding.c": {
+      "bytes": 10045,
+      "sha256": "8ced4652b9bf8550d06880ff683b56859523f9ec4c4c04c6e8cdf26b0333518e"
+    },
+    "source/lexbor/encoding/encoding.h": {
+      "bytes": 12676,
+      "sha256": "90f9bb4fc405c0e0a7f826bceffb195f38c77dc0a1df1d94f88bf3c303c64e01"
+    },
+    "source/lexbor/encoding/multi_res.c": {
+      "bytes": 10383349,
+      "sha256": "8db1ce0c30cc84a267fd7dadb0f83ed8f649c5be864dc09339ec398cb5337087"
+    },
+    "source/lexbor/encoding/multi.h": {
+      "bytes": 2381,
+      "sha256": "93813697f220e657e602dcddb0024ab0dc1a88e44263db37119991c244819e4c"
+    },
+    "source/lexbor/encoding/range_res.c": {
+      "bytes": 3924,
+      "sha256": "4caaf9003bd065e2741d563537e5a9c152a2894fed3fbdbe7901516657c63319"
+    },
+    "source/lexbor/encoding/range.h": {
+      "bytes": 670,
+      "sha256": "04fda79a2c463aaf9408c80fffb2ccc992b5265df1a69a569098a3139cdf1126"
+    },
+    "source/lexbor/encoding/res.c": {
+      "bytes": 22587,
+      "sha256": "a6b22110bc224f34b60af5e79d6645e9fb735e23931d04d35c6411a26f091cf3"
+    },
+    "source/lexbor/encoding/res.h": {
+      "bytes": 712,
+      "sha256": "5ca6df7e29b27932f1013f981d9b1d02d108682ba060293a27cbb5d1c584c361"
+    },
+    "source/lexbor/encoding/single_res.c": {
+      "bytes": 458553,
+      "sha256": "488daaa0373def90e58e7196c5c7de52e222f900620648ba2f22df58cc42f65b"
+    },
+    "source/lexbor/encoding/single.h": {
+      "bytes": 6503,
+      "sha256": "760acc80cebd272a1936f7c4a78210300f83eb2eeecfa4a28b59b78b992a5e61"
+    }
+  }
+}

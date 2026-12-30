@@ -1,0 +1,77 @@
+[
+  {
+    "id": "crypto-jose-hs256-jwt-verify-ok",
+    "method": "jwtVerifyCompact",
+    "input": {
+      "args": {
+        "compactJwt": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2lzc3Vlci50ZXN0IiwiYXVkIjoib2ZzbC1hcHAiLCJzdWIiOiJ1c2VyLTEiLCJuYmYiOjE3MDAwMDAwMDAsImV4cCI6MTcwMDAwMzYwMH0.IPlV9zarHPlbEPiXZbK9NTH6qJJdbHDU9qUwayZSSm0",
+        "keyMaterial": { "$ofslBytesHex": "6f66736c2d6a6f73652d6d61747269782d686d61632d7365637265742d6b65792d333262" },
+        "options": {
+          "allowedAlgorithms": ["HS256"],
+          "nowUnixSec": { "$ofslU64": "1700001000" },
+          "clockSkewSec": 30,
+          "expectedIssuer": "https://issuer.test",
+          "expectedAudience": "ofsl-app",
+          "expectedSubject": "user-1"
+        }
+      }
+    },
+    "expect": {
+      "value": {
+        "valid": true,
+        "algorithm": "HS256",
+        "headerJson": "{\"alg\":\"HS256\",\"typ\":\"JWT\"}",
+        "claimsJson": "{\"iss\":\"https://issuer.test\",\"aud\":\"ofsl-app\",\"sub\":\"user-1\",\"nbf\":1700000000,\"exp\":1700003600}",
+        "errorReason": ""
+      }
+    },
+    "tags": ["core", "jose", "jwt"]
+  },
+  {
+    "id": "crypto-jose-alg-none-sign-rejected",
+    "method": "jwsSignCompact",
+    "input": {
+      "args": {
+        "algorithm": "none",
+        "headerJson": "{\"alg\":\"none\"}",
+        "payload": { "$ofslBytesHex": "7b7d" },
+        "keyMaterial": { "$ofslBytesHex": "6f66736c2d6a6f73652d6d61747269782d686d61632d7365637265742d6b65792d333262" }
+      }
+    },
+    "expect": { "error": { "code": -52002, "name": "OFSN_CRYPTO_JOSE_ERR_ALGORITHM_NOT_ALLOWED" } },
+    "tags": ["core", "jose", "security", "error"]
+  },
+  {
+    "id": "crypto-jose-disallowed-alg-verify-rejected",
+    "method": "jwsVerifyCompact",
+    "input": {
+      "args": {
+        "compactJws": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2lzc3Vlci50ZXN0IiwiYXVkIjoib2ZzbC1hcHAiLCJzdWIiOiJ1c2VyLTEiLCJuYmYiOjE3MDAwMDAwMDAsImV4cCI6MTcwMDAwMzYwMH0.IPlV9zarHPlbEPiXZbK9NTH6qJJdbHDU9qUwayZSSm0",
+        "allowedAlgorithms": ["RS256"],
+        "keyMaterial": { "$ofslBytesHex": "6f66736c2d6a6f73652d6d61747269782d686d61632d7365637265742d6b65792d333262" }
+      }
+    },
+    "expect": { "error": { "code": -52002, "name": "OFSN_CRYPTO_JOSE_ERR_ALGORITHM_NOT_ALLOWED" } },
+    "tags": ["core", "jose", "security", "error"]
+  },
+  {
+    "id": "crypto-jose-jwt-expired-rejected",
+    "method": "jwtVerifyCompact",
+    "input": {
+      "args": {
+        "compactJwt": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2lzc3Vlci50ZXN0IiwiYXVkIjoib2ZzbC1hcHAiLCJzdWIiOiJ1c2VyLTEiLCJuYmYiOjE3MDAwMDAwMDAsImV4cCI6MTcwMDAwMzYwMH0.IPlV9zarHPlbEPiXZbK9NTH6qJJdbHDU9qUwayZSSm0",
+        "keyMaterial": { "$ofslBytesHex": "6f66736c2d6a6f73652d6d61747269782d686d61632d7365637265742d6b65792d333262" },
+        "options": {
+          "allowedAlgorithms": ["HS256"],
+          "nowUnixSec": { "$ofslU64": "1700009999" },
+          "clockSkewSec": 0,
+          "expectedIssuer": "",
+          "expectedAudience": "",
+          "expectedSubject": ""
+        }
+      }
+    },
+    "expect": { "error": { "code": -52004, "name": "OFSN_CRYPTO_JOSE_ERR_TOKEN_EXPIRED" } },
+    "tags": ["core", "jose", "jwt", "error"]
+  }
+]

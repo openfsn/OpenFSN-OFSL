@@ -1,0 +1,158 @@
+{
+  "schemaVersion": "1.0.0",
+  "archiveSchema": "surface-inventory-archive-v1",
+  "candidate": {
+    "commit": "298195fdb62fedba59d25d3f1a3a93ace4837c29",
+    "branch": "main",
+    "contractUnits": [
+      "foundation",
+      "numeric",
+      "math",
+      "binary",
+      "memory",
+      "collections",
+      "time",
+      "deterministic_random",
+      "atomic",
+      "synchronization",
+      "execution"
+    ],
+    "activeSdkTargets": [
+      "ts",
+      "cpp_sdk"
+    ],
+    "activeMatrix": {
+      "tier1": [
+        "wasm",
+        "cpp"
+      ],
+      "tier2": [],
+      "suites": [
+        "foundation",
+        "numeric",
+        "math",
+        "binary",
+        "memory",
+        "collections",
+        "time",
+        "deterministic-random",
+        "atomic",
+        "synchronization",
+        "execution"
+      ]
+    }
+  },
+  "summary": {
+    "units": 11,
+    "functions": 181,
+    "globalSymbols": 7,
+    "publicFunctions": 188,
+    "types": 52,
+    "constants": 132,
+    "errors": 11,
+    "resources": 22,
+    "capabilities": 12
+  },
+  "parts": [
+    {
+      "path": "tests/ofstd/contracts/surface-inventory/part-0001.jsonl",
+      "sha256": "6ea2150656589c94cb94a6e5e50c2aca2742ff2178397f7d1c1abe13f6bddba7",
+      "byteLength": 32082
+    },
+    {
+      "path": "tests/ofstd/contracts/surface-inventory/part-0002.jsonl",
+      "sha256": "6d1783737ef84bc906fc506e264af993441452065fec525ab2b0a13bceb4a009",
+      "byteLength": 31566
+    },
+    {
+      "path": "tests/ofstd/contracts/surface-inventory/part-0003.jsonl",
+      "sha256": "1dd47903feaa8dedae806e9b07d0cf34875e9a40e98a10a2a21da76f7eeaf3d6",
+      "byteLength": 31107
+    },
+    {
+      "path": "tests/ofstd/contracts/surface-inventory/part-0004.jsonl",
+      "sha256": "5853948f540ebaf254c13f304fb2404bae14780ad6a1cb567c22f9f26e54cbe7",
+      "byteLength": 31972
+    },
+    {
+      "path": "tests/ofstd/contracts/surface-inventory/part-0005.jsonl",
+      "sha256": "f8de2525576154cb9677082a8674f81bc6830aed644a326c0f2cae952796abd1",
+      "byteLength": 32184
+    },
+    {
+      "path": "tests/ofstd/contracts/surface-inventory/part-0006.jsonl",
+      "sha256": "7115ad298397eb10d1943313eed498b384cb651a2e83fdcbe2077d97566a2618",
+      "byteLength": 31991
+    },
+    {
+      "path": "tests/ofstd/contracts/surface-inventory/part-0007.jsonl",
+      "sha256": "2b59389d1b2b537ff0f9b6ba1635cc1b387fee661fc9315d4783597baf5709c7",
+      "byteLength": 31482
+    },
+    {
+      "path": "tests/ofstd/contracts/surface-inventory/part-0008.jsonl",
+      "sha256": "8e71553bffea81baf401ecdda576b1942f3ed252a9e38f4c318a865718b50a37",
+      "byteLength": 31249
+    },
+    {
+      "path": "tests/ofstd/contracts/surface-inventory/part-0009.jsonl",
+      "sha256": "459183f3e440dbca5dd655c91e2e5fe20a54d8c2b7d22c6b4f9487e63ec03c50",
+      "byteLength": 29484
+    },
+    {
+      "path": "tests/ofstd/contracts/surface-inventory/part-0010.jsonl",
+      "sha256": "e2ba4bd0e954016a54f79508baebb7d58ab8ff28edd9e30f703d243b5bdd025c",
+      "byteLength": 31217
+    },
+    {
+      "path": "tests/ofstd/contracts/surface-inventory/part-0011.jsonl",
+      "sha256": "61503403b0d851bdab0325b068df9552062f13bf7143a4f9fa91fcc1492c2069",
+      "byteLength": 32699
+    },
+    {
+      "path": "tests/ofstd/contracts/surface-inventory/part-0012.jsonl",
+      "sha256": "326edc05a4b96640820b713b823cd8f63b0573f20e915819c5c78ecc281408dc",
+      "byteLength": 32123
+    },
+    {
+      "path": "tests/ofstd/contracts/surface-inventory/part-0013.jsonl",
+      "sha256": "f709fca1a71e314b79324fc4ca5d12c2e1a299d0d9c22e59d8efe6c705fe0e57",
+      "byteLength": 31905
+    },
+    {
+      "path": "tests/ofstd/contracts/surface-inventory/part-0014.jsonl",
+      "sha256": "c7eb3c15902b7cd447004fe497a1392b3e4a0849edbe40d26542e6ae56645507",
+      "byteLength": 31492
+    },
+    {
+      "path": "tests/ofstd/contracts/surface-inventory/part-0015.jsonl",
+      "sha256": "9a588f00184918a951693bc1381dec6b2b1631636c6345daa51358ae8a9304c4",
+      "byteLength": 32346
+    },
+    {
+      "path": "tests/ofstd/contracts/surface-inventory/part-0016.jsonl",
+      "sha256": "0bf6096b69a2eeb310708b9b5a347f225698105450485450398db9ed2c170c31",
+      "byteLength": 31660
+    },
+    {
+      "path": "tests/ofstd/contracts/surface-inventory/part-0017.jsonl",
+      "sha256": "5629c5627f573311c5f65ae95af5ba780e825686c6cbaa51b4e6f9980e3a5c3c",
+      "byteLength": 30809
+    },
+    {
+      "path": "tests/ofstd/contracts/surface-inventory/part-0018.jsonl",
+      "sha256": "2c2300b0f92e5ced53f25203ea2796fe871a66b55cdbac051062095ae4bcbad2",
+      "byteLength": 32045
+    },
+    {
+      "path": "tests/ofstd/contracts/surface-inventory/part-0019.jsonl",
+      "sha256": "82e0e79eac3c88778bf75c1c05b5d8b0dba901d4efb54650ce0d5539158af6ce",
+      "byteLength": 32591
+    },
+    {
+      "path": "tests/ofstd/contracts/surface-inventory/part-0020.jsonl",
+      "sha256": "e89c12d1c5373b3981d33ddc8b2450960fe005d19bcb4b6b844ab22d6f3728c4",
+      "byteLength": 18613
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "version": "ofstd.fuzz.corpus.v1",
+  "seed": "31031",
+  "iterationBudget": 96,
+  "maxInputBytes": 256,
+  "globalDeadlineMs": 120000,
+  "seeds": [
+    { "id": "empty", "hex": "" },
+    { "id": "utf8-invalid", "hex": "c080eda080" },
+    { "id": "json-boundary", "hex": "7b226b223a5b747275652c6e756c6c2c7b5d7d" },
+    { "id": "binary-prefix", "hex": "ff000102030405060708090a0b0c0d0e0f" },
+    { "id": "numeric-text", "hex": "2d393232333337323033363835343737353830382e31323565" },
+    { "id": "collections-json", "hex": "7b226b223a2276616c7565222c226e223a5b302c312c325d7d" }
+  ]
+}

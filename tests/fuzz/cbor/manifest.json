@@ -1,0 +1,18 @@
+{
+  "version": "ofsl.security.fuzz.v1",
+  "parser": "cbor",
+  "maxInputBytes": 16777216,
+  "syntheticOversizeBytes": 16777216,
+  "seed": "2026122505",
+  "iterationBudget": 24,
+  "corpus": [
+    "corpus/depth_65_array.cbor",
+    "corpus/forged_u64_array_oom.cbor",
+    "corpus/forged_u64_bstr_oom.cbor",
+    "corpus/indefinite_nested.cbor",
+    "corpus/invalid_utf8_text.cbor",
+    "corpus/truncated_float64.cbor",
+    "corpus/valid_map.cbor",
+    "corpus/webauthn_attestation.cbor"
+  ]
+}

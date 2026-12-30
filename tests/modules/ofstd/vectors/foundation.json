@@ -1,0 +1,12 @@
+[
+  { "id": "alloc-zero", "operation": "alloc", "adapters": ["wasm", "cpp"], "size": 0, "expect": { "null": true } },
+  { "id": "alloc-nonzero", "operation": "alloc", "adapters": ["wasm", "cpp"], "size": 32, "expect": { "null": false } },
+  { "id": "free-null", "operation": "free", "adapters": ["wasm", "cpp"], "pointer": null, "expect": { "status": 0 } },
+  { "id": "status-known", "operation": "status", "status": -2, "expect": { "name": "OFSN_ERR_INVALID_ARG", "message": "invalid argument" } },
+  { "id": "status-unknown", "operation": "status", "status": -123456789, "expect": { "name": "OFSN_ERR_UNKNOWN", "message": "unknown status" } },
+  { "id": "random-zero", "operation": "random", "length": 0, "expect": { "length": 0 } },
+  { "id": "random-nonzero", "operation": "random", "length": 24, "expect": { "length": 24 } },
+  { "id": "abi-version", "operation": "abiVersion", "expect": { "version": "$OFSN_ABI_VERSION" } },
+  { "id": "capability-known", "operation": "capabilityVersion", "capability": 1, "expect": { "version": "$OFSN_OFSTD_VERSION", "supported": true } },
+  { "id": "capability-unknown", "operation": "capabilityVersion", "capability": 999999, "expect": { "status": -2, "name": "OFSN_ERR_INVALID_ARG", "message": "invalid argument", "module": "foundation" } }
+]

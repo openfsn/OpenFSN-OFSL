@@ -1,0 +1,24 @@
+{
+  "module": "id_snowflake",
+  "idl": "ofsl/idl/id_snowflake/id_snowflake.json",
+  "sdkSurface": "IDSnowflake",
+  "sequential": true,
+  "stateful": true,
+  "tier1": [
+    "wasm",
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "smoke",
+    "attack",
+    "resource",
+    "concurrency"
+  ],
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs",
+    "familyProvider": "none"
+  },
+  "vectorCoverage": "stateful"
+}

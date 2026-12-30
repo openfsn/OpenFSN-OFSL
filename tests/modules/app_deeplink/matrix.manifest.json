@@ -1,0 +1,18 @@
+{
+  "module": "app_deeplink",
+  "idl": "ofsl/idl/app_deeplink/app_deeplink.json",
+  "sdkSurface": "AppDeeplink",
+  "tier1": [
+    "wasm",
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "core"
+  ],
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs"
+  },
+  "vectorCoverage": "not_applicable"
+}

@@ -1,0 +1,22 @@
+{
+  "module": "crypto",
+  "execution": "crypto",
+  "sdkSurface": "Crypto",
+  "tier1": [
+    "wasm",
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "smoke",
+    "attack",
+    "noble-gap-green",
+    "coverage-regression",
+    "webcrypto-expansion"
+  ],
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs"
+  },
+  "vectorCoverage": "not_applicable"
+}

@@ -1,0 +1,416 @@
+{
+  "modules": {
+    "logger": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "idl": "ofsl/idl/logger/logger.json",
+      "sdkSurface": "Logger",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["smoke"],
+        "vectorCoverage": "stateful"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs"
+      }
+    },
+    "database": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "idl": "ofsl/idl/database/database.json",
+      "sdkSurface": "Database",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "identity": {
+        "kind": "contract_unit",
+        "name": "database",
+        "sharedTarget": "ofsl_database",
+        "staticTarget": "ofsl_database_static"
+      },
+      "delivery": {
+        "optionalComponents": [
+          {
+            "id": "trusted-server",
+            "kind": "service",
+            "package": "@openfsn/ofsl-database-server",
+            "status": "active",
+            "requires": []
+          }
+        ]
+      },
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["smoke", "permission", "resource", "transaction", "find-readback-budget", "query-and-filter"],
+        "vectorCoverage": "stateful"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs"
+      }
+    },
+    "id_snowflake": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "family": "id",
+      "idl": "ofsl/idl/id_snowflake/id_snowflake.json",
+      "sdkSurface": "IDSnowflake",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "identity": {
+        "kind": "contract_unit",
+        "name": "id_snowflake",
+        "sharedTarget": "ofsl_id_snowflake",
+        "staticTarget": "ofsl_id_snowflake_static"
+      },
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["smoke", "attack", "resource", "concurrency"],
+        "vectorCoverage": "stateful"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs",
+        "familyProvider": "none"
+      }
+    },
+    "composite": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "idl": "ofsl/idl/composite/composite.json",
+      "sdkSurface": "Composite",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["typed"],
+        "vectorCoverage": "not_applicable"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs"
+      }
+    },
+    "storage": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "idl": "ofsl/idl/storage/storage.json",
+      "sdkSurface": "Storage",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["smoke", "permission"],
+        "vectorCoverage": "not_applicable"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs"
+      }
+    },
+    "config": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "idl": "ofsl/idl/config/config.json",
+      "sdkSurface": "Config",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["core"],
+        "vectorCoverage": "stateful",
+        "inputMaterializer": "config-fixtures.mjs",
+        "vectorAdapterDeadlinesMs": {
+          "config-budget-boundaries": { "cpp": 30000 }
+        }
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs",
+        "familyProvider": "none"
+      }
+    },
+    "uri": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "idl": "ofsl/idl/uri/uri.json",
+      "sdkSurface": "URI",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["core", "path-and-file-uri"],
+        "vectorCoverage": "complete",
+        "inputMaterializer": "uri-matrix-fixtures.mjs"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs",
+        "familyProvider": "none"
+      }
+    },
+    "compression": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "binaryUnit": "ofsl_compression",
+      "idl": "ofsl/idl/compression/compression.json",
+      "sdkSurface": "Compression",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["zlib"],
+        "vectorCoverage": "complete"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs"
+      }
+    },
+    "compression_xz_bzip2": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "binaryUnit": "ofsl_compression_xz_bzip2",
+      "idl": "ofsl/idl/compression_xz_bzip2/compression_xz_bzip2.json",
+      "sdkSurface": "CompressionXzBzip2",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["compression_xz_bzip2"],
+        "vectorCoverage": "complete"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs"
+      }
+    },
+    "regexp": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "idl": "ofsl/idl/regexp/regexp.json",
+      "sdkSurface": "RegExp",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["core"],
+        "vectorCoverage": "stateful"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs",
+        "familyProvider": "none"
+      }
+    },
+    "language": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "binaryUnit": "ofsl_language",
+      "idl": "ofsl/idl/language/language.json",
+      "sdkSurface": "Language",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["smoke"],
+        "vectorCoverage": "not_applicable"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs"
+      }
+    },
+    "archive": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "binaryUnit": "ofsl_archive",
+      "idl": "ofsl/idl/archive/archive.json",
+      "sdkSurface": "Archive",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["core"],
+        "vectorCoverage": "complete"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs"
+      }
+    },
+    "format_csv": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "binaryUnit": "ofsl_format_csv",
+      "idl": "ofsl/idl/format_csv/format_csv.json",
+      "sdkSurface": "FormatCsv",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["core"],
+        "vectorCoverage": "complete"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs",
+        "familyProvider": "none"
+      }
+    },
+    "format_xml": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "binaryUnit": "ofsl_format_xml",
+      "idl": "ofsl/idl/format_xml/format_xml.json",
+      "sdkSurface": "FormatXml",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["core"],
+        "vectorCoverage": "complete"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs",
+        "familyProvider": "none"
+      }
+    },
+    "format_html": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "binaryUnit": "ofsl_format_html",
+      "idl": "ofsl/idl/format_html/format_html.json",
+      "sdkSurface": "FormatHtml",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["core"],
+        "vectorCoverage": "complete"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs",
+        "familyProvider": "none"
+      }
+    },
+    "format_toml_ini": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "binaryUnit": "ofsl_format_toml_ini",
+      "idl": "ofsl/idl/format_toml_ini/format_toml_ini.json",
+      "sdkSurface": "FormatTomlIni",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["core"],
+        "vectorCoverage": "complete"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs",
+        "familyProvider": "none"
+      }
+    },
+    "format_cbor": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "binaryUnit": "ofsl_format_cbor",
+      "idl": "ofsl/idl/format_cbor/format_cbor.json",
+      "sdkSurface": "FormatCbor",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["core"],
+        "vectorCoverage": "complete"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs",
+        "familyProvider": "none"
+      }
+    },
+    "format_msgpack": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "binaryUnit": "ofsl_format_msgpack",
+      "idl": "ofsl/idl/format_msgpack/format_msgpack.json",
+      "sdkSurface": "FormatMsgpack",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["core"],
+        "vectorCoverage": "complete"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs",
+        "familyProvider": "none"
+      }
+    },
+    "intl": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "binaryUnit": "ofsl_intl",
+      "idl": "ofsl/idl/intl/intl.json",
+      "sdkSurface": "Intl",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["core"],
+        "vectorCoverage": "complete"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs",
+        "familyProvider": "none"
+      }
+    },
+    "cache": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "binaryUnit": "ofsl_cache",
+      "idl": "ofsl/idl/cache/cache.json",
+      "sdkSurface": "Cache",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["core"],
+        "vectorCoverage": "stateful"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs",
+        "familyProvider": "none"
+      }
+    },
+    "observability": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "binaryUnit": "ofsl_observability",
+      "idl": "ofsl/idl/observability/observability.json",
+      "sdkSurface": "Observability",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["core"],
+        "vectorCoverage": "stateful"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs",
+        "familyProvider": "none"
+      }
+    }
+  }
+}

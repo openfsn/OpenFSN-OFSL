@@ -1,0 +1,50 @@
+// @openfsn/package-config 公开入口：导出配置、目录与 API catalog 校验能力。
+
+export { PackageConfigError, type PackageConfigDiagnostic } from './errors.js';
+export {
+  loadPackageApi,
+  validatePackageApi,
+  verifyPackageApiOwnership,
+  type LoadedPackageApi,
+  type LoadPackageApiOptions,
+  type PackageApiBinding,
+  type PackageApiCatalog,
+  type PackageApiFragment,
+  type PackageApiIdentity,
+  type PackageApiInclude,
+  type PackageApiOwnershipFile,
+  type PackageApiOwnershipManifest,
+  type PackageApiSymbol,
+  type PackageApiSymbolBinding,
+  type PackageApiTargetSupport,
+  type PackageTargetWebSupport,
+  type ValidatePackageApiOptions,
+  type ValidatePackageApiResult,
+  type VerifyPackageApiOwnershipOptions,
+} from './apiCatalog.js';
+export {
+  loadPackageConfig,
+  validatePackageConfig,
+  type ExtensionValidator,
+  type ExtensionValidatorDiagnostic,
+  type LoadedPackageConfig,
+  type LoadPackageConfigOptions,
+  type OpenfsnPackageConfig,
+  type PackageBuildConfig,
+  type PackageConfigValidationResult,
+  type PackageDirectoriesCompact,
+  type PackageDirectoriesLegacy,
+  type PackageExtensionConfig,
+  type ValidatePackageConfigOptions,
+} from './packageConfig.js';
+export {
+  resolveComponentPackagePaths,
+  resolveInstalledModules,
+  resolvePackagePaths,
+  type ResolveComponentPackagePathsOptions,
+  type ResolvedComponentPackagePaths,
+  type ResolvedFixedReleasePaths,
+  type ResolvedPackagePaths,
+  type ResolveInstalledModulesOptions,
+  type ResolvePackagePathsOptions,
+} from './packagePaths.js';

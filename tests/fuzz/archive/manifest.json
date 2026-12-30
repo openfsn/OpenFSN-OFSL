@@ -1,0 +1,23 @@
+{
+  "version": "ofsl.security.fuzz.v1",
+  "parser": "archive",
+  "maxInputBytes": 16777216,
+  "syntheticOversizeBytes": 16777216,
+  "seed": "2026122501",
+  "iterationBudget": 24,
+  "corpus": [
+    "corpus/valid_basic.tar",
+    "corpus/valid_basic.zip",
+    "corpus/valid_basic.tar.gz",
+    "corpus/valid_basic.tar.zst",
+    "corpus/valid_basic.tar.bz2",
+    "corpus/valid_basic.tar.xz",
+    "corpus/malicious_zip_slip.zip",
+    "corpus/malicious_local_cd_mismatch.zip",
+    "corpus/malicious_bomb_zero_ratio.tar.gz",
+    "corpus/malicious_win_drive_relative.tar",
+    "corpus/malicious_win_device_prefix.tar",
+    "corpus/malicious_symlink_and_setuid.tar",
+    "corpus/malicious_win_reserved_con_ads.zip"
+  ]
+}

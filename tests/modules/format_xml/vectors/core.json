@@ -1,0 +1,59 @@
+[
+  {
+    "id": "format-xml-query-text-entities-and-cdata",
+    "method": "queryText",
+    "input": {
+      "args": {
+        "input": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><root><items><ns:item k=\"a&amp;b\">val&lt;1&gt;</ns:item><ns:item><![CDATA[raw&txt]]></ns:item></items></root>",
+        "elementPath": "/root/items/ns:item",
+        "options": null
+      }
+    },
+    "expect": { "value": ["val<1>", "raw&txt"] },
+    "tags": ["core", "xml"]
+  },
+  {
+    "id": "format-xml-parse-dtd-xxe-forbidden",
+    "method": "parse",
+    "input": {
+      "args": {
+        "input": "<!DOCTYPE r [<!ENTITY x SYSTEM \"file:///etc/passwd\">]><r>&x;</r>",
+        "options": null
+      }
+    },
+    "expect": { "error": { "code": -57001, "name": "OFSN_FORMAT_XML_ERR_XML_DTD_FORBIDDEN" } },
+    "tags": ["core", "xml", "security", "error"]
+  },
+  {
+    "id": "format-xml-stringify-control-char-rejected",
+    "method": "stringify",
+    "input": {
+      "args": {
+        "documentJson": "{\"name\":\"r\",\"text\":\"a\\bb\"}",
+        "options": null
+      }
+    },
+    "expect": { "error": { "code": -57004, "name": "OFSN_FORMAT_XML_ERR_XML_SYNTAX_ERROR" } },
+    "tags": ["core", "xml", "security", "error"]
+  },
+  {
+    "id": "format-xml-validate-valid-document",
+    "method": "validate",
+    "input": {
+      "args": {
+        "input": "<root><child>ok</child></root>",
+        "options": null
+      }
+    },
+    "expect": {
+      "json": {
+        "valid": true,
+        "nodeCount": { "$type": "integer" },
+        "maxDepthObserved": { "$type": "integer" },
+        "errorCode": null,
+        "errorMessage": null
+      }
+    },
+    "tags": ["core", "xml"]
+  }
+]

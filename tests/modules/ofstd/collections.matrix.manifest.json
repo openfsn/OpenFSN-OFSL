@@ -1,0 +1,20 @@
+{
+  "module": "collections",
+  "idl": "ofsl/idl/collections/collections.json",
+  "sdkSurface": "Collections",
+  "tier1": [
+    "wasm",
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "collections"
+  ],
+  "sequential": false,
+  "stateful": true,
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs"
+  },
+  "vectorCoverage": "stateful"
+}

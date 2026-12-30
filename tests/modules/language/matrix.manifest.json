@@ -1,0 +1,17 @@
+{
+  "module": "language",
+  "idl": "ofsl/idl/language/language.json",
+  "tier1": [
+    "wasm",
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "smoke"
+  ],
+  "vectorCoverage": "not_applicable",
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs"
+  }
+}

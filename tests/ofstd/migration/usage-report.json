@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0.0",
+  "sourceCommit": "eca89ca88ca517410a64cadd4e0379e2aa429fa5",
+  "formalCandidateCommit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+  "status": "baseline-red",
+  "scanner": "tests/ofstd/migration/check-harness.mjs",
+  "scannedFiles": 36,
+  "findingCount": 793,
+  "parts": [
+    "tests/ofstd/migration/usage-report/part-001.jsonl",
+    "tests/ofstd/migration/usage-report/part-002.jsonl",
+    "tests/ofstd/migration/usage-report/part-003.jsonl",
+    "tests/ofstd/migration/usage-report/part-004.jsonl",
+    "tests/ofstd/migration/usage-report/part-005.jsonl",
+    "tests/ofstd/migration/usage-report/part-006.jsonl",
+    "tests/ofstd/migration/usage-report/part-007.jsonl",
+    "tests/ofstd/migration/usage-report/part-008.jsonl"
+  ]
+}

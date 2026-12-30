@@ -1,0 +1,363 @@
+[
+  {
+    "id": "parse-high-u64-without-number-loss",
+    "method": "parse",
+    "input": {
+      "args": {
+        "id": { "$ofslU64": "9223372036854775807" },
+        "epochMs": { "$ofslU64": "1735689600000" }
+      }
+    },
+    "expect": {
+      "value": {
+        "timestampMs": { "$ofslU64": "3934712855551" },
+        "datacenterId": 31,
+        "workerId": 31,
+        "sequence": 4095
+      }
+    },
+    "tags": ["concurrency", "uint64", "deterministic", "focused-only"]
+  },
+  {
+    "id": "next-null-resource-is-stable-error",
+    "method": "next",
+    "input": {
+      "args": {
+        "handle": null,
+        "timestampMs": { "$ofslU64": "18446744073709551615" }
+      }
+    },
+    "expect": {
+      "error": {
+        "code": -4,
+        "name": "OFSN_ERR_NOT_INITIALIZED"
+      }
+    },
+    "tags": ["concurrency", "resource", "linearization", "focused-only"]
+  },
+  {
+    "id": "stateful-restore-sequence-4094-4095-exhaustion",
+    "tags": ["concurrency", "stateful", "restore", "exhaustion", "focused-only"],
+    "steps": [
+      {
+        "id": "restore-sequence-4094",
+        "method": "open",
+        "input": {
+          "args": {
+            "epochMs": { "$ofslU64": "1735689600000" },
+            "datacenterId": 3,
+            "workerId": 5,
+            "state": {
+              "schemaVersion": 1,
+              "epochMs": { "$ofslU64": "1735689600000" },
+              "datacenterId": 3,
+              "workerId": 5,
+              "initialized": true,
+              "lastTimestampMs": { "$ofslU64": "1735689660000" },
+              "lastSequence": 4094
+            }
+          }
+        },
+        "expect": { "json": { "$type": "object" } },
+        "saveAs": "generator"
+      },
+      {
+        "id": "next-sequence-4095",
+        "method": "next",
+        "input": {
+          "args": {
+            "handle": { "$ref": "generator" },
+            "timestampMs": { "$ofslU64": "1735689660000" }
+          }
+        },
+        "expect": { "value": { "$ofslU64": "251658657791" } }
+      },
+      {
+        "id": "export-before-exhaustion",
+        "method": "exportState",
+        "input": { "args": { "handle": { "$ref": "generator" } } },
+        "expect": {
+          "value": {
+            "schemaVersion": 1,
+            "epochMs": { "$ofslU64": "1735689600000" },
+            "datacenterId": 3,
+            "workerId": 5,
+            "initialized": true,
+            "lastTimestampMs": { "$ofslU64": "1735689660000" },
+            "lastSequence": 4095
+          }
+        }
+      },
+      {
+        "id": "next-exhausted-same-ms",
+        "method": "next",
+        "input": {
+          "args": {
+            "handle": { "$ref": "generator" },
+            "timestampMs": { "$ofslU64": "1735689660000" }
+          }
+        },
+        "expect": {
+          "error": {
+            "code": -6,
+            "name": "OFSN_ERR_RESOURCE_EXHAUSTED"
+          }
+        }
+      },
+      {
+        "id": "export-after-exhaustion-unchanged",
+        "method": "exportState",
+        "input": { "args": { "handle": { "$ref": "generator" } } },
+        "expect": {
+          "value": {
+            "schemaVersion": 1,
+            "epochMs": { "$ofslU64": "1735689600000" },
+            "datacenterId": 3,
+            "workerId": 5,
+            "initialized": true,
+            "lastTimestampMs": { "$ofslU64": "1735689660000" },
+            "lastSequence": 4095
+          }
+        }
+      },
+      {
+        "id": "next-later-timestamp-recovers",
+        "method": "next",
+        "input": {
+          "args": {
+            "handle": { "$ref": "generator" },
+            "timestampMs": { "$ofslU64": "1735689660001" }
+          }
+        },
+        "expect": { "value": { "$ofslU64": "251662848000" } }
+      },
+      {
+        "id": "close",
+        "method": "close",
+        "input": { "args": { "handle": { "$ref": "generator" } } },
+        "expect": { "null": true }
+      }
+    ]
+  },
+  {
+    "id": "stateful-rollback-then-valid-time-recovers",
+    "tags": ["concurrency", "stateful", "rollback", "focused-only"],
+    "steps": [
+      {
+        "id": "open",
+        "method": "open",
+        "input": {
+          "args": {
+            "epochMs": { "$ofslU64": "1735689600000" },
+            "datacenterId": 3,
+            "workerId": 5,
+            "state": null
+          }
+        },
+        "expect": { "json": { "$type": "object" } },
+        "saveAs": "generator"
+      },
+      {
+        "id": "next-initial-time",
+        "method": "next",
+        "input": {
+          "args": {
+            "handle": { "$ref": "generator" },
+            "timestampMs": { "$ofslU64": "1735689660000" }
+          }
+        },
+        "expect": { "value": { "$ofslU64": "251658653696" } }
+      },
+      {
+        "id": "next-rollback",
+        "method": "next",
+        "input": {
+          "args": {
+            "handle": { "$ref": "generator" },
+            "timestampMs": { "$ofslU64": "1735689659999" }
+          }
+        },
+        "expect": { "error": { "code": -7, "name": "OFSN_ERR_BUSY" } }
+      },
+      {
+        "id": "export-after-rollback-unchanged",
+        "method": "exportState",
+        "input": { "args": { "handle": { "$ref": "generator" } } },
+        "expect": {
+          "value": {
+            "schemaVersion": 1,
+            "epochMs": { "$ofslU64": "1735689600000" },
+            "datacenterId": 3,
+            "workerId": 5,
+            "initialized": true,
+            "lastTimestampMs": { "$ofslU64": "1735689660000" },
+            "lastSequence": 0
+          }
+        }
+      },
+      {
+        "id": "next-valid-time-after-rollback",
+        "method": "next",
+        "input": {
+          "args": {
+            "handle": { "$ref": "generator" },
+            "timestampMs": { "$ofslU64": "1735689660001" }
+          }
+        },
+        "expect": { "value": { "$ofslU64": "251662848000" } }
+      },
+      {
+        "id": "close",
+        "method": "close",
+        "input": { "args": { "handle": { "$ref": "generator" } } },
+        "expect": { "null": true }
+      }
+    ]
+  },
+  {
+    "id": "stateful-128-restore-sequence-exhaustion",
+    "tags": ["concurrency", "snowflake128", "stateful", "restore", "exhaustion", "focused-only"],
+    "steps": [
+      {
+        "id": "restore-128-near-max",
+        "method": "open128",
+        "input": {
+          "args": {
+            "epochMs": { "$ofslU64": "1735689600000" },
+            "nodeId": 1193046,
+            "state": {
+              "schemaVersion": 1,
+              "epochMs": { "$ofslU64": "1735689600000" },
+              "nodeId": 1193046,
+              "initialized": true,
+              "lastTimestampMs": { "$ofslU64": "1735689660000" },
+              "lastSequence": 16777214
+            }
+          }
+        },
+        "expect": { "json": { "$type": "object" } },
+        "saveAs": "gen128"
+      },
+      {
+        "id": "next128-max-seq",
+        "method": "next128",
+        "input": {
+          "args": {
+            "handle": { "$ref": "gen128" },
+            "timestampMs": { "$ofslU64": "1735689660000" }
+          }
+        },
+        "expect": {
+          "json": { "$type": "string", "$regex": "^00000000ea60123456ffffff[0-9a-f]{8}$" }
+        }
+      },
+      {
+        "id": "next128-exhausted",
+        "method": "next128",
+        "input": {
+          "args": {
+            "handle": { "$ref": "gen128" },
+            "timestampMs": { "$ofslU64": "1735689660000" }
+          }
+        },
+        "expect": { "error": { "code": -6, "name": "OFSN_ERR_RESOURCE_EXHAUSTED" } }
+      },
+      {
+        "id": "next128-later-ms-recovers",
+        "method": "next128",
+        "input": {
+          "args": {
+            "handle": { "$ref": "gen128" },
+            "timestampMs": { "$ofslU64": "1735689660001" }
+          }
+        },
+        "expect": {
+          "json": { "$type": "string", "$regex": "^00000000ea61123456000000[0-9a-f]{8}$" }
+        }
+      },
+      {
+        "id": "close128",
+        "method": "close128",
+        "input": { "args": { "handle": { "$ref": "gen128" } } },
+        "expect": { "null": true }
+      }
+    ]
+  },
+  {
+    "id": "stateful-128-rollback-then-recover",
+    "tags": ["concurrency", "snowflake128", "stateful", "rollback", "focused-only"],
+    "steps": [
+      {
+        "id": "open128",
+        "method": "open128",
+        "input": {
+          "args": {
+            "epochMs": { "$ofslU64": "1735689600000" },
+            "nodeId": 7,
+            "state": null
+          }
+        },
+        "expect": { "json": { "$type": "object" } },
+        "saveAs": "gen128"
+      },
+      {
+        "id": "next128-initial",
+        "method": "next128",
+        "input": {
+          "args": {
+            "handle": { "$ref": "gen128" },
+            "timestampMs": { "$ofslU64": "1735689660000" }
+          }
+        },
+        "expect": {
+          "json": { "$type": "string", "$regex": "^00000000ea60000007000000[0-9a-f]{8}$" }
+        }
+      },
+      {
+        "id": "next128-rollback",
+        "method": "next128",
+        "input": {
+          "args": {
+            "handle": { "$ref": "gen128" },
+            "timestampMs": { "$ofslU64": "1735689659999" }
+          }
+        },
+        "expect": { "error": { "code": -7, "name": "OFSN_ERR_BUSY" } }
+      },
+      {
+        "id": "export-after-rollback",
+        "method": "exportState128",
+        "input": { "args": { "handle": { "$ref": "gen128" } } },
+        "expect": {
+          "value": {
+            "schemaVersion": 1,
+            "epochMs": { "$ofslU64": "1735689600000" },
+            "nodeId": 7,
+            "initialized": true,
+            "lastTimestampMs": { "$ofslU64": "1735689660000" },
+            "lastSequence": 0
+          }
+        }
+      },
+      {
+        "id": "next128-valid-after-rollback",
+        "method": "next128",
+        "input": {
+          "args": {
+            "handle": { "$ref": "gen128" },
+            "timestampMs": { "$ofslU64": "1735689660001" }
+          }
+        },
+        "expect": {
+          "json": { "$type": "string", "$regex": "^00000000ea61000007000000[0-9a-f]{8}$" }
+        }
+      },
+      {
+        "id": "close128",
+        "method": "close128",
+        "input": { "args": { "handle": { "$ref": "gen128" } } },
+        "expect": { "null": true }
+      }
+    ]
+  }
+]

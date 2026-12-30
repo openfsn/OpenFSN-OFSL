@@ -1,0 +1,8 @@
+[v3_server]
+basicConstraints = critical,CA:FALSE
+keyUsage = critical,digitalSignature,keyEncipherment
+extendedKeyUsage = serverAuth
+subjectAltName = @server_names
+
+[server_names]
+DNS.1 = localhost

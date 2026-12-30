@@ -1,0 +1,483 @@
+{
+  "sdkCompositions": {
+    "ofstd": {
+      "sdkSurface": "OFSTD",
+      "delivery": { "optionalComponents": [] },
+      "contractUnits": [
+        "foundation",
+        "numeric",
+        "math",
+        "binary",
+        "memory_buffer",
+        "text_codec",
+        "collections",
+        "time",
+        "deterministic_random",
+        "atomic",
+        "synchronization",
+        "execution",
+        "debug",
+        "text_utils"
+      ],
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": [
+          "foundation",
+          "numeric",
+          "math",
+          "binary",
+          "memory_buffer",
+          "text_codec",
+          "collections",
+          "time",
+          "deterministic-random",
+          "atomic",
+          "synchronization",
+          "execution",
+          "debug",
+          "text_utils"
+        ],
+        "vectorCoverage": "complete"
+      }
+    },
+    "id": {
+      "sdkSurface": "IDSnowflake",
+      "contractUnits": ["id_snowflake"],
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "family": "id",
+      "packageName": "@openfsn/ofsl-id",
+      "identity": {
+        "kind": "sdk_composition",
+        "name": "id",
+        "family": "id",
+        "packageName": "@openfsn/ofsl-id"
+      },
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["smoke", "attack", "resource", "concurrency"],
+        "vectorCoverage": "stateful"
+      }
+    },
+    "network": {
+      "sdkSurface": "Network",
+      "contractUnits": ["network_capability", "network_dns", "network_tcp", "network_udp", "network_cidr"],
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "family": "network",
+      "packageName": "@openfsn/ofsl-network",
+      "identity": {
+        "kind": "sdk_composition",
+        "name": "network",
+        "family": "network",
+        "packageName": "@openfsn/ofsl-network"
+      },
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["network-capability", "network-dns", "network-tcp", "network-udp", "network-cidr"],
+        "vectorCoverage": "not_applicable"
+      }
+    },
+    "network_http": {
+      "sdkSurface": "HTTP",
+      "contractUnits": ["network_http"],
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "family": "network",
+      "packageName": "@openfsn/ofsl-network-http",
+      "identity": {
+        "kind": "sdk_composition",
+        "name": "network_http",
+        "family": "network",
+        "packageName": "@openfsn/ofsl-network-http"
+      },
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["network-http"],
+        "vectorCoverage": "not_applicable"
+      }
+    },
+    "network_websocket": {
+      "sdkSurface": "WebSocket",
+      "contractUnits": ["network_websocket"],
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "family": "network",
+      "packageName": "@openfsn/ofsl-network-websocket",
+      "identity": {
+        "kind": "sdk_composition",
+        "name": "network_websocket",
+        "family": "network",
+        "packageName": "@openfsn/ofsl-network-websocket"
+      },
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["network-websocket"],
+        "vectorCoverage": "not_applicable"
+      }
+    },
+    "network_server": {
+      "sdkSurface": "Server",
+      "contractUnits": ["network_server"],
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "family": "network",
+      "packageName": "@openfsn/ofsl-network-server",
+      "identity": {
+        "kind": "sdk_composition",
+        "name": "network_server",
+        "family": "network",
+        "packageName": "@openfsn/ofsl-network-server"
+      },
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["network-server"],
+        "vectorCoverage": "not_applicable"
+      }
+    },
+    "network_quic": {
+      "sdkSurface": "QUIC",
+      "contractUnits": ["network_quic"],
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "family": "network",
+      "packageName": "@openfsn/ofsl-network-quic",
+      "identity": {
+        "kind": "sdk_composition",
+        "name": "network_quic",
+        "family": "network",
+        "packageName": "@openfsn/ofsl-network-quic"
+      },
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["network-quic"],
+        "vectorCoverage": "not_applicable"
+      }
+    },
+    "crypto": {
+      "sdkSurface": "Crypto",
+      "contractUnits": ["crypto_primitives", "crypto_symmetric", "crypto_asymmetric", "crypto_stream", "crypto_otp", "crypto_jose"],
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "family": "crypto",
+      "packageName": "@openfsn/ofsl-crypto",
+      "identity": {
+        "kind": "sdk_composition",
+        "name": "crypto",
+        "family": "crypto",
+        "packageName": "@openfsn/ofsl-crypto"
+      },
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["smoke", "attack", "noble-gap-green", "coverage-regression", "webcrypto-expansion"],
+        "vectorCoverage": "not_applicable"
+      }
+    },
+    "crypto_gm": {
+      "sdkSurface": "CryptoGm",
+      "contractUnits": ["crypto_gm"],
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "family": "crypto",
+      "packageName": "@openfsn/ofsl-crypto-gm",
+      "identity": {
+        "kind": "sdk_composition",
+        "name": "crypto_gm",
+        "family": "crypto",
+        "packageName": "@openfsn/ofsl-crypto-gm"
+      },
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["core", "p5-deterministic"],
+        "vectorCoverage": "complete"
+      }
+    },
+    "crypto_pqc": {
+      "sdkSurface": "CryptoPqc",
+      "contractUnits": ["crypto_pqc"],
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "family": "crypto",
+      "packageName": "@openfsn/ofsl-crypto-pqc",
+      "identity": {
+        "kind": "sdk_composition",
+        "name": "crypto_pqc",
+        "family": "crypto",
+        "packageName": "@openfsn/ofsl-crypto-pqc"
+      },
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["core"],
+        "vectorCoverage": "complete"
+      }
+    },
+    "crypto_x509": {
+      "sdkSurface": "CryptoX509",
+      "contractUnits": ["crypto_x509"],
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "family": "crypto",
+      "packageName": "@openfsn/ofsl-crypto-x509",
+      "identity": {
+        "kind": "sdk_composition",
+        "name": "crypto_x509",
+        "family": "crypto",
+        "packageName": "@openfsn/ofsl-crypto-x509"
+      },
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["p5-deterministic"],
+        "vectorCoverage": "complete"
+      }
+    },
+    "filesystem": {
+      "sdkSurface": "Filesystem",
+      "contractUnits": ["filesystem_io", "filesystem_meta", "filesystem_watch", "filesystem_lock", "filesystem_glob"],
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "family": "filesystem",
+      "packageName": "@openfsn/ofsl-filesystem",
+      "identity": {
+        "kind": "sdk_composition",
+        "name": "filesystem",
+        "family": "filesystem",
+        "packageName": "@openfsn/ofsl-filesystem"
+      },
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["smoke", "permission", "path-model", "provider", "resource-lifecycle"],
+        "vectorCoverage": "not_applicable"
+      }
+    },
+    "filesystem_acl": {
+      "sdkSurface": "FilesystemAcl",
+      "contractUnits": ["filesystem_acl"],
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "family": "filesystem",
+      "packageName": "@openfsn/ofsl-filesystem-acl",
+      "identity": {
+        "kind": "sdk_composition",
+        "name": "filesystem_acl",
+        "family": "filesystem",
+        "packageName": "@openfsn/ofsl-filesystem-acl"
+      },
+      "matrix": {
+        "tier1": ["cpp"],
+        "tier2": [],
+        "suites": ["core"],
+        "vectorCoverage": "stateful"
+      }
+    },
+    "collections_concurrent": {
+      "sdkSurface": "CollectionsConcurrent",
+      "contractUnits": ["collections_concurrent"],
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "family": "collections",
+      "packageName": "@openfsn/ofsl-collections-concurrent",
+      "identity": {
+        "kind": "sdk_composition",
+        "name": "collections_concurrent",
+        "family": "collections",
+        "packageName": "@openfsn/ofsl-collections-concurrent"
+      },
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["collections_concurrent"],
+        "vectorCoverage": "stateful"
+      }
+    },
+    "execution_channel": {
+      "sdkSurface": "ExecutionChannel",
+      "contractUnits": ["execution_channel"],
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "family": "execution",
+      "packageName": "@openfsn/ofsl-execution-channel",
+      "identity": {
+        "kind": "sdk_composition",
+        "name": "execution_channel",
+        "family": "execution",
+        "packageName": "@openfsn/ofsl-execution-channel"
+      },
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["execution_channel"],
+        "vectorCoverage": "stateful"
+      }
+    },
+    "execution_timer": {
+      "sdkSurface": "ExecutionTimer",
+      "contractUnits": ["execution_timer"],
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "family": "execution",
+      "packageName": "@openfsn/ofsl-execution-timer",
+      "identity": {
+        "kind": "sdk_composition",
+        "name": "execution_timer",
+        "family": "execution",
+        "packageName": "@openfsn/ofsl-execution-timer"
+      },
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["execution_timer"],
+        "vectorCoverage": "stateful"
+      }
+    },
+    "compression_xz_bzip2": {
+      "sdkSurface": "CompressionXzBzip2",
+      "contractUnits": ["compression_xz_bzip2"],
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "family": "compression",
+      "packageName": "@openfsn/ofsl-compression-xz-bzip2",
+      "identity": {
+        "kind": "sdk_composition",
+        "name": "compression_xz_bzip2",
+        "family": "compression",
+        "packageName": "@openfsn/ofsl-compression-xz-bzip2"
+      },
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["compression_xz_bzip2"],
+        "vectorCoverage": "complete"
+      }
+    },
+    "secret_store": {
+      "sdkSurface": "SecretStore",
+      "contractUnits": ["secret_store", "device_biometrics", "hardware_keystore"],
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "family": "platform",
+      "packageName": "@openfsn/ofsl-secret-store",
+      "identity": {
+        "kind": "sdk_composition",
+        "name": "secret_store",
+        "family": "platform",
+        "packageName": "@openfsn/ofsl-secret-store"
+      },
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["core"],
+        "vectorCoverage": "not_applicable"
+      }
+    },
+    "app_shell": {
+      "sdkSurface": "AppShell",
+      "contractUnits": ["app_shell", "app_lifecycle", "app_connectivity", "app_permissions", "app_deeplink"],
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "family": "platform",
+      "packageName": "@openfsn/ofsl-app-shell",
+      "identity": {
+        "kind": "sdk_composition",
+        "name": "app_shell",
+        "family": "platform",
+        "packageName": "@openfsn/ofsl-app-shell"
+      },
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["core"],
+        "vectorCoverage": "not_applicable"
+      }
+    },
+    "device_identity": {
+      "sdkSurface": "DeviceIdentity",
+      "contractUnits": ["device_identity"],
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "family": "platform",
+      "packageName": "@openfsn/ofsl-device-identity",
+      "identity": {
+        "kind": "sdk_composition",
+        "name": "device_identity",
+        "family": "platform",
+        "packageName": "@openfsn/ofsl-device-identity"
+      },
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["core"],
+        "vectorCoverage": "not_applicable"
+      }
+    },
+    "network_tls": {
+      "sdkSurface": "TLS",
+      "contractUnits": ["network_tls"],
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "family": "network",
+      "packageName": "@openfsn/ofsl-network-tls",
+      "identity": {
+        "kind": "sdk_composition",
+        "name": "network_tls",
+        "family": "network",
+        "packageName": "@openfsn/ofsl-network-tls"
+      },
+      "matrix": {
+        "tier1": ["cpp"],
+        "tier2": [],
+        "suites": ["network-tls"],
+        "vectorCoverage": "not_applicable"
+      }
+    },
+    "filesystem_mmap": {
+      "sdkSurface": "FilesystemMmap",
+      "contractUnits": ["filesystem_mmap"],
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "family": "filesystem",
+      "packageName": "@openfsn/ofsl-filesystem-mmap",
+      "identity": {
+        "kind": "sdk_composition",
+        "name": "filesystem_mmap",
+        "family": "filesystem",
+        "packageName": "@openfsn/ofsl-filesystem-mmap"
+      },
+      "matrix": {
+        "tier1": ["cpp"],
+        "tier2": [],
+        "suites": ["core"],
+        "vectorCoverage": "stateful"
+      }
+    },
+    "format": {
+      "sdkSurface": "Format",
+      "contractUnits": ["format_csv", "format_xml", "format_html", "format_toml_ini", "format_cbor", "format_msgpack"],
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "family": "format",
+      "packageName": "@openfsn/ofsl-format",
+      "identity": {
+        "kind": "sdk_composition",
+        "name": "format",
+        "family": "format",
+        "packageName": "@openfsn/ofsl-format"
+      },
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["core"],
+        "vectorCoverage": "complete"
+      }
+    },
+    "hardware": {
+      "sdkSurface": "Hardware",
+      "contractUnits": ["hardware", "hardware_attestation", "hardware_peripherals"],
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "family": "platform",
+      "packageName": "@openfsn/ofsl-hardware",
+      "identity": {
+        "kind": "sdk_composition",
+        "name": "hardware",
+        "family": "platform",
+        "packageName": "@openfsn/ofsl-hardware"
+      },
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["core"],
+        "vectorCoverage": "not_applicable"
+      }
+    }
+  }
+}

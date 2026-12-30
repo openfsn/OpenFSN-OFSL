@@ -1,0 +1,16 @@
+{
+  "version": "ofsl.security.fuzz.v1",
+  "parser": "fmt",
+  "maxInputBytes": 65536,
+  "syntheticOversizeBytes": 65536,
+  "seed": "2026122502",
+  "iterationBudget": 64,
+  "corpus": [
+    "corpus/valid_template_format.txt",
+    "corpus/attack_extreme_width_placeholder.txt",
+    "corpus/malformed_nested_braces.txt",
+    "corpus/long_myers_diff_input.txt",
+    "corpus/invalid_semver_boundaries.txt",
+    "corpus/nul_and_control_chars_args.bin"
+  ]
+}

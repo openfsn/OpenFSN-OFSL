@@ -1,0 +1,22 @@
+{
+  "module": "crypto_gm",
+  "idl": "ofsl/idl/crypto_gm/crypto_gm.json",
+  "sdkSurface": "CryptoGm",
+  "tier1": [
+    "wasm",
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "core",
+    "p5-deterministic"
+  ],
+  "sequential": false,
+  "stateful": false,
+  "vectorCoverage": "complete",
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs",
+    "familyProvider": "none"
+  }
+}

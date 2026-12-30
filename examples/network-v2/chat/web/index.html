@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>OFSL Network V2 聊天示例</title>
+    <style>
+      :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+      body { margin: 0; min-height: 100vh; background: #111827; color: #e5e7eb; }
+      main { max-width: 920px; margin: auto; padding: 28px 18px; }
+      h1 { margin: 0 0 6px; font-size: 1.7rem; }
+      p { color: #a5b4fc; }
+      .panel { margin-top: 18px; padding: 18px; border: 1px solid #374151; border-radius: 12px; background: #1f2937; }
+      .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+      label { display: grid; gap: 5px; color: #cbd5e1; font-size: .9rem; }
+      input { box-sizing: border-box; width: 100%; padding: 9px 10px; border: 1px solid #4b5563; border-radius: 7px; background: #111827; color: #f9fafb; }
+      button { padding: 9px 13px; border: 0; border-radius: 7px; background: #6366f1; color: white; cursor: pointer; }
+      button.secondary { background: #4b5563; }
+      button:disabled { opacity: .5; cursor: not-allowed; }
+      .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+      #connection-status { color: #fbbf24; }
+      #chat-records { min-height: 150px; margin: 12px 0 0; padding-left: 26px; }
+      #chat-records li { padding: 5px 0; color: #d1d5db; }
+      #chat-records li[data-kind="错误"] { color: #fca5a5; }
+      .hint { color: #9ca3af; font-size: .85rem; }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "@openfsn/ofsl-runtime": "/assets/runtime/src/index.js",
+          "@openfsn/ofsl-network": "/assets/network/dist/units/network_capability/Network.js",
+          "@openfsn/ofsl-network-http": "/assets/network_http/dist/HTTP.js",
+          "@openfsn/ofsl-network-websocket": "/assets/network_websocket/dist/WebSocket.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <main>
+      <h1>OFSL Network V2 单房间聊天</h1>
+      <p>浏览器只负责 Web TS/WASM client；聊天 HTTP 与 WebSocket 端点必须来自外部 Native Server。</p>
+      <section class="panel" aria-labelledby="connection-heading">
+        <h2 id="connection-heading">连接设置</h2>
+        <div class="grid">
+          <label>HTTP 端点<input id="http-endpoint" name="http-endpoint" type="url" placeholder="http://127.0.0.1:端口"></label>
+          <label>WebSocket 端点<input id="ws-endpoint" name="ws-endpoint" type="url" placeholder="ws://127.0.0.1:端口"></label>
+          <label>clientId<input id="client-id" name="client-id" value="browser-alice" pattern="[A-Za-z0-9_-]+"></label>
+        </div>
+        <div class="actions">
+          <button id="health-button" type="button">检查 health</button>
+          <button id="connect-button" type="button">连接并 JOIN</button>
+          <button id="close-button" class="secondary" type="button">关闭连接</button>
+        </div>
+        <p id="connection-status" role="status">未连接</p>
+        <p id="vector-status" class="hint">未注入测试向量，可直接进行交互式检查。</p>
+      </section>
+      <section class="panel" aria-labelledby="chat-heading">
+        <h2 id="chat-heading">聊天记录</h2>
+        <div class="grid">
+          <label>消息<input id="message" name="message" type="text" autocomplete="off" placeholder="输入不含换行的消息"></label>
+        </div>
+        <div class="actions"><button id="send-button" type="button">发送消息</button></div>
+        <ol id="chat-records" aria-live="polite"></ol>
+      </section>
+    </main>
+    <script type="module">
+      import { mountChatApp, parseInjectedChatConfig, runChatCase } from './main.js';
+      const config = parseInjectedChatConfig();
+      mountChatApp(config);
+      if (new URLSearchParams(location.search).get('autoRun') === '1' && config.vector) {
+        runChatCase(config).then((result) => {
+          globalThis.__OFSL_CHAT_RESULT__ = result;
+        }).catch((error) => {
+          globalThis.__OFSL_CHAT_RESULT__ = {
+            schemaVersion: 'ofsl-network-example@1',
+            unit: 'network_chat',
+            version: '2.7.0',
+            status: 'fail',
+            reason: error instanceof Error ? error.message : String(error),
+          };
+        });
+      }
+    </script>
+  </body>
+</html>

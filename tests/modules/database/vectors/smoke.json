@@ -1,0 +1,1584 @@
+[
+  {
+    "id": "sqlite-entity-crud-persists-after-dispose-and-reopen",
+    "tags": [
+      "smoke",
+      "stateful",
+      "sqlite",
+      "persistence",
+      "entity-crud"
+    ],
+    "steps": [
+      {
+        "id": "open-write",
+        "method": "open",
+        "context": {
+          "permissions": [
+            "database.open"
+          ]
+        },
+        "input": {
+          "args": {
+            "databaseId": "matrix",
+            "options": {
+              "timeoutMs": null,
+              "poolProfile": null,
+              "readOnlyPoolSize": null,
+              "writePoolSize": null
+            }
+          }
+        },
+        "expect": {
+          "json": {
+            "$type": "object"
+          }
+        },
+        "saveAs": "first"
+      },
+      {
+        "id": "get-records",
+        "method": "getRepository",
+        "context": {
+          "permissions": [
+            "database.open"
+          ]
+        },
+        "input": {
+          "args": {
+            "session": {
+              "$ref": "first"
+            },
+            "entityId": "records"
+          }
+        },
+        "expect": {
+          "json": {
+            "$type": "object"
+          }
+        },
+        "saveAs": "firstRepository"
+      },
+      {
+        "id": "reject-unregistered-entity",
+        "method": "getRepository",
+        "context": {
+          "permissions": [
+            "database.open"
+          ]
+        },
+        "input": {
+          "args": {
+            "session": {
+              "$ref": "first"
+            },
+            "entityId": "unknown_entity"
+          }
+        },
+        "expect": {
+          "error": {
+            "code": -9,
+            "name": "OFSN_ERR_PERMISSION_DENIED"
+          }
+        }
+      },
+      {
+        "id": "insert-int64-values",
+        "method": "insert",
+        "context": {
+          "permissions": [
+            "database.execute"
+          ]
+        },
+        "input": {
+          "args": {
+            "repository": {
+              "$ref": "firstRepository"
+            },
+            "record": {
+              "id": {
+                "tag": 3,
+                "boolValue": null,
+                "int64Value": {
+                  "$ofslI64": "17"
+                },
+                "uint64Value": null,
+                "float64Value": null,
+                "textValue": null,
+                "bytesValue": null,
+                "decimalValue": null,
+                "dateValue": null,
+                "utcDateTimeValue": null
+              },
+              "value": {
+                "tag": 3,
+                "boolValue": null,
+                "int64Value": {
+                  "$ofslI64": "9007199254740993"
+                },
+                "uint64Value": null,
+                "float64Value": null,
+                "textValue": null,
+                "bytesValue": null,
+                "decimalValue": null,
+                "dateValue": null,
+                "utcDateTimeValue": null
+              }
+            }
+          }
+        },
+        "expect": {
+          "json": {
+            "outcome": 1,
+            "commitState": 2,
+            "affectedRows": "1",
+            "id": {
+              "key": {
+                "id": {
+                  "tag": 3,
+                  "boolValue": null,
+                  "int64Value": "17",
+                  "uint64Value": null,
+                  "float64Value": null,
+                  "textValue": null,
+                  "bytesValue": null,
+                  "decimalValue": null,
+                  "dateValue": null,
+                  "utcDateTimeValue": null
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "read-inserted-record",
+        "method": "find",
+        "context": {
+          "permissions": [
+            "database.query"
+          ]
+        },
+        "input": {
+          "args": {
+            "repository": {
+              "$ref": "firstRepository"
+            },
+            "id": {
+              "key": {
+                "id": {
+                  "tag": 3,
+                  "boolValue": null,
+                  "int64Value": {
+                    "$ofslI64": "17"
+                  },
+                  "uint64Value": null,
+                  "float64Value": null,
+                  "textValue": null,
+                  "bytesValue": null,
+                  "decimalValue": null,
+                  "dateValue": null,
+                  "utcDateTimeValue": null
+                }
+              }
+            }
+          }
+        },
+        "expect": {
+          "json": {
+            "fields": {
+              "id": {
+                "tag": 3,
+                "boolValue": null,
+                "int64Value": "17",
+                "uint64Value": null,
+                "float64Value": null,
+                "textValue": null,
+                "bytesValue": null,
+                "decimalValue": null,
+                "dateValue": null,
+                "utcDateTimeValue": null
+              },
+              "value": {
+                "tag": 3,
+                "boolValue": null,
+                "int64Value": "9007199254740993",
+                "uint64Value": null,
+                "float64Value": null,
+                "textValue": null,
+                "bytesValue": null,
+                "decimalValue": null,
+                "dateValue": null,
+                "utcDateTimeValue": null
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "update-primary-key-record",
+        "method": "update",
+        "context": {
+          "permissions": [
+            "database.execute"
+          ]
+        },
+        "input": {
+          "args": {
+            "repository": {
+              "$ref": "firstRepository"
+            },
+            "id": {
+              "key": {
+                "id": {
+                  "tag": 3,
+                  "boolValue": null,
+                  "int64Value": {
+                    "$ofslI64": "17"
+                  },
+                  "uint64Value": null,
+                  "float64Value": null,
+                  "textValue": null,
+                  "bytesValue": null,
+                  "decimalValue": null,
+                  "dateValue": null,
+                  "utcDateTimeValue": null
+                }
+              }
+            },
+            "patch": {
+              "value": {
+                "tag": 3,
+                "boolValue": null,
+                "int64Value": {
+                  "$ofslI64": "9007199254740995"
+                },
+                "uint64Value": null,
+                "float64Value": null,
+                "textValue": null,
+                "bytesValue": null,
+                "decimalValue": null,
+                "dateValue": null,
+                "utcDateTimeValue": null
+              }
+            }
+          }
+        },
+        "expect": {
+          "json": {
+            "outcome": 1,
+            "commitState": 2,
+            "affectedRows": "1",
+            "id": {
+              "key": {
+                "id": {
+                  "tag": 3,
+                  "boolValue": null,
+                  "int64Value": "17",
+                  "uint64Value": null,
+                  "float64Value": null,
+                  "textValue": null,
+                  "bytesValue": null,
+                  "decimalValue": null,
+                  "dateValue": null,
+                  "utcDateTimeValue": null
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "reject-empty-patch",
+        "method": "update",
+        "context": {
+          "permissions": [
+            "database.execute"
+          ]
+        },
+        "input": {
+          "args": {
+            "repository": {
+              "$ref": "firstRepository"
+            },
+            "id": {
+              "key": {
+                "id": {
+                  "tag": 3,
+                  "boolValue": null,
+                  "int64Value": {
+                    "$ofslI64": "17"
+                  },
+                  "uint64Value": null,
+                  "float64Value": null,
+                  "textValue": null,
+                  "bytesValue": null,
+                  "decimalValue": null,
+                  "dateValue": null,
+                  "utcDateTimeValue": null
+                }
+              }
+            },
+            "patch": {}
+          }
+        },
+        "expect": {
+          "error": {
+            "code": -2,
+            "name": "OFSN_ERR_INVALID_ARG"
+          }
+        }
+      },
+      {
+        "id": "read-updated-record",
+        "method": "find",
+        "context": {
+          "permissions": [
+            "database.query"
+          ]
+        },
+        "input": {
+          "args": {
+            "repository": {
+              "$ref": "firstRepository"
+            },
+            "id": {
+              "key": {
+                "id": {
+                  "tag": 3,
+                  "boolValue": null,
+                  "int64Value": {
+                    "$ofslI64": "17"
+                  },
+                  "uint64Value": null,
+                  "float64Value": null,
+                  "textValue": null,
+                  "bytesValue": null,
+                  "decimalValue": null,
+                  "dateValue": null,
+                  "utcDateTimeValue": null
+                }
+              }
+            }
+          }
+        },
+        "expect": {
+          "json": {
+            "fields": {
+              "id": {
+                "tag": 3,
+                "boolValue": null,
+                "int64Value": "17",
+                "uint64Value": null,
+                "float64Value": null,
+                "textValue": null,
+                "bytesValue": null,
+                "decimalValue": null,
+                "dateValue": null,
+                "utcDateTimeValue": null
+              },
+              "value": {
+                "tag": 3,
+                "boolValue": null,
+                "int64Value": "9007199254740995",
+                "uint64Value": null,
+                "float64Value": null,
+                "textValue": null,
+                "bytesValue": null,
+                "decimalValue": null,
+                "dateValue": null,
+                "utcDateTimeValue": null
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "dispose-first-repository",
+        "method": "entityRepositoryDispose",
+        "input": {
+          "args": {
+            "repository": {
+              "$ref": "firstRepository"
+            }
+          }
+        },
+        "expect": {
+          "null": true
+        }
+      },
+      {
+        "id": "dispose-first-session",
+        "method": "entityManagerDispose",
+        "input": {
+          "args": {
+            "session": {
+              "$ref": "first"
+            }
+          }
+        },
+        "expect": {
+          "null": true
+        }
+      },
+      {
+        "id": "open-read",
+        "method": "open",
+        "context": {
+          "permissions": [
+            "database.open"
+          ]
+        },
+        "input": {
+          "args": {
+            "databaseId": "matrix",
+            "options": null
+          }
+        },
+        "expect": {
+          "json": {
+            "$type": "object"
+          }
+        },
+        "saveAs": "second"
+      },
+      {
+        "id": "get-records-after-reopen",
+        "method": "getRepository",
+        "context": {
+          "permissions": [
+            "database.open"
+          ]
+        },
+        "input": {
+          "args": {
+            "session": {
+              "$ref": "second"
+            },
+            "entityId": "records"
+          }
+        },
+        "expect": {
+          "json": {
+            "$type": "object"
+          }
+        },
+        "saveAs": "secondRepository"
+      },
+      {
+        "id": "read-after-reopen",
+        "method": "find",
+        "context": {
+          "permissions": [
+            "database.query"
+          ]
+        },
+        "lifecycle": {
+          "verifySdkReadAndRaii": true
+        },
+        "input": {
+          "args": {
+            "repository": {
+              "$ref": "secondRepository"
+            },
+            "id": {
+              "key": {
+                "id": {
+                  "tag": 3,
+                  "boolValue": null,
+                  "int64Value": {
+                    "$ofslI64": "17"
+                  },
+                  "uint64Value": null,
+                  "float64Value": null,
+                  "textValue": null,
+                  "bytesValue": null,
+                  "decimalValue": null,
+                  "dateValue": null,
+                  "utcDateTimeValue": null
+                }
+              }
+            }
+          }
+        },
+        "expect": {
+          "json": {
+            "fields": {
+              "id": {
+                "tag": 3,
+                "boolValue": null,
+                "int64Value": "17",
+                "uint64Value": null,
+                "float64Value": null,
+                "textValue": null,
+                "bytesValue": null,
+                "decimalValue": null,
+                "dateValue": null,
+                "utcDateTimeValue": null
+              },
+              "value": {
+                "tag": 3,
+                "boolValue": null,
+                "int64Value": "9007199254740995",
+                "uint64Value": null,
+                "float64Value": null,
+                "textValue": null,
+                "bytesValue": null,
+                "decimalValue": null,
+                "dateValue": null,
+                "utcDateTimeValue": null
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "remove-record",
+        "method": "remove",
+        "context": {
+          "permissions": [
+            "database.execute"
+          ]
+        },
+        "input": {
+          "args": {
+            "repository": {
+              "$ref": "secondRepository"
+            },
+            "id": {
+              "key": {
+                "id": {
+                  "tag": 3,
+                  "boolValue": null,
+                  "int64Value": {
+                    "$ofslI64": "17"
+                  },
+                  "uint64Value": null,
+                  "float64Value": null,
+                  "textValue": null,
+                  "bytesValue": null,
+                  "decimalValue": null,
+                  "dateValue": null,
+                  "utcDateTimeValue": null
+                }
+              }
+            }
+          }
+        },
+        "expect": {
+          "json": {
+            "outcome": 1,
+            "commitState": 2,
+            "affectedRows": "1",
+            "id": {
+              "key": {
+                "id": {
+                  "tag": 3,
+                  "boolValue": null,
+                  "int64Value": "17",
+                  "uint64Value": null,
+                  "float64Value": null,
+                  "textValue": null,
+                  "bytesValue": null,
+                  "decimalValue": null,
+                  "dateValue": null,
+                  "utcDateTimeValue": null
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "confirm-removed",
+        "method": "find",
+        "context": {
+          "permissions": [
+            "database.query"
+          ]
+        },
+        "input": {
+          "args": {
+            "repository": {
+              "$ref": "secondRepository"
+            },
+            "id": {
+              "key": {
+                "id": {
+                  "tag": 3,
+                  "boolValue": null,
+                  "int64Value": {
+                    "$ofslI64": "17"
+                  },
+                  "uint64Value": null,
+                  "float64Value": null,
+                  "textValue": null,
+                  "bytesValue": null,
+                  "decimalValue": null,
+                  "dateValue": null,
+                  "utcDateTimeValue": null
+                }
+              }
+            }
+          }
+        },
+        "expect": {
+          "null": true
+        }
+      },
+      {
+        "id": "dispose-second-repository",
+        "method": "entityRepositoryDispose",
+        "input": {
+          "args": {
+            "repository": {
+              "$ref": "secondRepository"
+            }
+          }
+        },
+        "expect": {
+          "null": true
+        }
+      },
+      {
+        "id": "dispose-second-session",
+        "method": "entityManagerDispose",
+        "input": {
+          "args": {
+            "session": {
+              "$ref": "second"
+            }
+          }
+        },
+        "expect": {
+          "null": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "windows-native-database-readback-in-independent-process",
+    "hosts": [
+      "windows",
+      "linux"
+    ],
+    "adapters": [
+      "cpp"
+    ],
+    "tags": [
+      "smoke",
+      "native",
+      "persistence",
+      "independent-process"
+    ],
+    "method": "open",
+    "context": {
+      "permissions": [
+        "database.open"
+      ]
+    },
+    "input": {
+      "args": {
+        "databaseId": "matrix",
+        "options": {
+          "timeoutMs": null,
+          "poolProfile": null,
+          "readOnlyPoolSize": null,
+          "writePoolSize": null
+        }
+      }
+    },
+    "lifecycle": {
+      "verifyIndependentProcessReadback": true,
+      "destroyHandleAfterSuccess": true
+    },
+    "expect": {
+      "json": {
+        "$type": "object"
+      }
+    }
+  },
+  {
+    "id": "native-database-value-tags-round-trip-through-crud",
+    "adapters": [
+      "cpp"
+    ],
+    "tags": [
+      "smoke",
+      "entity-crud",
+      "typed-value",
+      "bytes",
+      "decimal-text",
+      "date",
+      "utc-datetime"
+    ],
+    "steps": [
+      {
+        "id": "open",
+        "method": "open",
+        "context": {
+          "permissions": [
+            "database.open"
+          ]
+        },
+        "input": {
+          "args": {
+            "databaseId": "matrix",
+            "options": {
+              "timeoutMs": null,
+              "poolProfile": null,
+              "readOnlyPoolSize": null,
+              "writePoolSize": null
+            }
+          }
+        },
+        "expect": {
+          "json": {
+            "$type": "object"
+          }
+        },
+        "saveAs": "typedDb"
+      },
+      {
+        "id": "get-typed-value-repository",
+        "method": "getRepository",
+        "context": {
+          "permissions": [
+            "database.open"
+          ]
+        },
+        "input": {
+          "args": {
+            "session": {
+              "$ref": "typedDb"
+            },
+            "entityId": "typed_value_records"
+          }
+        },
+        "expect": {
+          "json": {
+            "$type": "object"
+          }
+        },
+        "saveAs": "typedRecords"
+      },
+      {
+        "id": "insert-typed-values",
+        "method": "insert",
+        "context": {
+          "permissions": [
+            "database.execute"
+          ]
+        },
+        "input": {
+          "args": {
+            "repository": {
+              "$ref": "typedRecords"
+            },
+            "record": {
+              "binary_key": {
+                "tag": 7,
+                "boolValue": null,
+                "int64Value": null,
+                "uint64Value": null,
+                "float64Value": null,
+                "textValue": null,
+                "bytesValue": {
+                  "$ofslBytesHex": "0080ff"
+                },
+                "decimalValue": null,
+                "dateValue": null,
+                "utcDateTimeValue": null
+              },
+              "date_key": {
+                "tag": 9,
+                "boolValue": null,
+                "int64Value": null,
+                "uint64Value": null,
+                "float64Value": null,
+                "textValue": null,
+                "bytesValue": null,
+                "decimalValue": null,
+                "dateValue": "2024-02-29",
+                "utcDateTimeValue": null
+              },
+              "decimal_text": {
+                "tag": 8,
+                "boolValue": null,
+                "int64Value": null,
+                "uint64Value": null,
+                "float64Value": null,
+                "textValue": null,
+                "bytesValue": null,
+                "decimalValue": "00012345678901234567890.00100",
+                "dateValue": null,
+                "utcDateTimeValue": null
+              },
+              "utc_datetime": {
+                "tag": 10,
+                "boolValue": null,
+                "int64Value": null,
+                "uint64Value": null,
+                "float64Value": null,
+                "textValue": null,
+                "bytesValue": null,
+                "decimalValue": null,
+                "dateValue": null,
+                "utcDateTimeValue": "2024-02-29T23:59:58.120000+00:00"
+              },
+              "payload": {
+                "tag": 7,
+                "boolValue": null,
+                "int64Value": null,
+                "uint64Value": null,
+                "float64Value": null,
+                "textValue": null,
+                "bytesValue": {
+                  "$ofslBytesHex": ""
+                },
+                "decimalValue": null,
+                "dateValue": null,
+                "utcDateTimeValue": null
+              }
+            }
+          }
+        },
+        "expect": {
+          "json": {
+            "outcome": 1,
+            "commitState": 2,
+            "affectedRows": "1",
+            "id": {
+              "key": {
+                "binary_key": {
+                  "tag": 7,
+                  "boolValue": null,
+                  "int64Value": null,
+                  "uint64Value": null,
+                  "float64Value": null,
+                  "textValue": null,
+                  "bytesValue": "AID_",
+                  "decimalValue": null,
+                  "dateValue": null,
+                  "utcDateTimeValue": null
+                },
+                "date_key": {
+                  "tag": 9,
+                  "boolValue": null,
+                  "int64Value": null,
+                  "uint64Value": null,
+                  "float64Value": null,
+                  "textValue": null,
+                  "bytesValue": null,
+                  "decimalValue": null,
+                  "dateValue": "2024-02-29",
+                  "utcDateTimeValue": null
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "find-empty-bytes-and-original-text",
+        "method": "find",
+        "context": {
+          "permissions": [
+            "database.query"
+          ]
+        },
+        "input": {
+          "args": {
+            "repository": {
+              "$ref": "typedRecords"
+            },
+            "id": {
+              "key": {
+                "binary_key": {
+                  "tag": 7,
+                  "boolValue": null,
+                  "int64Value": null,
+                  "uint64Value": null,
+                  "float64Value": null,
+                  "textValue": null,
+                  "bytesValue": {
+                    "$ofslBytesHex": "0080ff"
+                  },
+                  "decimalValue": null,
+                  "dateValue": null,
+                  "utcDateTimeValue": null
+                },
+                "date_key": {
+                  "tag": 9,
+                  "boolValue": null,
+                  "int64Value": null,
+                  "uint64Value": null,
+                  "float64Value": null,
+                  "textValue": null,
+                  "bytesValue": null,
+                  "decimalValue": null,
+                  "dateValue": "2024-02-29",
+                  "utcDateTimeValue": null
+                }
+              }
+            }
+          }
+        },
+        "expect": {
+          "json": {
+            "fields": {
+              "binary_key": {
+                "tag": 7,
+                "boolValue": null,
+                "int64Value": null,
+                "uint64Value": null,
+                "float64Value": null,
+                "textValue": null,
+                "bytesValue": "AID_",
+                "decimalValue": null,
+                "dateValue": null,
+                "utcDateTimeValue": null
+              },
+              "date_key": {
+                "tag": 9,
+                "boolValue": null,
+                "int64Value": null,
+                "uint64Value": null,
+                "float64Value": null,
+                "textValue": null,
+                "bytesValue": null,
+                "decimalValue": null,
+                "dateValue": "2024-02-29",
+                "utcDateTimeValue": null
+              },
+              "decimal_text": {
+                "tag": 8,
+                "boolValue": null,
+                "int64Value": null,
+                "uint64Value": null,
+                "float64Value": null,
+                "textValue": null,
+                "bytesValue": null,
+                "decimalValue": "00012345678901234567890.00100",
+                "dateValue": null,
+                "utcDateTimeValue": null
+              },
+              "payload": {
+                "tag": 7,
+                "boolValue": null,
+                "int64Value": null,
+                "uint64Value": null,
+                "float64Value": null,
+                "textValue": null,
+                "bytesValue": "",
+                "decimalValue": null,
+                "dateValue": null,
+                "utcDateTimeValue": null
+              },
+              "utc_datetime": {
+                "tag": 10,
+                "boolValue": null,
+                "int64Value": null,
+                "uint64Value": null,
+                "float64Value": null,
+                "textValue": null,
+                "bytesValue": null,
+                "decimalValue": null,
+                "dateValue": null,
+                "utcDateTimeValue": "2024-02-29T23:59:58.120000+00:00"
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "update-empty-bytes-to-null",
+        "method": "update",
+        "context": {
+          "permissions": [
+            "database.execute"
+          ]
+        },
+        "input": {
+          "args": {
+            "repository": {
+              "$ref": "typedRecords"
+            },
+            "id": {
+              "key": {
+                "binary_key": {
+                  "tag": 7,
+                  "boolValue": null,
+                  "int64Value": null,
+                  "uint64Value": null,
+                  "float64Value": null,
+                  "textValue": null,
+                  "bytesValue": {
+                    "$ofslBytesHex": "0080ff"
+                  },
+                  "decimalValue": null,
+                  "dateValue": null,
+                  "utcDateTimeValue": null
+                },
+                "date_key": {
+                  "tag": 9,
+                  "boolValue": null,
+                  "int64Value": null,
+                  "uint64Value": null,
+                  "float64Value": null,
+                  "textValue": null,
+                  "bytesValue": null,
+                  "decimalValue": null,
+                  "dateValue": "2024-02-29",
+                  "utcDateTimeValue": null
+                }
+              }
+            },
+            "patch": {
+              "payload": {
+                "tag": 1,
+                "boolValue": null,
+                "int64Value": null,
+                "uint64Value": null,
+                "float64Value": null,
+                "textValue": null,
+                "bytesValue": null,
+                "decimalValue": null,
+                "dateValue": null,
+                "utcDateTimeValue": null
+              }
+            }
+          }
+        },
+        "expect": {
+          "json": {
+            "outcome": 1,
+            "commitState": 2,
+            "affectedRows": "1",
+            "id": {
+              "key": {
+                "binary_key": {
+                  "tag": 7,
+                  "boolValue": null,
+                  "int64Value": null,
+                  "uint64Value": null,
+                  "float64Value": null,
+                  "textValue": null,
+                  "bytesValue": "AID_",
+                  "decimalValue": null,
+                  "dateValue": null,
+                  "utcDateTimeValue": null
+                },
+                "date_key": {
+                  "tag": 9,
+                  "boolValue": null,
+                  "int64Value": null,
+                  "uint64Value": null,
+                  "float64Value": null,
+                  "textValue": null,
+                  "bytesValue": null,
+                  "decimalValue": null,
+                  "dateValue": "2024-02-29",
+                  "utcDateTimeValue": null
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "find-null-after-update",
+        "method": "find",
+        "context": {
+          "permissions": [
+            "database.query"
+          ]
+        },
+        "input": {
+          "args": {
+            "repository": {
+              "$ref": "typedRecords"
+            },
+            "id": {
+              "key": {
+                "binary_key": {
+                  "tag": 7,
+                  "boolValue": null,
+                  "int64Value": null,
+                  "uint64Value": null,
+                  "float64Value": null,
+                  "textValue": null,
+                  "bytesValue": {
+                    "$ofslBytesHex": "0080ff"
+                  },
+                  "decimalValue": null,
+                  "dateValue": null,
+                  "utcDateTimeValue": null
+                },
+                "date_key": {
+                  "tag": 9,
+                  "boolValue": null,
+                  "int64Value": null,
+                  "uint64Value": null,
+                  "float64Value": null,
+                  "textValue": null,
+                  "bytesValue": null,
+                  "decimalValue": null,
+                  "dateValue": "2024-02-29",
+                  "utcDateTimeValue": null
+                }
+              }
+            }
+          }
+        },
+        "expect": {
+          "json": {
+            "fields": {
+              "binary_key": {
+                "tag": 7,
+                "boolValue": null,
+                "int64Value": null,
+                "uint64Value": null,
+                "float64Value": null,
+                "textValue": null,
+                "bytesValue": "AID_",
+                "decimalValue": null,
+                "dateValue": null,
+                "utcDateTimeValue": null
+              },
+              "date_key": {
+                "tag": 9,
+                "boolValue": null,
+                "int64Value": null,
+                "uint64Value": null,
+                "float64Value": null,
+                "textValue": null,
+                "bytesValue": null,
+                "decimalValue": null,
+                "dateValue": "2024-02-29",
+                "utcDateTimeValue": null
+              },
+              "decimal_text": {
+                "tag": 8,
+                "boolValue": null,
+                "int64Value": null,
+                "uint64Value": null,
+                "float64Value": null,
+                "textValue": null,
+                "bytesValue": null,
+                "decimalValue": "00012345678901234567890.00100",
+                "dateValue": null,
+                "utcDateTimeValue": null
+              },
+              "payload": {
+                "tag": 1,
+                "boolValue": null,
+                "int64Value": null,
+                "uint64Value": null,
+                "float64Value": null,
+                "textValue": null,
+                "bytesValue": null,
+                "decimalValue": null,
+                "dateValue": null,
+                "utcDateTimeValue": null
+              },
+              "utc_datetime": {
+                "tag": 10,
+                "boolValue": null,
+                "int64Value": null,
+                "uint64Value": null,
+                "float64Value": null,
+                "textValue": null,
+                "bytesValue": null,
+                "decimalValue": null,
+                "dateValue": null,
+                "utcDateTimeValue": "2024-02-29T23:59:58.120000+00:00"
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "remove-typed-value-record",
+        "method": "remove",
+        "context": {
+          "permissions": [
+            "database.execute"
+          ]
+        },
+        "input": {
+          "args": {
+            "repository": {
+              "$ref": "typedRecords"
+            },
+            "id": {
+              "key": {
+                "binary_key": {
+                  "tag": 7,
+                  "boolValue": null,
+                  "int64Value": null,
+                  "uint64Value": null,
+                  "float64Value": null,
+                  "textValue": null,
+                  "bytesValue": {
+                    "$ofslBytesHex": "0080ff"
+                  },
+                  "decimalValue": null,
+                  "dateValue": null,
+                  "utcDateTimeValue": null
+                },
+                "date_key": {
+                  "tag": 9,
+                  "boolValue": null,
+                  "int64Value": null,
+                  "uint64Value": null,
+                  "float64Value": null,
+                  "textValue": null,
+                  "bytesValue": null,
+                  "decimalValue": null,
+                  "dateValue": "2024-02-29",
+                  "utcDateTimeValue": null
+                }
+              }
+            }
+          }
+        },
+        "expect": {
+          "json": {
+            "outcome": 1,
+            "commitState": 2,
+            "affectedRows": "1",
+            "id": {
+              "key": {
+                "binary_key": {
+                  "tag": 7,
+                  "boolValue": null,
+                  "int64Value": null,
+                  "uint64Value": null,
+                  "float64Value": null,
+                  "textValue": null,
+                  "bytesValue": "AID_",
+                  "decimalValue": null,
+                  "dateValue": null,
+                  "utcDateTimeValue": null
+                },
+                "date_key": {
+                  "tag": 9,
+                  "boolValue": null,
+                  "int64Value": null,
+                  "uint64Value": null,
+                  "float64Value": null,
+                  "textValue": null,
+                  "bytesValue": null,
+                  "decimalValue": null,
+                  "dateValue": "2024-02-29",
+                  "utcDateTimeValue": null
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "find-removed-typed-value-record",
+        "method": "find",
+        "context": {
+          "permissions": [
+            "database.query"
+          ]
+        },
+        "input": {
+          "args": {
+            "repository": {
+              "$ref": "typedRecords"
+            },
+            "id": {
+              "key": {
+                "binary_key": {
+                  "tag": 7,
+                  "boolValue": null,
+                  "int64Value": null,
+                  "uint64Value": null,
+                  "float64Value": null,
+                  "textValue": null,
+                  "bytesValue": {
+                    "$ofslBytesHex": "0080ff"
+                  },
+                  "decimalValue": null,
+                  "dateValue": null,
+                  "utcDateTimeValue": null
+                },
+                "date_key": {
+                  "tag": 9,
+                  "boolValue": null,
+                  "int64Value": null,
+                  "uint64Value": null,
+                  "float64Value": null,
+                  "textValue": null,
+                  "bytesValue": null,
+                  "decimalValue": null,
+                  "dateValue": "2024-02-29",
+                  "utcDateTimeValue": null
+                }
+              }
+            }
+          }
+        },
+        "expect": {
+          "null": true
+        }
+      },
+      {
+        "id": "dispose-typed-value-repository",
+        "method": "entityRepositoryDispose",
+        "input": {
+          "args": {
+            "repository": {
+              "$ref": "typedRecords"
+            }
+          }
+        },
+        "expect": {
+          "null": true
+        }
+      },
+      {
+        "id": "dispose-typed-value-session",
+        "method": "entityManagerDispose",
+        "input": {
+          "args": {
+            "session": {
+              "$ref": "typedDb"
+            }
+          }
+        },
+        "expect": {
+          "null": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "native-uint64-row-readback-preserves-values",
+    "adapters": [
+      "cpp"
+    ],
+    "tags": [
+      "smoke",
+      "entity-crud",
+      "typed-value",
+      "uint64"
+    ],
+    "steps": [
+      {
+        "id": "open",
+        "method": "open",
+        "context": {
+          "permissions": [
+            "database.open"
+          ]
+        },
+        "input": {
+          "args": {
+            "databaseId": "matrix",
+            "options": {
+              "timeoutMs": null,
+              "poolProfile": null,
+              "readOnlyPoolSize": null,
+              "writePoolSize": null
+            }
+          }
+        },
+        "expect": {
+          "json": {
+            "$type": "object"
+          }
+        },
+        "saveAs": "uint64Db"
+      },
+      {
+        "id": "get-uint64-repository",
+        "method": "getRepository",
+        "context": {
+          "permissions": [
+            "database.open"
+          ]
+        },
+        "input": {
+          "args": {
+            "session": {
+              "$ref": "uint64Db"
+            },
+            "entityId": "uint64_records"
+          }
+        },
+        "expect": {
+          "json": {
+            "$type": "object"
+          }
+        },
+        "saveAs": "uint64Records"
+      },
+      {
+        "id": "insert-uint64-values",
+        "method": "insert",
+        "context": {
+          "permissions": [
+            "database.execute"
+          ]
+        },
+        "input": {
+          "args": {
+            "repository": {
+              "$ref": "uint64Records"
+            },
+            "record": {
+              "id": {
+                "tag": 4,
+                "boolValue": null,
+                "int64Value": null,
+                "uint64Value": {
+                  "$ofslU64": "17"
+                },
+                "float64Value": null,
+                "textValue": null,
+                "bytesValue": null,
+                "decimalValue": null,
+                "dateValue": null,
+                "utcDateTimeValue": null
+              },
+              "value": {
+                "tag": 4,
+                "boolValue": null,
+                "int64Value": null,
+                "uint64Value": {
+                  "$ofslU64": "9007199254740993"
+                },
+                "float64Value": null,
+                "textValue": null,
+                "bytesValue": null,
+                "decimalValue": null,
+                "dateValue": null,
+                "utcDateTimeValue": null
+              }
+            }
+          }
+        },
+        "expect": {
+          "json": {
+            "outcome": 1,
+            "commitState": 2,
+            "affectedRows": "1",
+            "id": {
+              "key": {
+                "id": {
+                  "tag": 4,
+                  "boolValue": null,
+                  "int64Value": null,
+                  "uint64Value": "17",
+                  "float64Value": null,
+                  "textValue": null,
+                  "bytesValue": null,
+                  "decimalValue": null,
+                  "dateValue": null,
+                  "utcDateTimeValue": null
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "find-uint64-values",
+        "method": "find",
+        "context": {
+          "permissions": [
+            "database.query"
+          ]
+        },
+        "input": {
+          "args": {
+            "repository": {
+              "$ref": "uint64Records"
+            },
+            "id": {
+              "key": {
+                "id": {
+                  "tag": 4,
+                  "boolValue": null,
+                  "int64Value": null,
+                  "uint64Value": {
+                    "$ofslU64": "17"
+                  },
+                  "float64Value": null,
+                  "textValue": null,
+                  "bytesValue": null,
+                  "decimalValue": null,
+                  "dateValue": null,
+                  "utcDateTimeValue": null
+                }
+              }
+            }
+          }
+        },
+        "expect": {
+          "json": {
+            "fields": {
+              "id": {
+                "tag": 4,
+                "boolValue": null,
+                "int64Value": null,
+                "uint64Value": "17",
+                "float64Value": null,
+                "textValue": null,
+                "bytesValue": null,
+                "decimalValue": null,
+                "dateValue": null,
+                "utcDateTimeValue": null
+              },
+              "value": {
+                "tag": 4,
+                "boolValue": null,
+                "int64Value": null,
+                "uint64Value": "9007199254740993",
+                "float64Value": null,
+                "textValue": null,
+                "bytesValue": null,
+                "decimalValue": null,
+                "dateValue": null,
+                "utcDateTimeValue": null
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "dispose-uint64-repository",
+        "method": "entityRepositoryDispose",
+        "input": {
+          "args": {
+            "repository": {
+              "$ref": "uint64Records"
+            }
+          }
+        },
+        "expect": {
+          "null": true
+        }
+      },
+      {
+        "id": "dispose-uint64-session",
+        "method": "entityManagerDispose",
+        "input": {
+          "args": {
+            "session": {
+              "$ref": "uint64Db"
+            }
+          }
+        },
+        "expect": {
+          "null": true
+        }
+      }
+    ]
+  }
+]

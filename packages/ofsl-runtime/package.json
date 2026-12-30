@@ -1,0 +1,34 @@
+{
+  "name": "@openfsn/ofsl-runtime",
+  "version": "2.0.0",
+  "type": "module",
+  "private": true,
+  "license": "Apache-2.0",
+  "openfsn": {
+    "kind": "runtime",
+    "owner": "ofsl",
+    "visibility": "internal",
+    "modules": ["_shared"],
+    "supportedHosts": ["browser", "node", "wasm"],
+    "dependencyTier": "zero",
+    "officialMaintainer": "OpenFSN OFSL Maintainers",
+    "summary": "OFSL WASM 路径运行时：加载 multi-wasm 实例并编排跨边界内存与 C ABI 调用（不实现核心算法）"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./*.js": {
+      "types": "./dist/*.d.ts",
+      "import": "./dist/*.js"
+    },
+    "./*": {
+      "types": "./dist/*.d.ts",
+      "import": "./dist/*.js"
+    }
+  },
+  "files": [
+    "dist"
+  ]
+}

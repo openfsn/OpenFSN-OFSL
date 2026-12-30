@@ -1,0 +1,11 @@
+title = "OFSL"
+hex = 0x1a_2b
+bin = 0b1010_0101
+dt = 2026-12-25T16:30:00Z
+[server]
+host = "127.0.0.1"
+ports = [80, 443]
+[[items]]
+name = "a"
+[[items]]
+name = "b"

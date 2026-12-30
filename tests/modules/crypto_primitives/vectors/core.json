@@ -1,0 +1,15 @@
+[
+  {
+    "id": "crypto-primitives-bcrypt-roundtrip",
+    "tags": ["core", "stateful", "kdf"],
+    "steps": [
+      {"id":"hash-password","method":"bcryptHash","input":{"args":{"password":"openfsn-secret-password","workFactor":4}},"expect":{"json":{"$type":"string","$regex":"^\\$2[aby]\\$04\\$"}},"saveAs":"bhash"},
+      {"id":"verify-match","method":"bcryptVerify","input":{"args":{"password":"openfsn-secret-password","hash":{"$ref":"bhash"}}},"expect":{"value":true}},
+      {"id":"verify-mismatch","method":"bcryptVerify","input":{"args":{"password":"wrong-password","hash":{"$ref":"bhash"}}},"expect":{"value":false}}
+    ]
+  },
+  {"id":"crypto-primitives-bcrypt-too-long-rejected","method":"bcryptHash","input":{"args":{"password":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","workFactor":4}},"expect":{"error":{"code":-2,"name":"OFSN_ERR_INVALID_ARG"}},"tags":["core","kdf","error"]},
+  {"id":"crypto-primitives-bcrypt-nul-rejected","method":"bcryptHash","input":{"args":{"password":"abc\u0000def","workFactor":4}},"expect":{"error":{"code":-2,"name":"OFSN_ERR_INVALID_ARG"}},"tags":["core","kdf","error"]},
+  {"id":"crypto-primitives-bcrypt-workfactor-low-rejected","method":"bcryptHash","input":{"args":{"password":"abc","workFactor":3}},"expect":{"error":{"code":-2,"name":"OFSN_ERR_INVALID_ARG"}},"tags":["core","kdf","error"]},
+  {"id":"crypto-primitives-bcrypt-workfactor-high-rejected","method":"bcryptHash","input":{"args":{"password":"abc","workFactor":17}},"expect":{"error":{"code":-2,"name":"OFSN_ERR_INVALID_ARG"}},"tags":["core","kdf","error"]}
+]

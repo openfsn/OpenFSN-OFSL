@@ -1,0 +1,123 @@
+{
+  "artifacts": {
+    "manifest": "reports/release/0.8.0/artifact_manifest.json"
+  },
+  "baselines": {
+    "abi": "diffed against 0.8.0",
+    "againstVersion": "0.8.0",
+    "idl": "diffed against 0.8.0"
+  },
+  "blockingItems": [],
+  "gates": [
+    {
+      "name": "schema",
+      "receipt": {
+        "artifactManifestDigest": "6a75b13086dd4ef05acae9a0646c814d2d86b0bff01acc1c7655d9158464c60e",
+        "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+        "configurationDigest": "f272bc06660ef94710be3fc73d624df4cd3cd7a6007421a8c4852b486da30d72",
+        "version": "0.8.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "summary": "scripts/schema/validate-ofsl-schemas.mjs"
+    },
+    {
+      "name": "compiler",
+      "receipt": {
+        "artifactManifestDigest": "6a75b13086dd4ef05acae9a0646c814d2d86b0bff01acc1c7655d9158464c60e",
+        "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+        "configurationDigest": "f272bc06660ef94710be3fc73d624df4cd3cd7a6007421a8c4852b486da30d72",
+        "version": "0.8.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "summary": "scripts/compiler/compile-dsl.mjs"
+    },
+    {
+      "name": "generator",
+      "receipt": {
+        "artifactManifestDigest": "6a75b13086dd4ef05acae9a0646c814d2d86b0bff01acc1c7655d9158464c60e",
+        "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+        "configurationDigest": "f272bc06660ef94710be3fc73d624df4cd3cd7a6007421a8c4852b486da30d72",
+        "version": "0.8.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "summary": "scripts/generator/generate-from-idl.mjs + scripts/generator/check-template-contracts.mjs"
+    },
+    {
+      "name": "registry",
+      "receipt": {
+        "artifactManifestDigest": "6a75b13086dd4ef05acae9a0646c814d2d86b0bff01acc1c7655d9158464c60e",
+        "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+        "configurationDigest": "f272bc06660ef94710be3fc73d624df4cd3cd7a6007421a8c4852b486da30d72",
+        "version": "0.8.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "summary": "scripts/quality/check-sdk-target-registry.mjs"
+    },
+    {
+      "name": "foundation-package",
+      "receipt": {
+        "artifactManifestDigest": "6a75b13086dd4ef05acae9a0646c814d2d86b0bff01acc1c7655d9158464c60e",
+        "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+        "configurationDigest": "f272bc06660ef94710be3fc73d624df4cd3cd7a6007421a8c4852b486da30d72",
+        "version": "0.8.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "summary": "scripts/sdk/pack.mjs + scripts/tooling/pack-codegen-kit.mjs + scripts/sdk/materialize-delivery.mjs + tests/build/check-independent-install.mjs"
+    },
+    {
+      "name": "baseline",
+      "receipt": {
+        "artifactManifestDigest": "6a75b13086dd4ef05acae9a0646c814d2d86b0bff01acc1c7655d9158464c60e",
+        "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+        "configurationDigest": "f272bc06660ef94710be3fc73d624df4cd3cd7a6007421a8c4852b486da30d72",
+        "version": "0.8.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "summary": "对 0.8.0 add-only"
+    },
+    {
+      "name": "foundation-matrix",
+      "receipt": {
+        "artifactManifestDigest": "6a75b13086dd4ef05acae9a0646c814d2d86b0bff01acc1c7655d9158464c60e",
+        "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+        "configurationDigest": "f272bc06660ef94710be3fc73d624df4cd3cd7a6007421a8c4852b486da30d72",
+        "version": "0.8.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "summary": "tests/modules/ofstd/check-matrix.mjs"
+    },
+    {
+      "name": "ofstd-sanitizer",
+      "receipt": {
+        "artifactManifestDigest": "6a75b13086dd4ef05acae9a0646c814d2d86b0bff01acc1c7655d9158464c60e",
+        "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+        "configurationDigest": "f272bc06660ef94710be3fc73d624df4cd3cd7a6007421a8c4852b486da30d72",
+        "version": "0.8.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "summary": "numeric/math/binary/memory/time/deterministic_random/atomic/synchronization/execution ASAN+UBSAN(Emscripten/WSL), TSan(WSL) and LSan(WSL) completed without reports"
+    },
+    {
+      "name": "release-commit-binding",
+      "receipt": {
+        "artifactManifestDigest": "6a75b13086dd4ef05acae9a0646c814d2d86b0bff01acc1c7655d9158464c60e",
+        "commit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+        "configurationDigest": "f272bc06660ef94710be3fc73d624df4cd3cd7a6007421a8c4852b486da30d72",
+        "version": "0.8.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "summary": "artifact_manifest.gitCommit 已绑定当前 checkout de7f83e1bdc00869e1a349356fb24f3ed51b7059"
+    }
+  ],
+  "status": "passed",
+  "version": "0.8.0"
+}

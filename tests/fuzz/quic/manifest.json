@@ -1,0 +1,12 @@
+{
+  "version": "ofsl.security.fuzz.v1",
+  "parser": "quic",
+  "maxInputBytes": 16777216,
+  "syntheticOversizeBytes": 16777216,
+  "seed": "22006",
+  "iterationBudget": 24,
+  "corpus": [
+    "corpus/malformed_initial_long_hdr.bin",
+    "corpus/bad_frame_varint.bin"
+  ]
+}

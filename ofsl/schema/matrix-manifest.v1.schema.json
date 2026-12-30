@@ -1,0 +1,326 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfsn.org/schema/ofsl/matrix-manifest.v1.schema.json",
+  "title": "OFSL Matrix Manifest v1",
+  "oneOf": [
+    { "$ref": "#/$defs/ofstdAggregate" },
+    { "$ref": "#/$defs/numericUnit" },
+    { "$ref": "#/$defs/mathUnit" },
+    { "$ref": "#/$defs/binaryUnit" },
+    { "$ref": "#/$defs/memoryBufferUnit" },
+    { "$ref": "#/$defs/textCodecUnit" },
+    { "$ref": "#/$defs/collectionsUnit" },
+    { "$ref": "#/$defs/timeUnit" },
+    { "$ref": "#/$defs/deterministicRandomUnit" },
+    { "$ref": "#/$defs/atomicUnit" },
+    { "$ref": "#/$defs/synchronizationUnit" },
+    { "$ref": "#/$defs/executionUnit" },
+    { "$ref": "#/$defs/standardModule" }
+  ],
+  "$defs": {
+    "tier1": {
+      "type": "array",
+      "prefixItems": [
+        { "const": "wasm" },
+        { "const": "cpp" }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2,
+      "uniqueItems": true
+    },
+    "tier2": {
+      "type": "array",
+      "items": false,
+      "minItems": 0,
+      "maxItems": 0,
+      "uniqueItems": true
+    },
+    "build": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["wasm", "native"],
+      "properties": {
+        "wasm": { "const": "scripts/wasm/build-module-wasm.mjs" },
+        "native": { "const": "scripts/native/build-module-native.mjs" },
+        "familyProvider": { "enum": ["required", "none"] }
+      }
+    },
+    "requiredEvidenceRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "host", "adapter"],
+      "if": { "required": ["browser"] },
+      "then": { "properties": { "host": { "const": "web" } } },
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$" },
+        "host": { "enum": ["windows", "linux", "macos", "android", "ios", "web"] },
+        "browser": { "enum": ["chromium", "firefox", "webkit"] },
+        "adapter": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$" }
+      }
+    },
+    "requiredEvidenceRows": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/requiredEvidenceRow" }
+    },
+    "standardModule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["module", "idl", "tier1", "tier2", "suites", "build"],
+      "properties": {
+        "module": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "not": { "enum": ["foundation", "numeric", "math", "binary", "memory_buffer", "text_codec", "collections", "time", "deterministic_random", "atomic", "synchronization", "execution"] }
+        },
+        "idl": { "type": "string", "pattern": "^ofsl/idl/[a-z][a-z0-9_]*/[a-z][a-z0-9_]*\\.json$" },
+        "sdkSurface": { "type": "string", "minLength": 1 },
+        "tier1": { "$ref": "#/$defs/tier1" },
+        "tier2": { "$ref": "#/$defs/tier2" },
+        "suites": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+        "sequential": { "type": "boolean" },
+        "stateful": { "type": "boolean" },
+        "vectorCoverage": { "type": "string", "minLength": 1 },
+        "inputMaterializer": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*\\.mjs$" },
+        "vectorAdapterDeadlinesMs": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 1,
+          "additionalProperties": false,
+          "required": ["config-budget-boundaries"],
+          "properties": {
+            "config-budget-boundaries": {
+              "type": "object",
+              "minProperties": 1,
+              "maxProperties": 1,
+              "additionalProperties": false,
+              "required": ["cpp"],
+              "properties": {
+                "cpp": { "type": "integer", "minimum": 501, "maximum": 30000 }
+              }
+            }
+          }
+        },
+        "build": { "$ref": "#/$defs/build" },
+        "adapters": { "type": "object" },
+        "wasmSdkDelivery": { "type": "object" },
+        "requiredEvidenceRows": { "$ref": "#/$defs/requiredEvidenceRows" }
+      },
+      "if": {
+        "properties": { "module": { "const": "config" } },
+        "required": ["module"]
+      },
+      "else": {
+        "not": { "required": ["vectorAdapterDeadlinesMs"] }
+      }
+    },
+    "ofstdAggregate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["module", "idl", "tier1", "tier2", "suites", "vectorCoverage", "build"],
+      "properties": {
+        "module": { "const": "foundation" },
+        "idl": { "const": "ofsl/idl/foundation/foundation.json" },
+        "tier1": { "$ref": "#/$defs/tier1" },
+        "tier2": { "$ref": "#/$defs/tier2" },
+        "suites": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "vectorCoverage": { "const": "complete" },
+        "build": { "$ref": "#/$defs/build" }
+      }
+    },
+    "numericUnit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["module", "idl", "sdkSurface", "tier1", "tier2", "suites", "sequential", "stateful", "vectorCoverage", "build"],
+      "properties": {
+        "module": { "const": "numeric" },
+        "idl": { "const": "ofsl/idl/numeric/numeric.json" },
+        "sdkSurface": { "const": "Numeric" },
+        "tier1": { "$ref": "#/$defs/tier1" },
+        "tier2": { "$ref": "#/$defs/tier2" },
+        "suites": { "type": "array", "prefixItems": [{ "const": "numeric" }], "items": false, "minItems": 1, "maxItems": 1 },
+        "sequential": { "const": true },
+        "stateful": { "const": false },
+        "vectorCoverage": { "const": "complete" },
+        "build": { "$ref": "#/$defs/build" }
+      }
+    },
+    "mathUnit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["module", "idl", "sdkSurface", "tier1", "tier2", "suites", "sequential", "stateful", "vectorCoverage", "build"],
+      "properties": {
+        "module": { "const": "math" },
+        "idl": { "const": "ofsl/idl/math/math.json" },
+        "sdkSurface": { "const": "Math" },
+        "tier1": { "$ref": "#/$defs/tier1" },
+        "tier2": { "$ref": "#/$defs/tier2" },
+        "suites": { "type": "array", "prefixItems": [{ "const": "math" }], "items": false, "minItems": 1, "maxItems": 1 },
+        "sequential": { "const": true },
+        "stateful": { "const": false },
+        "vectorCoverage": { "const": "complete" },
+        "build": { "$ref": "#/$defs/build" }
+      }
+    },
+    "binaryUnit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["module", "idl", "sdkSurface", "tier1", "tier2", "suites", "sequential", "stateful", "vectorCoverage", "build"],
+      "properties": {
+        "module": { "const": "binary" },
+        "idl": { "const": "ofsl/idl/binary/binary.json" },
+        "sdkSurface": { "const": "Binary" },
+        "tier1": { "$ref": "#/$defs/tier1" },
+        "tier2": { "$ref": "#/$defs/tier2" },
+        "suites": { "type": "array", "prefixItems": [{ "const": "binary" }], "items": false, "minItems": 1, "maxItems": 1 },
+        "sequential": { "const": true },
+        "stateful": { "const": false },
+        "vectorCoverage": { "const": "complete" },
+        "build": { "$ref": "#/$defs/build" }
+      }
+    },
+    "memoryBufferUnit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["module", "idl", "sdkSurface", "tier1", "tier2", "suites", "sequential", "stateful", "vectorCoverage", "build"],
+      "properties": {
+        "module": { "const": "memory_buffer" },
+        "idl": { "const": "ofsl/idl/memory_buffer/memory_buffer.json" },
+        "sdkSurface": { "const": "MemoryBuffer" },
+        "tier1": { "$ref": "#/$defs/tier1" },
+        "tier2": { "$ref": "#/$defs/tier2" },
+        "suites": { "type": "array", "prefixItems": [{ "const": "memory_buffer" }], "items": false, "minItems": 1, "maxItems": 1 },
+        "sequential": { "const": true },
+        "stateful": { "const": false },
+        "vectorCoverage": { "const": "complete" },
+        "build": { "$ref": "#/$defs/build" }
+      }
+    },
+    "textCodecUnit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["module", "idl", "sdkSurface", "tier1", "tier2", "suites", "sequential", "stateful", "vectorCoverage", "build"],
+      "properties": {
+        "module": { "const": "text_codec" },
+        "idl": { "const": "ofsl/idl/text_codec/text_codec.json" },
+        "sdkSurface": { "const": "TextCodec" },
+        "tier1": { "$ref": "#/$defs/tier1" },
+        "tier2": { "$ref": "#/$defs/tier2" },
+        "suites": { "type": "array", "prefixItems": [{ "const": "text_codec" }], "items": false, "minItems": 1, "maxItems": 1 },
+        "sequential": { "const": true },
+        "stateful": { "const": false },
+        "vectorCoverage": { "const": "complete" },
+        "build": { "$ref": "#/$defs/build" }
+      }
+    },
+    "collectionsUnit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["module", "idl", "sdkSurface", "tier1", "tier2", "suites", "sequential", "stateful", "vectorCoverage", "build"],
+      "properties": {
+        "module": { "const": "collections" },
+        "idl": { "const": "ofsl/idl/collections/collections.json" },
+        "sdkSurface": { "const": "Collections" },
+        "tier1": { "$ref": "#/$defs/tier1" },
+        "tier2": { "$ref": "#/$defs/tier2" },
+        "suites": { "type": "array", "prefixItems": [{ "const": "collections" }], "items": false, "minItems": 1, "maxItems": 1 },
+        "sequential": { "const": false },
+        "stateful": { "const": true },
+        "vectorCoverage": { "const": "stateful" },
+        "build": { "$ref": "#/$defs/build" }
+      }
+    },
+    "timeUnit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["module", "idl", "sdkSurface", "tier1", "tier2", "suites", "sequential", "stateful", "vectorCoverage", "build"],
+      "properties": {
+        "module": { "const": "time" },
+        "idl": { "const": "ofsl/idl/time/time.json" },
+        "sdkSurface": { "const": "Time" },
+        "tier1": { "$ref": "#/$defs/tier1" },
+        "tier2": { "$ref": "#/$defs/tier2" },
+        "suites": { "type": "array", "prefixItems": [{ "const": "time" }], "items": false, "minItems": 1, "maxItems": 1 },
+        "sequential": { "const": true },
+        "stateful": { "const": false },
+        "vectorCoverage": { "const": "partial" },
+        "build": { "$ref": "#/$defs/build" }
+      }
+    },
+    "deterministicRandomUnit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["module", "idl", "sdkSurface", "tier1", "tier2", "suites", "sequential", "stateful", "vectorCoverage", "build"],
+      "properties": {
+        "module": { "const": "deterministic_random" },
+        "idl": { "const": "ofsl/idl/deterministic_random/deterministic_random.json" },
+        "sdkSurface": { "const": "DeterministicRandom" },
+        "tier1": { "$ref": "#/$defs/tier1" },
+        "tier2": { "$ref": "#/$defs/tier2" },
+        "suites": { "type": "array", "prefixItems": [{ "const": "deterministic-random" }], "items": false, "minItems": 1, "maxItems": 1 },
+        "sequential": { "const": true },
+        "stateful": { "const": true },
+        "vectorCoverage": { "const": "stateful" },
+        "build": { "$ref": "#/$defs/build" }
+      }
+    },
+    "atomicUnit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["module", "idl", "sdkSurface", "tier1", "tier2", "suites", "sequential", "stateful", "vectorCoverage", "build"],
+      "properties": {
+        "module": { "const": "atomic" },
+        "idl": { "const": "ofsl/idl/atomic/atomic.json" },
+        "sdkSurface": { "const": "Atomic" },
+        "tier1": { "$ref": "#/$defs/tier1" },
+        "tier2": { "$ref": "#/$defs/tier2" },
+        "suites": { "type": "array", "prefixItems": [{ "const": "atomic" }], "items": false, "minItems": 1, "maxItems": 1 },
+        "sequential": { "const": true },
+        "stateful": { "const": true },
+        "vectorCoverage": { "const": "stateful" },
+        "build": { "$ref": "#/$defs/build" }
+      }
+    },
+    "synchronizationUnit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["module", "idl", "sdkSurface", "tier1", "tier2", "suites", "sequential", "stateful", "vectorCoverage", "build"],
+      "properties": {
+        "module": { "const": "synchronization" },
+        "idl": { "const": "ofsl/idl/synchronization/synchronization.json" },
+        "sdkSurface": { "const": "Synchronization" },
+        "tier1": { "$ref": "#/$defs/tier1" },
+        "tier2": { "$ref": "#/$defs/tier2" },
+        "suites": { "type": "array", "prefixItems": [{ "const": "synchronization" }], "items": false, "minItems": 1, "maxItems": 1 },
+        "sequential": { "const": true },
+        "stateful": { "const": true },
+        "vectorCoverage": { "const": "stateful" },
+        "build": { "$ref": "#/$defs/build" }
+      }
+    },
+    "executionUnit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["module", "idl", "sdkSurface", "tier1", "tier2", "suites", "sequential", "stateful", "vectorCoverage", "build"],
+      "properties": {
+        "module": { "const": "execution" },
+        "idl": { "const": "ofsl/idl/execution/execution.json" },
+        "sdkSurface": { "const": "Execution" },
+        "tier1": { "$ref": "#/$defs/tier1" },
+        "tier2": { "$ref": "#/$defs/tier2" },
+        "suites": { "type": "array", "prefixItems": [{ "const": "execution" }], "items": false, "minItems": 1, "maxItems": 1 },
+        "sequential": { "const": true },
+        "stateful": { "const": true },
+        "vectorCoverage": { "const": "stateful" },
+        "build": { "$ref": "#/$defs/build" }
+      }
+    }
+  }
+}

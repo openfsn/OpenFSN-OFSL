@@ -1,0 +1,20 @@
+{
+  "module": "storage",
+  "idl": "ofsl/idl/storage/storage.json",
+  "sdkSurface": "Storage",
+  "sequential": true,
+  "vectorCoverage": "not_applicable",
+  "tier1": [
+    "wasm",
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "smoke",
+    "permission"
+  ],
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs"
+  }
+}

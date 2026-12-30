@@ -1,0 +1,159 @@
+{
+  "aggregateDigest": "d6242e4bf24adc23f9dc74d9cebb447162ef1cc1cb3aa9006a5113b1bcfee348",
+  "artifactType": "migration-checker-canonical-index",
+  "compilerGeneratorRuntimeRead": "forbidden",
+  "indexDigest": "76023a9ff81a4531c22cee41066a335b1300127a2027c4a329a7c4fab1f8e095",
+  "ordering": "rowId-ascending",
+  "parts": [
+    {
+      "path": "target-decisions/part-000.jsonl",
+      "rowCount": 14,
+      "sha256": "6c4a8230fb8c1013d63a7619bb9501451c03d58359cf77f16516ee7806fed043",
+      "sizeBytes": 37020
+    },
+    {
+      "path": "target-decisions/part-001.jsonl",
+      "rowCount": 14,
+      "sha256": "a97a1f90831fbfc0e1fbbe1d67abecc722cf1552670856d13237f4d733cb2321",
+      "sizeBytes": 37969
+    },
+    {
+      "path": "target-decisions/part-002.jsonl",
+      "rowCount": 16,
+      "sha256": "f4a9e1ed3888e0815eec75a7d6aabde1fcafce58657c6273ccee3f3635ee9c9c",
+      "sizeBytes": 38637
+    },
+    {
+      "path": "target-decisions/part-003.jsonl",
+      "rowCount": 16,
+      "sha256": "88b4c6ccaddf81742e492e2b1cf830a8ff5ab5a3b4075a0e151bbeb65e66ac2f",
+      "sizeBytes": 37518
+    },
+    {
+      "path": "target-decisions/part-004.jsonl",
+      "rowCount": 16,
+      "sha256": "1891344a7d56b2f1daeeabaca437b37216e7e79d192ab00873f22954fa3d1d16",
+      "sizeBytes": 36739
+    },
+    {
+      "path": "target-decisions/part-005.jsonl",
+      "rowCount": 15,
+      "sha256": "a09a73f69e760d168f6775d77776fab76a455c4b85ce097dad7363395b142f7f",
+      "sizeBytes": 38002
+    },
+    {
+      "path": "target-decisions/part-006.jsonl",
+      "rowCount": 15,
+      "sha256": "17f0023366d10b624381b99b4a4cefb5af4d50ba52d5dad43add43399dc6284a",
+      "sizeBytes": 37584
+    },
+    {
+      "path": "target-decisions/part-007.jsonl",
+      "rowCount": 16,
+      "sha256": "4ae378696edf45f6cacf4da9cf3979f2f7c5d55b92e78110a2d312f5b410f9d0",
+      "sizeBytes": 38854
+    },
+    {
+      "path": "target-decisions/part-008.jsonl",
+      "rowCount": 15,
+      "sha256": "adac84e8f5b17aab3cd0fa82915180a2b9b9ef1548f7e2dfc2d32c6a302b7c2c",
+      "sizeBytes": 37002
+    },
+    {
+      "path": "target-decisions/part-009.jsonl",
+      "rowCount": 15,
+      "sha256": "2663c8b24dd45d083eb2d3c2e9b1a48678d6d615f475cf4ab070affbf80c0b5c",
+      "sizeBytes": 38414
+    },
+    {
+      "path": "target-decisions/part-010.jsonl",
+      "rowCount": 13,
+      "sha256": "67f42d7db0879d5e69ee3530fdcbcbd6ac83233ace61ca24cb1a4978586e73ab",
+      "sizeBytes": 37472
+    },
+    {
+      "path": "target-decisions/part-011.jsonl",
+      "rowCount": 14,
+      "sha256": "a518ea9d9d3714bf3403633558f5fa9da94140be98979ad48c8921e92d7c81bc",
+      "sizeBytes": 37132
+    },
+    {
+      "path": "target-decisions/part-012.jsonl",
+      "rowCount": 15,
+      "sha256": "7a843171fea2e3e319a5a8256b63fd5a3102f0fc4b8b2a568565c8e080f02bf8",
+      "sizeBytes": 38659
+    },
+    {
+      "path": "target-decisions/part-013.jsonl",
+      "rowCount": 16,
+      "sha256": "421f86d0a7c3cd6833712ee2a7a7454a75904033d4edfbc723bb48a47e73a2e5",
+      "sizeBytes": 37779
+    },
+    {
+      "path": "target-decisions/part-014.jsonl",
+      "rowCount": 17,
+      "sha256": "ba917beafafe9fbf5c4a586fc788a864a5866c8201f33a18b01f13f47214e4da",
+      "sizeBytes": 37037
+    },
+    {
+      "path": "target-decisions/part-015.jsonl",
+      "rowCount": 16,
+      "sha256": "e0daa0cd5f10c0964290aa3d946036f24b7b7e8cb206b39bbe04353b38874419",
+      "sizeBytes": 36470
+    },
+    {
+      "path": "target-decisions/part-016.jsonl",
+      "rowCount": 14,
+      "sha256": "879054a0adbac93c3768c6014e9229fb860149ac24646bf2385e7d67907a6fc2",
+      "sizeBytes": 38377
+    },
+    {
+      "path": "target-decisions/part-017.jsonl",
+      "rowCount": 15,
+      "sha256": "84d29fc2dfbcc4359d14807811dc8576cc4e27b457327619d9b5a04d6f94adb6",
+      "sizeBytes": 37335
+    },
+    {
+      "path": "target-decisions/part-018.jsonl",
+      "rowCount": 14,
+      "sha256": "aaa03dcef78b658589401648311e101cd253cd03009d4c04127f185e596d110d",
+      "sizeBytes": 37309
+    },
+    {
+      "path": "target-decisions/part-019.jsonl",
+      "rowCount": 13,
+      "sha256": "72b70ff2bbc8f92bd24c10981fc74892a64d19dc1e4573fed7e312807f7a92dc",
+      "sizeBytes": 38477
+    },
+    {
+      "path": "target-decisions/part-020.jsonl",
+      "rowCount": 13,
+      "sha256": "dc33d5dcf8a1e30dfa8751ad4885b9ec1fad1916b20f9c8f619221695e10229a",
+      "sizeBytes": 36117
+    },
+    {
+      "path": "target-decisions/part-021.jsonl",
+      "rowCount": 14,
+      "sha256": "f6275b2eb22680bf18ea90ef1bdde816a2a6acfd3c9f462941b82477d440c439",
+      "sizeBytes": 38363
+    },
+    {
+      "path": "target-decisions/part-022.jsonl",
+      "rowCount": 16,
+      "sha256": "5882f05acc2abd880b3dea8cf1f504775bed5f6196c6db9d67297973cf508fb0",
+      "sizeBytes": 37765
+    },
+    {
+      "path": "target-decisions/part-023.jsonl",
+      "rowCount": 9,
+      "sha256": "10c52d01ae21e45cb9e9897c6326cb1ce53a4dcd7760460f5f44591acdad9439",
+      "sizeBytes": 19886
+    }
+  ],
+  "releaseVersion": "2.0.0",
+  "rowCount": 351,
+  "schemaVersion": "ofsl-v2-target-decisions-1",
+  "shardFormat": "deterministic-jsonl",
+  "source": "Batch0-accepted-human-decisions+fail-closed-projection-review",
+  "status": "blocked"
+}

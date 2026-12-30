@@ -1,0 +1,1 @@
+Hello {0}, count={1:>8}, literal={{ok}}, tail={2:_^12}

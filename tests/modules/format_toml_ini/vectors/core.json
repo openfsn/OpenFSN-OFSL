@@ -1,0 +1,88 @@
+[
+  {
+    "id": "format-toml-parse-basic-scalars",
+    "method": "parseToml",
+    "input": {
+      "args": {
+        "input": "title = \"OFSL\"\nhex = 0x10_ff\nflag = true\n",
+        "options": null
+      }
+    },
+    "expect": {
+      "json": {
+        "flag": true,
+        "hex": 4351,
+        "title": "OFSL"
+      }
+    },
+    "tags": ["core", "toml"]
+  },
+  {
+    "id": "format-toml-parse-duplicate-key-rejected",
+    "method": "parseToml",
+    "input": {
+      "args": {
+        "input": "secret = \"A\"\nsecret = \"B\"\n",
+        "options": null
+      }
+    },
+    "expect": { "error": { "code": -59002, "name": "OFSN_FORMAT_TOML_INI_ERR_TOML_DUPLICATE_KEY" } },
+    "tags": ["core", "toml", "security", "error"]
+  },
+  {
+    "id": "format-ini-parse-section-values",
+    "method": "parseIni",
+    "input": {
+      "args": {
+        "input": "; comment\n[sec]\nk1 = \"v1\"\nk2 = plain\n",
+        "options": null
+      }
+    },
+    "expect": { "value": "{\"sec\":{\"k1\":\"v1\",\"k2\":\"plain\"}}" },
+    "tags": ["core", "ini"]
+  },
+  {
+    "id": "format-ini-parse-duplicate-key-rejected",
+    "method": "parseIni",
+    "input": {
+      "args": {
+        "input": "[s]\na=1\na=2\n",
+        "options": null
+      }
+    },
+    "expect": { "error": { "code": -59006, "name": "OFSN_FORMAT_TOML_INI_ERR_INI_DUPLICATE_KEY" } },
+    "tags": ["core", "ini", "error"]
+  },
+  {
+    "id": "format-ini-parse-bare-cr-injection-rejected",
+    "method": "parseIni",
+    "input": {
+      "args": {
+        "input": "[s]\na=1\rb=2\n",
+        "options": null
+      }
+    },
+    "expect": { "error": { "code": -59007, "name": "OFSN_FORMAT_TOML_INI_ERR_INI_CONTROL_CHAR_FORBIDDEN" } },
+    "tags": ["core", "ini", "security", "error"]
+  },
+  {
+    "id": "format-toml-validate-valid-document",
+    "method": "validateToml",
+    "input": {
+      "args": {
+        "input": "k = 1\n",
+        "options": null
+      }
+    },
+    "expect": {
+      "json": {
+        "valid": true,
+        "keyCount": 1,
+        "errorCode": null,
+        "errorMessage": null,
+        "errorLine": null
+      }
+    },
+    "tags": ["core", "toml"]
+  }
+]

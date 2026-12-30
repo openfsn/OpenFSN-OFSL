@@ -1,0 +1,103 @@
+[
+  {
+    "id": "network-cidr-parse-ipv4-private-masked",
+    "method": "cidrParse",
+    "input": {
+      "args": {
+        "cidrText": "10.0.1.5/16"
+      }
+    },
+    "expect": {
+      "json": {
+        "canonical": "10.0.0.0/16",
+        "networkAddress": "10.0.0.0",
+        "prefixLength": 16,
+        "ipVersion": 4,
+        "isPrivate": true,
+        "isLoopback": false,
+        "isLinkLocal": false
+      }
+    },
+    "tags": ["network-cidr", "ipv4"]
+  },
+  {
+    "id": "network-cidr-parse-ipv4-loopback",
+    "method": "cidrParse",
+    "input": {
+      "args": {
+        "cidrText": "127.0.0.1/8"
+      }
+    },
+    "expect": {
+      "json": {
+        "canonical": "127.0.0.0/8",
+        "networkAddress": "127.0.0.0",
+        "prefixLength": 8,
+        "ipVersion": 4,
+        "isPrivate": true,
+        "isLoopback": true,
+        "isLinkLocal": false
+      }
+    },
+    "tags": ["network-cidr", "ipv4", "ssrf"]
+  },
+  {
+    "id": "network-cidr-contains-ipv4-mapped-ipv6",
+    "method": "cidrContains",
+    "input": {
+      "args": {
+        "cidrText": "192.168.1.0/24",
+        "ipAddress": "::ffff:192.168.1.42"
+      }
+    },
+    "expect": { "value": true },
+    "tags": ["network-cidr", "ipv6", "ssrf"]
+  },
+  {
+    "id": "network-cidr-overlaps-subnet",
+    "method": "cidrOverlaps",
+    "input": {
+      "args": {
+        "leftCidr": "10.0.0.0/16",
+        "rightCidr": "10.0.1.0/24"
+      }
+    },
+    "expect": { "value": true },
+    "tags": ["network-cidr"]
+  },
+  {
+    "id": "network-cidr-blocklist-match-private",
+    "method": "blockListMatch",
+    "input": {
+      "args": {
+        "rules": ["10.0.0.0/8", "127.0.0.1"],
+        "ipAddress": "127.0.0.1"
+      }
+    },
+    "expect": { "value": true },
+    "tags": ["network-cidr", "ssrf"]
+  },
+  {
+    "id": "network-cidr-blocklist-public-not-matched",
+    "method": "blockListMatch",
+    "input": {
+      "args": {
+        "rules": ["10.0.0.0/8"],
+        "ipAddress": "93.184.216.34"
+      }
+    },
+    "expect": { "value": false },
+    "tags": ["network-cidr"]
+  },
+  {
+    "id": "network-cidr-parse-rejects-octal-leading-zero",
+    "method": "cidrParse",
+    "input": {
+      "args": {
+        "cidrText": "010.0.0.1/24"
+      }
+    },
+    "expect": { "error": { "code": -3001, "name": "OFSN_NETWORK_CIDR_ERR_INVALID_ARG" } },
+    "tags": ["network-cidr", "security", "error"]
+  }
+]

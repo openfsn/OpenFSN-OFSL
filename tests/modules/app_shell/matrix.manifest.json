@@ -1,0 +1,18 @@
+{
+  "module": "app_shell",
+  "idl": "ofsl/idl/app_shell/app_shell.json",
+  "sdkSurface": "AppShell",
+  "tier1": [
+    "wasm",
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "core"
+  ],
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs"
+  },
+  "vectorCoverage": "not_applicable"
+}

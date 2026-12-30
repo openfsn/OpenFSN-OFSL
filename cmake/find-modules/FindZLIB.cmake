@@ -1,0 +1,10 @@
+# libcurl 只消费此别名。配置阶段的符号探测不能链接尚未构建的静态归档。
+if(NOT TARGET ofsl_zlib)
+    message(FATAL_ERROR "查找 libcurl 压缩依赖前必须定义 ofsl_zlib")
+endif()
+if(NOT TARGET ZLIB::ZLIB)
+    add_library(ZLIB::ZLIB ALIAS ofsl_zlib)
+endif()
+get_target_property(ZLIB_INCLUDE_DIRS ofsl_zlib INTERFACE_INCLUDE_DIRECTORIES)
+set(ZLIB_VERSION "1.3.1")
+set(ZLIB_FOUND TRUE)

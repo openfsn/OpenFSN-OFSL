@@ -1,0 +1,14 @@
+{
+  "version": "ofsl.security.fuzz.v1",
+  "parser": "compression",
+  "maxInputBytes": 20971520,
+  "maxExpandedBytes": 20971520,
+  "syntheticOversizeBytes": 16777216,
+  "seed": "22004",
+  "iterationBudget": 16,
+  "corpus": [
+    "corpus/gzip_bomb_20m.gz",
+    "corpus/deflate_bomb_20m.bin",
+    "corpus/truncated_corrupt.bin"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "version": "ofsl.security.fuzz.v1",
+  "parser": "edid",
+  "maxInputBytes": 1048576,
+  "syntheticOversizeBytes": 1048576,
+  "seed": "2026122402",
+  "iterationBudget": 64,
+  "corpus": [
+    "corpus/valid_edid_1_4_1920x1080.bin",
+    "corpus/valid_edid_256_cea_ext.bin",
+    "corpus/malformed_bad_magic.bin",
+    "corpus/malformed_bad_checksum.bin",
+    "corpus/malformed_truncated_short.bin"
+  ]
+}

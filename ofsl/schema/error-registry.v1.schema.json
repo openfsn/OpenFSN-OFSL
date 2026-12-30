@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfsn.org/schemas/ofsl/error-registry/v1.0.0/schema.json",
+  "title": "OFSL Error Registry v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["registryVersion", "global", "modules", "reserved"],
+  "properties": {
+    "registryVersion": {
+      "const": "1.0.0"
+    },
+    "global": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/errorEntry"
+      }
+    },
+    "modules": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{0,63}$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/moduleEntry"
+      }
+    },
+    "reserved": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "code", "status", "rfc", "message"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^OFSN_ERR_[A-Z0-9_]+$"
+              },
+              "code": {
+                "type": "integer",
+                "maximum": -9,
+                "minimum": -998
+              },
+              "status": {
+                "enum": ["draft", "proposed", "accepted", "rejected"]
+              },
+              "rfc": {
+                "type": "string",
+                "pattern": "^RFC-[0-9]{4}$"
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "module", "range", "reason"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^OFSN_RETIRED_[A-Z0-9_]+$"
+              },
+              "module": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,63}$"
+              },
+              "range": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "integer",
+                    "maximum": -1000
+                  },
+                  {
+                    "type": "integer",
+                    "maximum": -1000
+                  }
+                ],
+                "items": false,
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "errorEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "code", "message"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^OFSN(_[A-Z0-9]+)*$"
+        },
+        "code": {
+          "type": "integer",
+          "maximum": 0
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "moduleEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["base", "range"],
+      "properties": {
+        "base": {
+          "type": "integer",
+          "minimum": 1000
+        },
+        "range": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "maximum": -1000
+            },
+            {
+              "type": "integer",
+              "maximum": -1000
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    }
+  }
+}

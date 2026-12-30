@@ -1,0 +1,18 @@
+{
+  "version": "ofsl.security.fuzz.v1",
+  "parser": "html",
+  "maxInputBytes": 16777216,
+  "syntheticOversizeBytes": 16777216,
+  "seed": "2026122503",
+  "iterationBudget": 24,
+  "corpus": [
+    "corpus/depth_65_overflow.html",
+    "corpus/mxss_math_style.html",
+    "corpus/mxss_svg_template.html",
+    "corpus/style_css_expression.html",
+    "corpus/unclosed_interleaved.html",
+    "corpus/uri_entity_obfuscated_js.html",
+    "corpus/valid_rich.html",
+    "corpus/xss_script_and_event.html"
+  ]
+}

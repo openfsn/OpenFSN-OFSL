@@ -1,0 +1,20 @@
+{
+  "module": "compression",
+  "idl": "ofsl/idl/compression/compression.json",
+  "sdkSurface": "Compression",
+  "sequential": true,
+  "stateful": true,
+  "tier1": [
+    "wasm",
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "zlib"
+  ],
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs"
+  },
+  "vectorCoverage": "complete"
+}

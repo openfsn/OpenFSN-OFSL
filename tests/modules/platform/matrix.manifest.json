@@ -1,0 +1,23 @@
+{
+  "module": "platform",
+  "idl": "ofsl/idl/platform/platform.json",
+  "sdkSurface": "Platform",
+  "tier1": ["wasm", "cpp"],
+  "tier2": [],
+  "suites": ["platform-runtime", "platform-system", "platform-ram", "platform-cpu", "platform-capability"],
+  "vectorCoverage": "not_applicable",
+  "requiredEvidenceRows": [
+    { "id": "platform-native-windows", "host": "windows", "adapter": "cpp" },
+    { "id": "platform-native-linux", "host": "linux", "adapter": "cpp" },
+    { "id": "platform-native-macos", "host": "macos", "adapter": "cpp" },
+    { "id": "platform-native-android", "host": "android", "adapter": "cpp" },
+    { "id": "platform-native-ios", "host": "ios", "adapter": "cpp" },
+    { "id": "platform-web-chromium", "host": "web", "browser": "chromium", "adapter": "wasm" },
+    { "id": "platform-web-firefox", "host": "web", "browser": "firefox", "adapter": "wasm" },
+    { "id": "platform-web-webkit", "host": "web", "browser": "webkit", "adapter": "wasm" }
+  ],
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs"
+  }
+}

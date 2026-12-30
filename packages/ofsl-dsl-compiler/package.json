@@ -1,0 +1,43 @@
+{
+  "name": "@openfsn/ofsl-dsl-compiler",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "OFSL 受限 TypeScript DSL 编译器核心公共 API、IR 校验（含 VIR-024）与 IDL 发射模型",
+  "license": "Apache-2.0",
+  "openfsn": {
+    "kind": "tooling",
+    "owner": "ofsl",
+    "visibility": "public",
+    "modules": [
+      "_tooling"
+    ],
+    "supportedHosts": [
+      "node",
+      "cli",
+      "build"
+    ],
+    "dependencyTier": "minimal",
+    "dependencyNotes": "runtime dependency `typescript` 用于受限 TypeScript DSL AST 解析与 JSDoc 标签提取；本包处于 Layer B，不启动外部子进程。",
+    "officialMaintainer": "OpenFSN OFSL Maintainers",
+    "summary": "OFSL DSL 编译器核心 API：提供 target_support 解析、VIR-024 校验、IR/IDL 模型及 compileDslUnit/verifyIrDocument"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "typescript": "^5.8.3"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  }
+}

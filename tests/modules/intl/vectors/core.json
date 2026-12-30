@@ -1,0 +1,197 @@
+[
+  {
+    "id": "intl-canonicalize-bcp47-zh-hans-cn",
+    "method": "canonicalizeLocale",
+    "input": { "args": { "locale": "zh-hans-cn" } },
+    "expect": { "json": { "language": "zh", "region": "CN", "script": "Hans", "tag": "zh-Hans-CN", "variants": [] } },
+    "tags": ["core", "locale"]
+  },
+  {
+    "id": "intl-canonicalize-legacy-iw-to-he",
+    "method": "canonicalizeLocale",
+    "input": { "args": { "locale": "iw-il" } },
+    "expect": { "json": { "language": "he", "region": "IL", "script": null, "tag": "he-IL", "variants": [] } },
+    "tags": ["core", "locale"]
+  },
+  {
+    "id": "intl-canonicalize-invalid-rejected",
+    "method": "canonicalizeLocale",
+    "input": { "args": { "locale": "en_US" } },
+    "expect": { "error": { "code": -62001, "name": "OFSN_INTL_ERR_INTL_INVALID_LOCALE" } },
+    "tags": ["core", "locale", "error"]
+  },
+  {
+    "id": "intl-normalize-nfc-combining",
+    "method": "normalize",
+    "input": { "args": { "text": "e\u0301", "form": 1 } },
+    "expect": { "value": "\u00e9" },
+    "tags": ["core", "normalize"]
+  },
+  {
+    "id": "intl-normalize-nfkc-ligature",
+    "method": "normalize",
+    "input": { "args": { "text": "\ufb01le", "form": 3 } },
+    "expect": { "value": "file" },
+    "tags": ["core", "normalize"]
+  },
+  {
+    "id": "intl-audit-sec11-overlong-utf8",
+    "method": "auditUnicodeSecurity",
+    "input": { "args": { "rawBytes": { "hex": "c0af" } } },
+    "expect": {
+      "json": {
+        "safe": false,
+        "hasInvalidUtf8": true,
+        "hasBidiControl": false,
+        "hasZeroWidthChar": false,
+        "hasControlChar": false,
+        "hasNfkcChange": false,
+        "nfkcNormalized": "",
+        "findings": ["overlong-utf8"]
+      }
+    },
+    "tags": ["core", "security", "sec11"]
+  },
+  {
+    "id": "intl-audit-sec11-bidi-and-nfkc",
+    "method": "auditUnicodeSecurity",
+    "input": { "args": { "rawBytes": { "utf8": "\ufb01\u202eadmin" } } },
+    "expect": {
+      "json": {
+        "safe": false,
+        "hasInvalidUtf8": false,
+        "hasBidiControl": true,
+        "hasZeroWidthChar": false,
+        "hasControlChar": false,
+        "hasNfkcChange": true,
+        "nfkcNormalized": "fiadmin",
+        "findings": ["bidi-control", "nfkc-change"]
+      }
+    },
+    "tags": ["core", "security", "sec11"]
+  },
+  {
+    "id": "intl-strip-bidi-controls",
+    "method": "stripBidiControls",
+    "input": { "args": { "text": "safe\u202e\u2066text\u2069" } },
+    "expect": { "value": "safetext" },
+    "tags": ["core", "security"]
+  },
+  {
+    "id": "intl-format-number-currency-en",
+    "method": "formatNumber",
+    "input": {
+      "args": {
+        "value": 1234.5,
+        "locale": "en-US",
+        "options": {
+          "style": 2,
+          "currency": "USD",
+          "useGrouping": true,
+          "minimumFractionDigits": null,
+          "maximumFractionDigits": null
+        }
+      }
+    },
+    "expect": { "value": "$1,234.50" },
+    "tags": ["core", "number"]
+  },
+  {
+    "id": "intl-format-datetime-iso-shanghai",
+    "method": "formatDateTime",
+    "input": {
+      "args": {
+        "unixEpochMs": { "$ofslI64": "1704067200000" },
+        "locale": "zh-CN",
+        "options": {
+          "timeZone": "Asia/Shanghai",
+          "dateStyle": 5,
+          "timeStyle": 5,
+          "hour12": null
+        }
+      }
+    },
+    "expect": { "value": "2024-01-01T08:00:00+08:00" },
+    "tags": ["core", "datetime"]
+  },
+  {
+    "id": "intl-format-datetime-invalid-tz-rejected",
+    "method": "formatDateTime",
+    "input": {
+      "args": {
+        "unixEpochMs": { "$ofslI64": "0" },
+        "locale": "en-US",
+        "options": {
+          "timeZone": "Mars/Olympus_Mons",
+          "dateStyle": 5,
+          "timeStyle": 5,
+          "hour12": null
+        }
+      }
+    },
+    "expect": { "error": { "code": -62002, "name": "OFSN_INTL_ERR_INTL_INVALID_TIMEZONE" } },
+    "tags": ["core", "datetime", "error"]
+  },
+  {
+    "id": "intl-format-relative-time-yesterday",
+    "method": "formatRelativeTime",
+    "input": {
+      "args": {
+        "value": { "$ofslI64": "-1" },
+        "unit": 4,
+        "locale": "en-US",
+        "options": { "numericAlways": false, "shortStyle": false }
+      }
+    },
+    "expect": { "value": "yesterday" },
+    "tags": ["core", "relative"]
+  },
+  {
+    "id": "intl-format-list-zh-conjunction",
+    "method": "formatList",
+    "input": {
+      "args": {
+        "items": ["甲", "乙", "丙"],
+        "locale": "zh-CN",
+        "style": 1
+      }
+    },
+    "expect": { "value": "甲、乙和丙" },
+    "tags": ["core", "list"]
+  },
+  {
+    "id": "intl-select-plural-ru-few",
+    "method": "selectPluralRule",
+    "input": { "args": { "value": 3, "locale": "ru-RU", "pluralType": 1 } },
+    "expect": { "value": 4 },
+    "tags": ["core", "plural"]
+  },
+  {
+    "id": "intl-compare-strings-numeric",
+    "method": "compareStrings",
+    "input": {
+      "args": {
+        "left": "file2",
+        "right": "file10",
+        "locale": "en-US",
+        "options": { "sensitivity": 4, "numeric": true, "ignorePunctuation": false }
+      }
+    },
+    "expect": { "value": -1 },
+    "tags": ["core", "collator"]
+  },
+  {
+    "id": "intl-segment-text-word-cjk",
+    "method": "segmentText",
+    "input": { "args": { "text": "你好 world", "locale": "zh-CN", "granularity": 2 } },
+    "expect": {
+      "json": [
+        { "byteIndex": 0, "byteLength": 3, "isWordLike": true, "segment": "你" },
+        { "byteIndex": 3, "byteLength": 3, "isWordLike": true, "segment": "好" },
+        { "byteIndex": 6, "byteLength": 1, "isWordLike": false, "segment": " " },
+        { "byteIndex": 7, "byteLength": 5, "isWordLike": true, "segment": "world" }
+      ]
+    },
+    "tags": ["core", "segment"]
+  }
+]

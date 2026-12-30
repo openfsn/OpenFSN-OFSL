@@ -1,0 +1,176 @@
+[
+  {
+    "id": "path-cross-scheme-move-denied",
+    "tags": ["path-model", "cross-scheme", "move", "non-atomic"],
+    "method": "move",
+    "input": {
+      "args": {
+        "sourceUri": "datafile://app/private/report.txt",
+        "targetUri": "osfile://grant-active/documents/report.txt",
+        "options": {
+          "allowNonAtomic": false
+        }
+      }
+    },
+    "context": {
+      "permissions": [
+        "filesystem.read",
+        "filesystem.write",
+        "filesystem.delete",
+        "filesystem.move",
+        "filesystem.scheme.datafile",
+        "filesystem.scheme.osfile"
+      ],
+      "grants": [
+        {
+          "scheme": "datafile",
+          "root": "datafile://app/private",
+          "mode": "read-write"
+        },
+        {
+          "id": "grant-active",
+          "scheme": "osfile",
+          "root": "osfile://grant-active/documents",
+          "mode": "read-write",
+          "expiresAt": "2099-01-01T00:00:00Z"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -9,
+        "name": "OFSN_ERR_PERMISSION_DENIED"
+      }
+    }
+  },
+  {
+    "id": "path-dot-segment-rejected",
+    "tags": ["path-model", "canonicalization", "dot-segment"],
+    "method": "stat",
+    "input": {
+      "args": {
+        "uri": "datafile://app/private/./report.txt"
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.stat", "filesystem.scheme.datafile"],
+      "grants": [
+        {
+          "scheme": "datafile",
+          "root": "datafile://app/private",
+          "mode": "read"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    }
+  },
+  {
+    "id": "path-percent-encoded-traversal-rejected",
+    "tags": ["path-model", "canonicalization", "percent-encoding"],
+    "method": "stat",
+    "input": {
+      "args": {
+        "uri": "datafile://app/private/%2e%2e/report.txt"
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.stat", "filesystem.scheme.datafile"],
+      "grants": [
+        {
+          "scheme": "datafile",
+          "root": "datafile://app/private",
+          "mode": "read"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    }
+  },
+  {
+    "id": "path-empty-path-rejected",
+    "tags": ["path-model", "canonicalization", "empty-path"],
+    "method": "exists",
+    "input": {
+      "args": {
+        "uri": "datafile://"
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.stat", "filesystem.scheme.datafile"],
+      "grants": [
+        {
+          "scheme": "datafile",
+          "root": "datafile://app/private",
+          "mode": "read"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    }
+  },
+  {
+    "id": "path-repeated-separator-rejected",
+    "tags": ["path-model", "canonicalization", "separator"],
+    "method": "stat",
+    "input": {
+      "args": {
+        "uri": "datafile://app//private/report.txt"
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.stat", "filesystem.scheme.datafile"],
+      "grants": [
+        {
+          "scheme": "datafile",
+          "root": "datafile://app/private",
+          "mode": "read"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    }
+  },
+  {
+    "id": "path-windows-reserved-name-rejected",
+    "tags": ["path-model", "canonicalization", "reserved-name"],
+    "method": "stat",
+    "input": {
+      "args": {
+        "uri": "datafile://app/private/CON"
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.stat", "filesystem.scheme.datafile"],
+      "grants": [
+        {
+          "scheme": "datafile",
+          "root": "datafile://app/private",
+          "mode": "read"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    }
+  }
+]

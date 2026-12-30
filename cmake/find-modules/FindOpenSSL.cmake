@@ -1,0 +1,18 @@
+# @aiep ofsl-network-plan-0012-v2-17-awslc-llhttp-quic#feature/network-v217-oss-cmake
+# libcurl 只消费仓内 AWS-LC 别名；配置阶段符号已预置，不链接尚未构建的静态归档。
+if(NOT TARGET ofsl_awslc_ssl OR NOT TARGET ofsl_awslc_crypto)
+    message(FATAL_ERROR "查找 libcurl TLS 依赖前必须定义 ofsl_awslc_ssl 与 ofsl_awslc_crypto")
+endif()
+if(NOT TARGET OpenSSL::SSL)
+    add_library(OpenSSL::SSL ALIAS ofsl_awslc_ssl)
+endif()
+if(NOT TARGET OpenSSL::Crypto)
+    add_library(OpenSSL::Crypto ALIAS ofsl_awslc_crypto)
+endif()
+get_target_property(OPENSSL_INCLUDE_DIR ofsl_awslc_ssl INTERFACE_INCLUDE_DIRECTORIES)
+set(OPENSSL_INCLUDE_DIRS "${OPENSSL_INCLUDE_DIR}")
+set(OPENSSL_SSL_LIBRARY OpenSSL::SSL)
+set(OPENSSL_CRYPTO_LIBRARY OpenSSL::Crypto)
+set(OPENSSL_LIBRARIES OpenSSL::SSL OpenSSL::Crypto)
+set(OPENSSL_VERSION "1.1.1")
+set(OPENSSL_FOUND TRUE)

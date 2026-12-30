@@ -1,0 +1,20 @@
+{
+  "module": "atomic",
+  "idl": "ofsl/idl/atomic/atomic.json",
+  "sdkSurface": "Atomic",
+  "tier1": [
+    "wasm",
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "atomic"
+  ],
+  "sequential": true,
+  "stateful": true,
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs"
+  },
+  "vectorCoverage": "stateful"
+}

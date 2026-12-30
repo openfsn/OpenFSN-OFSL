@@ -1,0 +1,234 @@
+[
+  {
+    "id": "parse-sign-bit-set",
+    "method": "parse",
+    "input": {
+      "args": {
+        "id": { "$ofslU64": "9223372036854775808" },
+        "epochMs": { "$ofslU64": "1735689600000" }
+      }
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    },
+    "tags": ["attack", "parse", "sign-bit"]
+  },
+  {
+    "id": "parse-epoch-overflow",
+    "method": "parse",
+    "input": {
+      "args": {
+        "id": { "$ofslU64": "9223372036854775807" },
+        "epochMs": { "$ofslU64": "18446744073709551615" }
+      }
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    },
+    "tags": ["attack", "parse", "overflow"]
+  },
+  {
+    "id": "parse-epoch-later-remains-valid",
+    "method": "parse",
+    "input": {
+      "args": {
+        "id": { "$ofslU64": "251658653696" },
+        "epochMs": { "$ofslU64": "1735689660001" }
+      }
+    },
+    "expect": {
+      "value": {
+        "timestampMs": { "$ofslU64": "1735689720001" },
+        "datacenterId": 3,
+        "workerId": 5,
+        "sequence": 0
+      }
+    },
+    "tags": ["attack", "parse", "epoch-offset"]
+  },
+  {
+    "id": "timestamp-boundaries-fail-closed",
+    "tags": ["attack", "stateful", "timestamp", "overflow"],
+    "steps": [
+      {
+        "id": "open",
+        "method": "open",
+        "input": {
+          "args": {
+            "epochMs": { "$ofslU64": "1735689600000" },
+            "datacenterId": 3,
+            "workerId": 5,
+            "state": null
+          }
+        },
+        "expect": { "json": { "$type": "object" } },
+        "saveAs": "generator"
+      },
+      {
+        "id": "timestamp-before-epoch",
+        "method": "next",
+        "input": {
+          "args": {
+            "handle": { "$ref": "generator" },
+            "timestampMs": { "$ofslU64": "1735689599999" }
+          }
+        },
+        "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG" } }
+      },
+      {
+        "id": "timestamp-uint64-maximum",
+        "method": "next",
+        "input": {
+          "args": {
+            "handle": { "$ref": "generator" },
+            "timestampMs": { "$ofslU64": "18446744073709551615" }
+          }
+        },
+        "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG" } }
+      },
+      {
+        "id": "close",
+        "method": "close",
+        "input": { "args": { "handle": { "$ref": "generator" } } },
+        "expect": { "null": true }
+      }
+    ]
+  },
+  {
+    "id": "uuid-parse-rejects-braced-format",
+    "method": "uuidParse",
+    "input": {
+      "args": {
+        "text": "{550e8400-e29b-41d4-a716-446655440000}"
+      }
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    },
+    "tags": ["attack", "uuid", "parse"]
+  },
+  {
+    "id": "uuid-parse-rejects-non-hex",
+    "method": "uuidParse",
+    "input": {
+      "args": {
+        "text": "550e8400-e29b-41d4-a716-44665544000g"
+      }
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    },
+    "tags": ["attack", "uuid", "parse"]
+  },
+  {
+    "id": "uuid-v7-rejects-48bit-overflow",
+    "method": "uuidV7",
+    "input": {
+      "args": {
+        "timestampMs": { "$ofslU64": "281474976710656" }
+      }
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    },
+    "tags": ["attack", "uuid", "v7", "overflow"]
+  },
+  {
+    "id": "parse128-rejects-short-hex",
+    "method": "parse128",
+    "input": {
+      "args": {
+        "idHex": "00000000ea60123456000007deadbee",
+        "epochMs": { "$ofslU64": "1735689600000" }
+      }
+    },
+    "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG" } },
+    "tags": ["attack", "snowflake128", "parse"]
+  },
+  {
+    "id": "parse128-rejects-non-hex",
+    "method": "parse128",
+    "input": {
+      "args": {
+        "idHex": "00000000ea60123456000007deadbeeg",
+        "epochMs": { "$ofslU64": "1735689600000" }
+      }
+    },
+    "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG" } },
+    "tags": ["attack", "snowflake128", "parse"]
+  },
+  {
+    "id": "parse128-rejects-epoch-overflow",
+    "method": "parse128",
+    "input": {
+      "args": {
+        "idHex": "ffffffffffffffffffffffffffffffff",
+        "epochMs": { "$ofslU64": "18446744073709551615" }
+      }
+    },
+    "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG" } },
+    "tags": ["attack", "snowflake128", "overflow"]
+  },
+  {
+    "id": "snowflake128-timestamp-boundaries-fail-closed",
+    "tags": ["attack", "snowflake128", "stateful", "timestamp", "overflow"],
+    "steps": [
+      {
+        "id": "open128",
+        "method": "open128",
+        "input": {
+          "args": {
+            "epochMs": { "$ofslU64": "1735689600000" },
+            "nodeId": 1,
+            "state": null
+          }
+        },
+        "expect": { "json": { "$type": "object" } },
+        "saveAs": "gen128"
+      },
+      {
+        "id": "timestamp-before-epoch",
+        "method": "next128",
+        "input": {
+          "args": {
+            "handle": { "$ref": "gen128" },
+            "timestampMs": { "$ofslU64": "1735689599999" }
+          }
+        },
+        "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG" } }
+      },
+      {
+        "id": "timestamp-uint64-maximum",
+        "method": "next128",
+        "input": {
+          "args": {
+            "handle": { "$ref": "gen128" },
+            "timestampMs": { "$ofslU64": "18446744073709551615" }
+          }
+        },
+        "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG" } }
+      },
+      {
+        "id": "close128",
+        "method": "close128",
+        "input": { "args": { "handle": { "$ref": "gen128" } } },
+        "expect": { "null": true }
+      }
+    ]
+  }
+]

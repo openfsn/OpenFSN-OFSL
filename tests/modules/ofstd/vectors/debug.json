@@ -1,0 +1,146 @@
+[
+  {
+    "id": "console-debug-write",
+    "method": "consoleDebug",
+    "input": { "args": { "message": "ofsl debug matrix" } },
+    "expect": { "null": true },
+    "tags": ["console", "debug", "positive"]
+  },
+  {
+    "id": "console-log-write",
+    "method": "consoleLog",
+    "input": { "args": { "message": "ofsl log matrix" } },
+    "expect": { "null": true },
+    "tags": ["console", "log", "positive"]
+  },
+  {
+    "id": "console-info-write",
+    "method": "consoleInfo",
+    "input": { "args": { "message": "ofsl info matrix" } },
+    "expect": { "null": true },
+    "tags": ["console", "info", "positive"]
+  },
+  {
+    "id": "console-warn-write",
+    "method": "consoleWarn",
+    "input": { "args": { "message": "ofsl warn matrix" } },
+    "expect": { "null": true },
+    "tags": ["console", "warn", "positive"]
+  },
+  {
+    "id": "console-error-write",
+    "method": "consoleError",
+    "input": { "args": { "message": "ofsl error matrix" } },
+    "expect": { "null": true },
+    "tags": ["console", "error", "positive"]
+  },
+  {
+    "id": "console-is-enabled-default-log",
+    "method": "consoleIsEnabled",
+    "input": { "args": { "level": 2 } },
+    "expect": { "value": true },
+    "tags": ["console", "enabled", "positive"]
+  },
+  {
+    "id": "console-is-enabled-rejects-invalid-level",
+    "method": "consoleIsEnabled",
+    "input": { "args": { "level": 99 } },
+    "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG", "module": "debug" } },
+    "tags": ["console", "enabled", "negative"],
+    "boundary": { "sentinel": true }
+  },
+  {
+    "id": "console-timer-sequence-roundtrip",
+    "tags": ["console", "timer", "stateful", "positive"],
+    "steps": [
+      {
+        "id": "timer-begin",
+        "method": "consoleTime",
+        "input": { "args": { "label": "matrix-timer" } },
+        "expect": { "null": true }
+      },
+      {
+        "id": "timer-log",
+        "method": "consoleTimeLog",
+        "input": { "args": { "label": "matrix-timer", "message": "step-1" } },
+        "expect": { "json": { "$type": "string", "$regex": "^(0|[1-9]\\d*)$" } }
+      },
+      {
+        "id": "timer-reset",
+        "method": "consoleTime",
+        "input": { "args": { "label": "matrix-timer" } },
+        "expect": { "null": true }
+      },
+      {
+        "id": "timer-end",
+        "method": "consoleTimeEnd",
+        "input": { "args": { "label": "matrix-timer" } },
+        "expect": { "json": { "$type": "string", "$regex": "^(0|[1-9]\\d*)$" } }
+      },
+      {
+        "id": "timer-end-after-complete-not-found",
+        "method": "consoleTimeEnd",
+        "input": { "args": { "label": "matrix-timer" } },
+        "expect": { "error": { "code": -23001, "name": "OFSN_DEBUG_ERR_TIMER_NOT_FOUND", "module": "debug" } }
+      }
+    ]
+  },
+  {
+    "id": "console-timer-exact-128-byte-label",
+    "tags": ["console", "timer", "boundary", "positive"],
+    "steps": [
+      {
+        "id": "timer-begin-128",
+        "method": "consoleTime",
+        "input": { "args": { "label": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" } },
+        "expect": { "null": true }
+      },
+      {
+        "id": "timer-end-128",
+        "method": "consoleTimeEnd",
+        "input": { "args": { "label": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" } },
+        "expect": { "json": { "$type": "string", "$regex": "^(0|[1-9]\\d*)$" } }
+      }
+    ]
+  },
+  {
+    "id": "console-timer-log-not-found",
+    "method": "consoleTimeLog",
+    "input": { "args": { "label": "missing-timer", "message": "msg" } },
+    "expect": { "error": { "code": -23001, "name": "OFSN_DEBUG_ERR_TIMER_NOT_FOUND", "module": "debug" } },
+    "tags": ["console", "timer", "negative"],
+    "boundary": { "sentinel": true }
+  },
+  {
+    "id": "console-timer-end-not-found",
+    "method": "consoleTimeEnd",
+    "input": { "args": { "label": "missing-timer" } },
+    "expect": { "error": { "code": -23001, "name": "OFSN_DEBUG_ERR_TIMER_NOT_FOUND", "module": "debug" } },
+    "tags": ["console", "timer", "negative"],
+    "boundary": { "sentinel": true }
+  },
+  {
+    "id": "console-timer-begin-label-too-long",
+    "method": "consoleTime",
+    "input": { "args": { "label": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" } },
+    "expect": { "error": { "code": -23003, "name": "OFSN_DEBUG_ERR_TIMER_LABEL_TOO_LONG", "module": "debug" } },
+    "tags": ["console", "timer", "boundary", "negative"],
+    "boundary": { "sentinel": true }
+  },
+  {
+    "id": "console-timer-log-label-too-long",
+    "method": "consoleTimeLog",
+    "input": { "args": { "label": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "message": "msg" } },
+    "expect": { "error": { "code": -23003, "name": "OFSN_DEBUG_ERR_TIMER_LABEL_TOO_LONG", "module": "debug" } },
+    "tags": ["console", "timer", "boundary", "negative"],
+    "boundary": { "sentinel": true }
+  },
+  {
+    "id": "console-timer-end-label-too-long",
+    "method": "consoleTimeEnd",
+    "input": { "args": { "label": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" } },
+    "expect": { "error": { "code": -23003, "name": "OFSN_DEBUG_ERR_TIMER_LABEL_TOO_LONG", "module": "debug" } },
+    "tags": ["console", "timer", "boundary", "negative"],
+    "boundary": { "sentinel": true }
+  }
+]

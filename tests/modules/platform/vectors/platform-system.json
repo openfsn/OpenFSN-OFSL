@@ -1,0 +1,148 @@
+[
+  {
+    "id": "system-info-missing-auth",
+    "tags": ["permission", "missing-auth"],
+    "method": "systemInfo",
+    "input": { "args": { "query": null } },
+    "expect": {
+      "error": {
+        "code": -9,
+        "name": "OFSN_ERR_PERMISSION_DENIED",
+        "module": "platform"
+      }
+    }
+  },
+  {
+    "id": "system-info-wrong-scope",
+    "tags": ["permission", "wrong-scope"],
+    "method": "systemInfo",
+    "input": { "args": { "query": null } },
+    "context": { "permissions": ["platform.system.write"] },
+    "expect": {
+      "error": {
+        "code": -9,
+        "name": "OFSN_ERR_PERMISSION_DENIED",
+        "module": "platform"
+      }
+    }
+  },
+  {
+    "id": "system-info-invalid-max-age",
+    "tags": ["invalid-arg", "max-age"],
+    "method": "systemInfo",
+    "input": { "args": { "query": { "maxAgeMs": 60001 } } },
+    "context": { "permissions": ["platform.system.read"] },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG",
+        "module": "platform"
+      }
+    }
+  },
+  {
+    "id": "system-info-wasm-success",
+    "tags": ["success", "wasm", "real-pal"],
+    "adapters": ["wasm"],
+    "method": "systemInfo",
+    "input": { "args": { "query": null } },
+    "context": { "permissions": ["platform.system.read"] },
+    "expect": {
+      "json": {
+        "data": {
+          "family": null,
+          "name": null,
+          "version": null,
+          "buildNumber": null,
+          "kernelName": null,
+          "kernelVersion": null
+        },
+        "meta": {
+          "source": 6,
+          "visibility": 4,
+          "observedAtUtc": {
+            "$type": "string",
+            "$regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+          },
+          "ageMs": 0,
+          "coverage": 2,
+          "issues": [
+            {
+              "field": "family",
+              "code": -5,
+              "reason": 1,
+              "severity": 2,
+              "message": { "$type": "string" }
+            },
+            {
+              "field": "name",
+              "code": -5,
+              "reason": 1,
+              "severity": 2,
+              "message": { "$type": "string" }
+            },
+            {
+              "field": "version",
+              "code": -5,
+              "reason": 1,
+              "severity": 2,
+              "message": { "$type": "string" }
+            },
+            {
+              "field": "buildNumber",
+              "code": -5,
+              "reason": 1,
+              "severity": 2,
+              "message": { "$type": "string" }
+            },
+            {
+              "field": "kernelName",
+              "code": -5,
+              "reason": 1,
+              "severity": 2,
+              "message": { "$type": "string" }
+            },
+            {
+              "field": "kernelVersion",
+              "code": -5,
+              "reason": 1,
+              "severity": 2,
+              "message": { "$type": "string" }
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "system-info-cpp-windows-success",
+    "tags": ["success", "cpp", "real-pal"],
+    "adapters": ["cpp"],
+    "method": "systemInfo",
+    "input": { "args": { "query": null } },
+    "context": { "permissions": ["platform.system.read"] },
+    "expect": {
+      "json": {
+        "data": {
+          "family": { "$type": "string", "$regex": ".+" },
+          "name": { "$type": "string", "$regex": ".+" },
+          "version": { "$type": "string", "$regex": ".+" },
+          "buildNumber": { "$type": "string", "$regex": ".+" },
+          "kernelName": { "$type": "string", "$regex": ".+" },
+          "kernelVersion": { "$type": "string", "$regex": ".+" }
+        },
+        "meta": {
+          "source": 1,
+          "visibility": 1,
+          "observedAtUtc": {
+            "$type": "string",
+            "$regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+          },
+          "ageMs": 0,
+          "coverage": 1,
+          "issues": []
+        }
+      }
+    }
+  }
+]

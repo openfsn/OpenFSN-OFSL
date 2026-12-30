@@ -1,0 +1,99 @@
+{
+  "activeTargets": [
+    "ts",
+    "cpp_sdk"
+  ],
+  "allowedMetadataWriteSet": [
+    ".openfsn/aiaudit/doc-ops/docop_*_docs-tooling-plan-0033-ofstd-v1-0-0-release-plan-md_refresh-proof.json",
+    "docs/_tooling/plan/0033-ofstd-v1-0-0-release-plan.md",
+    "docs/development/README.md",
+    "docs/root/log/0000-index-log.md",
+    "docs/root/progress/0000-index-progress.md",
+    "reports/release/1.0.0/ofstd_release_freeze.json"
+  ],
+  "capabilities": [
+    {
+      "available": true,
+      "id": 1,
+      "name": "FOUNDATION"
+    },
+    {
+      "available": true,
+      "id": 2,
+      "name": "MEMORY"
+    },
+    {
+      "available": true,
+      "id": 3,
+      "name": "STATUS"
+    },
+    {
+      "available": true,
+      "id": 4,
+      "name": "RANDOM"
+    },
+    {
+      "available": true,
+      "id": 5,
+      "name": "TIME"
+    },
+    {
+      "available": true,
+      "id": 6,
+      "name": "DETERMINISTIC_RANDOM"
+    },
+    {
+      "available": true,
+      "id": 7,
+      "name": "ATOMIC"
+    },
+    {
+      "available": true,
+      "id": 8,
+      "name": "SYNCHRONIZATION"
+    },
+    {
+      "available": true,
+      "id": 9,
+      "name": "BLOCKING_WAIT"
+    },
+    {
+      "available": true,
+      "id": 10,
+      "name": "EXECUTION"
+    },
+    {
+      "available": true,
+      "id": 11,
+      "name": "HOST_CALLBACKS"
+    },
+    {
+      "available": true,
+      "id": 12,
+      "name": "PARALLEL_THREADS"
+    }
+  ],
+  "feature": "feature/release-prerequisite-freeze",
+  "frozenAt": "2026-08-21T03:35:03.570Z",
+  "frozenTargets": [
+    "node",
+    "php",
+    "java",
+    "python"
+  ],
+  "module": "ofstd",
+  "parentReportCandidateCommit": "0e315f791888d0fd2b4e61cc213739c9a3b12615",
+  "parentReportCommandsPassed": 55,
+  "parentReportPath": "reports/release/0.9.0/ofstd_post_migration_report.json",
+  "parentReportStatus": "GO",
+  "parentReportWorktreeStatus": "",
+  "releaseVersion": "1.0.0",
+  "schemaVersion": "1.0.0",
+  "sourceCommit": "ea267e041bca77b39021a0d38a4625bd63a8dd9c",
+  "status": "frozen",
+  "toolVersions": {
+    "node": "22.16.0",
+    "npm": "10.9.2"
+  },
+  "worktreeStatus": ""
+}

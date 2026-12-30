@@ -1,0 +1,435 @@
+{
+  "schemaVersion": 1,
+  "description": "OFSL C++ 内部源码级分层 DAG 依赖白名单：强制高层指向低层，禁止循环引用与未备案跨模块耦合。",
+  "layers": {
+    "runtime": 0,
+    "pal/app_shell": 0,
+    "pal/filesystem": 0,
+    "pal/hardware": 0,
+    "pal/logger": 0,
+    "pal/network": 0,
+    "pal/platform": 0,
+    "pal/process": 0,
+    "pal/secret_store": 0,
+    "pal/terminal": 0,
+    "pal/ipc": 0,
+    "pal/hardware_attestation": 0,
+    "pal/app_lifecycle": 0,
+    "pal/app_connectivity": 0,
+    "pal/app_permissions": 0,
+    "pal/app_deeplink": 0,
+    "pal/device_biometrics": 0,
+    "pal/hardware_keystore": 0,
+    "pal/hardware_peripherals": 0,
+    "core/html_sanitizer": 0,
+    "core/binary": 1,
+    "core/ofstd": 1,
+    "core/memory_buffer": 1,
+    "core/text_codec": 1,
+    "core/numeric": 1,
+    "core/math": 1,
+    "core/collections": 1,
+    "core/time": 1,
+    "core/deterministic_random": 1,
+    "core/atomic": 1,
+    "core/synchronization": 1,
+    "core/execution": 1,
+    "core/debug": 1,
+    "core/text_utils": 1,
+    "core/collections_concurrent": 2,
+    "core/json": 2,
+    "core/execution_channel": 2,
+    "core/execution_timer": 2,
+    "core/compression": 2,
+    "core/compression_xz_bzip2": 2,
+    "core/config": 2,
+    "core/crypto_primitives": 2,
+    "core/crypto_symmetric": 2,
+    "core/crypto_asymmetric": 2,
+    "core/crypto_stream": 2,
+    "core/crypto_gm": 2,
+    "core/crypto_pqc": 2,
+    "core/crypto_x509": 2,
+    "core/crypto_otp": 2,
+    "core/crypto_jose": 2,
+    "core/archive": 2,
+    "core/network_cidr": 2,
+    "core/id_snowflake": 2,
+    "core/logger": 2,
+    "core/regexp": 2,
+    "core/uri": 2,
+    "core/device_identity": 2,
+    "core/format_csv": 2,
+    "core/format_xml": 2,
+    "core/format_html": 2,
+    "core/format_toml_ini": 2,
+    "core/format_cbor": 2,
+    "core/format_msgpack": 2,
+    "core/intl": 2,
+    "core/cache": 2,
+    "core/observability": 2,
+    "core/storage": 3,
+    "core/filesystem_io": 3,
+    "core/filesystem_meta": 3,
+    "core/filesystem_watch": 3,
+    "core/filesystem_lock": 3,
+    "core/filesystem_acl": 3,
+    "core/filesystem_glob": 3,
+    "core/filesystem_mmap": 3,
+    "core/network_capability": 3,
+    "core/network_dns": 3,
+    "core/network_tcp": 3,
+    "core/network_udp": 3,
+    "core/network_http": 3,
+    "core/network_websocket": 3,
+    "core/network_server": 3,
+    "core/network_quic": 3,
+    "core/network_tls": 3,
+    "core/process": 3,
+    "core/terminal": 3,
+    "core/ipc": 3,
+    "core/database": 3,
+    "core/platform": 3,
+    "core/secret_store": 3,
+    "core/app_shell": 3,
+    "core/hardware": 3,
+    "core/hardware_attestation": 3,
+    "core/app_lifecycle": 3,
+    "core/app_connectivity": 3,
+    "core/app_permissions": 3,
+    "core/app_deeplink": 3,
+    "core/device_biometrics": 3,
+    "core/hardware_keystore": 3,
+    "core/hardware_peripherals": 3,
+    "core/language": 3,
+    "core/composite": 3
+  },
+  "alwaysAllowedTargets": [
+    "runtime",
+    "core/ofstd"
+  ],
+  "allowedModuleEdges": [
+    {
+      "from": "core/ofstd",
+      "to": "core/binary",
+      "allowedHeaders": [
+        "cpp/core/binary/binary_core.h"
+      ],
+      "reason": "OFSTD 基础二进制工具由 binary 核心实现承载"
+    },
+    {
+      "from": "core/storage",
+      "to": "core/crypto_primitives",
+      "allowedHeaders": [
+        "cpp/core/crypto_primitives/crypto_primitives.hpp"
+      ],
+      "reason": "Storage 复用 crypto_primitives Botan 3 共享原语，零重复封装且保持 multi-wasm 独立"
+    },
+    {
+      "from": "core/crypto_symmetric",
+      "to": "core/crypto_primitives",
+      "allowedHeaders": [
+        "cpp/core/crypto_primitives/crypto_primitives.hpp"
+      ],
+      "reason": "crypto_symmetric 复用同 binaryUnit crypto_primitives 共享 Botan 原语"
+    },
+    {
+      "from": "core/crypto_asymmetric",
+      "to": "core/crypto_primitives",
+      "allowedHeaders": [
+        "cpp/core/crypto_primitives/crypto_primitives.hpp"
+      ],
+      "reason": "crypto_asymmetric 复用同 binaryUnit crypto_primitives 共享 Botan 原语"
+    },
+    {
+      "from": "core/config",
+      "to": "core/json",
+      "allowedHeaders": [
+        "cpp/core/json/collections_json.hpp"
+      ],
+      "reason": "Config 复用 json 单元的 RFC 8259 解析和值预算实现，共享 CanonicalJsonValue 结构"
+    },
+    {
+      "from": "core/collections_concurrent",
+      "to": "core/json",
+      "allowedHeaders": [
+        "cpp/core/json/collections_json.hpp"
+      ],
+      "reason": "collections_concurrent 复用 json 单元共享 CanonicalJsonValue 结构"
+    },
+    {
+      "from": "core/filesystem_meta",
+      "to": "core/filesystem_io",
+      "allowedHeaders": [
+        "cpp/core/filesystem_io/filesystem_io_core.h"
+      ],
+      "reason": "filesystem_meta 复用同 binaryUnit filesystem_io 路径校验与受管辅助头"
+    },
+    {
+      "from": "core/network_http",
+      "to": "core/uri",
+      "allowedHeaders": [
+        "cpp/core/uri/uri_syntax.hpp"
+      ],
+      "reason": "RFC-0038：HTTP 源码静态复用 URI 纯语法叶子，不调用 URI C ABI 或 Core 导出"
+    },
+    {
+      "from": "core/filesystem_io",
+      "to": "pal/filesystem",
+      "reason": "filesystem_io Core 绑定共享 filesystem PAL"
+    },
+    {
+      "from": "core/filesystem_meta",
+      "to": "pal/filesystem",
+      "reason": "filesystem_meta Core 绑定共享 filesystem PAL"
+    },
+    {
+      "from": "core/filesystem_watch",
+      "to": "pal/filesystem",
+      "reason": "filesystem_watch Core 绑定共享 filesystem PAL"
+    },
+    {
+      "from": "core/filesystem_lock",
+      "to": "pal/filesystem",
+      "reason": "filesystem_lock Core 绑定共享 filesystem PAL"
+    },
+    {
+      "from": "core/filesystem_acl",
+      "to": "pal/filesystem",
+      "reason": "filesystem_acl Core 绑定共享 filesystem PAL"
+    },
+    {
+      "from": "core/logger",
+      "to": "pal/logger",
+      "reason": "RFC-0046：logger Core 绑定所属 PAL（内部串行复用 ofsn_async_executor 单例 loop）"
+    },
+    {
+      "from": "core/network_capability",
+      "to": "pal/network",
+      "reason": "network Core 绑定所属 PAL"
+    },
+    {
+      "from": "core/network_dns",
+      "to": "pal/network",
+      "reason": "network Core 绑定所属 PAL"
+    },
+    {
+      "from": "core/network_tcp",
+      "to": "pal/network",
+      "reason": "network Core 绑定所属 PAL"
+    },
+    {
+      "from": "core/network_udp",
+      "to": "pal/network",
+      "reason": "network Core 绑定所属 PAL"
+    },
+    {
+      "from": "core/network_http",
+      "to": "pal/network",
+      "reason": "network Core 绑定所属 PAL"
+    },
+    {
+      "from": "core/network_websocket",
+      "to": "pal/network",
+      "reason": "network Core 绑定所属 PAL"
+    },
+    {
+      "from": "core/network_server",
+      "to": "pal/network",
+      "reason": "network Core 绑定所属 PAL"
+    },
+    {
+      "from": "core/network_quic",
+      "to": "pal/network",
+      "reason": "network_quic Core 绑定所属 PAL"
+    },
+    {
+      "from": "core/platform",
+      "to": "pal/platform",
+      "reason": "platform Core 绑定所属 PAL"
+    },
+    {
+      "from": "core/secret_store",
+      "to": "pal/secret_store",
+      "reason": "secret_store Core 绑定所属 PAL"
+    },
+    {
+      "from": "core/app_shell",
+      "to": "pal/app_shell",
+      "reason": "app_shell Core 绑定所属 PAL"
+    },
+    {
+      "from": "core/hardware",
+      "to": "pal/hardware",
+      "reason": "hardware Core 绑定所属 PAL"
+    },
+    {
+      "from": "core/process",
+      "to": "pal/process",
+      "reason": "process Core 绑定所属 PAL"
+    },
+    {
+      "from": "core/crypto_otp",
+      "to": "core/crypto_primitives",
+      "allowedHeaders": [
+        "cpp/core/crypto_primitives/crypto_primitives.hpp"
+      ],
+      "reason": "crypto_otp 复用同 binaryUnit crypto_primitives 共享 Botan 原语"
+    },
+    {
+      "from": "core/crypto_jose",
+      "to": "core/crypto_primitives",
+      "allowedHeaders": [
+        "cpp/core/crypto_primitives/crypto_primitives.hpp"
+      ],
+      "reason": "crypto_jose 复用同 binaryUnit crypto_primitives 共享 Botan 原语"
+    },
+    {
+      "from": "core/crypto_jose",
+      "to": "core/json",
+      "allowedHeaders": [
+        "cpp/core/json/collections_json.hpp"
+      ],
+      "reason": "crypto_jose 复用 json 单元共享 CanonicalJsonValue 解析 JWS/JWT 头与载荷"
+    },
+    {
+      "from": "core/archive",
+      "to": "pal/filesystem",
+      "reason": "archive 目录解压与打包复用共享 filesystem PAL 边界校验"
+    },
+    {
+      "from": "core/filesystem_glob",
+      "to": "core/filesystem_io",
+      "allowedHeaders": [
+        "cpp/core/filesystem_io/filesystem_io_core.h"
+      ],
+      "reason": "filesystem_glob 复用同 binaryUnit filesystem_io 路径校验与受管辅助头"
+    },
+    {
+      "from": "core/filesystem_glob",
+      "to": "pal/filesystem",
+      "reason": "filesystem_glob Core 绑定共享 filesystem PAL"
+    },
+    {
+      "from": "core/filesystem_mmap",
+      "to": "pal/filesystem",
+      "reason": "filesystem_mmap Core 绑定共享 filesystem PAL"
+    },
+    {
+      "from": "core/network_tls",
+      "to": "pal/network",
+      "reason": "network_tls Core 绑定所属 PAL"
+    },
+    {
+      "from": "core/terminal",
+      "to": "pal/terminal",
+      "reason": "terminal Core 绑定所属 PAL"
+    },
+    {
+      "from": "core/ipc",
+      "to": "pal/ipc",
+      "reason": "ipc Core 绑定所属 PAL"
+    },
+    {
+      "from": "core/format_html",
+      "to": "core/html_sanitizer",
+      "allowedHeaders": [
+        "cpp/core/html_sanitizer/html_sanitizer.hpp"
+      ],
+      "reason": "format_html 复用 Layer 0 共享纯 C++ HTML 白名单净化器"
+    },
+    {
+      "from": "core/hardware_attestation",
+      "to": "pal/hardware_attestation",
+      "reason": "hardware_attestation Core 绑定所属 PAL"
+    },
+    {
+      "from": "core/app_shell",
+      "to": "core/html_sanitizer",
+      "allowedHeaders": [
+        "cpp/core/html_sanitizer/html_sanitizer.hpp"
+      ],
+      "reason": "app_shell 富剪贴板 HTML 清洗静态复用 Layer 0 共享纯 C++ HTML 白名单净化器（守 P9，零跨二进制调用）"
+    },
+    {
+      "from": "core/app_lifecycle",
+      "to": "pal/app_lifecycle",
+      "reason": "app_lifecycle Core 绑定所属 PAL"
+    },
+    {
+      "from": "core/app_connectivity",
+      "to": "pal/app_connectivity",
+      "reason": "app_connectivity Core 绑定所属 PAL"
+    },
+    {
+      "from": "core/app_permissions",
+      "to": "pal/app_permissions",
+      "reason": "app_permissions Core 绑定所属 PAL"
+    },
+    {
+      "from": "core/app_deeplink",
+      "to": "pal/app_deeplink",
+      "reason": "app_deeplink Core 绑定所属 PAL"
+    },
+    {
+      "from": "core/device_biometrics",
+      "to": "pal/device_biometrics",
+      "reason": "device_biometrics Core 绑定所属 PAL"
+    },
+    {
+      "from": "core/device_biometrics",
+      "to": "core/hardware_keystore",
+      "allowedHeaders": [
+        "cpp/core/hardware_keystore/biometric_session_bridge.hpp"
+      ],
+      "reason": "device_biometrics 复用同 binaryUnit ofsl_secret_store 内的 biometric_session_bridge 会话桥接"
+    },
+    {
+      "from": "core/hardware_keystore",
+      "to": "pal/hardware_keystore",
+      "reason": "hardware_keystore Core 绑定所属 PAL"
+    },
+    {
+      "from": "core/hardware_peripherals",
+      "to": "pal/hardware_peripherals",
+      "reason": "hardware_peripherals Core 绑定所属 PAL"
+    }
+  ],
+  "frozenLegacyFileEdges": [
+    {
+      "fromFile": "cpp/core/ofstd/ofstd_binary.h",
+      "toFile": "cpp/c_api/ofsn_binary.h",
+      "reason": "历史既有 ofstd 二进制内联包装复用 binary 常量枚举，锁定文件级防扩散"
+    },
+    {
+      "fromFile": "cpp/runtime/ofsn_deferred_completion.hpp",
+      "toFile": "cpp/core/ofstd/ofstd_storage.h",
+      "reason": "历史既有 runtime 延迟完成队列复用 ofstd storage，锁定文件级防扩散"
+    },
+    {
+      "fromFile": "cpp/runtime/ofsn_utf8.h",
+      "toFile": "cpp/core/ofstd/ofstd_utf8.h",
+      "reason": "历史既有 runtime UTF-8 转发复用 ofstd_utf8.h，锁定文件级防扩散"
+    },
+    {
+      "fromFile": "cpp/runtime/ofsn_policy_host.hpp",
+      "toFile": "cpp/pal/filesystem/filesystem_provider.hpp",
+      "reason": "历史既有 runtime 策略宿主复用 filesystem provider，锁定文件级防扩散"
+    },
+    {
+      "fromFile": "cpp/pal/filesystem/filesystem_errors.hpp",
+      "toFile": "cpp/c_api/ofsn_filesystem_io.h",
+      "reason": "共享 pal/filesystem 错误映射头引用拆分后的 ofsn_filesystem_io C ABI 错误码定义"
+    }
+  ],
+  "allowedPublicCApiIncludes": [
+    "ofsn_runtime.h",
+    "ofsn_status.h",
+    "ofsn_alloc.h",
+    "ofsn_log.h",
+    "ofsn_random.h",
+    "ofsn_abi_version.h",
+    "ofsn_context.h",
+    "ofsn_utf8.h"
+  ]
+}

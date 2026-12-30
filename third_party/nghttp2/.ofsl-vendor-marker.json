@@ -1,0 +1,16 @@
+{
+  "schema": "ofsl.third-party.vendor-marker@1",
+  "id": "nghttp2",
+  "version": "1.69.0",
+  "tag": "v1.69.0",
+  "tagObjectSha": "93b830e2467720157cf52dc2079f6786d47095b3",
+  "commit": "68cb6900fde14c77f0cd7add0e094a862960eb99",
+  "sourceUrl": "https://github.com/nghttp2/nghttp2.git",
+  "licenseSpdx": "MIT",
+  "noticeFile": "COPYING",
+  "cmakeTarget": "ofsl_nghttp2",
+  "staticLink": true,
+  "destDir": "third_party/nghttp2",
+  "patchPath": null,
+  "patchSha256": null
+}

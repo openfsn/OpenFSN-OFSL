@@ -1,0 +1,101 @@
+[
+  {
+    "id": "project-profile-roundtrip",
+    "method": "projectProfile",
+    "input": {
+      "args": {
+        "profile": {
+          "name": "alice",
+          "blob": { "hex": "00ff10" },
+          "scores": {
+            "base": 7,
+            "bonus": 0
+          },
+          "tags": ["seed"],
+          "note": "start",
+          "labels": {
+            "alpha": ["x", null]
+          },
+          "ratio": 1.25
+        },
+        "tags": ["blue", "green"],
+        "note": null
+      }
+    },
+    "expect": {
+      "json": {
+        "name": "alice:harness",
+        "blob": "AP8Q",
+        "scores": {
+          "base": "7",
+          "bonus": "0",
+          "tagCount": "2"
+        },
+        "tags": ["blue", "green", "harness"],
+        "note": null,
+        "labels": {
+          "alpha": ["x", null],
+          "lane": [null]
+        },
+        "ratio": 0
+      }
+    }
+  },
+  {
+    "id": "maybe-profile-null",
+    "method": "maybeProfile",
+    "input": {
+      "args": {
+        "profile": {
+          "name": "nobody",
+          "blob": { "utf8": "" },
+          "scores": {},
+          "tags": ["solo"],
+          "note": null,
+          "labels": {},
+          "ratio": 2
+        }
+      }
+    },
+    "expect": {
+      "null": true
+    }
+  },
+  {
+    "id": "maybe-profile-present",
+    "method": "maybeProfile",
+    "input": {
+      "args": {
+        "profile": {
+          "name": "carol",
+          "blob": { "hex": "4142" },
+          "scores": {
+            "small": 3
+          },
+          "tags": ["one"],
+          "note": "keep",
+          "labels": {
+            "beta": ["y"]
+          },
+          "ratio": 9
+        }
+      }
+    },
+    "expect": {
+      "json": {
+        "name": "carol:harness",
+        "blob": "QUI=",
+        "scores": {
+          "small": "3"
+        },
+        "tags": ["one", "harness"],
+        "note": "keep",
+        "labels": {
+          "beta": ["y"],
+          "lane": ["keep"]
+        },
+        "ratio": 0
+      }
+    }
+  }
+]

@@ -1,0 +1,286 @@
+{
+  "header": "cpp/c_api/ofsn_crypto.h",
+  "module": "crypto",
+  "symbols": [
+    {
+      "name": "ofsn_crypto_create",
+      "signature": "ofsn_status_t ofsn_crypto_create(ofsn_crypto_t** out_ctx)"
+    },
+    {
+      "name": "ofsn_crypto_destroy",
+      "signature": "ofsn_status_t ofsn_crypto_destroy(ofsn_crypto_t* ctx)"
+    },
+    {
+      "name": "ofsn_crypto_encrypt",
+      "signature": "ofsn_status_t ofsn_crypto_encrypt(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_decrypt",
+      "signature": "ofsn_status_t ofsn_crypto_decrypt(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_aes256_gcm_encrypt",
+      "signature": "ofsn_status_t ofsn_crypto_aes256_gcm_encrypt(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_aes256_gcm_decrypt",
+      "signature": "ofsn_status_t ofsn_crypto_aes256_gcm_decrypt(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_aes256_cbc_encrypt",
+      "signature": "ofsn_status_t ofsn_crypto_aes256_cbc_encrypt(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_aes256_cbc_decrypt",
+      "signature": "ofsn_status_t ofsn_crypto_aes256_cbc_decrypt(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_random_bytes",
+      "signature": "ofsn_status_t ofsn_crypto_random_bytes(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_sha256",
+      "signature": "ofsn_status_t ofsn_crypto_sha256(ofsn_crypto_t* ctx, const uint8_t* data, uint64_t data_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_sha1_legacy",
+      "signature": "ofsn_status_t ofsn_crypto_sha1_legacy(ofsn_crypto_t* ctx, const uint8_t* data, uint64_t data_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_sha224",
+      "signature": "ofsn_status_t ofsn_crypto_sha224(ofsn_crypto_t* ctx, const uint8_t* data, uint64_t data_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_sha384",
+      "signature": "ofsn_status_t ofsn_crypto_sha384(ofsn_crypto_t* ctx, const uint8_t* data, uint64_t data_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_sha512",
+      "signature": "ofsn_status_t ofsn_crypto_sha512(ofsn_crypto_t* ctx, const uint8_t* data, uint64_t data_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_md5_legacy",
+      "signature": "ofsn_status_t ofsn_crypto_md5_legacy(ofsn_crypto_t* ctx, const uint8_t* data, uint64_t data_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_ripemd160_legacy",
+      "signature": "ofsn_status_t ofsn_crypto_ripemd160_legacy(ofsn_crypto_t* ctx, const uint8_t* data, uint64_t data_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_fips_sha3224",
+      "signature": "ofsn_status_t ofsn_crypto_fips_sha3224(ofsn_crypto_t* ctx, const uint8_t* data, uint64_t data_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_fips_sha3256",
+      "signature": "ofsn_status_t ofsn_crypto_fips_sha3256(ofsn_crypto_t* ctx, const uint8_t* data, uint64_t data_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_fips_sha3384",
+      "signature": "ofsn_status_t ofsn_crypto_fips_sha3384(ofsn_crypto_t* ctx, const uint8_t* data, uint64_t data_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_fips_sha3512",
+      "signature": "ofsn_status_t ofsn_crypto_fips_sha3512(ofsn_crypto_t* ctx, const uint8_t* data, uint64_t data_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_keccak256",
+      "signature": "ofsn_status_t ofsn_crypto_keccak256(ofsn_crypto_t* ctx, const uint8_t* data, uint64_t data_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_hmac_sha256",
+      "signature": "ofsn_status_t ofsn_crypto_hmac_sha256(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_hmac_sha512",
+      "signature": "ofsn_status_t ofsn_crypto_hmac_sha512(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_cmac_aes128",
+      "signature": "ofsn_status_t ofsn_crypto_cmac_aes128(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_cmac_aes256",
+      "signature": "ofsn_status_t ofsn_crypto_cmac_aes256(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_hkdf_sha256",
+      "signature": "ofsn_status_t ofsn_crypto_hkdf_sha256(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_hkdf_sha512",
+      "signature": "ofsn_status_t ofsn_crypto_hkdf_sha512(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_pbkdf2_sha256",
+      "signature": "ofsn_status_t ofsn_crypto_pbkdf2_sha256(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_pbkdf2_sha512",
+      "signature": "ofsn_status_t ofsn_crypto_pbkdf2_sha512(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_argon2id_derive",
+      "signature": "ofsn_status_t ofsn_crypto_argon2id_derive(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_aes128_gcm_encrypt",
+      "signature": "ofsn_status_t ofsn_crypto_aes128_gcm_encrypt(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_aes128_gcm_decrypt",
+      "signature": "ofsn_status_t ofsn_crypto_aes128_gcm_decrypt(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_aes128_cbc_encrypt",
+      "signature": "ofsn_status_t ofsn_crypto_aes128_cbc_encrypt(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_aes128_cbc_decrypt",
+      "signature": "ofsn_status_t ofsn_crypto_aes128_cbc_decrypt(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_aes192_gcm_encrypt",
+      "signature": "ofsn_status_t ofsn_crypto_aes192_gcm_encrypt(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_aes192_gcm_decrypt",
+      "signature": "ofsn_status_t ofsn_crypto_aes192_gcm_decrypt(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_aes192_cbc_encrypt",
+      "signature": "ofsn_status_t ofsn_crypto_aes192_cbc_encrypt(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_aes192_cbc_decrypt",
+      "signature": "ofsn_status_t ofsn_crypto_aes192_cbc_decrypt(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_aes128_ctr_crypt",
+      "signature": "ofsn_status_t ofsn_crypto_aes128_ctr_crypt(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_aes256_ctr_crypt",
+      "signature": "ofsn_status_t ofsn_crypto_aes256_ctr_crypt(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_aes128_ccm_encrypt",
+      "signature": "ofsn_status_t ofsn_crypto_aes128_ccm_encrypt(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_aes128_ccm_decrypt",
+      "signature": "ofsn_status_t ofsn_crypto_aes128_ccm_decrypt(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_aes256_ccm_encrypt",
+      "signature": "ofsn_status_t ofsn_crypto_aes256_ccm_encrypt(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_aes256_ccm_decrypt",
+      "signature": "ofsn_status_t ofsn_crypto_aes256_ccm_decrypt(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_chacha20_crypt",
+      "signature": "ofsn_status_t ofsn_crypto_chacha20_crypt(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_poly1305_mac",
+      "signature": "ofsn_status_t ofsn_crypto_poly1305_mac(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_chacha20_poly1305_encrypt",
+      "signature": "ofsn_status_t ofsn_crypto_chacha20_poly1305_encrypt(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_chacha20_poly1305_decrypt",
+      "signature": "ofsn_status_t ofsn_crypto_chacha20_poly1305_decrypt(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_constant_time_equal",
+      "signature": "ofsn_status_t ofsn_crypto_constant_time_equal(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_rsa_generate_key_pair",
+      "signature": "ofsn_status_t ofsn_crypto_rsa_generate_key_pair(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_rsa_oaep_encrypt",
+      "signature": "ofsn_status_t ofsn_crypto_rsa_oaep_encrypt(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_rsa_oaep_decrypt",
+      "signature": "ofsn_status_t ofsn_crypto_rsa_oaep_decrypt(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_rsa_pkcs1v15_encrypt",
+      "signature": "ofsn_status_t ofsn_crypto_rsa_pkcs1v15_encrypt(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_rsa_pkcs1v15_decrypt",
+      "signature": "ofsn_status_t ofsn_crypto_rsa_pkcs1v15_decrypt(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_rsa_pkcs1v15_sign",
+      "signature": "ofsn_status_t ofsn_crypto_rsa_pkcs1v15_sign(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_rsa_pkcs1v15_verify",
+      "signature": "ofsn_status_t ofsn_crypto_rsa_pkcs1v15_verify(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_rsa_pss_sign",
+      "signature": "ofsn_status_t ofsn_crypto_rsa_pss_sign(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_rsa_pss_verify",
+      "signature": "ofsn_status_t ofsn_crypto_rsa_pss_verify(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_ec_generate_key_pair",
+      "signature": "ofsn_status_t ofsn_crypto_ec_generate_key_pair(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_ecdsa_sign",
+      "signature": "ofsn_status_t ofsn_crypto_ecdsa_sign(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_ecdsa_verify",
+      "signature": "ofsn_status_t ofsn_crypto_ecdsa_verify(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_ecdh_derive_shared_secret",
+      "signature": "ofsn_status_t ofsn_crypto_ecdh_derive_shared_secret(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_ed25519_generate_key_pair",
+      "signature": "ofsn_status_t ofsn_crypto_ed25519_generate_key_pair(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_ed25519_public_from_private",
+      "signature": "ofsn_status_t ofsn_crypto_ed25519_public_from_private(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_ed25519_sign",
+      "signature": "ofsn_status_t ofsn_crypto_ed25519_sign(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_ed25519_verify",
+      "signature": "ofsn_status_t ofsn_crypto_ed25519_verify(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_x25519_generate_key_pair",
+      "signature": "ofsn_status_t ofsn_crypto_x25519_generate_key_pair(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_x25519_derive_shared_secret",
+      "signature": "ofsn_status_t ofsn_crypto_x25519_derive_shared_secret(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_ecies_encrypt",
+      "signature": "ofsn_status_t ofsn_crypto_ecies_encrypt(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_crypto_ecies_decrypt",
+      "signature": "ofsn_status_t ofsn_crypto_ecies_decrypt(ofsn_crypto_t* ctx, const uint8_t* payload, uint64_t payload_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    }
+  ]
+}

@@ -1,0 +1,1632 @@
+{
+  "schemaVersion": "1.0.0",
+  "gate": "ofstd-stl-usage",
+  "reviewByVersion": "2.9.0",
+  "entries": [
+    {
+      "path": "cpp/core/database/database_batch_cursor.cpp",
+      "owner": "M-Database",
+      "categoryLines": {
+        "exception-status": [
+          212,
+          230
+        ],
+        "map-set": [
+          130
+        ],
+        "stl-include": [
+          20
+        ],
+        "string-text": [
+          33,
+          38,
+          41,
+          42,
+          118,
+          130,
+          241,
+          264,
+          317,
+          333,
+          386,
+          391,
+          405,
+          419,
+          421,
+          426,
+          427,
+          551,
+          552,
+          592
+        ],
+        "vector-bytes": [
+          38,
+          46,
+          118,
+          163,
+          190,
+          253,
+          265,
+          286,
+          347,
+          376,
+          386,
+          391,
+          405,
+          419,
+          421,
+          426,
+          427,
+          449,
+          469,
+          562,
+          623
+        ]
+      },
+      "reason": "Plan0008 v2.18.0：受门控结构化批量事务、保存点与游标适配SOCI/Runtime STL边界",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/database/database_core.cpp",
+      "owner": "M-Database",
+      "categoryLines": {
+        "exception-status": [
+          472,
+          477,
+          490
+        ],
+        "stl-include": [
+          16
+        ],
+        "string-text": [
+          84,
+          86,
+          91,
+          144,
+          330,
+          440
+        ]
+      },
+      "reason": "SOCI/SQLite适配层必需C++标准类型",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/database/database_filter_sql.cpp",
+      "owner": "M-Database",
+      "categoryLines": {
+        "exception-status": [
+          136
+        ],
+        "map-set": [
+          412,
+          469
+        ],
+        "stl-include": [
+          11
+        ],
+        "string-text": [
+          34,
+          51,
+          52,
+          97,
+          128,
+          134,
+          139,
+          141,
+          162,
+          168,
+          190,
+          212,
+          258,
+          260,
+          279,
+          303,
+          304,
+          310,
+          319,
+          321,
+          329,
+          338,
+          340,
+          349,
+          365,
+          367,
+          374,
+          412,
+          469,
+          489,
+          493,
+          498,
+          511,
+          517,
+          522,
+          523,
+          605
+        ],
+        "vector-bytes": [
+          81,
+          162,
+          303,
+          319,
+          338,
+          365
+        ]
+      },
+      "reason": "Plan0007 Batch2B：SOCI/Runtime边界STL适配",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/database/database_filter_sql.hpp",
+      "owner": "M-Database",
+      "categoryLines": {
+        "stl-include": [
+          8,
+          9,
+          10
+        ],
+        "string-text": [
+          17,
+          20,
+          25,
+          34,
+          47
+        ],
+        "vector-bytes": [
+          18,
+          19,
+          20,
+          26,
+          27
+        ]
+      },
+      "reason": "Plan0007 Batch2B：SOCI/Runtime边界STL适配",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/database/database_internal.h",
+      "owner": "M-Database",
+      "categoryLines": {
+        "stl-include": [
+          23,
+          24,
+          25
+        ],
+        "string-text": [
+          109,
+          149,
+          172,
+          173
+        ],
+        "vector-bytes": [
+          111,
+          113,
+          115,
+          175
+        ]
+      },
+      "reason": "Plan0007 Batch2B：SOCI/Runtime边界STL适配",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/database/database_managed_common.cpp",
+      "owner": "M-Database",
+      "categoryLines": {
+        "exception-status": [
+          224,
+          244,
+          250,
+          253,
+          255
+        ],
+        "string-text": [
+          28,
+          34,
+          68,
+          76,
+          83,
+          98,
+          107,
+          138,
+          145,
+          164,
+          182,
+          185,
+          203,
+          209,
+          245,
+          262
+        ],
+        "vector-bytes": [
+          212,
+          265
+        ]
+      },
+      "reason": "Plan0008 v2.18.0：受管DDL/批量DML/游标共用辅助适配SOCI/Runtime STL边界",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/database/database_managed_common.hpp",
+      "owner": "M-Database",
+      "categoryLines": {
+        "stl-include": [
+          14,
+          15,
+          16
+        ],
+        "string-text": [
+          47,
+          49,
+          57,
+          59,
+          61,
+          65,
+          72,
+          77,
+          82
+        ],
+        "vector-bytes": [
+          75,
+          80
+        ]
+      },
+      "reason": "Plan0008 v2.18.0：受管DDL/批量DML/游标共用辅助适配SOCI/Runtime STL边界",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/database/database_mariadb_native.cpp",
+      "owner": "M-Database",
+      "categoryLines": {
+        "exception-status": [
+          110,
+          166,
+          177,
+          222,
+          245,
+          247,
+          264,
+          274,
+          276,
+          278,
+          309,
+          322,
+          325,
+          328,
+          357,
+          369,
+          371,
+          373,
+          414,
+          541,
+          543,
+          545
+        ],
+        "map-set": [
+          438
+        ],
+        "stl-include": [
+          11,
+          14,
+          15,
+          16
+        ],
+        "string-text": [
+          27,
+          39,
+          40,
+          51,
+          52,
+          59,
+          95,
+          99,
+          108,
+          112,
+          411,
+          417,
+          433,
+          434,
+          435,
+          438,
+          440,
+          474,
+          475,
+          476,
+          484,
+          486
+        ],
+        "vector-bytes": [
+          390,
+          484,
+          554
+        ]
+      },
+      "reason": "SOCI/MariaDB适配层必需C++标准类型",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/database/database_mariadb_native.hpp",
+      "owner": "M-Database",
+      "categoryLines": {
+        "stl-include": [
+          8,
+          9,
+          10
+        ],
+        "string-text": [
+          25
+        ],
+        "vector-bytes": [
+          30,
+          34
+        ]
+      },
+      "reason": "SOCI/MariaDB适配层必需C++标准类型",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/database/database_mariadb_query.cpp",
+      "owner": "M-Database",
+      "categoryLines": {
+        "exception-status": [
+          235,
+          245,
+          247,
+          249,
+          260,
+          270,
+          273,
+          275,
+          300,
+          306,
+          308,
+          409,
+          411,
+          413,
+          424,
+          452,
+          454,
+          456,
+          461,
+          463,
+          465,
+          519,
+          521,
+          523,
+          534,
+          547,
+          549,
+          551,
+          556,
+          558,
+          560,
+          746,
+          748,
+          750,
+          757,
+          790,
+          792,
+          794,
+          799,
+          801,
+          803
+        ],
+        "map-set": [
+          595
+        ],
+        "stl-include": [
+          15,
+          16,
+          17,
+          19
+        ],
+        "string-text": [
+          43,
+          50,
+          81,
+          174,
+          175,
+          380,
+          510,
+          593,
+          594,
+          595,
+          596,
+          612,
+          646,
+          647,
+          648,
+          681,
+          682,
+          683,
+          716
+        ],
+        "vector-bytes": [
+          62,
+          78,
+          81,
+          137,
+          173,
+          358,
+          378,
+          418,
+          496,
+          588,
+          592,
+          593,
+          594,
+          666,
+          716,
+          725,
+          755
+        ]
+      },
+      "reason": "Plan0007 Batch2B：SOCI/Runtime边界STL适配",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/database/database_mariadb_repository.cpp",
+      "owner": "M-Database",
+      "categoryLines": {
+        "exception-status": [
+          62,
+          65,
+          72,
+          187,
+          197,
+          200,
+          202,
+          350,
+          352,
+          354,
+          364,
+          419,
+          421,
+          423,
+          432,
+          434,
+          436,
+          439
+        ],
+        "map-set": [
+          316,
+          484
+        ],
+        "stl-include": [
+          13,
+          14,
+          15,
+          17
+        ],
+        "string-text": [
+          47,
+          95,
+          140,
+          293,
+          316,
+          333,
+          391,
+          483,
+          484,
+          516,
+          530,
+          581,
+          582,
+          623,
+          674,
+          693
+        ],
+        "vector-bytes": [
+          94,
+          95,
+          139,
+          291,
+          292,
+          293,
+          317,
+          391,
+          469,
+          481,
+          482,
+          483,
+          530,
+          579,
+          580,
+          581,
+          582,
+          673,
+          674,
+          675
+        ]
+      },
+      "reason": "SOCI/MariaDB适配层必需C++标准类型",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/database/database_mariadb_tls_factory.cpp",
+      "owner": "M-Database",
+      "categoryLines": {
+        "exception-status": [
+          121,
+          130,
+          132,
+          148,
+          153,
+          158,
+          163,
+          183,
+          189,
+          198,
+          210,
+          217,
+          222,
+          248,
+          252,
+          254,
+          287,
+          343,
+          347,
+          384,
+          429,
+          441,
+          444,
+          684,
+          688,
+          696,
+          708,
+          714,
+          727,
+          741,
+          804,
+          850,
+          952,
+          956,
+          961,
+          977,
+          981,
+          983,
+          985,
+          987,
+          997,
+          1009,
+          1011,
+          1013
+        ],
+        "stl-include": [
+          16,
+          17
+        ],
+        "string-text": [
+          27,
+          28,
+          40,
+          41,
+          54,
+          57,
+          103,
+          129,
+          184,
+          265,
+          309,
+          328,
+          422,
+          443,
+          454,
+          465,
+          480,
+          492,
+          498,
+          529,
+          532,
+          537,
+          538,
+          551,
+          625,
+          632,
+          636,
+          693,
+          735,
+          787,
+          791,
+          792,
+          801,
+          906,
+          923,
+          927,
+          949,
+          958,
+          974,
+          998,
+          999,
+          1004
+        ],
+        "vector-bytes": [
+          700
+        ]
+      },
+      "reason": "Plan0008 v2.18.0：OFSL自有MariaDB强TLS backend_factory适配SOCI STL边界",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/database/database_mariadb_tls_factory.hpp",
+      "owner": "M-Database",
+      "categoryLines": {
+        "stl-include": [
+          9,
+          10,
+          19
+        ],
+        "string-text": [
+          25,
+          26,
+          27,
+          28,
+          29,
+          37,
+          40,
+          45,
+          50,
+          62,
+          67,
+          68,
+          70,
+          83,
+          88,
+          89,
+          98,
+          114,
+          115,
+          116,
+          122,
+          123
+        ],
+        "vector-bytes": [
+          81,
+          88,
+          89,
+          96,
+          97,
+          98
+        ]
+      },
+      "reason": "Plan0008 v2.18.0：OFSL自有MariaDB强TLS backend_factory适配SOCI STL边界",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/database/database_query_core.cpp",
+      "owner": "M-Database",
+      "categoryLines": {
+        "stl-include": [
+          11,
+          12,
+          13
+        ],
+        "string-text": [
+          31,
+          32,
+          299
+        ]
+      },
+      "reason": "Plan0007 Batch2B：SOCI/Runtime边界STL适配",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/database/database_repo_batch.cpp",
+      "owner": "M-Database",
+      "categoryLines": {
+        "map-set": [
+          366,
+          523
+        ],
+        "stl-include": [
+          16
+        ],
+        "string-text": [
+          50,
+          57,
+          64,
+          66,
+          67,
+          86,
+          93,
+          95,
+          96,
+          110,
+          117,
+          134,
+          137,
+          142,
+          152,
+          159,
+          162,
+          165,
+          169,
+          200,
+          207,
+          241,
+          264,
+          265,
+          273,
+          338,
+          366,
+          373,
+          424,
+          430,
+          438,
+          445,
+          449,
+          500,
+          502,
+          506,
+          523,
+          529,
+          539,
+          540,
+          550,
+          555,
+          568,
+          569,
+          571,
+          582,
+          584,
+          589,
+          597,
+          608,
+          612,
+          616,
+          635,
+          655,
+          657,
+          661
+        ],
+        "vector-bytes": [
+          249,
+          264,
+          265,
+          273,
+          338,
+          373,
+          424,
+          430,
+          438,
+          445,
+          449,
+          505,
+          522,
+          567,
+          568,
+          569,
+          644,
+          651,
+          655
+        ]
+      },
+      "reason": "Plan0008 v2.18.0：仓储聚合/upsert/批量写复用DML适配SOCI/Runtime STL边界",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/database/database_repository_bindings.cpp",
+      "owner": "M-Database",
+      "categoryLines": {
+        "exception-status": [
+          213,
+          219
+        ],
+        "map-set": [
+          110
+        ],
+        "stl-include": [
+          11,
+          13
+        ],
+        "string-text": [
+          19,
+          40,
+          48,
+          57,
+          81,
+          88,
+          101,
+          110,
+          135
+        ],
+        "vector-bytes": [
+          100,
+          101,
+          108
+        ]
+      },
+      "reason": "SOCI/SQLite适配层必需C++标准类型",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/database/database_repository_core.cpp",
+      "owner": "M-Database",
+      "categoryLines": {
+        "string-text": [
+          30
+        ]
+      },
+      "reason": "SOCI/SQLite适配层必需C++标准类型",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/database/database_repository_mutation_internal.hpp",
+      "owner": "M-Database",
+      "categoryLines": {
+        "stl-include": [
+          10,
+          11
+        ],
+        "string-text": [
+          18,
+          30,
+          38,
+          43
+        ]
+      },
+      "reason": "SOCI/SQLite适配层必需C++标准类型",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/database/database_repository_mutation.cpp",
+      "owner": "M-Database",
+      "categoryLines": {
+        "exception-status": [
+          121,
+          125,
+          160,
+          161,
+          168,
+          170,
+          172,
+          185,
+          219,
+          221,
+          223,
+          229,
+          231,
+          252,
+          270,
+          272,
+          274,
+          347,
+          362,
+          366,
+          368
+        ],
+        "stl-include": [
+          13,
+          14,
+          15
+        ],
+        "string-text": [
+          62,
+          115,
+          140,
+          141,
+          142,
+          180,
+          200,
+          203,
+          240,
+          245,
+          255,
+          328,
+          528,
+          555
+        ],
+        "vector-bytes": [
+          115,
+          237,
+          240,
+          327,
+          527,
+          528,
+          529
+        ]
+      },
+      "reason": "SOCI/SQLite适配层必需C++标准类型",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/database/database_repository_sql.cpp",
+      "owner": "M-Database",
+      "categoryLines": {
+        "exception-status": [
+          43,
+          133,
+          136,
+          141,
+          144,
+          175,
+          198,
+          200,
+          213,
+          238,
+          240,
+          386,
+          389,
+          391,
+          399,
+          406,
+          423,
+          425,
+          427,
+          430,
+          432,
+          443,
+          447,
+          449,
+          455
+        ],
+        "map-set": [
+          211,
+          501,
+          524,
+          530
+        ],
+        "stl-include": [
+          20,
+          22,
+          24
+        ],
+        "string-text": [
+          31,
+          42,
+          44,
+          71,
+          76,
+          84,
+          93,
+          108,
+          166,
+          170,
+          178,
+          187,
+          188,
+          192,
+          193,
+          209,
+          211,
+          225,
+          226,
+          229,
+          309,
+          315,
+          322,
+          366,
+          467,
+          500,
+          501,
+          524,
+          530,
+          554,
+          591
+        ],
+        "vector-bytes": [
+          164,
+          166,
+          209,
+          210,
+          314,
+          315,
+          339,
+          344,
+          359,
+          366,
+          467,
+          498,
+          499,
+          500,
+          531,
+          551,
+          565,
+          591
+        ]
+      },
+      "reason": "SOCI/SQLite适配层必需C++标准类型",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/database/database_repository_sql.hpp",
+      "owner": "M-Database",
+      "categoryLines": {
+        "stl-include": [
+          7
+        ],
+        "string-text": [
+          11,
+          12,
+          14,
+          28,
+          47,
+          51,
+          63,
+          68
+        ],
+        "vector-bytes": [
+          26,
+          28,
+          35,
+          50,
+          51,
+          55,
+          58,
+          63,
+          68
+        ]
+      },
+      "reason": "SOCI/SQLite适配层必需C++标准类型",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/database/database_repository_update_sql.hpp",
+      "owner": "M-Database",
+      "categoryLines": {
+        "stl-include": [
+          6
+        ],
+        "string-text": [
+          12
+        ]
+      },
+      "reason": "SOCI/SQLite适配层必需C++标准类型",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/database/database_repository_write_sql.cpp",
+      "owner": "M-Database",
+      "categoryLines": {
+        "exception-status": [
+          48,
+          132,
+          134,
+          136,
+          271,
+          286,
+          290,
+          292,
+          464,
+          479,
+          483,
+          485
+        ],
+        "stl-include": [
+          13,
+          14,
+          16
+        ],
+        "string-text": [
+          40,
+          59,
+          67,
+          68,
+          69,
+          70,
+          71,
+          148,
+          177,
+          185,
+          249,
+          302,
+          323,
+          341,
+          356,
+          436,
+          501,
+          502,
+          510
+        ],
+        "vector-bytes": [
+          59,
+          145,
+          146,
+          147,
+          148,
+          177,
+          185,
+          247,
+          248,
+          299,
+          300,
+          301,
+          302,
+          323,
+          341,
+          356,
+          434,
+          435,
+          436,
+          499,
+          500,
+          501,
+          510
+        ]
+      },
+      "reason": "SOCI/SQLite适配层必需C++标准类型",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/database/database_schema_sql.cpp",
+      "owner": "M-Database",
+      "categoryLines": {
+        "map-set": [
+          56,
+          97,
+          107,
+          253,
+          264,
+          311
+        ],
+        "string-text": [
+          15,
+          56,
+          57,
+          58,
+          61,
+          69,
+          77,
+          85,
+          87,
+          97,
+          98,
+          107,
+          113,
+          123,
+          127,
+          142,
+          144,
+          149,
+          162,
+          253,
+          264,
+          284,
+          287,
+          297,
+          308,
+          311,
+          312,
+          319,
+          322,
+          334,
+          344,
+          352,
+          353,
+          356,
+          366,
+          367
+        ],
+        "vector-bytes": [
+          15,
+          85,
+          123,
+          142,
+          308,
+          312
+        ]
+      },
+      "reason": "Plan0008 v2.18.0：受管结构化DDL方言SQL生成STL边界",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/database/database_schema.cpp",
+      "owner": "M-Database",
+      "categoryLines": {
+        "string-text": [
+          18,
+          19,
+          24,
+          55,
+          56,
+          66,
+          73,
+          82,
+          87,
+          107,
+          112,
+          114,
+          124,
+          130,
+          131,
+          152,
+          155,
+          160,
+          174,
+          180,
+          185,
+          198,
+          203,
+          205,
+          210,
+          213,
+          219,
+          238,
+          241,
+          244,
+          257,
+          259,
+          263,
+          274,
+          275,
+          282,
+          297,
+          304,
+          317,
+          355,
+          380,
+          395,
+          397,
+          407,
+          441,
+          454,
+          466,
+          480,
+          493,
+          510,
+          513,
+          525,
+          526,
+          533,
+          547,
+          568
+        ],
+        "vector-bytes": [
+          174,
+          175,
+          181,
+          228,
+          239,
+          242,
+          257,
+          275,
+          317,
+          355,
+          394,
+          395,
+          505,
+          545,
+          574,
+          575,
+          580
+        ]
+      },
+      "reason": "Plan0008 v2.18.0：受管结构化DDL解析与方言SQL生成STL边界",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/database/database_schema.hpp",
+      "owner": "M-Database",
+      "categoryLines": {
+        "stl-include": [
+          8,
+          9,
+          10
+        ],
+        "string-text": [
+          15,
+          23,
+          24,
+          29,
+          44,
+          47,
+          48,
+          49,
+          50
+        ],
+        "vector-bytes": [
+          24,
+          31,
+          32,
+          33,
+          44
+        ]
+      },
+      "reason": "Plan0008 v2.18.0：受管结构化DDL解析与方言SQL生成STL边界",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/database/database_session_internal.hpp",
+      "owner": "M-Database",
+      "categoryLines": {
+        "string-text": [
+          21,
+          31,
+          33,
+          34,
+          35,
+          36,
+          56
+        ]
+      },
+      "reason": "Plan0007 Batch2B：SOCI/Runtime边界STL适配",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/database/database_session_registry.cpp",
+      "owner": "M-Database",
+      "categoryLines": {
+        "exception-status": [
+          105,
+          109,
+          121
+        ],
+        "stl-include": [
+          13
+        ],
+        "string-text": [
+          145,
+          147,
+          163,
+          182,
+          235,
+          253
+        ]
+      },
+      "reason": "由 database_core.cpp 拆分的会话/仓储槽位注册表与 Runtime STL 边界",
+      "reviewByVersion": "2.19.0"
+    },
+    {
+      "path": "cpp/core/database/database_sql.cpp",
+      "owner": "M-Database",
+      "categoryLines": {
+        "exception-status": [
+          429,
+          459,
+          462,
+          465,
+          500,
+          511,
+          513
+        ],
+        "string-text": [
+          152,
+          161,
+          163,
+          180,
+          184,
+          189,
+          203,
+          221,
+          234,
+          240,
+          245,
+          263,
+          268,
+          272,
+          295,
+          299,
+          304,
+          318,
+          331,
+          337,
+          342,
+          367,
+          378,
+          386
+        ]
+      },
+      "reason": "Plan0007 Batch2B：SOCI/Runtime边界STL适配",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/database/database_sqlite_native.cpp",
+      "owner": "M-Database",
+      "categoryLines": {
+        "exception-status": [
+          63,
+          65,
+          70,
+          90,
+          92,
+          106,
+          139,
+          145,
+          147,
+          172,
+          177,
+          225,
+          231,
+          234,
+          241,
+          246,
+          249,
+          256,
+          267,
+          269,
+          323,
+          326,
+          337,
+          340,
+          382,
+          398,
+          404,
+          416,
+          427
+        ],
+        "string-text": [
+          389,
+          392
+        ]
+      },
+      "reason": "SOCI/SQLite适配层必需C++标准类型",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/database/database_sqlite_query.cpp",
+      "owner": "M-Database",
+      "categoryLines": {
+        "exception-status": [
+          142,
+          145,
+          147,
+          158,
+          161,
+          167,
+          169,
+          266,
+          296,
+          298,
+          300,
+          370,
+          386,
+          388,
+          390,
+          467,
+          499,
+          501,
+          503
+        ],
+        "stl-include": [
+          17,
+          18,
+          20
+        ],
+        "string-text": [
+          29,
+          36,
+          65,
+          208,
+          345,
+          428
+        ],
+        "vector-bytes": [
+          47,
+          62,
+          65,
+          121,
+          186,
+          206,
+          239,
+          260,
+          331,
+          428,
+          437,
+          464
+        ]
+      },
+      "reason": "Plan0007 Batch2B：SOCI/Runtime边界STL适配",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/database/database_sqlite_repo_ops.cpp",
+      "owner": "M-Database",
+      "categoryLines": {
+        "exception-status": [
+          166,
+          181,
+          183,
+          185,
+          201,
+          223,
+          227,
+          229,
+          256,
+          262,
+          264
+        ],
+        "map-set": [
+          316
+        ],
+        "stl-include": [
+          12,
+          13,
+          15
+        ],
+        "string-text": [
+          93,
+          94,
+          314,
+          315,
+          316,
+          317,
+          334,
+          368,
+          369,
+          370,
+          398,
+          399,
+          400
+        ],
+        "vector-bytes": [
+          39,
+          92,
+          95,
+          96,
+          308,
+          312,
+          313,
+          314,
+          315,
+          383
+        ]
+      },
+      "reason": "由 database_sqlite_query.cpp 拆分的 SQLite 仓储写路径 STL 边界",
+      "reviewByVersion": "2.19.0"
+    },
+    {
+      "path": "cpp/core/database/database_web_lock.cpp",
+      "owner": "M-Database",
+      "categoryLines": {
+        "exception-status": [
+          32,
+          36,
+          64,
+          85,
+          107,
+          116,
+          430,
+          441,
+          450,
+          463,
+          469,
+          480
+        ],
+        "map-set": [
+          26
+        ],
+        "stl-include": [
+          14
+        ],
+        "string-text": [
+          88,
+          140,
+          141,
+          142,
+          143,
+          185,
+          186,
+          187,
+          234,
+          294,
+          318,
+          390
+        ]
+      },
+      "reason": "Plan0007 Batch2B：SOCI/Runtime边界STL适配",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/database/database_web_lock.hpp",
+      "owner": "M-Database",
+      "categoryLines": {
+        "stl-include": [
+          10,
+          11
+        ],
+        "string-text": [
+          25,
+          26,
+          40,
+          47,
+          48,
+          49,
+          50,
+          55,
+          56,
+          57
+        ]
+      },
+      "reason": "Plan0007 Batch2B：SOCI/Runtime边界STL适配",
+      "reviewByVersion": "2.9.0"
+    }
+  ]
+}

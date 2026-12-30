@@ -1,0 +1,340 @@
+[
+  {
+    "id": "capability-list-missing-auth",
+    "tags": ["permission", "missing-auth"],
+    "method": "capabilityList",
+    "input": { "args": { "category": null, "options": null } },
+    "expect": {
+      "error": {
+        "code": -9,
+        "name": "OFSN_ERR_PERMISSION_DENIED",
+        "module": "platform"
+      }
+    }
+  },
+  {
+    "id": "capability-list-wrong-scope",
+    "tags": ["permission", "wrong-scope"],
+    "method": "capabilityList",
+    "input": { "args": { "category": null, "options": null } },
+    "context": { "permissions": ["platform.capability.write"] },
+    "expect": {
+      "error": {
+        "code": -9,
+        "name": "OFSN_ERR_PERMISSION_DENIED",
+        "module": "platform"
+      }
+    }
+  },
+  {
+    "id": "capability-list-missing-auth-invalid-max-items",
+    "tags": ["permission", "invalid-arg", "priority"],
+    "method": "capabilityList",
+    "input": {
+      "args": {
+        "category": null,
+        "options": { "query": null, "maxItems": 0 }
+      }
+    },
+    "context": { "permissions": [] },
+    "expect": {
+      "error": {
+        "code": -9,
+        "name": "OFSN_ERR_PERMISSION_DENIED",
+        "module": "platform"
+      }
+    }
+  },
+  {
+    "id": "capability-list-invalid-max-items",
+    "tags": ["invalid-arg", "max-items"],
+    "method": "capabilityList",
+    "input": {
+      "args": {
+        "category": null,
+        "options": { "query": null, "maxItems": 0 }
+      }
+    },
+    "context": { "permissions": ["platform.capability.read"] },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG",
+        "module": "platform"
+      }
+    }
+  },
+  {
+    "id": "capability-list-invalid-category",
+    "tags": ["invalid-arg", "category"],
+    "method": "capabilityList",
+    "input": {
+      "args": {
+        "category": 14,
+        "options": null
+      }
+    },
+    "context": { "permissions": ["platform.capability.read"] },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG",
+        "module": "platform"
+      }
+    }
+  },
+  {
+    "id": "capability-list-wasm-success-default-25",
+    "tags": ["success", "wasm", "real-pal"],
+    "adapters": ["wasm"],
+    "hosts": ["web"],
+    "method": "capabilityList",
+    "input": { "args": { "category": null, "options": null } },
+    "context": { "permissions": ["platform.capability.read"] },
+    "expect": {
+      "json": {
+        "meta": {
+          "source": 6,
+          "visibility": 1,
+          "observedAtUtc": {
+            "$type": "string",
+            "$regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+          },
+          "ageMs": 0,
+          "coverage": 1,
+          "issues": []
+        },
+        "items": [
+          { "category": 13, "name": "platform.System.info", "available": true, "source": 6 },
+          { "category": 13, "name": "platform.Runtime.info", "available": true, "source": 6 },
+          { "category": 13, "name": "platform.Machine.info", "available": false, "source": 6 },
+          { "category": 13, "name": "platform.Firmware.info", "available": false, "source": 6 },
+          { "category": 1, "name": "platform.CPU.list", "available": false, "source": 6 },
+          { "category": 2, "name": "platform.RAM.info", "available": true, "source": 6 },
+          { "category": 2, "name": "platform.RAM.listModules", "available": false, "source": 6 },
+          { "category": 3, "name": "platform.GPU.list", "available": false, "source": 6 },
+          { "category": 4, "name": "platform.Display.list", "available": false, "source": 6 },
+          { "category": 5, "name": "platform.Disk.list", "available": false, "source": 6 },
+          { "category": 6, "name": "platform.NetworkAdapter.list", "available": false, "source": 6 },
+          { "category": 7, "name": "platform.InputDevice.list", "available": false, "source": 6 },
+          { "category": 13, "name": "platform.Peripheral.list", "available": false, "source": 6 },
+          { "category": 8, "name": "platform.AudioDevice.list", "available": false, "source": 6 },
+          { "category": 9, "name": "platform.Camera.list", "available": false, "source": 6 },
+          { "category": 10, "name": "platform.Sensor.list", "available": false, "source": 6 },
+          { "category": 11, "name": "platform.Power.info", "available": false, "source": 6 },
+          { "category": 12, "name": "platform.Battery.list", "available": false, "source": 6 },
+          { "category": 13, "name": "platform.Environment.info", "available": false, "source": 6 },
+          { "category": 13, "name": "platform.Environment.readVariable", "available": false, "source": 6 },
+          { "category": 13, "name": "platform.Process.info", "available": false, "source": 6 },
+          { "category": 13, "name": "platform.Process.readArguments", "available": false, "source": 6 },
+          { "category": 13, "name": "platform.Process.readWorkingDirectory", "available": false, "source": 6 },
+          { "category": 13, "name": "platform.Identifier.list", "available": false, "source": 6 },
+          { "category": 13, "name": "platform.Capability.list", "available": true, "source": 6 }
+        ],
+        "truncated": false,
+        "totalCount": "25"
+      },
+      "jsonOptions": { "unknownFields": "allow" }
+    }
+  },
+  {
+    "id": "capability-list-cpp-windows-success-default-25",
+    "tags": ["success", "cpp", "windows", "real-pal"],
+    "adapters": ["cpp"],
+    "hosts": ["windows"],
+    "method": "capabilityList",
+    "input": { "args": { "category": null, "options": null } },
+    "context": { "permissions": ["platform.capability.read"] },
+    "expect": {
+      "json": {
+        "meta": {
+          "source": 1,
+          "visibility": 1,
+          "observedAtUtc": {
+            "$type": "string",
+            "$regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+          },
+          "ageMs": 0,
+          "coverage": 1,
+          "issues": []
+        },
+        "items": [
+          { "category": 13, "name": "platform.System.info", "available": true, "source": 1 },
+          { "category": 13, "name": "platform.Runtime.info", "available": true, "source": 1 },
+          { "category": 13, "name": "platform.Machine.info", "available": false, "source": 1 },
+          { "category": 13, "name": "platform.Firmware.info", "available": false, "source": 1 },
+          { "category": 1, "name": "platform.CPU.list", "available": true, "source": 1 },
+          { "category": 2, "name": "platform.RAM.info", "available": true, "source": 1 },
+          { "category": 2, "name": "platform.RAM.listModules", "available": false, "source": 1 },
+          { "category": 3, "name": "platform.GPU.list", "available": false, "source": 1 },
+          { "category": 4, "name": "platform.Display.list", "available": false, "source": 1 },
+          { "category": 5, "name": "platform.Disk.list", "available": false, "source": 1 },
+          { "category": 6, "name": "platform.NetworkAdapter.list", "available": false, "source": 1 },
+          { "category": 7, "name": "platform.InputDevice.list", "available": false, "source": 1 },
+          { "category": 13, "name": "platform.Peripheral.list", "available": false, "source": 1 },
+          { "category": 8, "name": "platform.AudioDevice.list", "available": false, "source": 1 },
+          { "category": 9, "name": "platform.Camera.list", "available": false, "source": 1 },
+          { "category": 10, "name": "platform.Sensor.list", "available": false, "source": 1 },
+          { "category": 11, "name": "platform.Power.info", "available": false, "source": 1 },
+          { "category": 12, "name": "platform.Battery.list", "available": false, "source": 1 },
+          { "category": 13, "name": "platform.Environment.info", "available": false, "source": 1 },
+          { "category": 13, "name": "platform.Environment.readVariable", "available": true, "source": 1 },
+          { "category": 13, "name": "platform.Process.info", "available": false, "source": 1 },
+          { "category": 13, "name": "platform.Process.readArguments", "available": false, "source": 1 },
+          { "category": 13, "name": "platform.Process.readWorkingDirectory", "available": false, "source": 1 },
+          { "category": 13, "name": "platform.Identifier.list", "available": false, "source": 1 },
+          { "category": 13, "name": "platform.Capability.list", "available": true, "source": 1 }
+        ],
+        "truncated": false,
+        "totalCount": "25"
+      },
+      "jsonOptions": { "unknownFields": "allow" }
+    }
+  },
+  {
+    "id": "capability-list-cpp-linux-cpu-available",
+    "tags": ["success", "cpp", "linux", "real-pal", "availability"],
+    "adapters": ["cpp"],
+    "hosts": ["linux"],
+    "method": "capabilityList",
+    "input": { "args": { "category": 1, "options": null } },
+    "context": { "permissions": ["platform.capability.read"] },
+    "expect": {
+      "json": {
+        "meta": { "source": 2, "visibility": 1, "ageMs": 0, "coverage": 1, "issues": [] },
+        "items": [{ "category": 1, "name": "platform.CPU.list", "available": true, "source": 2 }],
+        "truncated": false,
+        "totalCount": "1"
+      },
+      "jsonOptions": { "unknownFields": "allow" }
+    }
+  },
+  {
+    "id": "capability-list-cpp-macos-cpu-available",
+    "tags": ["success", "cpp", "macos", "real-pal", "availability"],
+    "adapters": ["cpp"],
+    "hosts": ["macos"],
+    "method": "capabilityList",
+    "input": { "args": { "category": 1, "options": null } },
+    "context": { "permissions": ["platform.capability.read"] },
+    "expect": {
+      "json": {
+        "meta": { "source": 3, "visibility": 1, "ageMs": 0, "coverage": 1, "issues": [] },
+        "items": [{ "category": 1, "name": "platform.CPU.list", "available": true, "source": 3 }],
+        "truncated": false,
+        "totalCount": "1"
+      },
+      "jsonOptions": { "unknownFields": "allow" }
+    }
+  },
+  {
+    "id": "capability-list-cpp-android-cpu-available",
+    "tags": ["success", "cpp", "android", "real-pal", "availability"],
+    "adapters": ["cpp"],
+    "hosts": ["android"],
+    "method": "capabilityList",
+    "input": { "args": { "category": 1, "options": null } },
+    "context": { "permissions": ["platform.capability.read"] },
+    "expect": {
+      "json": {
+        "meta": { "source": 5, "visibility": 1, "ageMs": 0, "coverage": 1, "issues": [] },
+        "items": [{ "category": 1, "name": "platform.CPU.list", "available": true, "source": 5 }],
+        "truncated": false,
+        "totalCount": "1"
+      },
+      "jsonOptions": { "unknownFields": "allow" }
+    }
+  },
+  {
+    "id": "capability-list-cpp-ios-cpu-available",
+    "tags": ["success", "cpp", "ios", "real-pal", "availability"],
+    "adapters": ["cpp"],
+    "hosts": ["ios"],
+    "method": "capabilityList",
+    "input": { "args": { "category": 1, "options": null } },
+    "context": { "permissions": ["platform.capability.read"] },
+    "expect": {
+      "json": {
+        "meta": { "source": 4, "visibility": 1, "ageMs": 0, "coverage": 1, "issues": [] },
+        "items": [{ "category": 1, "name": "platform.CPU.list", "available": true, "source": 4 }],
+        "truncated": false,
+        "totalCount": "1"
+      },
+      "jsonOptions": { "unknownFields": "allow" }
+    }
+  },
+  {
+    "id": "capability-list-wasm-filter-ram",
+    "tags": ["success", "wasm", "filter"],
+    "adapters": ["wasm"],
+    "hosts": ["web"],
+    "method": "capabilityList",
+    "input": { "args": { "category": 2, "options": null } },
+    "context": { "permissions": ["platform.capability.read"] },
+    "expect": {
+      "json": {
+        "meta": {
+          "source": 6,
+          "visibility": 1,
+          "observedAtUtc": {
+            "$type": "string",
+            "$regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+          },
+          "ageMs": 0,
+          "coverage": 1,
+          "issues": []
+        },
+        "items": [
+          { "category": 2, "name": "platform.RAM.info" },
+          { "category": 2, "name": "platform.RAM.listModules" }
+        ],
+        "truncated": false,
+        "totalCount": "2"
+      },
+      "jsonOptions": { "unknownFields": "allow" }
+    }
+  },
+  {
+    "id": "capability-list-wasm-truncate-one",
+    "tags": ["success", "wasm", "truncate"],
+    "adapters": ["wasm"],
+    "hosts": ["web"],
+    "method": "capabilityList",
+    "input": {
+      "args": {
+        "category": null,
+        "options": { "query": null, "maxItems": 1 }
+      }
+    },
+    "context": { "permissions": ["platform.capability.read"] },
+    "expect": {
+      "json": {
+        "meta": {
+          "source": 6,
+          "visibility": 1,
+          "observedAtUtc": {
+            "$type": "string",
+            "$regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+          },
+          "ageMs": 0,
+          "coverage": 2,
+          "issues": [
+            {
+              "field": "items",
+              "code": 0,
+              "reason": 5,
+              "severity": 1,
+              "message": { "$type": "string", "$regex": ".+" }
+            }
+          ]
+        },
+        "items": [
+          { "category": 13, "name": "platform.System.info" }
+        ],
+        "truncated": true,
+        "totalCount": "25"
+      },
+      "jsonOptions": { "unknownFields": "allow" }
+    }
+  }
+]

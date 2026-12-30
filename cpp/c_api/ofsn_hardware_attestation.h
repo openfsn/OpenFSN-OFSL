@@ -1,0 +1,56 @@
+/* 由 OFSL Generator 自动生成的 hardware_attestation 模块 C API 公开头；请勿手改，改契约请走 .ofsl.ts → IR → IDL。 */
+/* Generated C API header for hardware_attestation. */
+#ifndef OFSN_HARDWARE_ATTESTATION_H
+#define OFSN_HARDWARE_ATTESTATION_H
+
+#include "ofsn_runtime.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+
+
+
+typedef int32_t ofsn_hardware_attestation_attestation_provider_kind_t;
+#define OFSN_HARDWARE_ATTESTATION_ATTESTATION_PROVIDER_KIND_NONE (1)
+#define OFSN_HARDWARE_ATTESTATION_ATTESTATION_PROVIDER_KIND_WINDOWS_TPM_PCP (2)
+#define OFSN_HARDWARE_ATTESTATION_ATTESTATION_PROVIDER_KIND_LINUX_TPM2_CHARDEV (3)
+#define OFSN_HARDWARE_ATTESTATION_ATTESTATION_PROVIDER_KIND_MACOS_SECURE_ENCLAVE (4)
+#define OFSN_HARDWARE_ATTESTATION_ATTESTATION_PROVIDER_KIND_ANDROID_KEY_ATTESTATION (5)
+#define OFSN_HARDWARE_ATTESTATION_ATTESTATION_PROVIDER_KIND_IOS_APP_ATTEST (6)
+#define OFSN_HARDWARE_ATTESTATION_ATTESTATION_PROVIDER_KIND_SOFTWARE_FALLBACK (7)
+
+
+typedef int32_t ofsn_hardware_attestation_attestation_security_level_t;
+#define OFSN_HARDWARE_ATTESTATION_ATTESTATION_SECURITY_LEVEL_NONE (1)
+#define OFSN_HARDWARE_ATTESTATION_ATTESTATION_SECURITY_LEVEL_SOFTWARE (2)
+#define OFSN_HARDWARE_ATTESTATION_ATTESTATION_SECURITY_LEVEL_TRUSTED_ENVIRONMENT (3)
+#define OFSN_HARDWARE_ATTESTATION_ATTESTATION_SECURITY_LEVEL_HARDWARE_TPM (4)
+#define OFSN_HARDWARE_ATTESTATION_ATTESTATION_SECURITY_LEVEL_STRONGBOX_SE (5)
+
+
+
+#define OFSN_HARDWARE_ATTESTATION_ERR_ATTEST_UNAVAILABLE (-63001)
+
+#define OFSN_HARDWARE_ATTESTATION_ERR_ATTEST_NONCE_INVALID (-63002)
+
+#define OFSN_HARDWARE_ATTESTATION_ERR_ATTEST_RATE_LIMITED (-63003)
+
+#define OFSN_HARDWARE_ATTESTATION_ERR_ATTEST_HARDWARE_FAILED (-63004)
+
+#define OFSN_HARDWARE_ATTESTATION_ERR_ATTEST_INVALID_REQUEST (-63005)
+
+
+
+ofsn_status_t ofsn_hardware_attestation_get_capabilities(const ofsn_context_t* context, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len);
+
+ofsn_status_t ofsn_hardware_attestation_sign(const ofsn_context_t* context, const uint8_t* request, uint64_t request_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len);
+
+
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* OFSN_HARDWARE_ATTESTATION_H */

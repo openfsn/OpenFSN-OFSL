@@ -1,0 +1,478 @@
+{
+  "schemaVersion": "1.0.0",
+  "gate": "ofstd-stl-usage",
+  "reviewByVersion": "2.9.0",
+  "entries": [
+    {
+      "path": "cpp/core/hardware/cpu_list_core.cpp",
+      "owner": "M-Platform",
+      "categoryLines": {
+        "exception-status": [
+          43,
+          144,
+          149,
+          159,
+          197,
+          201,
+          203,
+          204,
+          229,
+          244,
+          245,
+          294,
+          298,
+          301,
+          302,
+          304,
+          306,
+          307,
+          308,
+          309,
+          327,
+          337,
+          339,
+          341,
+          343,
+          345
+        ],
+        "optional-value": [
+          47,
+          181,
+          190
+        ],
+        "stl-include": [
+          10
+        ],
+        "string-text": [
+          47,
+          48,
+          69,
+          78,
+          98,
+          99
+        ],
+        "vector-bytes": [
+          68,
+          77,
+          87,
+          226,
+          248
+        ]
+      },
+      "reason": "从 platform 拆分迁移至 hardware 的既有 STL 基线",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/hardware/cpu_list_core.h",
+      "owner": "M-Platform",
+      "categoryLines": {
+        "optional-value": [
+          22,
+          37,
+          41
+        ],
+        "stl-include": [
+          11
+        ],
+        "vector-bytes": [
+          20
+        ]
+      },
+      "reason": "从 platform 拆分迁移至 hardware 的既有 STL 基线",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/hardware/hardware_query_common.h",
+      "owner": "M-Platform",
+      "categoryLines": {
+        "exception-status": [
+          316,
+          324,
+          333,
+          359,
+          364,
+          374,
+          384,
+          393,
+          400,
+          463,
+          464,
+          466,
+          468,
+          469,
+          474,
+          512,
+          522,
+          527,
+          535,
+          563
+        ],
+        "optional-value": [
+          56,
+          321,
+          329,
+          378
+        ],
+        "stl-include": [
+          16,
+          18,
+          19,
+          21
+        ],
+        "string-text": [
+          89,
+          93,
+          99,
+          315,
+          316,
+          431,
+          479,
+          481,
+          485,
+          509,
+          518,
+          540,
+          559
+        ],
+        "vector-bytes": [
+          102,
+          418
+        ]
+      },
+      "reason": "从 platform 拆分迁移至 hardware 的既有 STL 基线",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/hardware/ram_info_core.cpp",
+      "owner": "M-Platform",
+      "categoryLines": {
+        "exception-status": [
+          163,
+          169,
+          172,
+          174,
+          175,
+          191,
+          199,
+          200,
+          218,
+          228,
+          230,
+          232,
+          234,
+          236
+        ],
+        "optional-value": [
+          66,
+          120,
+          145,
+          158
+        ],
+        "stl-include": [
+          9
+        ],
+        "string-text": [
+          49,
+          56,
+          58,
+          62,
+          103,
+          118
+        ],
+        "vector-bytes": [
+          49,
+          81,
+          102,
+          117
+        ]
+      },
+      "reason": "从 platform 拆分迁移至 hardware 的既有 STL 基线",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/hardware/ram_info_core.h",
+      "owner": "M-Platform",
+      "categoryLines": {
+        "optional-value": [
+          35,
+          40
+        ],
+        "stl-include": [
+          11
+        ]
+      },
+      "reason": "从 platform 拆分迁移至 hardware 的既有 STL 基线",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/platform/capability_list_core.cpp",
+      "owner": "M-Platform",
+      "categoryLines": {
+        "exception-status": [
+          117,
+          121,
+          131,
+          135,
+          178,
+          181,
+          183,
+          185,
+          237,
+          239,
+          240,
+          263,
+          266,
+          267,
+          269,
+          282,
+          283,
+          305,
+          317,
+          319,
+          321,
+          323,
+          325
+        ],
+        "optional-value": [
+          103,
+          104,
+          120,
+          148,
+          153,
+          158,
+          201,
+          210,
+          211,
+          227
+        ],
+        "stl-include": [
+          9
+        ],
+        "string-text": [
+          25,
+          148,
+          222,
+          227
+        ],
+        "vector-bytes": [
+          215,
+          270
+        ]
+      },
+      "reason": "Plan0001 platform晋升active既有STL基线；新增Core保持0 findings",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/platform/capability_list_core.h",
+      "owner": "M-Platform",
+      "categoryLines": {
+        "optional-value": [
+          21,
+          22,
+          23,
+          24,
+          31,
+          46,
+          50,
+          51
+        ],
+        "stl-include": [
+          9,
+          11,
+          12
+        ],
+        "string-text": [
+          18,
+          21,
+          22,
+          24
+        ],
+        "vector-bytes": [
+          29
+        ]
+      },
+      "reason": "Plan0001 platform晋升active既有STL基线；新增Core保持0 findings",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/platform/platform_query_common.h",
+      "owner": "M-Platform",
+      "categoryLines": {
+        "exception-status": [
+          316,
+          324,
+          333,
+          359,
+          364,
+          374,
+          384,
+          393,
+          400,
+          463,
+          464,
+          466,
+          468,
+          469,
+          474,
+          512,
+          522,
+          527,
+          535,
+          563
+        ],
+        "optional-value": [
+          56,
+          321,
+          329,
+          378
+        ],
+        "stl-include": [
+          16,
+          18,
+          19,
+          21
+        ],
+        "string-text": [
+          89,
+          93,
+          99,
+          315,
+          316,
+          431,
+          479,
+          481,
+          485,
+          509,
+          518,
+          540,
+          559
+        ],
+        "vector-bytes": [
+          102,
+          418
+        ]
+      },
+      "reason": "Plan0001 platform晋升active既有STL基线；新增Core保持0 findings",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/platform/runtime_core.cpp",
+      "owner": "M-Platform",
+      "categoryLines": {
+        "exception-status": [
+          121,
+          127,
+          132,
+          143,
+          149,
+          158,
+          172,
+          177,
+          181,
+          183,
+          184,
+          196,
+          204,
+          205,
+          223,
+          233,
+          235,
+          237,
+          239,
+          241
+        ],
+        "optional-value": [
+          60,
+          65,
+          109,
+          167
+        ],
+        "stl-include": [
+          10
+        ],
+        "string-text": [
+          22,
+          23,
+          25,
+          56,
+          60,
+          85
+        ],
+        "vector-bytes": [
+          83
+        ]
+      },
+      "reason": "Plan0001 platform晋升active既有STL基线；新增Core保持0 findings",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/platform/runtime_core.h",
+      "owner": "M-Platform",
+      "categoryLines": {
+        "optional-value": [
+          37,
+          43
+        ],
+        "stl-include": [
+          11
+        ]
+      },
+      "reason": "Plan0001 platform晋升active既有STL基线；新增Core保持0 findings",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/platform/system_core.cpp",
+      "owner": "M-Platform",
+      "categoryLines": {
+        "exception-status": [
+          123,
+          129,
+          132,
+          134,
+          135,
+          148,
+          156,
+          157,
+          175,
+          185,
+          187,
+          189,
+          191,
+          193
+        ],
+        "optional-value": [
+          48,
+          52,
+          99,
+          118
+        ],
+        "string-text": [
+          48,
+          52,
+          70
+        ],
+        "vector-bytes": [
+          68
+        ]
+      },
+      "reason": "Plan0001 platform晋升active既有STL基线；新增Core保持0 findings",
+      "reviewByVersion": "2.9.0"
+    },
+    {
+      "path": "cpp/core/platform/system_core.h",
+      "owner": "M-Platform",
+      "categoryLines": {
+        "optional-value": [
+          36,
+          41
+        ],
+        "stl-include": [
+          11,
+          13
+        ]
+      },
+      "reason": "Plan0001 platform晋升active既有STL基线；新增Core保持0 findings",
+      "reviewByVersion": "2.9.0"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+<%#
+版本查询按契约 owner 调用 C ABI，SDK 不重写版本语义。
+OFSL-FILE: generator/templates/foundation/Version.hpp.ejs
+TEMPLATE_VERSION: 1.0.0
+OUTPUT_PATH: dist/cpp_sdk/foundation/Version.hpp
+READS_FIELDS:
+- contract.globalSymbols
+%>
+#ifndef OPENFSN_OFSL_FOUNDATION_VERSION_HPP
+#define OPENFSN_OFSL_FOUNDATION_VERSION_HPP
+#include "ofsn_abi.h"
+#include "ofsn_status.h"
+#include "OFSLError.hpp"
+#include <cstdint>
+#include <string>
+namespace openfsn::foundation {
+<% for (const owner of foundationSdkOwners) { %><% if (owner.className === 'Version') { %>
+<% for (const fn of owner.functions) { %><% if (fn.hasOutputs) { %>
+struct <%= fn.resultName %> {
+<% for (const output of fn.outputs) { %>  <%= output.cpp %> <%= output.name %>;
+<% } %>};
+<% } %><% } %>
+class <%= owner.className %> final {
+ public:
+<% for (const fn of owner.functions) { %>  static <%= fn.cppResultType %> <%= fn.method %>(<%= fn.cppParameters %>) {
+<% if (fn.hasOutputs) { %>    <%= fn.resultName %> result{};
+    const auto status = <%= fn.cName %>(<%= fn.cppArguments %>);
+    if (status != OFSN_OK) throw OFSLError(status);
+    return result;
+<% } else { %>    return std::string(<%= fn.cName %>(<%= fn.cppArguments %>));
+<% } %>  }
+<% } %>};
+<% } %><% } %>
+}
+#endif

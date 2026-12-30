@@ -1,0 +1,53 @@
+* text=auto eol=lf
+
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+*.a binary
+*.bin binary
+*.class binary
+*.dll binary
+*.exe binary
+*.gif binary
+*.ico binary
+*.jar binary
+*.jpeg binary
+*.jpg binary
+*.lib binary
+*.node binary
+*.otf binary
+*.pdf binary
+*.pdb binary
+*.png binary
+*.so binary
+*.tgz binary
+*.ttf binary
+*.wasm binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.zip binary
+
+# Emscripten 生成的 JS 保留机器布局空白；该交付面关闭 Git whitespace 诊断。
+dist/sdk/**/*.wasm.js -whitespace
+dist/sdk/modules/*/wasm/*.js -whitespace
+dist/sdk/wasm/*.js -whitespace
+
+# Unified diff 的 context 行必须保留前导空格；补丁制品关闭宿主 diff 的二次空白诊断。
+third_party/**/*.patch -whitespace
+
+# Plan0010 新增上游第三方源码保持原始字节，禁止 Git 自动转换换行（守红线 14）。
+third_party/aws-lc/** -text
+third_party/llhttp/** -text
+third_party/nghttp2/** -text
+third_party/ngtcp2/** -text
+third_party/nghttp3/** -text
+third_party/brotli/** -text
+third_party/zstd/** -text
+
+# HTTP 协议畸形/走私 Fuzz 语料必须保留原始 CRLF 字节，禁止 Git 自动转换换行。
+tests/fuzz/http/corpus/*.http -text
+
+# CBOR / MessagePack 二进制 Fuzz 语料必须保留原始字节，禁止 Git 自动转换换行。
+tests/fuzz/cbor/corpus/*.cbor binary
+tests/fuzz/msgpack/corpus/*.mp binary

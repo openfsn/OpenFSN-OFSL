@@ -1,0 +1,476 @@
+[
+  {
+    "id": "generic-aes256-gcm-encrypt-anchor-len",
+    "method": "aes256GcmEncrypt",
+    "input": {
+      "concat": [
+        { "hex": "6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b" },
+        { "hex": "000102" }
+      ]
+    },
+    "expect": { "bytes": { "length": 31 } }
+  },
+  {
+    "id": "generic-aes256-gcm-decrypt-empty",
+    "method": "aes256GcmDecrypt",
+    "input": { "hex": "6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b01010101010101010101010163d04ed0af514211d3d6a57cde972846" },
+    "expect": { "bytes": { "hex": "" } }
+  },
+  {
+    "id": "generic-aes256-gcm-decrypt-openfsn",
+    "method": "aes256GcmDecrypt",
+    "input": { "hex": "6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b010101010101010101010101389f9dc4138efea64591a6e8d5461d85fefd2c24cfa8ae" },
+    "expect": { "bytes": { "utf8": "openfsn" } }
+  },
+  {
+    "id": "sha256-abc",
+    "method": "sha256",
+    "input": { "utf8": "abc" },
+    "expect": {
+      "bytes": {
+        "hex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+      }
+    }
+  },
+  {
+    "id": "sha1-legacy-abc",
+    "method": "sha1Legacy",
+    "input": { "utf8": "abc" },
+    "expect": { "bytes": { "hex": "a9993e364706816aba3e25717850c26c9cd0d89d" } },
+    "tags": ["/legacy-only"]
+  },
+  {
+    "id": "sha224-abc",
+    "method": "sha224",
+    "input": { "utf8": "abc" },
+    "expect": { "bytes": { "hex": "23097d223405d8228642a477bda255b32aadbce4bda0b3f7e36c9da7" } }
+  },
+  {
+    "id": "md5-legacy-empty",
+    "method": "md5Legacy",
+    "input": { "hex": "" },
+    "expect": { "bytes": { "hex": "d41d8cd98f00b204e9800998ecf8427e" } },
+    "tags": ["/legacy-only"]
+  },
+  {
+    "id": "md5-legacy-abc",
+    "method": "md5Legacy",
+    "input": { "utf8": "abc" },
+    "expect": { "bytes": { "hex": "900150983cd24fb0d6963f7d28e17f72" } },
+    "tags": ["/legacy-only"]
+  },
+  {
+    "id": "ripemd160-legacy-abc",
+    "method": "ripemd160Legacy",
+    "input": { "utf8": "abc" },
+    "expect": { "bytes": { "hex": "8eb208f7e05d987a9b044a8e98c6b087f15a0bfc" } },
+    "tags": ["/legacy-only"]
+  },
+  {
+    "id": "fips-sha3-224-empty",
+    "method": "fipsSha3224",
+    "input": { "hex": "" },
+    "expect": { "bytes": { "hex": "6b4e03423667dbb73b6e15454f0eb1abd4597f9a1b078e3f5b5a6bc7" } },
+    "tags": ["/fips-sha3"]
+  },
+  {
+    "id": "fips-sha3-224-abc",
+    "method": "fipsSha3224",
+    "input": { "utf8": "abc" },
+    "expect": { "bytes": { "hex": "e642824c3f8cf24ad09234ee7d3c766fc9a3a5168d0c94ad73b46fdf" } },
+    "tags": ["/fips-sha3"]
+  },
+  {
+    "id": "fips-sha3-256-empty",
+    "method": "fipsSha3256",
+    "input": { "hex": "" },
+    "expect": { "bytes": { "hex": "a7ffc6f8bf1ed76651c14756a061d662f580ff4de43b49fa82d80a4b80f8434a" } },
+    "tags": ["/fips-sha3"]
+  },
+  {
+    "id": "fips-sha3-256-abc",
+    "method": "fipsSha3256",
+    "input": { "utf8": "abc" },
+    "expect": { "bytes": { "hex": "3a985da74fe225b2045c172d6bd390bd855f086e3e9d525b46bfe24511431532" } },
+    "tags": ["/fips-sha3"]
+  },
+  {
+    "id": "fips-sha3-384-empty",
+    "method": "fipsSha3384",
+    "input": { "hex": "" },
+    "expect": { "bytes": { "hex": "0c63a75b845e4f7d01107d852e4c2485c51a50aaaa94fc61995e71bbee983a2ac3713831264adb47fb6bd1e058d5f004" } },
+    "tags": ["/fips-sha3"]
+  },
+  {
+    "id": "fips-sha3-384-abc",
+    "method": "fipsSha3384",
+    "input": { "utf8": "abc" },
+    "expect": { "bytes": { "hex": "ec01498288516fc926459f58e2c6ad8df9b473cb0fc08c2596da7cf0e49be4b298d88cea927ac7f539f1edf228376d25" } },
+    "tags": ["/fips-sha3"]
+  },
+  {
+    "id": "fips-sha3-512-empty",
+    "method": "fipsSha3512",
+    "input": { "hex": "" },
+    "expect": { "bytes": { "hex": "a69f73cca23a9ac5c8b567dc185a756e97c982164fe25859e0d1dcc1475c80a615b2123af1f5f94c11e3e9402c3ac558f500199d95b6d3e301758586281dcd26" } },
+    "tags": ["/fips-sha3"]
+  },
+  {
+    "id": "fips-sha3-512-abc",
+    "method": "fipsSha3512",
+    "input": { "utf8": "abc" },
+    "expect": { "bytes": { "hex": "b751850b1a57168a5693cd924b6b096e08f621827444f70d884f5d0240d2712e10e116e9192af3c91a7ec57647e3934057340b4cf408d5a56592f8274eec53f0" } },
+    "tags": ["/fips-sha3"]
+  },
+  {
+    "id": "aes256-gcm-decrypt-hello",
+    "method": "aes256GcmDecrypt",
+    "input": {
+      "concat": [
+        { "hex": "6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b" },
+        { "hex": "dd0d4c13cbeaf0a9fa2d3d0eb7c9e8e0031c2a53641f5aa814b0f41ea59d3f02d23da994b4964d9e3157" }
+      ]
+    },
+    "expect": { "bytes": { "utf8": "hello-php-wire" } },
+    "tags": ["/commons-wire"]
+  },
+  {
+    "id": "aes256-cbc-decrypt-cbc-wire",
+    "method": "aes256CbcDecrypt",
+    "input": {
+      "concat": [
+        { "hex": "6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b" },
+        { "hex": "a38b7ae05c25b89ad1878653547904e49f2ea464be80dd66406f782ce29da4aa" }
+      ]
+    },
+    "expect": { "bytes": { "utf8": "cbc-php-wire" } },
+    "tags": ["/commons-wire"]
+  },
+  {
+    "id": "hmac-sha256-rfc4231-t1",
+    "method": "hmacSha256",
+    "input": {
+      "concat": [
+        { "be32": 20 },
+        { "hex": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b" },
+        { "utf8": "Hi There" }
+      ]
+    },
+    "expect": {
+      "bytes": {
+        "hex": "b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7"
+      }
+    },
+    "tags": ["/rfc4231"]
+  },
+  {
+    "id": "cmac-aes128-rfc4493-t2",
+    "method": "cmacAes128",
+    "input": {
+      "concat": [
+        { "hex": "2b7e151628aed2a6abf7158809cf4f3c" },
+        { "hex": "6bc1bee22e409f96e93d7e117393172a" }
+      ]
+    },
+    "expect": { "bytes": { "hex": "070a16b46b4d4144f79bdd9dd04a287c" } },
+    "tags": ["/rfc4493"]
+  },
+  {
+    "id": "cmac-aes256-nist-sp800-38b-t1",
+    "method": "cmacAes256",
+    "input": {
+      "concat": [
+        { "hex": "603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4" },
+        { "hex": "" }
+      ]
+    },
+    "expect": { "bytes": { "hex": "028962f61b7bf89efc6b551f4667d983" } },
+    "tags": ["/nist-sp800-38b"]
+  },
+  {
+    "id": "hkdf-sha256-rfc5869-t1",
+    "method": "hkdfSha256",
+    "input": {
+      "concat": [
+        { "be32": 22 },
+        { "hex": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b" },
+        { "be32": 13 },
+        { "hex": "000102030405060708090a0b0c" },
+        { "be32": 10 },
+        { "hex": "f0f1f2f3f4f5f6f7f8f9" },
+        { "be32": 42 }
+      ]
+    },
+    "expect": {
+      "bytes": {
+        "hex": "3cb25f25faacd57a90434f64d0362f2a2d2d0a90cf1a5a4c5db02d56ecc4c5bf34007208d5b887185865"
+      }
+    },
+    "tags": ["/rfc5869"]
+  },
+  {
+    "id": "pbkdf2-sha256-password-salt",
+    "method": "pbkdf2Sha256",
+    "input": {
+      "concat": [
+        { "be32": 8 },
+        { "utf8": "password" },
+        { "be32": 4 },
+        { "utf8": "salt" },
+        { "be32": 1 },
+        { "be32": 32 }
+      ]
+    },
+    "expect": {
+      "bytes": {
+        "hex": "120fb6cffcf8b32c43e7225256c4f837a86548c92ccc35480805987cb70be17b"
+      }
+    }
+  },
+  {
+    "id": "constant-time-equal-match",
+    "method": "constantTimeEqual",
+    "input": {
+      "concat": [
+        { "be32": 13 },
+        { "utf8": "constant-time" },
+        { "utf8": "constant-time" }
+      ]
+    },
+    "expect": { "bytes": { "hex": "01" } }
+  },
+  {
+    "id": "aes256-gcm-encrypt-empty-len",
+    "method": "aes256GcmEncrypt",
+    "input": {
+      "concat": [
+        { "hex": "6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b" }
+      ]
+    },
+    "expect": { "bytes": { "length": 28 } }
+  },
+  {
+    "id": "aes256-cbc-encrypt-empty-len",
+    "method": "aes256CbcEncrypt",
+    "input": {
+      "concat": [
+        { "hex": "6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b" }
+      ]
+    },
+    "expect": { "bytes": { "length": 32 } }
+  },
+  {
+    "id": "aes192-gcm-decrypt-fixed-wire",
+    "method": "aes192GcmDecrypt",
+    "input": {
+      "hex": "000102030405060708090a0b0c0d0e0f10111213141516170000000c101112131415161718191a1b00000014616561642d6173736f6369617465642d64617461000000103518d90025d0a8d43c6d658e93a6dff55b3653676af0ee9985e7bba120b04884e8995ce95f"
+    },
+    "expect": { "bytes": { "utf8": "matrix-aead-plaintext" } },
+    "tags": ["/symmetric-expanded"]
+  },
+  {
+    "id": "aes192-gcm-encrypt-empty-len",
+    "method": "aes192GcmEncrypt",
+    "input": {
+      "hex": "000102030405060708090a0b0c0d0e0f10111213141516170000000c101112131415161718191a1b00000014616561642d6173736f6369617465642d646174616d61747269782d616561642d706c61696e74657874"
+    },
+    "expect": { "bytes": { "hex": "0000000c101112131415161718191a1b000000103518d90025d0a8d43c6d658e93a6dff55b3653676af0ee9985e7bba120b04884e8995ce95f" } },
+    "tags": ["/symmetric-expanded"]
+  },
+  {
+    "id": "aes192-cbc-decrypt-fixed-wire",
+    "method": "aes192CbcDecrypt",
+    "input": {
+      "hex": "000102030405060708090a0b0c0d0e0f1011121314151617000102030405060708090a0b0c0d0e0ff1d2285c1640b101b5043a71c48831d0438c49aa94c7096e4a386cd2c07c657a"
+    },
+    "expect": { "bytes": { "utf8": "matrix-aes192-cbc" } },
+    "tags": ["/symmetric-expanded"]
+  },
+  {
+    "id": "aes192-cbc-encrypt-empty-len",
+    "method": "aes192CbcEncrypt",
+    "input": {
+      "concat": [
+        { "hex": "000102030405060708090a0b0c0d0e0f1011121314151617" }
+      ]
+    },
+    "expect": { "bytes": { "length": 32 } },
+    "tags": ["/symmetric-expanded"]
+  },
+  {
+    "id": "aes128-ctr-fixed-vector",
+    "method": "aes128CtrCrypt",
+    "input": {
+      "hex": "2b7e151628aed2a6abf7158809cf4f3c00000010f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff6bc1bee22e409f96e93d7e117393172a"
+    },
+    "expect": { "bytes": { "hex": "874d6191b620e3261bef6864990db6ce" } },
+    "tags": ["/symmetric-expanded"]
+  },
+  {
+    "id": "aes256-ctr-fixed-vector",
+    "method": "aes256CtrCrypt",
+    "input": {
+      "hex": "603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff400000010f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff6bc1bee22e409f96e93d7e117393172a"
+    },
+    "expect": { "bytes": { "hex": "601ec313775789a5b7a7f504bbf3d228" } },
+    "tags": ["/symmetric-expanded"]
+  },
+  {
+    "id": "aes128-ccm-decrypt-fixed-wire",
+    "method": "aes128CcmDecrypt",
+    "input": {
+      "hex": "2b7e151628aed2a6abf7158809cf4f3c0000000c101112131415161718191a1b00000014616561642d6173736f6369617465642d6461746100000010f24d79b531b852c5878e40983ca42abc706038f7bcda30ff27442390e4f13ef408794fc8"
+    },
+    "expect": { "bytes": { "utf8": "matrix-ccm-plaintext" } },
+    "tags": ["/symmetric-expanded"]
+  },
+  {
+    "id": "aes128-ccm-encrypt-empty-len",
+    "method": "aes128CcmEncrypt",
+    "input": {
+      "hex": "2b7e151628aed2a6abf7158809cf4f3c0000000c101112131415161718191a1b00000014616561642d6173736f6369617465642d646174616d61747269782d63636d2d706c61696e74657874"
+    },
+    "expect": { "bytes": { "hex": "0000000c101112131415161718191a1b00000010f24d79b531b852c5878e40983ca42abc706038f7bcda30ff27442390e4f13ef408794fc8" } },
+    "tags": ["/symmetric-expanded"]
+  },
+  {
+    "id": "aes256-ccm-decrypt-fixed-wire",
+    "method": "aes256CcmDecrypt",
+    "input": {
+      "hex": "603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff40000000c101112131415161718191a1b00000014616561642d6173736f6369617465642d6461746100000010d9b50e453ede42c14038c862aa505484b5628d0f933f51daf574d181d62ef799aa9f8e4e"
+    },
+    "expect": { "bytes": { "utf8": "matrix-ccm-plaintext" } },
+    "tags": ["/symmetric-expanded"]
+  },
+  {
+    "id": "aes256-ccm-encrypt-empty-len",
+    "method": "aes256CcmEncrypt",
+    "input": {
+      "hex": "603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff40000000c101112131415161718191a1b00000014616561642d6173736f6369617465642d646174616d61747269782d63636d2d706c61696e74657874"
+    },
+    "expect": { "bytes": { "hex": "0000000c101112131415161718191a1b00000010d9b50e453ede42c14038c862aa505484b5628d0f933f51daf574d181d62ef799aa9f8e4e" } },
+    "tags": ["/symmetric-expanded"]
+  },
+  {
+    "id": "chacha20-rfc8439-section-2-4-2",
+    "method": "chacha20Crypt",
+    "input": {
+      "concat": [
+        { "hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f" },
+        { "be32": 12 },
+        { "hex": "000000000000004a00000000" },
+        { "be32": 1 },
+        { "hex": "4c616469657320616e642047656e746c656d656e206f662074686520636c617373206f66202739393a204966204920636f756c64206f6666657220796f75206f6e6c79206f6e652074697020666f7220746865206675747572652c2073756e73637265656e20776f756c642062652069742e" }
+      ]
+    },
+    "expect": { "bytes": { "hex": "6e2e359a2568f98041ba0728dd0d6981e97e7aec1d4360c20a27afccfd9fae0bf91b65c5524733ab8f593dabcd62b3571639d624e65152ab8f530c359f0861d807ca0dbf500d6a6156a38e088a22b65e52bc514d16ccf806818ce91ab77937365af90bbf74a35be6b40b8eedf2785e42874d" } },
+    "tags": ["/rfc8439", "/symmetric-expanded"]
+  },
+  {
+    "id": "poly1305-rfc8439-section-2-5-2",
+    "method": "poly1305Mac",
+    "input": {
+      "concat": [
+        { "hex": "85d6be7857556d337f4452fe42d506a80103808afb0db2fd4abff6af4149f51b" },
+        { "utf8": "Cryptographic Forum Research Group" }
+      ]
+    },
+    "expect": { "bytes": { "hex": "a8061dc1305136c6c22b8baf0c0127a9" } },
+    "tags": ["/rfc8439", "/symmetric-expanded"]
+  },
+  {
+    "id": "chacha20-poly1305-decrypt-rfc8439",
+    "method": "chacha20Poly1305Decrypt",
+    "input": {
+      "hex": "808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f0000000c0700000040414243444546470000000c50515253c0c1c2c3c4c5c6c7000000101ae10b594f09e26a7e902ecbd0600691d31a8d34648e60db7b86afbc53ef7ec2a4aded51296e08fea9e2b5a736ee62d63dbea45e8ca9671282fafb69da92728b1a71de0a9e060b2905d6a5b67ecd3b3692ddbd7f2d778b8c9803aee328091b58fab324e4fad675945585808b4831d7bc3ff4def08e4b7a9de576d26586cec64b6116"
+    },
+    "expect": { "bytes": { "hex": "4c616469657320616e642047656e746c656d656e206f662074686520636c617373206f66202739393a204966204920636f756c64206f6666657220796f75206f6e6c79206f6e652074697020666f7220746865206675747572652c2073756e73637265656e20776f756c642062652069742e" } },
+    "tags": ["/rfc8439", "/symmetric-expanded"]
+  },
+  {
+    "id": "chacha20-poly1305-encrypt-empty-len",
+    "method": "chacha20Poly1305Encrypt",
+    "input": {
+      "hex": "808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f0000000c0700000040414243444546470000000c50515253c0c1c2c3c4c5c6c74c616469657320616e642047656e746c656d656e206f662074686520636c617373206f66202739393a204966204920636f756c64206f6666657220796f75206f6e6c79206f6e652074697020666f7220746865206675747572652c2073756e73637265656e20776f756c642062652069742e"
+    },
+    "expect": { "bytes": { "hex": "0000000c070000004041424344454647000000101ae10b594f09e26a7e902ecbd0600691d31a8d34648e60db7b86afbc53ef7ec2a4aded51296e08fea9e2b5a736ee62d63dbea45e8ca9671282fafb69da92728b1a71de0a9e060b2905d6a5b67ecd3b3692ddbd7f2d778b8c9803aee328091b58fab324e4fad675945585808b4831d7bc3ff4def08e4b7a9de576d26586cec64b6116" } },
+    "tags": ["/symmetric-expanded"]
+  },
+  {
+    "id": "sha512-empty-len",
+    "method": "sha512",
+    "input": { "hex": "" },
+    "expect": { "bytes": { "length": 64 } }
+  },
+  {
+    "id": "generic-aes256-gcm-boundary-bytes-decrypt",
+    "method": "aes256GcmDecrypt",
+    "input": {
+      "hex": "6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b01010101010101010101010157eefa2bf80222f70e93d50a802ae8ef8055d2"
+    },
+    "expect": { "bytes": { "hex": "000102" } }
+  },
+  {
+    "id": "ec-generate-p256-min-len",
+    "method": "ecGenerateKeyPair",
+    "input": { "be32": 2 },
+    "expect": { "bytes": { "prefix": "0000005" } },
+    "tags": ["/batch1", "/rfc0003"]
+  },
+  {
+    "id": "rsa-oaep-encrypt-smoke",
+    "method": "rsaOaepEncrypt",
+    "input": {
+      "concat": [
+        { "be32": 294 },
+        {
+          "hex": "30820122300d06092a864886f70d01010105000382010f003082010a0282010100ab1562fb55d2fb8e9800e982ed3c7a0c86080cf642c041674552e7ed66b913289eed8d14edc1a896b197c1b4a97a654ad2522aebdd32bc9ecb880a9e0915d0597b3789f464ff8a752384f2b036fe57045f428b8aacb4d77952a8bf8a32b9b4c6d940a2b6c6ffe2e049786ae87bdd7d1b7f576158fbf6e00dd082629c77f8ec519df24756549d43983b75e44e3ed7e4aa9440c6f1f6326bdfb8b95c8329b1e4d764f9c8277b19b1368251abdf2789be57368edc67d080f5292e6bc169269e40275d7c497ad66cc12ae4cb253fa9545b2e71fdf86bcf9d3db2e6adfe1e26b669e9515e0814633bf11229e8476dc3213d0becbbdd3a58057b832918d5e4d78a7d830203010001"
+        },
+        { "utf8": "oaep-smoke-test" }
+      ]
+    },
+    "expect": {
+      "bytes": { "length": 256 }
+    },
+    "tags": ["/batch1", "/rfc0003"]
+  },
+  {
+    "id": "rsa-oaep-decrypt-smoke",
+    "method": "rsaOaepDecrypt",
+    "input": {
+      "concat": [
+        { "be32": 1191 },
+        {
+          "hex": "308204a30201000282010100ab1562fb55d2fb8e9800e982ed3c7a0c86080cf642c041674552e7ed66b913289eed8d14edc1a896b197c1b4a97a654ad2522aebdd32bc9ecb880a9e0915d0597b3789f464ff8a752384f2b036fe57045f428b8aacb4d77952a8bf8a32b9b4c6d940a2b6c6ffe2e049786ae87bdd7d1b7f576158fbf6e00dd082629c77f8ec519df24756549d43983b75e44e3ed7e4aa9440c6f1f6326bdfb8b95c8329b1e4d764f9c8277b19b1368251abdf2789be57368edc67d080f5292e6bc169269e40275d7c497ad66cc12ae4cb253fa9545b2e71fdf86bcf9d3db2e6adfe1e26b669e9515e0814633bf11229e8476dc3213d0becbbdd3a58057b832918d5e4d78a7d830203010001028201000c737f03af13042f34382f7126eb958509d02b83ff5c5750e3c6628e1aec1ca282868ebe5786164b4eb0d9192e931e2cc6dd27608920632d3a14dee8f232533a8a9c2d29cb469f2b62a2ba0d97185af992269959f0b32ca76e1ba297b53f62126d71fb25a0455e9c0232305dabd3752d2624698cfcb17d4c4ec0de8512ba316b54c1fa4e30e114c72642cfd4763f27ca5124480553f53cde2a928b458602ef6be6de0a4b9e97ce0dc5695185ef8b9ab7b72ae87d34a7d24af2158030c0a1c6b18c47d342716ead5313462822e3c562b1cded9cfd521e98cd99a573e5071916f48c7e986544bfe9921a1c382342fcb24642c7d2efb585a60ae60d54d9a0c174f102818100d63a8817aea172911778e73ce3654d87edfa9b75bd10b79ed7c0c4901deef9fc230797920fb7ad0c099c2089ceddb5f4145e9324ebf429966076e65f9ad2ff42fc8c691e1fb9ebbfe07272edc394c9b2ac9b785e5b849082072bfd0615548863317cc684ac7395fdefa5a1e5b16af580cfe67ba904d40442abfdc0756719aba902818100cc7137cd516194823a3a8734c6e7135ca32a2e0bf594ce233eee709f2893a9904c210982ad04fc27da359c432a652bc2161d571edee9b481bbfced7385e5bb7b09ee860454e2065cde75884f4a556ec86f85a8fd865976a19441917716272479136b8ee49490ce3019ca0365963b51d0a6bfdb124faadc52db85733410137b4b02818062c6f63d452df7ef628d42c1d66fbd41f1beddb37a0b9d3ec66881b999b3b8dc43229b06a3eca303abe2ab361f86270175eaed99d699ec1b043b8e99827fcb670d9f8850757c7a712c8258efbc807c47c042a74b8a932336712c1d2c92e53945d3699ef749b4b9f22e6f86a8ac178f3f679cf463c87021cec412ea8cb78f249102818100a6d3d0ac5bb75bff74d2a3d83e62fbdac14ebf2a8528fb99a955db53154281c0bd4ecc3af543371cb224c331cfdba4fc891d42256fd397b7b2167011aff6caa9596e69b0093033eefe9d3c312fc04d59841fb6c9c32327fa2c47e1132361a792a17548b2604555ebcc6f9b9bff1ec2e197e0c13ccd03e92c37f44b10f5f95fc70281806691c143ca15514c37b5a3357bd40668efba75d8d5711e7444eda68c880a1e9158fa551f762ec4291cbe0edd833a1f2d954df71c000642c99783c07b52c4baf85508fea8624ffee5e8eb5ab0836d86eaeee2fd7ac847dc46d7d676cbe0224e5d0759201419b121e6ce4183e1a9cc2163f134612b9b68c0c65f5acc46c31831e3"
+        },
+        {
+          "hex": "66b89a32ff1f9279f050dbedca842ae013ec973f77490d20047343119b136f5bc1f5b8de48f869e4b7e45062f9e078bf9d0c42d09cbb7661452b67907ea3c6b3b667e768b7bba9b758ebdc319a2486475046afef227cc5be555caef8a87a09362f7646c2aa9d5db4da87147ee81c70492b7901504c3451d071cbf5a1828e80b8403234b450ade269519b5592d8577e154163ea4f25f8cc932eaad63333cbc565cac91ef7c11916ead2be9791039238e990497e1fbe136950b515e3d0ab38370034db583ff0ca5831dd494eec7986a2fba0c5a1918f418ab8a042c2462ee4f6c3ed0dc3b37612fb8da9b3a9f088a74ab652241a030a3327f0d724cd68d1628192"
+        }
+      ]
+    },
+    "expect": { "bytes": { "utf8": "oaep-smoke-test" } },
+    "tags": ["/batch1", "/rfc0003"]
+  },
+  {
+    "id": "ecdsa-p256-verify-smoke",
+    "method": "ecdsaVerify",
+    "input": {
+      "concat": [
+        { "be32": 2 },
+        { "be32": 91 },
+        {
+          "hex": "3059301306072a8648ce3d020106082a8648ce3d03010703420004ad891bd7747b5c6e07a910d6d2d80054e97f1c6ba9b826836130da41b20a4a0731b28ad4621c87b8cc711491272ae71b8b14bbcb33b315be66c3123200b919cf"
+        },
+        { "be32": 71 },
+        {
+          "hex": "3045022100c872a3ce3b1458384c504ec49e28c4185eea3e2e775ede3faf663f78b4ab8269022069ecb94a213e746148ba014d063875f61874d63b55cea1c1620690560d06e5ad"
+        },
+        {
+          "hex": "d6b1615e64154b9ac4315cdc267c4b040d6e14cd7c650abd9568ad438a90e1ef"
+        }
+      ]
+    },
+    "expect": { "bytes": { "hex": "01" } },
+    "tags": ["/batch1", "/rfc0003"]
+  }
+]

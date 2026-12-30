@@ -1,0 +1,3 @@
+[
+  {"id":"crypto-gm-sm2-generate-keypair","method":"sm2GenerateKeyPair","input":{"args":{}},"expect":{"json":{"publicKey":{"$type":"object"},"privateKey":{"$type":"object"}}},"tags":["core","gm"]}
+]

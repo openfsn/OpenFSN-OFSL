@@ -1,0 +1,172 @@
+[
+  {
+    "id": "cpu-list-missing-auth",
+    "tags": ["permission", "missing-auth"],
+    "method": "cpuList",
+    "input": { "args": { "options": null } },
+    "expect": {
+      "error": {
+        "code": -9,
+        "name": "OFSN_ERR_PERMISSION_DENIED",
+        "module": "platform"
+      }
+    }
+  },
+  {
+    "id": "cpu-list-wrong-scope",
+    "tags": ["permission", "wrong-scope"],
+    "method": "cpuList",
+    "input": { "args": { "options": null } },
+    "context": { "permissions": ["platform.cpu.write"] },
+    "expect": {
+      "error": {
+        "code": -9,
+        "name": "OFSN_ERR_PERMISSION_DENIED",
+        "module": "platform"
+      }
+    }
+  },
+  {
+    "id": "cpu-list-missing-auth-invalid-max-items",
+    "tags": ["permission", "invalid-arg", "priority"],
+    "method": "cpuList",
+    "input": { "args": { "options": { "query": null, "maxItems": 0 } } },
+    "context": { "permissions": [] },
+    "expect": {
+      "error": {
+        "code": -9,
+        "name": "OFSN_ERR_PERMISSION_DENIED",
+        "module": "platform"
+      }
+    }
+  },
+  {
+    "id": "cpu-list-invalid-max-items",
+    "tags": ["invalid-arg", "max-items"],
+    "method": "cpuList",
+    "input": { "args": { "options": { "query": null, "maxItems": 4097 } } },
+    "context": { "permissions": ["platform.cpu.read"] },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG",
+        "module": "platform"
+      }
+    }
+  },
+  {
+    "id": "cpu-list-wasm-not-supported",
+    "tags": ["not-supported", "wasm", "real-pal"],
+    "adapters": ["wasm"],
+    "hosts": ["web"],
+    "method": "cpuList",
+    "input": { "args": { "options": null } },
+    "context": { "permissions": ["platform.cpu.read"] },
+    "expect": {
+      "error": {
+        "code": -5,
+        "name": "OFSN_ERR_NOT_SUPPORTED",
+        "module": "platform"
+      }
+    }
+  },
+  {
+    "id": "cpu-list-cpp-windows-success",
+    "tags": ["success", "cpp", "windows", "real-pal", "partial"],
+    "adapters": ["cpp"],
+    "hosts": ["windows"],
+    "method": "cpuList",
+    "input": { "args": { "options": null } },
+    "context": { "permissions": ["platform.cpu.read"] },
+    "expect": {
+      "json": {
+        "items": { "$type": "array" },
+        "meta": {
+          "ageMs": 0,
+          "coverage": 2,
+          "observedAtUtc": {
+            "$type": "string",
+            "$regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+          },
+          "source": 1,
+          "visibility": 1
+        },
+        "totalCount": { "$type": "string", "$regex": "^[1-9][0-9]*$" },
+        "truncated": false
+      },
+      "jsonOptions": { "unknownFields": "allow" }
+    }
+  },
+  {
+    "id": "cpu-list-cpp-linux-success",
+    "tags": ["success", "cpp", "linux", "real-pal", "partial"],
+    "adapters": ["cpp"],
+    "hosts": ["linux"],
+    "method": "cpuList",
+    "input": { "args": { "options": null } },
+    "context": { "permissions": ["platform.cpu.read"] },
+    "expect": {
+      "json": {
+        "items": { "$type": "array" },
+        "meta": { "ageMs": 0, "coverage": 2, "source": 2, "visibility": 1 },
+        "totalCount": { "$type": "string", "$regex": "^[1-9][0-9]*$" },
+        "truncated": false
+      },
+      "jsonOptions": { "unknownFields": "allow" }
+    }
+  },
+  {
+    "id": "cpu-list-cpp-macos-success",
+    "tags": ["success", "cpp", "macos", "real-pal", "partial"],
+    "adapters": ["cpp"],
+    "hosts": ["macos"],
+    "method": "cpuList",
+    "input": { "args": { "options": null } },
+    "context": { "permissions": ["platform.cpu.read"] },
+    "expect": {
+      "json": {
+        "items": { "$type": "array" },
+        "meta": { "ageMs": 0, "coverage": 2, "source": 3, "visibility": 1 },
+        "totalCount": { "$type": "string", "$regex": "^[1-9][0-9]*$" },
+        "truncated": false
+      },
+      "jsonOptions": { "unknownFields": "allow" }
+    }
+  },
+  {
+    "id": "cpu-list-cpp-android-success",
+    "tags": ["success", "cpp", "android", "real-pal", "partial"],
+    "adapters": ["cpp"],
+    "hosts": ["android"],
+    "method": "cpuList",
+    "input": { "args": { "options": null } },
+    "context": { "permissions": ["platform.cpu.read"] },
+    "expect": {
+      "json": {
+        "items": { "$type": "array" },
+        "meta": { "ageMs": 0, "coverage": 2, "source": 5, "visibility": 1 },
+        "totalCount": { "$type": "string", "$regex": "^[1-9][0-9]*$" },
+        "truncated": false
+      },
+      "jsonOptions": { "unknownFields": "allow" }
+    }
+  },
+  {
+    "id": "cpu-list-cpp-ios-success",
+    "tags": ["success", "cpp", "ios", "real-pal", "partial"],
+    "adapters": ["cpp"],
+    "hosts": ["ios"],
+    "method": "cpuList",
+    "input": { "args": { "options": null } },
+    "context": { "permissions": ["platform.cpu.read"] },
+    "expect": {
+      "json": {
+        "items": { "$type": "array" },
+        "meta": { "ageMs": 0, "coverage": 2, "source": 4, "visibility": 1 },
+        "totalCount": { "$type": "string", "$regex": "^[1-9][0-9]*$" },
+        "truncated": false
+      },
+      "jsonOptions": { "unknownFields": "allow" }
+    }
+  }
+]

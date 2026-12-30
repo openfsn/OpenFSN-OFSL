@@ -1,0 +1,1706 @@
+{
+  "schemaVersion": "1.0.0",
+  "sourceCommit": "eca89ca88ca517410a64cadd4e0379e2aa429fa5",
+  "formalCandidateCommit": "de7f83e1bdc00869e1a349356fb24f3ed51b7059",
+  "source": "tests/modules/ofstd",
+  "cases": [
+    {
+      "id": "atomic/atomic-stateful-kat",
+      "unit": "atomic",
+      "kind": "vector",
+      "method": "valueCreate",
+      "expected": {
+        "json": {
+          "previous": {
+            "$ofslU64": "1"
+          },
+          "observed": {
+            "$ofslU64": "3"
+          },
+          "exchanged": true,
+          "value": {
+            "$ofslU64": "5"
+          }
+        }
+      }
+    },
+    {
+      "id": "atomic/atomic-wasm-fail-closed",
+      "unit": "atomic",
+      "kind": "vector",
+      "method": "valueCreate",
+      "expected": {
+        "error": {
+          "code": -5,
+          "name": "OFSN_ERR_NOT_SUPPORTED",
+          "module": "atomic"
+        }
+      }
+    },
+    {
+      "id": "atomic/manifest",
+      "unit": "atomic",
+      "kind": "manifest",
+      "manifest": {
+        "module": "atomic",
+        "idl": "ofsl/idl/atomic/atomic.json",
+        "sdkSurface": "Atomic",
+        "tier1": [
+          "wasm",
+          "cpp"
+        ],
+        "tier2": [],
+        "suites": [
+          "atomic"
+        ],
+        "sequential": true,
+        "stateful": true,
+        "build": {
+          "wasm": "scripts/wasm/build-module-wasm.mjs",
+          "native": "scripts/native/build-module-native.mjs"
+        },
+        "adapters": {
+          "node": {
+            "packageDir": "dist/node/atomic"
+          }
+        }
+      }
+    },
+    {
+      "id": "binary/inspect-empty-payload",
+      "unit": "binary",
+      "kind": "vector",
+      "method": "inspectLengthPrefixedBytes",
+      "expected": {
+        "value": {
+          "payloadOffset": {
+            "$ofslU64": "1"
+          },
+          "payloadLength": {
+            "$ofslU64": "0"
+          },
+          "nextOffset": {
+            "$ofslU64": "1"
+          }
+        }
+      }
+    },
+    {
+      "id": "binary/inspect-many-byte-payload",
+      "unit": "binary",
+      "kind": "vector",
+      "method": "inspectLengthPrefixedBytes",
+      "expected": {
+        "value": {
+          "payloadOffset": {
+            "$ofslU64": "1"
+          },
+          "payloadLength": {
+            "$ofslU64": "3"
+          },
+          "nextOffset": {
+            "$ofslU64": "4"
+          }
+        }
+      }
+    },
+    {
+      "id": "binary/inspect-one-byte-payload",
+      "unit": "binary",
+      "kind": "vector",
+      "method": "inspectLengthPrefixedBytes",
+      "expected": {
+        "value": {
+          "payloadOffset": {
+            "$ofslU64": "1"
+          },
+          "payloadLength": {
+            "$ofslU64": "1"
+          },
+          "nextOffset": {
+            "$ofslU64": "2"
+          }
+        }
+      }
+    },
+    {
+      "id": "binary/inspect-truncated-sentinel",
+      "unit": "binary",
+      "kind": "vector",
+      "method": "inspectLengthPrefixedBytes",
+      "expected": {
+        "error": {
+          "code": -2,
+          "name": "OFSN_ERR_INVALID_ARG",
+          "module": "binary"
+        }
+      }
+    },
+    {
+      "id": "binary/manifest",
+      "unit": "binary",
+      "kind": "manifest",
+      "manifest": {
+        "module": "binary",
+        "idl": "ofsl/idl/binary/binary.json",
+        "sdkSurface": "Binary",
+        "tier1": [
+          "wasm",
+          "cpp"
+        ],
+        "tier2": [],
+        "suites": [
+          "binary"
+        ],
+        "sequential": true,
+        "stateful": false,
+        "build": {
+          "wasm": "scripts/wasm/build-module-wasm.mjs",
+          "native": "scripts/native/build-module-native.mjs"
+        },
+        "adapters": {
+          "node": {
+            "packageDir": "dist/node/binary"
+          }
+        }
+      }
+    },
+    {
+      "id": "binary/read-prefixed-empty",
+      "unit": "binary",
+      "kind": "vector",
+      "method": "readLengthPrefixedBytes",
+      "expected": {
+        "bytes": {
+          "$ofslBytesHex": ""
+        }
+      }
+    },
+    {
+      "id": "binary/read-prefixed-many-exact",
+      "unit": "binary",
+      "kind": "vector",
+      "method": "readLengthPrefixedBytes",
+      "expected": {
+        "bytes": {
+          "$ofslBytesHex": "010203"
+        }
+      }
+    },
+    {
+      "id": "binary/read-prefixed-many-probe",
+      "unit": "binary",
+      "kind": "vector",
+      "method": "readLengthPrefixedBytes",
+      "expected": {
+        "bytes": {
+          "$ofslBytesHex": "010203"
+        }
+      }
+    },
+    {
+      "id": "binary/read-prefixed-many-undersized",
+      "unit": "binary",
+      "kind": "vector",
+      "method": "readLengthPrefixedBytes",
+      "expected": {
+        "bytes": {
+          "$ofslBytesHex": "010203"
+        }
+      }
+    },
+    {
+      "id": "binary/read-prefixed-one",
+      "unit": "binary",
+      "kind": "vector",
+      "method": "readLengthPrefixedBytes",
+      "expected": {
+        "bytes": {
+          "$ofslBytesHex": "aa"
+        }
+      }
+    },
+    {
+      "id": "binary/read-prefixed-truncated-sentinel",
+      "unit": "binary",
+      "kind": "vector",
+      "method": "readLengthPrefixedBytes",
+      "expected": {
+        "error": {
+          "code": -2,
+          "name": "OFSN_ERR_INVALID_ARG",
+          "module": "binary"
+        }
+      }
+    },
+    {
+      "id": "binary/read-truncated-sentinel",
+      "unit": "binary",
+      "kind": "vector",
+      "method": "readNumeric",
+      "expected": {
+        "error": {
+          "code": -2,
+          "name": "OFSN_ERR_INVALID_ARG",
+          "module": "binary"
+        }
+      }
+    },
+    {
+      "id": "binary/read-uint16-big-endian",
+      "unit": "binary",
+      "kind": "vector",
+      "method": "readNumeric",
+      "expected": {
+        "value": {
+          "payload": {
+            "$ofslU64": "4660"
+          },
+          "nextOffset": {
+            "$ofslU64": "3"
+          }
+        }
+      }
+    },
+    {
+      "id": "binary/read-uint32-little-endian",
+      "unit": "binary",
+      "kind": "vector",
+      "method": "readNumeric",
+      "expected": {
+        "value": {
+          "payload": {
+            "$ofslU64": "305419896"
+          },
+          "nextOffset": {
+            "$ofslU64": "4"
+          }
+        }
+      }
+    },
+    {
+      "id": "binary/read-uint8-one",
+      "unit": "binary",
+      "kind": "vector",
+      "method": "readNumeric",
+      "expected": {
+        "value": {
+          "payload": {
+            "$ofslU64": "127"
+          },
+          "nextOffset": {
+            "$ofslU64": "1"
+          }
+        }
+      }
+    },
+    {
+      "id": "binary/write-invalid-type-sentinel",
+      "unit": "binary",
+      "kind": "vector",
+      "method": "writeNumeric",
+      "expected": {
+        "error": {
+          "code": -2,
+          "name": "OFSN_ERR_INVALID_ARG",
+          "module": "binary"
+        }
+      }
+    },
+    {
+      "id": "binary/write-prefixed-empty",
+      "unit": "binary",
+      "kind": "vector",
+      "method": "writeLengthPrefixedBytes",
+      "expected": {
+        "bytes": {
+          "$ofslBytesHex": "00"
+        }
+      }
+    },
+    {
+      "id": "binary/write-prefixed-invalid-length-type-sentinel",
+      "unit": "binary",
+      "kind": "vector",
+      "method": "writeLengthPrefixedBytes",
+      "expected": {
+        "error": {
+          "code": -2,
+          "name": "OFSN_ERR_INVALID_ARG",
+          "module": "binary"
+        }
+      }
+    },
+    {
+      "id": "binary/write-prefixed-many-exact",
+      "unit": "binary",
+      "kind": "vector",
+      "method": "writeLengthPrefixedBytes",
+      "expected": {
+        "bytes": {
+          "$ofslBytesHex": "03010203"
+        }
+      }
+    },
+    {
+      "id": "binary/write-prefixed-many-probe",
+      "unit": "binary",
+      "kind": "vector",
+      "method": "writeLengthPrefixedBytes",
+      "expected": {
+        "bytes": {
+          "$ofslBytesHex": "03010203"
+        }
+      }
+    },
+    {
+      "id": "binary/write-prefixed-many-undersized",
+      "unit": "binary",
+      "kind": "vector",
+      "method": "writeLengthPrefixedBytes",
+      "expected": {
+        "bytes": {
+          "$ofslBytesHex": "03010203"
+        }
+      }
+    },
+    {
+      "id": "binary/write-prefixed-one",
+      "unit": "binary",
+      "kind": "vector",
+      "method": "writeLengthPrefixedBytes",
+      "expected": {
+        "bytes": {
+          "$ofslBytesHex": "01aa"
+        }
+      }
+    },
+    {
+      "id": "binary/write-uint16-big-endian-exact",
+      "unit": "binary",
+      "kind": "vector",
+      "method": "writeNumeric",
+      "expected": {
+        "bytes": {
+          "$ofslBytesHex": "1234"
+        }
+      }
+    },
+    {
+      "id": "binary/write-uint16-big-endian-probe",
+      "unit": "binary",
+      "kind": "vector",
+      "method": "writeNumeric",
+      "expected": {
+        "bytes": {
+          "$ofslBytesHex": "1234"
+        }
+      }
+    },
+    {
+      "id": "binary/write-uint16-big-endian-undersized",
+      "unit": "binary",
+      "kind": "vector",
+      "method": "writeNumeric",
+      "expected": {
+        "bytes": {
+          "$ofslBytesHex": "1234"
+        }
+      }
+    },
+    {
+      "id": "binary/write-uint16-little-endian",
+      "unit": "binary",
+      "kind": "vector",
+      "method": "writeNumeric",
+      "expected": {
+        "bytes": {
+          "$ofslBytesHex": "3412"
+        }
+      }
+    },
+    {
+      "id": "binary/write-uint8-one",
+      "unit": "binary",
+      "kind": "vector",
+      "method": "writeNumeric",
+      "expected": {
+        "bytes": {
+          "$ofslBytesHex": "01"
+        }
+      }
+    },
+    {
+      "id": "collections/manifest",
+      "unit": "collections",
+      "kind": "manifest",
+      "manifest": {
+        "module": "collections",
+        "idl": "ofsl/idl/collections/collections.json",
+        "sdkSurface": "Collections",
+        "tier1": [
+          "wasm",
+          "cpp"
+        ],
+        "tier2": [],
+        "suites": [
+          "collections"
+        ],
+        "sequential": true,
+        "stateful": true,
+        "build": {
+          "wasm": "scripts/wasm/build-module-wasm.mjs",
+          "native": "scripts/native/build-module-native.mjs"
+        },
+        "adapters": {
+          "node": {
+            "packageDir": "dist/node/collections"
+          }
+        }
+      }
+    },
+    {
+      "id": "deterministic_random/engine-create-rejects-unknown-algorithm",
+      "unit": "deterministic_random",
+      "kind": "vector",
+      "method": "engineCreate",
+      "expected": {
+        "error": {
+          "code": -2,
+          "name": "OFSN_ERR_INVALID_ARG",
+          "module": "deterministic_random"
+        }
+      }
+    },
+    {
+      "id": "deterministic_random/manifest",
+      "unit": "deterministic_random",
+      "kind": "manifest",
+      "manifest": {
+        "module": "deterministic_random",
+        "idl": "ofsl/idl/deterministic_random/deterministic_random.json",
+        "sdkSurface": "DeterministicRandom",
+        "tier1": [
+          "wasm",
+          "cpp"
+        ],
+        "tier2": [],
+        "suites": [
+          "deterministic-random"
+        ],
+        "sequential": true,
+        "stateful": true,
+        "build": {
+          "wasm": "scripts/wasm/build-module-wasm.mjs",
+          "native": "scripts/native/build-module-native.mjs"
+        },
+        "adapters": {
+          "node": {
+            "packageDir": "dist/node/deterministic_random"
+          }
+        }
+      }
+    },
+    {
+      "id": "deterministic_random/mt19937-64-v1-stateful-kat",
+      "unit": "deterministic_random",
+      "kind": "vector",
+      "method": "engineCreate",
+      "expected": {
+        "json": {
+          "bytes": {
+            "$ofslBytesHex": "a6aef6f61c196dc91c0f"
+          },
+          "next": {
+            "$ofslU64": "13109570281517897720"
+          }
+        }
+      }
+    },
+    {
+      "id": "execution/manifest",
+      "unit": "execution",
+      "kind": "manifest",
+      "manifest": {
+        "module": "execution",
+        "idl": "ofsl/idl/execution/execution.json",
+        "sdkSurface": "Execution",
+        "tier1": [
+          "wasm",
+          "cpp"
+        ],
+        "tier2": [],
+        "suites": [
+          "execution"
+        ],
+        "sequential": true,
+        "stateful": true,
+        "build": {
+          "wasm": "scripts/wasm/build-module-wasm.mjs",
+          "native": "scripts/native/build-module-native.mjs"
+        },
+        "adapters": {
+          "node": {
+            "packageDir": "dist/node/execution"
+          }
+        }
+      }
+    },
+    {
+      "id": "foundation/abi-version",
+      "unit": "foundation",
+      "kind": "vector",
+      "method": "abiVersion",
+      "expected": {
+        "version": "0x0001000000000000"
+      }
+    },
+    {
+      "id": "foundation/alloc-nonzero",
+      "unit": "foundation",
+      "kind": "vector",
+      "method": "alloc",
+      "expected": {
+        "null": false
+      }
+    },
+    {
+      "id": "foundation/alloc-zero",
+      "unit": "foundation",
+      "kind": "vector",
+      "method": "alloc",
+      "expected": {
+        "null": true
+      }
+    },
+    {
+      "id": "foundation/capability-known",
+      "unit": "foundation",
+      "kind": "vector",
+      "method": "capabilityVersion",
+      "expected": {
+        "version": "0x0000000700000000",
+        "supported": true
+      }
+    },
+    {
+      "id": "foundation/capability-unknown",
+      "unit": "foundation",
+      "kind": "vector",
+      "method": "capabilityVersion",
+      "expected": {
+        "status": -2,
+        "name": "OFSN_ERR_INVALID_ARG",
+        "message": "invalid argument",
+        "module": "foundation"
+      }
+    },
+    {
+      "id": "foundation/free-null",
+      "unit": "foundation",
+      "kind": "vector",
+      "method": "free",
+      "expected": {
+        "status": 0
+      }
+    },
+    {
+      "id": "foundation/manifest",
+      "unit": "foundation",
+      "kind": "manifest",
+      "manifest": {
+        "module": "foundation",
+        "idl": "ofsl/idl/foundation/foundation.json",
+        "tier1": [
+          "wasm",
+          "cpp"
+        ],
+        "tier2": [],
+        "suites": [
+          "foundation",
+          "numeric",
+          "math",
+          "binary",
+          "memory",
+          "collections",
+          "time",
+          "deterministic-random",
+          "atomic",
+          "synchronization",
+          "execution"
+        ],
+        "build": {
+          "wasm": "scripts/wasm/build-module-wasm.mjs",
+          "native": "scripts/native/build-module-native.mjs"
+        },
+        "sdkSurface": "Foundation",
+        "sequential": true
+      }
+    },
+    {
+      "id": "foundation/random-nonzero",
+      "unit": "foundation",
+      "kind": "vector",
+      "method": "random",
+      "expected": {
+        "length": 24
+      }
+    },
+    {
+      "id": "foundation/random-zero",
+      "unit": "foundation",
+      "kind": "vector",
+      "method": "random",
+      "expected": {
+        "length": 0
+      }
+    },
+    {
+      "id": "foundation/status-known",
+      "unit": "foundation",
+      "kind": "vector",
+      "method": "status",
+      "expected": {
+        "name": "OFSN_ERR_INVALID_ARG",
+        "message": "invalid argument"
+      }
+    },
+    {
+      "id": "foundation/status-unknown",
+      "unit": "foundation",
+      "kind": "vector",
+      "method": "status",
+      "expected": {
+        "name": "OFSN_ERR_UNKNOWN",
+        "message": "unknown status"
+      }
+    },
+    {
+      "id": "math/ceiling-float32",
+      "unit": "math",
+      "kind": "vector",
+      "method": "unary",
+      "expected": {
+        "value": {
+          "payload": {
+            "$ofslU64": "1073741824"
+          }
+        }
+      }
+    },
+    {
+      "id": "math/ceiling-float64",
+      "unit": "math",
+      "kind": "vector",
+      "method": "unary",
+      "expected": {
+        "value": {
+          "payload": {
+            "$ofslU64": "4611686018427387904"
+          }
+        }
+      }
+    },
+    {
+      "id": "math/floor-float32",
+      "unit": "math",
+      "kind": "vector",
+      "method": "unary",
+      "expected": {
+        "value": {
+          "payload": {
+            "$ofslU64": "1065353216"
+          }
+        }
+      }
+    },
+    {
+      "id": "math/floor-float64",
+      "unit": "math",
+      "kind": "vector",
+      "method": "unary",
+      "expected": {
+        "value": {
+          "payload": {
+            "$ofslU64": "4607182418800017408"
+          }
+        }
+      }
+    },
+    {
+      "id": "math/invalid-operation-sentinel",
+      "unit": "math",
+      "kind": "vector",
+      "method": "unary",
+      "expected": {
+        "error": {
+          "code": -2,
+          "name": "OFSN_ERR_INVALID_ARG",
+          "module": "math"
+        }
+      }
+    },
+    {
+      "id": "math/invalid-type-sentinel",
+      "unit": "math",
+      "kind": "vector",
+      "method": "unary",
+      "expected": {
+        "error": {
+          "code": -2,
+          "name": "OFSN_ERR_INVALID_ARG",
+          "module": "math"
+        }
+      }
+    },
+    {
+      "id": "math/manifest",
+      "unit": "math",
+      "kind": "manifest",
+      "manifest": {
+        "module": "math",
+        "idl": "ofsl/idl/math/math.json",
+        "sdkSurface": "Math",
+        "tier1": [
+          "wasm",
+          "cpp"
+        ],
+        "tier2": [],
+        "suites": [
+          "math"
+        ],
+        "sequential": true,
+        "stateful": false,
+        "build": {
+          "wasm": "scripts/wasm/build-module-wasm.mjs",
+          "native": "scripts/native/build-module-native.mjs"
+        },
+        "adapters": {
+          "node": {
+            "packageDir": "dist/node/math"
+          }
+        }
+      }
+    },
+    {
+      "id": "math/nonfinite-input-sentinel",
+      "unit": "math",
+      "kind": "vector",
+      "method": "unary",
+      "expected": {
+        "error": {
+          "code": -2,
+          "name": "OFSN_ERR_INVALID_ARG",
+          "module": "math"
+        }
+      }
+    },
+    {
+      "id": "math/round-even-float32",
+      "unit": "math",
+      "kind": "vector",
+      "method": "unary",
+      "expected": {
+        "value": {
+          "payload": {
+            "$ofslU64": "1073741824"
+          }
+        }
+      }
+    },
+    {
+      "id": "math/round-even-float64",
+      "unit": "math",
+      "kind": "vector",
+      "method": "unary",
+      "expected": {
+        "value": {
+          "payload": {
+            "$ofslU64": "4611686018427387904"
+          }
+        }
+      }
+    },
+    {
+      "id": "math/square-root-float32",
+      "unit": "math",
+      "kind": "vector",
+      "method": "unary",
+      "expected": {
+        "value": {
+          "payload": {
+            "$ofslU64": "1073741824"
+          }
+        }
+      }
+    },
+    {
+      "id": "math/square-root-float64",
+      "unit": "math",
+      "kind": "vector",
+      "method": "unary",
+      "expected": {
+        "value": {
+          "payload": {
+            "$ofslU64": "4611686018427387904"
+          }
+        }
+      }
+    },
+    {
+      "id": "math/square-root-negative-sentinel",
+      "unit": "math",
+      "kind": "vector",
+      "method": "unary",
+      "expected": {
+        "error": {
+          "code": -2,
+          "name": "OFSN_ERR_INVALID_ARG",
+          "module": "math"
+        }
+      }
+    },
+    {
+      "id": "math/truncate-float32",
+      "unit": "math",
+      "kind": "vector",
+      "method": "unary",
+      "expected": {
+        "value": {
+          "payload": {
+            "$ofslU64": "1065353216"
+          }
+        }
+      }
+    },
+    {
+      "id": "math/truncate-float64",
+      "unit": "math",
+      "kind": "vector",
+      "method": "unary",
+      "expected": {
+        "value": {
+          "payload": {
+            "$ofslU64": "4607182418800017408"
+          }
+        }
+      }
+    },
+    {
+      "id": "memory/base64-reject-whitespace",
+      "unit": "memory",
+      "kind": "vector",
+      "method": "encodingDecode",
+      "expected": {
+        "error": {
+          "code": -2,
+          "name": "OFSN_ERR_INVALID_ARG",
+          "module": "memory"
+        }
+      }
+    },
+    {
+      "id": "memory/base64-standard",
+      "unit": "memory",
+      "kind": "vector",
+      "method": "encodingEncode",
+      "expected": {
+        "bytes": {
+          "$ofslBytesHex": "5a673d3d"
+        }
+      }
+    },
+    {
+      "id": "memory/base64url",
+      "unit": "memory",
+      "kind": "vector",
+      "method": "encodingEncode",
+      "expected": {
+        "bytes": {
+          "$ofslBytesHex": "2d5f38"
+        }
+      }
+    },
+    {
+      "id": "memory/bytes-compare-less",
+      "unit": "memory",
+      "kind": "vector",
+      "method": "bytesCompare",
+      "expected": {
+        "value": -1
+      }
+    },
+    {
+      "id": "memory/bytes-copy-many",
+      "unit": "memory",
+      "kind": "vector",
+      "method": "bytesCopy",
+      "expected": {
+        "bytes": {
+          "$ofslBytesHex": "00017f80ff"
+        }
+      }
+    },
+    {
+      "id": "memory/bytes-copy-zero",
+      "unit": "memory",
+      "kind": "vector",
+      "method": "bytesCopy",
+      "expected": {
+        "bytes": {
+          "$ofslBytesHex": ""
+        }
+      }
+    },
+    {
+      "id": "memory/bytes-equal",
+      "unit": "memory",
+      "kind": "vector",
+      "method": "bytesEqual",
+      "expected": {
+        "value": true
+      }
+    },
+    {
+      "id": "memory/bytes-fill",
+      "unit": "memory",
+      "kind": "vector",
+      "method": "bytesFill",
+      "expected": {
+        "bytes": {
+          "$ofslBytesHex": "abababab"
+        }
+      }
+    },
+    {
+      "id": "memory/bytes-fill-invalid",
+      "unit": "memory",
+      "kind": "vector",
+      "method": "bytesFill",
+      "expected": {
+        "error": {
+          "code": -2,
+          "name": "OFSN_ERR_INVALID_ARG",
+          "module": "memory"
+        }
+      }
+    },
+    {
+      "id": "memory/bytes-find",
+      "unit": "memory",
+      "kind": "vector",
+      "method": "bytesFind",
+      "expected": {
+        "value": {
+          "found": true,
+          "offset": {
+            "$ofslU64": "3"
+          }
+        }
+      }
+    },
+    {
+      "id": "memory/bytes-find-missing",
+      "unit": "memory",
+      "kind": "vector",
+      "method": "bytesFind",
+      "expected": {
+        "value": {
+          "found": false,
+          "offset": {
+            "$ofslU64": "0"
+          }
+        }
+      }
+    },
+    {
+      "id": "memory/bytes-move-many",
+      "unit": "memory",
+      "kind": "vector",
+      "method": "bytesMove",
+      "expected": {
+        "bytes": {
+          "$ofslBytesHex": "010203"
+        }
+      }
+    },
+    {
+      "id": "memory/bytes-secure-zero",
+      "unit": "memory",
+      "kind": "vector",
+      "method": "bytesSecureZero",
+      "expected": {
+        "bytes": {
+          "$ofslBytesHex": "00000000"
+        }
+      }
+    },
+    {
+      "id": "memory/hex-lower-decode",
+      "unit": "memory",
+      "kind": "vector",
+      "method": "encodingDecode",
+      "expected": {
+        "bytes": {
+          "$ofslBytesHex": "666f6f"
+        }
+      }
+    },
+    {
+      "id": "memory/hex-lower-encode",
+      "unit": "memory",
+      "kind": "vector",
+      "method": "encodingEncode",
+      "expected": {
+        "bytes": {
+          "$ofslBytesHex": "363636663666"
+        }
+      }
+    },
+    {
+      "id": "memory/manifest",
+      "unit": "memory",
+      "kind": "manifest",
+      "manifest": {
+        "module": "memory",
+        "idl": "ofsl/idl/memory/memory.json",
+        "sdkSurface": "Memory",
+        "tier1": [
+          "wasm",
+          "cpp"
+        ],
+        "tier2": [],
+        "suites": [
+          "memory"
+        ],
+        "sequential": true,
+        "stateful": false,
+        "build": {
+          "wasm": "scripts/wasm/build-module-wasm.mjs",
+          "native": "scripts/native/build-module-native.mjs"
+        },
+        "adapters": {
+          "node": {
+            "packageDir": "dist/node/memory"
+          }
+        }
+      }
+    },
+    {
+      "id": "memory/utf8-ascii",
+      "unit": "memory",
+      "kind": "vector",
+      "method": "utf8IsAscii",
+      "expected": {
+        "value": true
+      }
+    },
+    {
+      "id": "memory/utf8-compare",
+      "unit": "memory",
+      "kind": "vector",
+      "method": "utf8Compare",
+      "expected": {
+        "value": -1
+      }
+    },
+    {
+      "id": "memory/utf8-count",
+      "unit": "memory",
+      "kind": "vector",
+      "method": "utf8GetCodePointCount",
+      "expected": {
+        "value": {
+          "$ofslU64": "4"
+        }
+      }
+    },
+    {
+      "id": "memory/utf8-decode-next",
+      "unit": "memory",
+      "kind": "vector",
+      "method": "utf8DecodeNext",
+      "expected": {
+        "value": {
+          "packed": {
+            "$ofslU64": "8589934754"
+          }
+        }
+      }
+    },
+    {
+      "id": "memory/utf8-encode-code-point",
+      "unit": "memory",
+      "kind": "vector",
+      "method": "utf8EncodeCodePoint",
+      "expected": {
+        "bytes": {
+          "$ofslBytesHex": "f09f9880"
+        }
+      }
+    },
+    {
+      "id": "memory/utf8-encode-surrogate",
+      "unit": "memory",
+      "kind": "vector",
+      "method": "utf8EncodeCodePoint",
+      "expected": {
+        "error": {
+          "code": -2,
+          "name": "OFSN_ERR_INVALID_ARG",
+          "module": "memory"
+        }
+      }
+    },
+    {
+      "id": "numeric/binary-absolute-rejected",
+      "unit": "numeric",
+      "kind": "vector",
+      "method": "binary",
+      "expected": {
+        "error": {
+          "code": -2,
+          "name": "OFSN_ERR_INVALID_ARG",
+          "module": "numeric"
+        }
+      }
+    },
+    {
+      "id": "numeric/binary-add",
+      "unit": "numeric",
+      "kind": "vector",
+      "method": "binary",
+      "expected": {
+        "value": {
+          "type": 5,
+          "payload": {
+            "$ofslU64": "5"
+          }
+        }
+      }
+    },
+    {
+      "id": "numeric/binary-divide",
+      "unit": "numeric",
+      "kind": "vector",
+      "method": "binary",
+      "expected": {
+        "value": {
+          "type": 5,
+          "payload": {
+            "$ofslU64": "2"
+          }
+        }
+      }
+    },
+    {
+      "id": "numeric/binary-divide-by-zero-sentinel",
+      "unit": "numeric",
+      "kind": "vector",
+      "method": "binary",
+      "expected": {
+        "error": {
+          "code": -2,
+          "name": "OFSN_ERR_INVALID_ARG",
+          "module": "numeric"
+        }
+      }
+    },
+    {
+      "id": "numeric/binary-maximum",
+      "unit": "numeric",
+      "kind": "vector",
+      "method": "binary",
+      "expected": {
+        "value": {
+          "type": 5,
+          "payload": {
+            "$ofslU64": "3"
+          }
+        }
+      }
+    },
+    {
+      "id": "numeric/binary-minimum",
+      "unit": "numeric",
+      "kind": "vector",
+      "method": "binary",
+      "expected": {
+        "value": {
+          "type": 5,
+          "payload": {
+            "$ofslU64": "2"
+          }
+        }
+      }
+    },
+    {
+      "id": "numeric/binary-modulo",
+      "unit": "numeric",
+      "kind": "vector",
+      "method": "binary",
+      "expected": {
+        "value": {
+          "type": 5,
+          "payload": {
+            "$ofslU64": "1"
+          }
+        }
+      }
+    },
+    {
+      "id": "numeric/binary-multiply",
+      "unit": "numeric",
+      "kind": "vector",
+      "method": "binary",
+      "expected": {
+        "value": {
+          "type": 5,
+          "payload": {
+            "$ofslU64": "6"
+          }
+        }
+      }
+    },
+    {
+      "id": "numeric/binary-negate-rejected",
+      "unit": "numeric",
+      "kind": "vector",
+      "method": "binary",
+      "expected": {
+        "error": {
+          "code": -2,
+          "name": "OFSN_ERR_INVALID_ARG",
+          "module": "numeric"
+        }
+      }
+    },
+    {
+      "id": "numeric/binary-subtract",
+      "unit": "numeric",
+      "kind": "vector",
+      "method": "binary",
+      "expected": {
+        "value": {
+          "type": 5,
+          "payload": {
+            "$ofslU64": "1"
+          }
+        }
+      }
+    },
+    {
+      "id": "numeric/clamp-above-maximum",
+      "unit": "numeric",
+      "kind": "vector",
+      "method": "clamp",
+      "expected": {
+        "value": {
+          "payload": {
+            "$ofslU64": "9"
+          }
+        }
+      }
+    },
+    {
+      "id": "numeric/clamp-below-minimum",
+      "unit": "numeric",
+      "kind": "vector",
+      "method": "clamp",
+      "expected": {
+        "value": {
+          "payload": {
+            "$ofslU64": "1"
+          }
+        }
+      }
+    },
+    {
+      "id": "numeric/clamp-inside-range",
+      "unit": "numeric",
+      "kind": "vector",
+      "method": "clamp",
+      "expected": {
+        "value": {
+          "payload": {
+            "$ofslU64": "5"
+          }
+        }
+      }
+    },
+    {
+      "id": "numeric/clamp-inverted-range-sentinel",
+      "unit": "numeric",
+      "kind": "vector",
+      "method": "clamp",
+      "expected": {
+        "error": {
+          "code": -2,
+          "name": "OFSN_ERR_INVALID_ARG",
+          "module": "numeric"
+        }
+      }
+    },
+    {
+      "id": "numeric/compare-equal",
+      "unit": "numeric",
+      "kind": "vector",
+      "method": "compare",
+      "expected": {
+        "value": {
+          "order": 0
+        }
+      }
+    },
+    {
+      "id": "numeric/compare-greater",
+      "unit": "numeric",
+      "kind": "vector",
+      "method": "compare",
+      "expected": {
+        "value": {
+          "order": 1
+        }
+      }
+    },
+    {
+      "id": "numeric/compare-less",
+      "unit": "numeric",
+      "kind": "vector",
+      "method": "compare",
+      "expected": {
+        "value": {
+          "order": -1
+        }
+      }
+    },
+    {
+      "id": "numeric/convert-int32-zero-to-uint64",
+      "unit": "numeric",
+      "kind": "vector",
+      "method": "convert",
+      "expected": {
+        "value": {
+          "payload": {
+            "$ofslU64": "0"
+          }
+        }
+      }
+    },
+    {
+      "id": "numeric/convert-invalid-type-sentinel",
+      "unit": "numeric",
+      "kind": "vector",
+      "method": "convert",
+      "expected": {
+        "error": {
+          "code": -2,
+          "name": "OFSN_ERR_INVALID_ARG",
+          "module": "numeric"
+        }
+      }
+    },
+    {
+      "id": "numeric/convert-uint64-maximum-identity",
+      "unit": "numeric",
+      "kind": "vector",
+      "method": "convert",
+      "expected": {
+        "value": {
+          "payload": {
+            "$ofslU64": "18446744073709551615"
+          }
+        }
+      }
+    },
+    {
+      "id": "numeric/format-many-digits-exact",
+      "unit": "numeric",
+      "kind": "vector",
+      "method": "format",
+      "expected": {
+        "value": "123456789"
+      }
+    },
+    {
+      "id": "numeric/format-many-digits-probe",
+      "unit": "numeric",
+      "kind": "vector",
+      "method": "format",
+      "expected": {
+        "value": "123456789"
+      }
+    },
+    {
+      "id": "numeric/format-many-digits-undersized",
+      "unit": "numeric",
+      "kind": "vector",
+      "method": "format",
+      "expected": {
+        "value": "123456789"
+      }
+    },
+    {
+      "id": "numeric/format-one-shortest",
+      "unit": "numeric",
+      "kind": "vector",
+      "method": "format",
+      "expected": {
+        "value": "1"
+      }
+    },
+    {
+      "id": "numeric/format-zero-shortest",
+      "unit": "numeric",
+      "kind": "vector",
+      "method": "format",
+      "expected": {
+        "value": "0"
+      }
+    },
+    {
+      "id": "numeric/manifest",
+      "unit": "numeric",
+      "kind": "manifest",
+      "manifest": {
+        "module": "numeric",
+        "idl": "ofsl/idl/numeric/numeric.json",
+        "sdkSurface": "Numeric",
+        "tier1": [
+          "wasm",
+          "cpp"
+        ],
+        "tier2": [],
+        "suites": [
+          "numeric"
+        ],
+        "sequential": true,
+        "stateful": false,
+        "build": {
+          "wasm": "scripts/wasm/build-module-wasm.mjs",
+          "native": "scripts/native/build-module-native.mjs"
+        },
+        "adapters": {
+          "node": {
+            "packageDir": "dist/node/numeric"
+          }
+        }
+      }
+    },
+    {
+      "id": "numeric/parse-empty-sentinel",
+      "unit": "numeric",
+      "kind": "vector",
+      "method": "parse",
+      "expected": {
+        "error": {
+          "code": -2,
+          "name": "OFSN_ERR_INVALID_ARG",
+          "module": "numeric"
+        }
+      }
+    },
+    {
+      "id": "numeric/parse-uint64-maximum",
+      "unit": "numeric",
+      "kind": "vector",
+      "method": "parse",
+      "expected": {
+        "value": {
+          "payload": {
+            "$ofslU64": "18446744073709551615"
+          }
+        }
+      }
+    },
+    {
+      "id": "numeric/parse-zero-decimal",
+      "unit": "numeric",
+      "kind": "vector",
+      "method": "parse",
+      "expected": {
+        "value": {
+          "payload": {
+            "$ofslU64": "0"
+          }
+        }
+      }
+    },
+    {
+      "id": "numeric/unary-absolute-int32",
+      "unit": "numeric",
+      "kind": "vector",
+      "method": "unary",
+      "expected": {
+        "value": {
+          "payload": {
+            "$ofslU64": "1"
+          }
+        }
+      }
+    },
+    {
+      "id": "numeric/unary-invalid-operation-sentinel",
+      "unit": "numeric",
+      "kind": "vector",
+      "method": "unary",
+      "expected": {
+        "error": {
+          "code": -2,
+          "name": "OFSN_ERR_INVALID_ARG",
+          "module": "numeric"
+        }
+      }
+    },
+    {
+      "id": "numeric/unary-negate-int32",
+      "unit": "numeric",
+      "kind": "vector",
+      "method": "unary",
+      "expected": {
+        "value": {
+          "payload": {
+            "$ofslU64": "18446744073709551615"
+          }
+        }
+      }
+    },
+    {
+      "id": "synchronization/bounded-queue-stateful-kat",
+      "unit": "synchronization",
+      "kind": "vector",
+      "method": "boundedQueueCreate",
+      "expected": {
+        "json": {
+          "scalar": {
+            "$ofslU64": "42"
+          },
+          "bytes": {
+            "$ofslBytesHex": "010203"
+          },
+          "present": true
+        }
+      }
+    },
+    {
+      "id": "synchronization/manifest",
+      "unit": "synchronization",
+      "kind": "manifest",
+      "manifest": {
+        "module": "synchronization",
+        "idl": "ofsl/idl/synchronization/synchronization.json",
+        "sdkSurface": "Synchronization",
+        "tier1": [
+          "wasm",
+          "cpp"
+        ],
+        "tier2": [],
+        "suites": [
+          "synchronization"
+        ],
+        "sequential": true,
+        "stateful": true,
+        "build": {
+          "wasm": "scripts/wasm/build-module-wasm.mjs",
+          "native": "scripts/native/build-module-native.mjs"
+        },
+        "adapters": {
+          "node": {
+            "packageDir": "dist/node/synchronization"
+          }
+        }
+      }
+    },
+    {
+      "id": "synchronization/synchronization-wasm-fail-closed",
+      "unit": "synchronization",
+      "kind": "vector",
+      "method": "boundedQueueCreate",
+      "expected": {
+        "error": {
+          "code": -5,
+          "name": "OFSN_ERR_NOT_SUPPORTED",
+          "module": "synchronization"
+        }
+      }
+    },
+    {
+      "id": "time/duration-add-overflow",
+      "unit": "time",
+      "kind": "vector",
+      "method": "durationAdd",
+      "expected": {
+        "error": {
+          "code": -2,
+          "name": "OFSN_ERR_INVALID_ARG",
+          "module": "time"
+        }
+      }
+    },
+    {
+      "id": "time/duration-compare-equal-canonical-values",
+      "unit": "time",
+      "kind": "vector",
+      "method": "durationCompare",
+      "expected": {
+        "value": {
+          "order": 0
+        }
+      }
+    },
+    {
+      "id": "time/duration-normalize-negative-nanosecond",
+      "unit": "time",
+      "kind": "vector",
+      "method": "durationNormalize",
+      "expected": {
+        "value": {
+          "seconds": {
+            "$ofslI64": "0"
+          },
+          "nanoseconds": 999999999
+        }
+      }
+    },
+    {
+      "id": "time/instant-wall-domain-equal",
+      "unit": "time",
+      "kind": "vector",
+      "method": "instantCompare",
+      "expected": {
+        "value": {
+          "order": 0
+        }
+      }
+    },
+    {
+      "id": "time/manifest",
+      "unit": "time",
+      "kind": "manifest",
+      "manifest": {
+        "module": "time",
+        "idl": "ofsl/idl/time/time.json",
+        "sdkSurface": "Time",
+        "tier1": [
+          "wasm",
+          "cpp"
+        ],
+        "tier2": [],
+        "suites": [
+          "time"
+        ],
+        "sequential": true,
+        "stateful": false,
+        "build": {
+          "wasm": "scripts/wasm/build-module-wasm.mjs",
+          "native": "scripts/native/build-module-native.mjs"
+        },
+        "adapters": {
+          "node": {
+            "packageDir": "dist/node/time"
+          }
+        }
+      }
+    }
+  ]
+}

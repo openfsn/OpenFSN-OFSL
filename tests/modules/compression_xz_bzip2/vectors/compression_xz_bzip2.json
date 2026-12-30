@@ -1,0 +1,276 @@
+[
+  {
+    "id": "bzip2-roundtrip",
+    "tags": ["bzip2", "roundtrip"],
+    "steps": [
+      {
+        "id": "encode",
+        "method": "bzip2Encode",
+        "input": {
+          "args": {
+            "input": { "utf8": "openfsn bzip2 roundtrip payload 0123456789 repeated repeated repeated" },
+            "blockSize100k": 5
+          }
+        },
+        "expect": { "bytes": { "prefix": "425a68" } },
+        "saveAs": "compressed"
+      },
+      {
+        "id": "decode",
+        "method": "bzip2Decode",
+        "input": {
+          "args": {
+            "input": { "$ref": "compressed" },
+            "maxOutputBytes": { "$ofslU64": "4096" }
+          }
+        },
+        "expect": { "bytes": { "utf8": "openfsn bzip2 roundtrip payload 0123456789 repeated repeated repeated" } }
+      },
+      {
+        "id": "decode-limit-exceeded",
+        "method": "bzip2Decode",
+        "input": {
+          "args": {
+            "input": { "$ref": "compressed" },
+            "maxOutputBytes": { "$ofslU64": "8" }
+          }
+        },
+        "expect": {
+          "error": {
+            "code": -43002,
+            "name": "OFSN_COMPRESSION_XZ_BZIP2_ERR_OUTPUT_LIMIT_EXCEEDED"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "bzip2-invalid-blocksize-rejected",
+    "tags": ["bzip2", "error"],
+    "method": "bzip2Encode",
+    "input": {
+      "args": {
+        "input": { "utf8": "abc" },
+        "blockSize100k": 0
+      }
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    }
+  },
+  {
+    "id": "bzip2-corrupt-data-rejected",
+    "tags": ["bzip2", "error"],
+    "method": "bzip2Decode",
+    "input": {
+      "args": {
+        "input": { "$ofslBytesHex": "000102030405" },
+        "maxOutputBytes": { "$ofslU64": "1024" }
+      }
+    },
+    "expect": {
+      "error": {
+        "code": -43001,
+        "name": "OFSN_COMPRESSION_XZ_BZIP2_ERR_INVALID_DATA"
+      }
+    }
+  },
+  {
+    "id": "xz-roundtrip",
+    "tags": ["xz", "roundtrip"],
+    "steps": [
+      {
+        "id": "encode",
+        "method": "xzEncode",
+        "input": {
+          "args": {
+            "input": { "utf8": "openfsn xz roundtrip payload 0123456789 repeated repeated repeated" },
+            "preset": 3
+          }
+        },
+        "expect": { "bytes": { "prefix": "fd377a585a00" } },
+        "saveAs": "compressed"
+      },
+      {
+        "id": "decode",
+        "method": "xzDecode",
+        "input": {
+          "args": {
+            "input": { "$ref": "compressed" },
+            "maxOutputBytes": { "$ofslU64": "4096" },
+            "memLimitBytes": { "$ofslU64": "33554432" }
+          }
+        },
+        "expect": { "bytes": { "utf8": "openfsn xz roundtrip payload 0123456789 repeated repeated repeated" } }
+      },
+      {
+        "id": "decode-limit-exceeded",
+        "method": "xzDecode",
+        "input": {
+          "args": {
+            "input": { "$ref": "compressed" },
+            "maxOutputBytes": { "$ofslU64": "8" },
+            "memLimitBytes": { "$ofslU64": "33554432" }
+          }
+        },
+        "expect": {
+          "error": {
+            "code": -43002,
+            "name": "OFSN_COMPRESSION_XZ_BZIP2_ERR_OUTPUT_LIMIT_EXCEEDED"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "xz-corrupt-data-rejected",
+    "tags": ["xz", "error"],
+    "method": "xzDecode",
+    "input": {
+      "args": {
+        "input": { "$ofslBytesHex": "000102030405" },
+        "maxOutputBytes": { "$ofslU64": "1024" },
+        "memLimitBytes": { "$ofslU64": "33554432" }
+      }
+    },
+    "expect": {
+      "error": {
+        "code": -43001,
+        "name": "OFSN_COMPRESSION_XZ_BZIP2_ERR_INVALID_DATA"
+      }
+    }
+  },
+  {
+    "id": "brotli-roundtrip",
+    "tags": ["brotli", "roundtrip"],
+    "steps": [
+      {
+        "id": "encode",
+        "method": "brotliEncode",
+        "input": {
+          "args": {
+            "input": { "utf8": "openfsn brotli roundtrip payload 0123456789 repeated repeated repeated" },
+            "quality": 4,
+            "lgwin": 22
+          }
+        },
+        "expect": { "bytes": { "prefix": "" } },
+        "saveAs": "compressed"
+      },
+      {
+        "id": "decode",
+        "method": "brotliDecode",
+        "input": {
+          "args": {
+            "input": { "$ref": "compressed" },
+            "maxOutputBytes": { "$ofslU64": "4096" }
+          }
+        },
+        "expect": { "bytes": { "utf8": "openfsn brotli roundtrip payload 0123456789 repeated repeated repeated" } }
+      },
+      {
+        "id": "decode-limit-exceeded",
+        "method": "brotliDecode",
+        "input": {
+          "args": {
+            "input": { "$ref": "compressed" },
+            "maxOutputBytes": { "$ofslU64": "8" }
+          }
+        },
+        "expect": {
+          "error": {
+            "code": -43002,
+            "name": "OFSN_COMPRESSION_XZ_BZIP2_ERR_OUTPUT_LIMIT_EXCEEDED"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "brotli-invalid-quality-rejected",
+    "tags": ["brotli", "error"],
+    "method": "brotliEncode",
+    "input": {
+      "args": {
+        "input": { "utf8": "abc" },
+        "quality": 99,
+        "lgwin": 22
+      }
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    }
+  },
+  {
+    "id": "zstd-roundtrip",
+    "tags": ["zstd", "roundtrip"],
+    "steps": [
+      {
+        "id": "encode",
+        "method": "zstdEncode",
+        "input": {
+          "args": {
+            "input": { "utf8": "openfsn zstd roundtrip payload 0123456789 repeated repeated repeated" },
+            "level": 3,
+            "dictionary": null
+          }
+        },
+        "expect": { "bytes": { "prefix": "28b52ffd" } },
+        "saveAs": "compressed"
+      },
+      {
+        "id": "decode",
+        "method": "zstdDecode",
+        "input": {
+          "args": {
+            "input": { "$ref": "compressed" },
+            "maxOutputBytes": { "$ofslU64": "4096" },
+            "dictionary": null
+          }
+        },
+        "expect": { "bytes": { "utf8": "openfsn zstd roundtrip payload 0123456789 repeated repeated repeated" } }
+      },
+      {
+        "id": "decode-limit-exceeded",
+        "method": "zstdDecode",
+        "input": {
+          "args": {
+            "input": { "$ref": "compressed" },
+            "maxOutputBytes": { "$ofslU64": "8" },
+            "dictionary": null
+          }
+        },
+        "expect": {
+          "error": {
+            "code": -43002,
+            "name": "OFSN_COMPRESSION_XZ_BZIP2_ERR_OUTPUT_LIMIT_EXCEEDED"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "zstd-corrupt-data-rejected",
+    "tags": ["zstd", "error"],
+    "method": "zstdDecode",
+    "input": {
+      "args": {
+        "input": { "$ofslBytesHex": "000102030405" },
+        "maxOutputBytes": { "$ofslU64": "1024" },
+        "dictionary": null
+      }
+    },
+    "expect": {
+      "error": {
+        "code": -43001,
+        "name": "OFSN_COMPRESSION_XZ_BZIP2_ERR_INVALID_DATA"
+      }
+    }
+  }
+]

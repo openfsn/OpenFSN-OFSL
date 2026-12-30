@@ -1,0 +1,155 @@
+[
+  {
+    "id": "filesystem-permission-deny-read",
+    "method": "readFile",
+    "risk": "permission-deny",
+    "policy": "policy/permission-negative-tier1",
+    "input": {
+      "uri": "appfile://documents/report.txt",
+      "context": {
+        "scopes": []
+      }
+    },
+    "expect": {
+      "error": {
+        "code": "OFSN_ERR_PERMISSION_DENIED",
+        "status": -9
+      }
+    },
+    "rationale": "调用者缺少 filesystem.read 时必须 fail-closed，不能进入 Provider。"
+  },
+  {
+    "id": "filesystem-expired-osfile-grant",
+    "method": "readFile",
+    "risk": "expired-grant",
+    "policy": "policy/permission-negative-tier1",
+    "input": {
+      "uri": "osfile://grant/report.txt",
+      "context": {
+        "scopes": [
+          "filesystem.read"
+        ],
+        "grants": [
+          {
+            "scheme": "osfile",
+            "root": "osfile://grant/",
+            "mode": "read",
+            "expiresAt": "2026-01-01T00:00:00+08:00"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "error": {
+        "code": "OFSN_ERR_PERMISSION_DENIED",
+        "status": -9
+      }
+    },
+    "rationale": "osfile:// 需要显式且未过期 grant，只有 API scope 不足以授权宿主文件。"
+  },
+  {
+    "id": "filesystem-wrong-scheme-miniapp",
+    "method": "readFile",
+    "risk": "wrong-scheme",
+    "policy": "policy/controlled-uri-only",
+    "input": {
+      "uri": "miniapp://demo/open?id=abc",
+      "context": {
+        "scopes": [
+          "filesystem.read"
+        ]
+      }
+    },
+    "expect": {
+      "error": {
+        "code": "OFSN_ERR_INVALID_ARG",
+        "status": -2
+      }
+    },
+    "rationale": "miniapp:// 属于 platform/host 动作 URI，不属于 FileSystemUri。"
+  },
+  {
+    "id": "filesystem-missing-context-write",
+    "method": "writeFile",
+    "risk": "missing-context",
+    "policy": "policy/runtime-context-before-release",
+    "input": {
+      "uri": "datafile://cache/state.json",
+      "bytesBase64": "e30=",
+      "context": null
+    },
+    "expect": {
+      "error": {
+        "code": "OFSN_ERR_PERMISSION_DENIED",
+        "status": -9
+      }
+    },
+    "rationale": "非空 attributes.requires 的写入 API 缺少 context 时必须 default-deny。"
+  },
+  {
+    "id": "filesystem-invalid-context-json",
+    "method": "readFile",
+    "risk": "invalid-json",
+    "policy": "policy/runtime-context-before-release",
+    "input": {
+      "uri": "datafile://cache/state.json",
+      "context": {
+        "rawJson": "{\"scopes\":[1]}"
+      }
+    },
+    "expect": {
+      "error": {
+        "code": "OFSN_ERR_INVALID_ARG",
+        "status": -2
+      }
+    },
+    "rationale": "上下文 JSON 形状不合法时，必须在权限解析前直接拒绝。"
+  },
+  {
+    "id": "filesystem-cross-scheme-move",
+    "method": "move",
+    "risk": "cross-scheme-move",
+    "policy": "policy/permission-negative-tier1",
+    "input": {
+      "from": "appfile://documents/a.txt",
+      "to": "datafile://documents/a.txt",
+      "context": {
+        "scopes": [
+          "filesystem.delete",
+          "filesystem.read",
+          "filesystem.write"
+        ]
+      }
+    },
+    "expect": {
+      "error": {
+        "code": "OFSN_ERR_INVALID_ARG",
+        "status": -2
+      }
+    },
+    "rationale": "跨 scheme move 不能伪装成同 provider 原子 rename。"
+  },
+  {
+    "id": "filesystem-resource-after-close",
+    "method": "read",
+    "risk": "resource-lifecycle",
+    "policy": "policy/permission-negative-tier1",
+    "input": {
+      "handleState": "closed",
+      "offset": 0,
+      "length": 16,
+      "context": {
+        "scopes": [
+          "filesystem.read"
+        ]
+      }
+    },
+    "expect": {
+      "error": {
+        "code": "OFSN_ERR_INVALID_ARG",
+        "status": -2
+      }
+    },
+    "rationale": "文件 resource close 后继续调用必须稳定失败，且错误码需与 destroyed handle 的 invalid argument 语义对齐。"
+  }
+]

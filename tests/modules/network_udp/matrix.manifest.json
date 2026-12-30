@@ -1,0 +1,18 @@
+{
+  "module": "network_udp",
+  "idl": "ofsl/idl/network_udp/network_udp.json",
+  "sdkSurface": "UDP",
+  "tier1": [
+    "wasm",
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "network-udp"
+  ],
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs"
+  },
+  "vectorCoverage": "not_applicable"
+}

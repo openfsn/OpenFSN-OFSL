@@ -1,0 +1,263 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfsn.org/schemas/ofsl/modules/v1.0.0/schema.json",
+  "title": "OFSL Module Delivery Profile v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contractVersion", "modules", "sdkCompositions", "activeProfiles"],
+  "properties": {
+    "contractVersion": {
+      "const": "1.0.0"
+    },
+    "modules": {
+      "type": "object",
+      "properties": {
+        "config": { "$ref": "#/$defs/moduleEntry" }
+      },
+      "additionalProperties": {
+        "if": {
+          "type": "object",
+          "required": ["matrix"],
+          "properties": {
+            "matrix": {
+              "type": "object",
+              "required": ["vectorAdapterDeadlinesMs"]
+            }
+          }
+        },
+        "then": { "not": {} },
+        "else": { "$ref": "#/$defs/moduleEntry" }
+      },
+      "minProperties": 1
+    },
+    "activeProfiles": { "$ref": "#/$defs/nonEmptyUniqueStrings" },
+    "familyValueBindings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/familyValueBinding" },
+      "uniqueItems": true
+    },
+    "familyValueShapes": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/familyValueShape" },
+      "minProperties": 1
+    },
+    "sdkCompositions": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/sdkComposition"
+      },
+      "minProperties": 1
+    }
+  },
+  "$defs": {
+    "moduleEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contractKind", "idl", "sdkSurface", "sdkTargets", "matrix", "build"],
+      "properties": {
+        "contractKind": {
+          "enum": ["module", "foundation"]
+        },
+        "coreBinding": {
+          "const": "generated_core_anchor"
+        },
+        "family": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "binaryUnit": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "stage": {
+          "enum": ["active", "staged"]
+        },
+        "idl": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sdkSurface": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Za-z0-9]*$"
+        },
+        "sdkTargets": { "$ref": "#/$defs/nonEmptyUniqueStrings" },
+        "identity": { "$ref": "#/$defs/unitIdentity" },
+        "delivery": { "$ref": "#/$defs/delivery" },
+        "matrix": { "$ref": "#/$defs/moduleMatrix" },
+        "build": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["wasm", "native"],
+          "properties": {
+            "wasm": {
+              "type": "string",
+              "minLength": 1
+            },
+            "native": {
+              "type": "string",
+              "minLength": 1
+            },
+            "familyProvider": {
+              "enum": ["required", "none"]
+            }
+          }
+        }
+      }
+    },
+    "sdkComposition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sdkSurface", "contractUnits", "sdkTargets", "matrix"],
+      "properties": {
+        "sdkSurface": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Za-z0-9]*$"
+        },
+        "contractUnits": { "$ref": "#/$defs/nonEmptyUniqueStrings" },
+        "sdkTargets": { "$ref": "#/$defs/nonEmptyUniqueStrings" },
+        "family": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "packageName": {
+          "type": "string",
+          "pattern": "^@[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$"
+        },
+        "staged": { "type": "boolean" },
+        "identity": { "$ref": "#/$defs/compositionIdentity" },
+        "delivery": { "$ref": "#/$defs/delivery" },
+        "matrix": { "$ref": "#/$defs/matrix" }
+      }
+    },
+    "delivery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["optionalComponents"],
+      "properties": {
+        "optionalComponents": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/optionalComponent" }
+        }
+      }
+    },
+    "optionalComponent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "package", "status", "requires"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$" },
+        "kind": { "enum": ["cli", "service"] },
+        "package": { "type": "string", "pattern": "^@[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$" },
+        "status": { "enum": ["staged", "active"] },
+        "requires": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^(unit|composition):[a-z][a-z0-9_]*/[a-z][a-z0-9_-]*$" }
+        }
+      }
+    },
+    "unitIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "name", "sharedTarget", "staticTarget"],
+      "properties": {
+        "kind": { "const": "contract_unit" },
+        "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" },
+        "sharedTarget": { "type": "string", "pattern": "^ofsl_[a-z][a-z0-9_]*$" },
+        "staticTarget": { "type": "string", "pattern": "^ofsl_[a-z][a-z0-9_]*_static$" }
+      }
+    },
+    "compositionIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "name", "family", "packageName"],
+      "properties": {
+        "kind": { "const": "sdk_composition" },
+        "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" },
+        "family": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" },
+        "packageName": { "type": "string", "pattern": "^@[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$" }
+      }
+    },
+    "familyValueBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["family", "exposure", "consumerUnit", "logicalType", "ownerUnit", "wireType", "wireShapeDigest"],
+      "properties": {
+        "family": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" },
+        "exposure": { "const": "sdk_only" },
+        "consumerUnit": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" },
+        "logicalType": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]{0,127}$" },
+        "ownerUnit": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" },
+        "wireType": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]{0,127}Wire$" },
+        "wireShapeDigest": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+    "familyValueShape": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "signature"],
+      "properties": {
+        "kind": { "enum": ["struct", "enum", "union", "bytes"] },
+        "signature": { "type": "string", "minLength": 1 },
+        "default": { "type": ["string", "number", "boolean", "null"] }
+      }
+    },
+    "matrix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tier1", "tier2", "suites", "vectorCoverage"],
+      "properties": {
+        "tier1": { "$ref": "#/$defs/uniqueStrings" },
+        "tier2": { "$ref": "#/$defs/uniqueStrings" },
+        "suites": { "$ref": "#/$defs/nonEmptyUniqueStrings" },
+        "vectorCoverage": { "enum": ["complete", "partial", "stateful", "not_applicable"] }
+      }
+    },
+    "moduleMatrix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tier1", "tier2", "suites", "vectorCoverage"],
+      "properties": {
+        "tier1": { "$ref": "#/$defs/uniqueStrings" },
+        "tier2": { "$ref": "#/$defs/uniqueStrings" },
+        "suites": { "$ref": "#/$defs/nonEmptyUniqueStrings" },
+        "vectorCoverage": { "enum": ["complete", "partial", "stateful", "not_applicable"] },
+        "inputMaterializer": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*\\.mjs$" },
+        "vectorAdapterDeadlinesMs": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 1,
+          "additionalProperties": false,
+          "required": ["config-budget-boundaries"],
+          "properties": {
+            "config-budget-boundaries": {
+              "type": "object",
+              "minProperties": 1,
+              "maxProperties": 1,
+              "additionalProperties": false,
+              "required": ["cpp"],
+              "properties": {
+                "cpp": { "type": "integer", "minimum": 501, "maximum": 30000 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "uniqueStrings": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "nonEmptyUniqueStrings": {
+      "allOf": [
+        { "$ref": "#/$defs/uniqueStrings" },
+        { "minItems": 1 }
+      ]
+    }
+  }
+}

@@ -1,0 +1,257 @@
+[
+  {
+    "id": "create-invalid-datacenter",
+    "method": "open",
+    "input": {
+      "args": {
+        "epochMs": { "$ofslU64": "1735689600000" },
+        "datacenterId": 32,
+        "workerId": 0,
+        "state": null
+      }
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    },
+    "tags": ["resource", "create", "invalid"]
+  },
+  {
+    "id": "create-invalid-worker",
+    "method": "open",
+    "input": {
+      "args": {
+        "epochMs": { "$ofslU64": "1735689600000" },
+        "datacenterId": 0,
+        "workerId": 32,
+        "state": null
+      }
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    },
+    "tags": ["resource", "create", "worker", "invalid"]
+  },
+  {
+    "id": "create-invalid-schema-version",
+    "method": "open",
+    "input": {
+      "args": {
+        "epochMs": { "$ofslU64": "1735689600000" },
+        "datacenterId": 3,
+        "workerId": 5,
+        "state": {
+          "schemaVersion": 2,
+          "epochMs": { "$ofslU64": "1735689600000" },
+          "datacenterId": 3,
+          "workerId": 5,
+          "initialized": false,
+          "lastTimestampMs": { "$ofslU64": "0" },
+          "lastSequence": 0
+        }
+      }
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    },
+    "tags": ["resource", "restore", "schema", "invalid"]
+  },
+  {
+    "id": "create-config-mismatch",
+    "method": "open",
+    "input": {
+      "args": {
+        "epochMs": { "$ofslU64": "1735689600000" },
+        "datacenterId": 3,
+        "workerId": 5,
+        "state": {
+          "schemaVersion": 1,
+          "epochMs": { "$ofslU64": "1735689600000" },
+          "datacenterId": 4,
+          "workerId": 5,
+          "initialized": false,
+          "lastTimestampMs": { "$ofslU64": "0" },
+          "lastSequence": 0
+        }
+      }
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    },
+    "tags": ["resource", "restore", "config", "invalid"]
+  },
+  {
+    "id": "create-invalid-state-sequence-4096",
+    "method": "open",
+    "input": {
+      "args": {
+        "epochMs": { "$ofslU64": "1735689600000" },
+        "datacenterId": 3,
+        "workerId": 5,
+        "state": {
+          "schemaVersion": 1,
+          "epochMs": { "$ofslU64": "1735689600000" },
+          "datacenterId": 3,
+          "workerId": 5,
+          "initialized": true,
+          "lastTimestampMs": { "$ofslU64": "1735689660000" },
+          "lastSequence": 4096
+        }
+      }
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    },
+    "tags": ["resource", "restore", "sequence", "invalid"]
+  },
+  {
+    "id": "create-uninitialized-nonzero-state",
+    "method": "open",
+    "input": {
+      "args": {
+        "epochMs": { "$ofslU64": "1735689600000" },
+        "datacenterId": 3,
+        "workerId": 5,
+        "state": {
+          "schemaVersion": 1,
+          "epochMs": { "$ofslU64": "1735689600000" },
+          "datacenterId": 3,
+          "workerId": 5,
+          "initialized": false,
+          "lastTimestampMs": { "$ofslU64": "1735689600001" },
+          "lastSequence": 0
+        }
+      }
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    },
+    "tags": ["resource", "restore", "initialized", "invalid"]
+  },
+  {
+    "id": "next-null-resource",
+    "method": "next",
+    "input": {
+      "args": {
+        "handle": null,
+        "timestampMs": { "$ofslU64": "1735689600000" }
+      }
+    },
+    "expect": {
+      "error": {
+        "code": -4,
+        "name": "OFSN_ERR_NOT_INITIALIZED"
+      }
+    },
+    "tags": ["resource", "null", "owner"]
+  },
+  {
+    "id": "close-null-resource",
+    "method": "close",
+    "input": {
+      "args": {
+        "handle": null
+      }
+    },
+    "expect": {
+      "error": {
+        "code": -4,
+        "name": "OFSN_ERR_NOT_INITIALIZED"
+      }
+    },
+    "tags": ["resource", "close", "null"]
+  },
+  {
+    "id": "open128-invalid-node-id",
+    "method": "open128",
+    "input": {
+      "args": {
+        "epochMs": { "$ofslU64": "1735689600000" },
+        "nodeId": 16777216,
+        "state": null
+      }
+    },
+    "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG" } },
+    "tags": ["resource", "snowflake128", "create", "invalid"]
+  },
+  {
+    "id": "open128-invalid-schema-version",
+    "method": "open128",
+    "input": {
+      "args": {
+        "epochMs": { "$ofslU64": "1735689600000" },
+        "nodeId": 7,
+        "state": {
+          "schemaVersion": 2,
+          "epochMs": { "$ofslU64": "1735689600000" },
+          "nodeId": 7,
+          "initialized": false,
+          "lastTimestampMs": { "$ofslU64": "0" },
+          "lastSequence": 0
+        }
+      }
+    },
+    "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG" } },
+    "tags": ["resource", "snowflake128", "restore", "invalid"]
+  },
+  {
+    "id": "open128-invalid-state-sequence",
+    "method": "open128",
+    "input": {
+      "args": {
+        "epochMs": { "$ofslU64": "1735689600000" },
+        "nodeId": 7,
+        "state": {
+          "schemaVersion": 1,
+          "epochMs": { "$ofslU64": "1735689600000" },
+          "nodeId": 7,
+          "initialized": true,
+          "lastTimestampMs": { "$ofslU64": "1735689660000" },
+          "lastSequence": 16777216
+        }
+      }
+    },
+    "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG" } },
+    "tags": ["resource", "snowflake128", "restore", "invalid"]
+  },
+  {
+    "id": "next128-null-resource",
+    "method": "next128",
+    "input": {
+      "args": {
+        "handle": null,
+        "timestampMs": { "$ofslU64": "1735689600000" }
+      }
+    },
+    "expect": { "error": { "code": -4, "name": "OFSN_ERR_NOT_INITIALIZED" } },
+    "tags": ["resource", "snowflake128", "null"]
+  },
+  {
+    "id": "close128-null-resource",
+    "method": "close128",
+    "input": {
+      "args": {
+        "handle": null
+      }
+    },
+    "expect": { "error": { "code": -4, "name": "OFSN_ERR_NOT_INITIALIZED" } },
+    "tags": ["resource", "snowflake128", "close", "null"]
+  }
+]

@@ -1,0 +1,253 @@
+{
+  "version": 1,
+  "description": "Shared canonical JSON and float oracle vectors for OFSL composite codec targets.",
+  "coverage": [
+    "bytes-base64",
+    "int64-decimal-string",
+    "uint64-decimal-string",
+    "optional-null",
+    "map-key-utf8-byte-order",
+    "float32-canonical-spelling",
+    "float64-canonical-spelling",
+    "float32-rounding-boundary",
+    "float64-shortest-boundary",
+    "exponent-canonical-spelling",
+    "negative-zero-to-zero",
+    "non-finite-fail-fast"
+  ],
+  "types": {
+    "Profile": {
+      "kind": "struct",
+      "fields": [
+        { "name": "name", "type": { "type": "string" } },
+        { "name": "payload", "type": { "type": "bytes" } },
+        { "name": "scores", "type": { "type": "map", "key": { "type": "string" }, "value": { "type": "uint64" } } },
+        { "name": "signed", "type": { "type": "int64" } },
+        { "name": "ratios", "type": { "type": "array", "items": { "type": "float64" } } },
+        { "name": "note", "type": { "type": "optional", "item": { "type": "string" } } }
+      ]
+    }
+  },
+  "positive": [
+    {
+      "id": "profile-special-leaves",
+      "type": { "type": "Profile" },
+      "value": {
+        "name": "plain",
+        "payload": { "$bytesHex": "000102fdfeff" },
+        "scores": {
+          "é": { "$uint64": "2" },
+          "a": { "$uint64": "1" },
+          "😀": { "$uint64": "18446744073709551615" }
+        },
+        "signed": { "$int64": "-9223372036854775808" },
+        "ratios": [
+          { "$float64": "-0" },
+          { "$float64": 1 },
+          { "$float64": 1.5 },
+          { "$float64": 1e21 }
+        ],
+        "note": null
+      },
+      "expectedJson": "{\"name\":\"plain\",\"note\":null,\"payload\":\"AAEC/f7/\",\"ratios\":[0,1,1.5,1e+21],\"scores\":{\"a\":\"1\",\"é\":\"2\",\"😀\":\"18446744073709551615\"},\"signed\":\"-9223372036854775808\"}"
+    },
+    {
+      "id": "map-utf8-byte-order",
+      "type": { "type": "map", "key": { "type": "string" }, "value": { "type": "uint64" } },
+      "value": {
+        "é": { "$uint64": "2" },
+        "a": { "$uint64": "1" },
+        "😀": { "$uint64": "3" }
+      },
+      "expectedJson": "{\"a\":\"1\",\"é\":\"2\",\"😀\":\"3\"}"
+    },
+    {
+      "id": "float32-shortest",
+      "type": { "type": "float32" },
+      "value": { "$float32": 1.3 },
+      "expectedJson": "1.3"
+    },
+    {
+      "id": "float64-negative-zero",
+      "type": { "type": "float64" },
+      "value": { "$float64": "-0" },
+      "expectedJson": "0"
+    },
+    {
+      "id": "float32-rounding-boundary",
+      "type": { "type": "float32" },
+      "value": { "$float32": 1.0000001192092896 },
+      "expectedJson": "1.0000001"
+    },
+    {
+      "id": "float32-min-subnormal",
+      "type": { "type": "float32" },
+      "value": { "$float32": 1.401298464324817e-45 },
+      "expectedJson": "1e-45"
+    },
+    {
+      "id": "float32-max-finite",
+      "type": { "type": "float32" },
+      "value": { "$float32": 3.4028234663852886e38 },
+      "expectedJson": "3.4028235e+38"
+    },
+    {
+      "id": "float64-shortest-boundary",
+      "type": { "type": "float64" },
+      "value": { "$float64": 0.30000000000000004 },
+      "expectedJson": "0.30000000000000004"
+    },
+    {
+      "id": "float64-min-subnormal",
+      "type": { "type": "float64" },
+      "value": { "$float64": 5e-324 },
+      "expectedJson": "5e-324"
+    },
+    {
+      "id": "float64-max-finite",
+      "type": { "type": "float64" },
+      "value": { "$float64": 1.7976931348623157e308 },
+      "expectedJson": "1.7976931348623157e+308"
+    }
+  ],
+  "negative": [
+    {
+      "id": "bytes-missing-padding",
+      "operation": "decode",
+      "type": { "type": "bytes" },
+      "json": "\"AAE\"",
+      "error": "canonical Base64"
+    },
+    {
+      "id": "bytes-url-safe",
+      "operation": "decode",
+      "type": { "type": "bytes" },
+      "json": "\"AA-_\"",
+      "error": "canonical Base64"
+    },
+    {
+      "id": "int64-json-number",
+      "operation": "decode",
+      "type": { "type": "int64" },
+      "json": "1",
+      "error": "int64 JSON string"
+    },
+    {
+      "id": "int64-negative-zero",
+      "operation": "decode",
+      "type": { "type": "int64" },
+      "json": "\"-0\"",
+      "error": "canonical int64"
+    },
+    {
+      "id": "uint64-overflow",
+      "operation": "decode",
+      "type": { "type": "uint64" },
+      "json": "\"18446744073709551616\"",
+      "error": "uint64 range"
+    },
+    {
+      "id": "map-non-canonical-order",
+      "operation": "decode",
+      "type": { "type": "map", "key": { "type": "string" }, "value": { "type": "uint64" } },
+      "json": "{\"é\":\"2\",\"a\":\"1\"}",
+      "error": "non-canonical JSON"
+    },
+    {
+      "id": "float64-fixed-spelling",
+      "operation": "decode",
+      "type": { "type": "float64" },
+      "json": "1.0",
+      "error": "non-canonical JSON"
+    },
+    {
+      "id": "float64-exponent-spelling",
+      "operation": "decode",
+      "type": { "type": "float64" },
+      "json": "1e0",
+      "error": "non-canonical JSON"
+    },
+    {
+      "id": "float32-wide-spelling",
+      "operation": "decode",
+      "type": { "type": "float32" },
+      "json": "1.2999999523162842",
+      "error": "non-canonical JSON"
+    },
+    {
+      "id": "float64-nan",
+      "operation": "encode",
+      "type": { "type": "float64" },
+      "value": { "$float64": "NaN" },
+      "error": "finite float"
+    },
+    {
+      "id": "float64-infinity",
+      "operation": "encode",
+      "type": { "type": "float64" },
+      "value": { "$float64": "Infinity" },
+      "error": "finite float"
+    },
+    {
+      "id": "float64-negative-infinity",
+      "operation": "encode",
+      "type": { "type": "float64" },
+      "value": { "$float64": "-Infinity" },
+      "error": "finite float"
+    },
+    {
+      "id": "float32-non-shortest-roundtrip",
+      "operation": "decode",
+      "type": { "type": "float32" },
+      "json": "1.0000001192092896",
+      "error": "non-canonical JSON"
+    },
+    {
+      "id": "float64-non-shortest-trailing-zero",
+      "operation": "decode",
+      "type": { "type": "float64" },
+      "json": "0.3000000000000000400",
+      "error": "non-canonical JSON"
+    },
+    {
+      "id": "float64-uppercase-exponent",
+      "operation": "decode",
+      "type": { "type": "float64" },
+      "json": "1E+21",
+      "error": "non-canonical JSON"
+    },
+    {
+      "id": "float64-padded-exponent",
+      "operation": "decode",
+      "type": { "type": "float64" },
+      "json": "1e+021",
+      "error": "non-canonical JSON"
+    }
+  ],
+  "floatOracle": {
+    "status": "partial-js-runtime-oracle",
+    "boundary": "These vectors prove the current JavaScript runtime spelling slice only. Full B1 remains pending until native targets use Ryu32/Ryu64 or an independently verified equivalent formatter.",
+    "positiveIds": [
+      "float32-shortest",
+      "float32-rounding-boundary",
+      "float32-min-subnormal",
+      "float32-max-finite",
+      "float64-shortest-boundary",
+      "float64-min-subnormal",
+      "float64-max-finite",
+      "float64-negative-zero"
+    ],
+    "negativeIds": [
+      "float32-wide-spelling",
+      "float32-non-shortest-roundtrip",
+      "float64-fixed-spelling",
+      "float64-exponent-spelling",
+      "float64-non-shortest-trailing-zero",
+      "float64-uppercase-exponent",
+      "float64-padded-exponent",
+      "float64-nan",
+      "float64-infinity",
+      "float64-negative-infinity"
+    ]
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "$schema": "./packages/package-config/schema/openfsn-package.v1.schema.json",
+  "schemaVersion": 1,
+  "name": "@openfsn/ofsl",
+  "version": "2.25.1",
+  "description": "OpenFSN Standard Library (OFSL) — Cross-platform C++20 & WebAssembly standard library with single TypeScript DSL contracts, stable C ABI, post-quantum cryptography, HTTP/2/3/QUIC, SQLite/OPFS, and zero-trust capability permissions.",
+  "license": "Apache-2.0",
+  "private": true,
+  "repositoryURL": "https://github.com/openfsn/OpenFSN-OFSL/",
+  "homepageURL": "https://openfsn.org",
+  "bugsURL": "https://openfsn.org/bug/",
+  "author": "json ning",
+  "authorEmail": "ofsl@openfsn.org",
+  "organization": "OpenFSN",
+  "documentation": "README.md",
+  "api": "docs/api/base.api.json",
+  "keywords": [
+    "openfsn",
+    "ofsl",
+    "standard-library",
+    "cross-platform",
+    "cpp20",
+    "c-abi",
+    "webassembly",
+    "wasm",
+    "typescript-sdk",
+    "cpp-sdk",
+    "cryptography",
+    "post-quantum",
+    "ml-kem",
+    "ml-dsa",
+    "http2",
+    "http3",
+    "quic",
+    "websocket",
+    "sqlite",
+    "opfs",
+    "zero-trust",
+    "native",
+    "sdk"
+  ],
+  "dependencies": {},
+  "buildDependencies": {
+    "@openfsn/codegen-kit": "0.9.0",
+    "@openfsn/package-config": "1.1.0"
+  },
+  "directories": {
+    "source": [
+      "ofsl/dsl",
+      "cpp"
+    ],
+    "output": {
+      "default": "dist",
+      "targets": {},
+      "slots": {
+        "development": "dev-{version}",
+        "candidate": "rc-{version}-{candidateKey}",
+        "release": "{version}"
+      },
+      "archives": "archives",
+      "evidence": "evidence"
+    },
+    "build": {
+      "default": "build",
+      "targets": {},
+      "slot": "{version}-{key}",
+      "generated": "gen",
+      "libraries": "lib",
+      "sdk": "sdk"
+    },
+    "modules": {
+      "default": "openfsn_modules",
+      "targets": {},
+      "web": {
+        "js": "js",
+        "ts": "ts",
+        "types": "types",
+        "wasm": "wasm"
+      },
+      "native": {
+        "include": "include",
+        "lib": "lib",
+        "bin": "bin"
+      }
+    }
+  },
+  "build": {
+    "mode": "development",
+    "platforms": [
+      "web",
+      "windows",
+      "linux"
+    ]
+  },
+  "extensions": {
+    "openfsn.ofsl": {
+      "schemaVersion": 1,
+      "required": true,
+      "options": {
+        "moduleRegistry": "ofsl/registry/modules.json",
+        "sdkTargetRegistry": "ofsl/registry/sdk-targets.json",
+        "profiles": [
+          "ofstd",
+          "crypto",
+          "crypto_gm",
+          "crypto_pqc",
+          "crypto_x509",
+          "filesystem",
+          "filesystem_acl",
+          "logger",
+          "database",
+          "id",
+          "network",
+          "network_http",
+          "network_websocket",
+          "network_server",
+          "network_quic",
+          "storage",
+          "platform",
+          "secret_store",
+          "app_shell",
+          "hardware",
+          "device_identity",
+          "compression",
+          "compression_xz_bzip2",
+          "collections_concurrent",
+          "json",
+          "execution_channel",
+          "execution_timer",
+          "uri",
+          "config",
+          "regexp",
+          "process",
+          "archive",
+          "network_tls",
+          "filesystem_mmap",
+          "terminal",
+          "ipc",
+          "language",
+          "format",
+          "intl",
+          "cache",
+          "observability"
+        ],
+        "packages": {
+          "support:runtime": { "version": "2.8.2" },
+          "support:consumer-kit": { "version": "2.8.1" }
+        },
+        "native": {
+          "libraryGroups": [
+            { "id": "filesystem", "packages": ["composition:filesystem"], "linkage": "shared" },
+            { "id": "uri", "packages": ["unit:uri"], "linkage": "both" },
+            { "id": "regexp", "packages": ["unit:regexp"], "linkage": "both" },
+            { "id": "process", "packages": ["unit:process"], "linkage": "both" }
+          ]
+        }
+      }
+    }
+  }
+}

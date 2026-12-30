@@ -1,0 +1,72 @@
+# OpenFSN Standard Library (OFSL)
+
+> Cross-platform C++20 & WebAssembly standard library (`v2.25.1`, Apache-2.0) built from single restricted TypeScript DSL contracts (`.ofsl.ts`) to a stable C ABI, Native C++20 SDK, and pure TypeScript/WASM SDK backed by one shared C++20 Core.
+> 跨平台语言级标准库底座（`v2.25.1`，Apache-2.0）：单一受限 TypeScript DSL（`.ofsl.ts`）契约确定性生成稳定 C ABI、Native C++20 SDK 与纯净 TypeScript/WASM SDK，底层共享唯一 C++20 Core。
+
+## Project Facts (`v2.25.1`)
+
+- **Repository**: `https://github.com/openfsn/OpenFSN-OFSL/`
+- **Homepage**: `https://openfsn.org`
+- **Version**: `2.25.1` (source of truth: `openfsn.package.json`)
+- **License**: `Apache-2.0` (`LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES`)
+- **Scale**: 81 contract units (80 production + 1 internal `composite` test unit), 954 public methods, 41 active profiles (`ofstd` combines 14 foundational units), 21 production vendored C/C++ third-party libraries
+- **Verified Targets (`v2.25.1`)**: `windows-x64` (Native), `linux-x64` (Native), `web` (WASM + pure TS/JS SDK)
+- **Declared / Real-Host Pending Targets**: `macos-x64`, `macos-arm64`, `linux-arm64`, `android-arm64`, `ios-arm64`
+
+## Core Architecture Rules (H1–H5 & P1–P15)
+
+- **H1 (Single Writing Surface)**: Each unit has one `.ofsl.ts` contract (`export default abstract class`) emitting one JSON IDL; never hand-edit `ofsl/ir/`, `ofsl/idl/`, `cpp/c_api/`, or generated SDK files.
+- **H2 / P10 (Single IR Verification)**: `VerifyIRPass` validates IR once; `EmitIDLPass` emits IDL without re-validation.
+- **H3 / P9 (Multi-WASM Isolation)**: Every unit compiles into an isolated `.wasm` module; cross-unit composition passes values only, never raw native handles across `.wasm` instances or direct cross-module C ABI calls.
+- **H4 / P7 (Generator-Owned SDKs)**: Enabled SDK targets (`ts`, `cpp_sdk`, always-emit C ABI/Native/WASM, JS derived from TS) are generated deterministically from IDL (`modules.json`, `sdk-targets.json`).
+- **H5 / P4 / P5 / P8 (Single Core & Dual-Track Parity)**: Algorithms live exclusively in `cpp/core/`; SDKs are thin wrappers. Native C++ and TS/WASM share semantics and error codes under identical vectors; platform I/O lives in `cpp/pal/`.
+- **P3 / P6 / P13 (ABI & Memory Boundaries)**: C ABI (`ofsn_*`) is the only stable ABI; no C++ exceptions or STL across ABI; v2 cross-language buffers use the allocator quartet (`ofsn_malloc`/`ofsn_calloc`/`ofsn_realloc`/`ofsn_free`) exclusively; complex value types cross boundaries as canonical UTF-8 JSON.
+- **P14 (Zero-Trust Capabilities)**: Sensitive operations must declare `attributes.requires` in `.ofsl.ts` and validate a host-bound `ofsn_context_t` on every call.
+- **Read-Only Vendored Dependencies**: Upstream source under `third_party/` must never be patched directly; all wrapping/trimming lives in `cpp/{core,pal}/` and `cmake/`. `mariadb-connector-c` (`LGPL-2.1-or-later`) is strictly dynamically linked (`libmariadb`); `third_party/xz` compiles only its `0BSD` `liblzma` subset (`cmake/ofsl-lzma.cmake`).
+
+## 41 Active Profiles & 81 Contract Units
+
+- `ofstd` (14 units): `foundation`, `numeric`, `math`, `binary`, `memory_buffer`, `text_codec`, `collections`, `time`, `deterministic_random`, `atomic`, `synchronization`, `execution`, `debug`, `text_utils`
+- Extended collections & async (4): `collections_concurrent`, `json`, `execution_channel`, `execution_timer`
+- Cryptography & PQC (4 profiles / 9 units): `crypto` (`crypto_primitives`, `crypto_symmetric`, `crypto_asymmetric`, `crypto_stream`, `crypto_otp`, `crypto_jose`), `crypto_gm`, `crypto_pqc` (FIPS 203 ML-KEM / FIPS 204 ML-DSA / FIPS 205 SLH-DSA), `crypto_x509`
+- Networking (6 profiles / 10 units): `network` (`network_capability`, `network_dns`, `network_tcp`, `network_udp`, `network_cidr`), `network_http` (HTTP/1.1 & HTTP/2), `network_websocket`, `network_server`, `network_quic` (HTTP/3 & QUIC), `network_tls`
+- Data & Config (4): `database` (SQLite3 + OPFS + dynamic MariaDB), `storage`, `cache`, `config`
+- Filesystem (3 profiles / 7 units): `filesystem` (`filesystem_io`, `filesystem_meta`, `filesystem_watch`, `filesystem_lock`, `filesystem_glob`), `filesystem_acl`, `filesystem_mmap`
+- System, Hardware & App Platform (8 profiles / 16 units): `platform`, `secret_store` (`secret_store`, `device_biometrics`, `hardware_keystore`), `app_shell` (`app_shell`, `app_lifecycle`, `app_connectivity`, `app_permissions`, `app_deeplink`), `hardware` (`hardware`, `hardware_attestation`, `hardware_peripherals`), `device_identity`, `process`, `terminal`, `ipc`
+- Formats, Text & Compression (8 profiles / 13 units): `format` (`format_csv`, `format_xml`, `format_html`, `format_toml_ini`, `format_cbor`, `format_msgpack`), `intl`, `language`, `regexp`, `uri`, `compression`, `compression_xz_bzip2`, `archive`
+- ID & Observability (3): `id` (`id_snowflake`), `logger`, `observability`
+- Internal verification unit (1): `composite`
+
+## Key Files & Specifications
+
+- [README (English)](README.md): Full project overview, examples, platform matrix, quick start & FAQ
+- [README (简体中文)](README.zh-CN.md): Complete Chinese documentation and guide
+- [Product Config](openfsn.package.json): Authoritative version (`2.25.1`), directory slots & 41 `activeProfiles`
+- [Module Registry](ofsl/registry/modules.json): Authoritative registry of all 81 contract units and SDK compositions
+- [Error Registry](ofsl/registry/errors.json): Authoritative global & module error codes
+- [SDK Target Registry](ofsl/registry/sdk-targets.json): Authoritative active SDK target definitions
+- [Architecture Spec](docs/architecture/OFSL-Architecture.md): Core architecture, H1–H5 & P1–P15 constraints
+- [Core & Memory Spec](docs/architecture/OFSL-Core.md): Types, memory boundaries & capability model
+- [DSL Spec](docs/architecture/SPEC-DSL.md): Restricted TypeScript `.ofsl.ts` grammar & annotations
+- [IDL & IR Spec](docs/architecture/SPEC-IDL-IR.md): Internal IR & stable external IDL contracts
+- [Compiler & Generator Spec](docs/architecture/SPEC-Compiler.md): Lowering pipeline & template rules
+- [C ABI Spec](docs/architecture/SPEC-CAPI.md): `ofsn_*` ABI, allocators & error status contracts
+- [SDK Spec](docs/architecture/SPEC-SDK.md): Pure SDK layout (`ts/`, `js/`, `types/{default,web}/`) & C++ SDK surface
+- [Runtime & PAL Spec](docs/architecture/SPEC-Runtime-PAL.md): WASM runtime & platform abstraction layer
+- [Security Hardening Baseline](docs/_cross-module/spec/0003-ofsl-security-hardening-and-limits-baseline.md): Threat model, SSRF guards, limits & sanitizer gates
+- [Consumer Handbook](docs/root/universal/0004-ofsl-package-consumer-handbook.md): Installing and calling packaged SDKs
+- [Development Index](docs/development/README.md): Module plans & engineering gates
+- [License & Compliance](LICENSE): Apache-2.0 text; see [NOTICE](NOTICE) and [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES)
+- [Security Policy](SECURITY.md) & [Contributing Guide](CONTRIBUTING.md)
+
+## Standalone Verification Commands
+
+- `npm install && npm run build:packages` — Install dependencies and build first-party TypeScript workspace packages
+- `npm run validate:schema` — Validate JSON Schemas, registries, IR, and IDL
+- `npm run check:compiler` — Verify deterministic `.ofsl.ts` → IR/IDL compilation
+- `npm run check:generator` — Verify deterministic IDL → C ABI / C++20 SDK / TS SDK / WASM emission
+- `npm run check:package-metadata` — Validate `openfsn.package.json`, `package.json` sync & delivery tests
+- `npm run test` — Run executable contract test suite
+- `npm run ci:tooling` — Run full tooling CI (no C++/WASM toolchain required)
+- `npm run build:profiles -- --profile ofstd --profile crypto --output-target web` — Build selected Web/WASM profiles
+- `npm run build:profiles -- --profile ofstd --profile filesystem --output-target linux-x64` — Build selected Linux Native profiles

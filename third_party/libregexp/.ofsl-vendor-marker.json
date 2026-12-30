@@ -1,0 +1,46 @@
+{
+  "schema": "ofsl.third-party.vendor-marker@1",
+  "id": "quickjs-ng-libregexp-0.18.0",
+  "url": "https://github.com/quickjs-ng/quickjs/archive/d7215b0ad3fc2c562e8317fd9bca058fd4863804.tar.gz",
+  "upstreamRepo": "https://github.com/quickjs-ng/quickjs",
+  "upstreamTag": "v0.18.0",
+  "upstreamCommit": "d7215b0ad3fc2c562e8317fd9bca058fd4863804",
+  "license": "MIT AND Unicode-3.0",
+  "sha256": "a49defe70cbcae9226d9fac025af116e87ebae2440dcff1ca3c80b79e1cdef0b",
+  "destDir": "third_party/libregexp",
+  "fetchedAt": "2026-12-07T17:42:26.296Z",
+  "files": {
+    "libregexp.c": {
+      "bytes": 115889,
+      "sha256": "af13e996abb1767fe0cdfda123c45b811d53688d403a2ac47142e97bf79f1fae"
+    },
+    "libregexp.h": {
+      "bytes": 3612,
+      "sha256": "53ff95a038f7001b752c455d195d998e2955f0ae4ed62a002c13eca798db3ceb"
+    },
+    "libregexp-opcode.h": {
+      "bytes": 2887,
+      "sha256": "2a98d646089f3a72f25480116297c5fdb5b28fd9f815447273951f4ade4a115e"
+    },
+    "libunicode.c": {
+      "bytes": 61406,
+      "sha256": "c4724e77ec5f122373d2635b6d481cfb5d96024a38453a54a0830007c4b5f3c9"
+    },
+    "libunicode.h": {
+      "bytes": 5278,
+      "sha256": "ad13f66aaea3fab1616e84b9c048f2a315e1bdbab628b966617a7a3e55bcba2b"
+    },
+    "libunicode-table.h": {
+      "bytes": 251190,
+      "sha256": "5840a921ac11664b505ee37b1219f518fff2a04972fe848b4bdf1e85c5a0bd83"
+    },
+    "cutils.h": {
+      "bytes": 54740,
+      "sha256": "dffec8bea17f08108da5a91c1178804754698bbbb6202dc100268e78e8c5b770"
+    },
+    "LICENSE": {
+      "bytes": 1212,
+      "sha256": "96f73f9d2a16c21a36b418f06073be26e7d6d5e7c1bc99756b21a4f2c74ef171"
+    }
+  }
+}

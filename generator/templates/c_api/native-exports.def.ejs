@@ -1,0 +1,15 @@
+<%#
+OFSL-FILE: generator/templates/c_api/native-exports.def.ejs
+TEMPLATE_VERSION: 1.0.0
+OUTPUT_PATH: dist/cpp/<module>/ofsn_<module>.def
+READS_FIELDS:
+- module
+- contract.globalSymbols
+- services.*.functions
+%>
+<%# WHY：Windows 导出表必须与同一 IDL C ABI 投影同步，不能再保留模块私有手写清单。 %>
+LIBRARY ofsl_<%= moduleName %>
+EXPORTS
+<% for (const symbol of nativeExportSurface.symbols) { %>
+<%= symbol %>
+<% } %>

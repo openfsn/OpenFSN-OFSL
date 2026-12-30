@@ -1,0 +1,837 @@
+{
+  "allowlistDigest": "98d789371fba895237cda6388a0d2de200e15870bbbbe1f03d716373d6f617e0",
+  "declarations": [
+    {
+      "action": "retain",
+      "kind": "container",
+      "legacyDeclarationId": "Crypto",
+      "profile": "crypto",
+      "rowId": "crypto:container:Crypto",
+      "targetDeclarationId": "Crypto"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.aes128CbcDecrypt",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.aes128CbcDecrypt",
+      "targetDeclarationId": "crypto.symmetric.AES128CBC.aes128CbcDecrypt"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.aes128CbcEncrypt",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.aes128CbcEncrypt",
+      "targetDeclarationId": "crypto.symmetric.AES128CBC.aes128CbcEncrypt"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.aes128CcmDecrypt",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.aes128CcmDecrypt",
+      "targetDeclarationId": "crypto.symmetric.AES128CCM.aes128CcmDecrypt"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.aes128CcmEncrypt",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.aes128CcmEncrypt",
+      "targetDeclarationId": "crypto.symmetric.AES128CCM.aes128CcmEncrypt"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.aes128CtrCrypt",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.aes128CtrCrypt",
+      "targetDeclarationId": "crypto.symmetric.AES128CTR.aes128CtrCrypt"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.aes128GcmDecrypt",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.aes128GcmDecrypt",
+      "targetDeclarationId": "crypto.symmetric.AES128GCM.aes128GcmDecrypt"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.aes128GcmEncrypt",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.aes128GcmEncrypt",
+      "targetDeclarationId": "crypto.symmetric.AES128GCM.aes128GcmEncrypt"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.aes192CbcDecrypt",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.aes192CbcDecrypt",
+      "targetDeclarationId": "crypto.symmetric.AES192CBC.aes192CbcDecrypt"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.aes192CbcEncrypt",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.aes192CbcEncrypt",
+      "targetDeclarationId": "crypto.symmetric.AES192CBC.aes192CbcEncrypt"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.aes192GcmDecrypt",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.aes192GcmDecrypt",
+      "targetDeclarationId": "crypto.symmetric.AES192GCM.aes192GcmDecrypt"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.aes192GcmEncrypt",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.aes192GcmEncrypt",
+      "targetDeclarationId": "crypto.symmetric.AES192GCM.aes192GcmEncrypt"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.aes256CbcDecrypt",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.aes256CbcDecrypt",
+      "targetDeclarationId": "crypto.symmetric.AES256CBC.aes256CbcDecrypt"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.aes256CbcEncrypt",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.aes256CbcEncrypt",
+      "targetDeclarationId": "crypto.symmetric.AES256CBC.aes256CbcEncrypt"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.aes256CcmDecrypt",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.aes256CcmDecrypt",
+      "targetDeclarationId": "crypto.symmetric.AES256CCM.aes256CcmDecrypt"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.aes256CcmEncrypt",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.aes256CcmEncrypt",
+      "targetDeclarationId": "crypto.symmetric.AES256CCM.aes256CcmEncrypt"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.aes256CtrCrypt",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.aes256CtrCrypt",
+      "targetDeclarationId": "crypto.symmetric.AES256CTR.aes256CtrCrypt"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.aes256GcmDecrypt",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.aes256GcmDecrypt",
+      "targetDeclarationId": "crypto.symmetric.AES256GCM.aes256GcmDecrypt"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.aes256GcmEncrypt",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.aes256GcmEncrypt",
+      "targetDeclarationId": "crypto.symmetric.AES256GCM.aes256GcmEncrypt"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.argon2idDerive",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.argon2idDerive",
+      "targetDeclarationId": "crypto.kdf.Argon2id.argon2idDerive"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.chacha20Crypt",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.chacha20Crypt",
+      "targetDeclarationId": "crypto.symmetric.ChaCha20.chacha20Crypt"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.chacha20Poly1305Decrypt",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.chacha20Poly1305Decrypt",
+      "targetDeclarationId": "crypto.symmetric.ChaCha20Poly1305.chacha20Poly1305Decrypt"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.chacha20Poly1305Encrypt",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.chacha20Poly1305Encrypt",
+      "targetDeclarationId": "crypto.symmetric.ChaCha20Poly1305.chacha20Poly1305Encrypt"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.cmacAes128",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.cmacAes128",
+      "targetDeclarationId": "crypto.mac.AES128CMAC.cmacAes128"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.cmacAes256",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.cmacAes256",
+      "targetDeclarationId": "crypto.mac.AES256CMAC.cmacAes256"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.constantTimeEqual",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.constantTimeEqual",
+      "targetDeclarationId": "crypto.utils.ConstantTime.constantTimeEqual"
+    },
+    {
+      "action": "delete",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.decrypt",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.decrypt",
+      "targetDeclarationId": null
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.ecGenerateKeyPair",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.ecGenerateKeyPair",
+      "targetDeclarationId": "crypto.key.ECKey.ecGenerateKeyPair"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.ecdhDeriveSharedSecret",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.ecdhDeriveSharedSecret",
+      "targetDeclarationId": "crypto.asymmetric.ECDH.ecdhDeriveSharedSecret"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.ecdsaSign",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.ecdsaSign",
+      "targetDeclarationId": "crypto.asymmetric.ECDSA.ecdsaSign"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.ecdsaVerify",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.ecdsaVerify",
+      "targetDeclarationId": "crypto.asymmetric.ECDSA.ecdsaVerify"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.eciesDecrypt",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.eciesDecrypt",
+      "targetDeclarationId": "crypto.asymmetric.ECIES.eciesDecrypt"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.eciesEncrypt",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.eciesEncrypt",
+      "targetDeclarationId": "crypto.asymmetric.ECIES.eciesEncrypt"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.ed25519GenerateKeyPair",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.ed25519GenerateKeyPair",
+      "targetDeclarationId": "crypto.key.Ed25519Key.ed25519GenerateKeyPair"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.ed25519PublicFromPrivate",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.ed25519PublicFromPrivate",
+      "targetDeclarationId": "crypto.key.Ed25519Key.ed25519PublicFromPrivate"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.ed25519Sign",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.ed25519Sign",
+      "targetDeclarationId": "crypto.asymmetric.Ed25519.ed25519Sign"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.ed25519Verify",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.ed25519Verify",
+      "targetDeclarationId": "crypto.asymmetric.Ed25519.ed25519Verify"
+    },
+    {
+      "action": "delete",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.encrypt",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.encrypt",
+      "targetDeclarationId": null
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.fipsSha3224",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.fipsSha3224",
+      "targetDeclarationId": "crypto.hash.SHA3_224.fipsSha3224"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.fipsSha3256",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.fipsSha3256",
+      "targetDeclarationId": "crypto.hash.SHA3_256.fipsSha3256"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.fipsSha3384",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.fipsSha3384",
+      "targetDeclarationId": "crypto.hash.SHA3_384.fipsSha3384"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.fipsSha3512",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.fipsSha3512",
+      "targetDeclarationId": "crypto.hash.SHA3_512.fipsSha3512"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.hkdfSha256",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.hkdfSha256",
+      "targetDeclarationId": "crypto.kdf.HKDFSHA256.hkdfSha256"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.hkdfSha512",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.hkdfSha512",
+      "targetDeclarationId": "crypto.kdf.HKDFSHA512.hkdfSha512"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.hmacSha256",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.hmacSha256",
+      "targetDeclarationId": "crypto.mac.HMACSHA256.hmacSha256"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.hmacSha512",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.hmacSha512",
+      "targetDeclarationId": "crypto.mac.HMACSHA512.hmacSha512"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.keccak256",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.keccak256",
+      "targetDeclarationId": "crypto.hash.Keccak256.keccak256"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.md5Legacy",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.md5Legacy",
+      "targetDeclarationId": "crypto.hash.MD5Legacy.md5Legacy"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.pbkdf2Sha256",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.pbkdf2Sha256",
+      "targetDeclarationId": "crypto.kdf.PBKDF2SHA256.pbkdf2Sha256"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.pbkdf2Sha512",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.pbkdf2Sha512",
+      "targetDeclarationId": "crypto.kdf.PBKDF2SHA512.pbkdf2Sha512"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.poly1305Mac",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.poly1305Mac",
+      "targetDeclarationId": "crypto.mac.Poly1305.poly1305Mac"
+    },
+    {
+      "action": "delete",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.randomBytes",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.randomBytes",
+      "targetDeclarationId": null
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.ripemd160Legacy",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.ripemd160Legacy",
+      "targetDeclarationId": "crypto.hash.RIPEMD160Legacy.ripemd160Legacy"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.rsaGenerateKeyPair",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.rsaGenerateKeyPair",
+      "targetDeclarationId": "crypto.key.RSAKey.rsaGenerateKeyPair"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.rsaOaepDecrypt",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.rsaOaepDecrypt",
+      "targetDeclarationId": "crypto.asymmetric.RSAOAEP.rsaOaepDecrypt"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.rsaOaepEncrypt",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.rsaOaepEncrypt",
+      "targetDeclarationId": "crypto.asymmetric.RSAOAEP.rsaOaepEncrypt"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.rsaPkcs1v15Decrypt",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.rsaPkcs1v15Decrypt",
+      "targetDeclarationId": "crypto.asymmetric.RSAPKCS1v15.rsaPkcs1v15Decrypt"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.rsaPkcs1v15Encrypt",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.rsaPkcs1v15Encrypt",
+      "targetDeclarationId": "crypto.asymmetric.RSAPKCS1v15.rsaPkcs1v15Encrypt"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.rsaPkcs1v15Sign",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.rsaPkcs1v15Sign",
+      "targetDeclarationId": "crypto.asymmetric.RSAPKCS1v15.rsaPkcs1v15Sign"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.rsaPkcs1v15Verify",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.rsaPkcs1v15Verify",
+      "targetDeclarationId": "crypto.asymmetric.RSAPKCS1v15.rsaPkcs1v15Verify"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.rsaPssSign",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.rsaPssSign",
+      "targetDeclarationId": "crypto.asymmetric.RSAPSS.rsaPssSign"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.rsaPssVerify",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.rsaPssVerify",
+      "targetDeclarationId": "crypto.asymmetric.RSAPSS.rsaPssVerify"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.sha1Legacy",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.sha1Legacy",
+      "targetDeclarationId": "crypto.hash.SHA1Legacy.sha1Legacy"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.sha224",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.sha224",
+      "targetDeclarationId": "crypto.hash.SHA224.sha224"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.sha256",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.sha256",
+      "targetDeclarationId": "crypto.hash.SHA256.sha256"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.sha384",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.sha384",
+      "targetDeclarationId": "crypto.hash.SHA384.sha384"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.sha512",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.sha512",
+      "targetDeclarationId": "crypto.hash.SHA512.sha512"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.x25519DeriveSharedSecret",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.x25519DeriveSharedSecret",
+      "targetDeclarationId": "crypto.asymmetric.X25519.x25519DeriveSharedSecret"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Crypto.x25519GenerateKeyPair",
+      "profile": "crypto",
+      "rowId": "crypto:method:Crypto.x25519GenerateKeyPair",
+      "targetDeclarationId": "crypto.key.X25519Key.x25519GenerateKeyPair"
+    },
+    {
+      "action": "retain",
+      "kind": "container",
+      "legacyDeclarationId": "Filesystem",
+      "profile": "filesystem",
+      "rowId": "filesystem:container:Filesystem",
+      "targetDeclarationId": "Filesystem"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Filesystem.close",
+      "profile": "filesystem",
+      "rowId": "filesystem:method:Filesystem.close",
+      "targetDeclarationId": "filesystem.File.close"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Filesystem.copy",
+      "profile": "filesystem",
+      "rowId": "filesystem:method:Filesystem.copy",
+      "targetDeclarationId": "filesystem.Path.copy"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Filesystem.exists",
+      "profile": "filesystem",
+      "rowId": "filesystem:method:Filesystem.exists",
+      "targetDeclarationId": "filesystem.Metadata.exists"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Filesystem.listDirectory",
+      "profile": "filesystem",
+      "rowId": "filesystem:method:Filesystem.listDirectory",
+      "targetDeclarationId": "filesystem.Directory.list"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Filesystem.move",
+      "profile": "filesystem",
+      "rowId": "filesystem:method:Filesystem.move",
+      "targetDeclarationId": "filesystem.Path.move"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Filesystem.open",
+      "profile": "filesystem",
+      "rowId": "filesystem:method:Filesystem.open",
+      "targetDeclarationId": "filesystem.File.open"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Filesystem.read",
+      "profile": "filesystem",
+      "rowId": "filesystem:method:Filesystem.read",
+      "targetDeclarationId": "filesystem.File.read"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Filesystem.readFile",
+      "profile": "filesystem",
+      "rowId": "filesystem:method:Filesystem.readFile",
+      "targetDeclarationId": "filesystem.File.readAll"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Filesystem.remove",
+      "profile": "filesystem",
+      "rowId": "filesystem:method:Filesystem.remove",
+      "targetDeclarationId": "filesystem.Path.remove"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Filesystem.stat",
+      "profile": "filesystem",
+      "rowId": "filesystem:method:Filesystem.stat",
+      "targetDeclarationId": "filesystem.Metadata.stat"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Filesystem.writeFile",
+      "profile": "filesystem",
+      "rowId": "filesystem:method:Filesystem.writeFile",
+      "targetDeclarationId": "filesystem.File.write"
+    },
+    {
+      "action": "move",
+      "kind": "type",
+      "legacyDeclarationId": "CopyRequest",
+      "profile": "filesystem",
+      "rowId": "filesystem:type:CopyRequest",
+      "targetDeclarationId": "filesystem.Path.CopyRequest"
+    },
+    {
+      "action": "move",
+      "kind": "type",
+      "legacyDeclarationId": "DirectoryEntry",
+      "profile": "filesystem",
+      "rowId": "filesystem:type:DirectoryEntry",
+      "targetDeclarationId": "filesystem.Directory.Entry"
+    },
+    {
+      "action": "move",
+      "kind": "type",
+      "legacyDeclarationId": "FileHandleRef",
+      "profile": "filesystem",
+      "rowId": "filesystem:type:FileHandleRef",
+      "targetDeclarationId": "filesystem.FileHandle"
+    },
+    {
+      "action": "move",
+      "kind": "type",
+      "legacyDeclarationId": "FileStat",
+      "profile": "filesystem",
+      "rowId": "filesystem:type:FileStat",
+      "targetDeclarationId": "filesystem.Metadata.FileStat"
+    },
+    {
+      "action": "move",
+      "kind": "type",
+      "legacyDeclarationId": "MoveOptions",
+      "profile": "filesystem",
+      "rowId": "filesystem:type:MoveOptions",
+      "targetDeclarationId": "filesystem.Path.MoveOptions"
+    },
+    {
+      "action": "move",
+      "kind": "type",
+      "legacyDeclarationId": "MoveRequest",
+      "profile": "filesystem",
+      "rowId": "filesystem:type:MoveRequest",
+      "targetDeclarationId": "filesystem.Path.MoveRequest"
+    },
+    {
+      "action": "move",
+      "kind": "type",
+      "legacyDeclarationId": "OpenFileRequest",
+      "profile": "filesystem",
+      "rowId": "filesystem:type:OpenFileRequest",
+      "targetDeclarationId": "filesystem.File.OpenRequest"
+    },
+    {
+      "action": "move",
+      "kind": "type",
+      "legacyDeclarationId": "PathRequest",
+      "profile": "filesystem",
+      "rowId": "filesystem:type:PathRequest",
+      "targetDeclarationId": "filesystem.PathRequest"
+    },
+    {
+      "action": "move",
+      "kind": "type",
+      "legacyDeclarationId": "ReadFileOptions",
+      "profile": "filesystem",
+      "rowId": "filesystem:type:ReadFileOptions",
+      "targetDeclarationId": "filesystem.File.ReadOptions"
+    },
+    {
+      "action": "move",
+      "kind": "type",
+      "legacyDeclarationId": "ReadFileRequest",
+      "profile": "filesystem",
+      "rowId": "filesystem:type:ReadFileRequest",
+      "targetDeclarationId": "filesystem.File.ReadRequest"
+    },
+    {
+      "action": "move",
+      "kind": "type",
+      "legacyDeclarationId": "WriteFileRequest",
+      "profile": "filesystem",
+      "rowId": "filesystem:type:WriteFileRequest",
+      "targetDeclarationId": "filesystem.File.WriteRequest"
+    },
+    {
+      "action": "retain",
+      "kind": "container",
+      "legacyDeclarationId": "Logger",
+      "profile": "logger",
+      "rowId": "logger:container:Logger",
+      "targetDeclarationId": "Logger"
+    },
+    {
+      "action": "move",
+      "kind": "method",
+      "legacyDeclarationId": "Logger.logWrite",
+      "profile": "logger",
+      "rowId": "logger:method:Logger.logWrite",
+      "targetDeclarationId": "logger.Logger.write"
+    }
+  ],
+  "generatedSurface": [
+    {
+      "absent": true,
+      "legacyTokens": [
+        "ofsn_crypto_create",
+        "ofsn_crypto_destroy",
+        "ofsn_crypto_t"
+      ],
+      "path": "cpp/c_api/ofsn_crypto.h",
+      "sha256": "20726bfc5c64eaa3c31078ae4d909b36321a00004e1ca2d41051ce5b934cfab3"
+    },
+    {
+      "absent": true,
+      "legacyTokens": [
+        "ofsn_filesystem_create",
+        "ofsn_filesystem_destroy",
+        "ofsn_filesystem_t"
+      ],
+      "path": "cpp/c_api/ofsn_filesystem.h",
+      "sha256": "adebdb1794587f5c26e6f264b18e0a593056d92d62defb01cc6b5611ab9aecfc"
+    },
+    {
+      "absent": true,
+      "legacyTokens": [
+        "ofsn_logger_create",
+        "ofsn_logger_destroy",
+        "ofsn_logger_t"
+      ],
+      "path": "cpp/c_api/ofsn_logger.h",
+      "sha256": "e6092edcc8fa8bed783af7484fa27e40642eb17cec475a609574bddf94a2116d"
+    },
+    {
+      "absent": true,
+      "legacyTokens": [
+        "_ofsn_crypto_create",
+        "_ofsn_crypto_destroy"
+      ],
+      "path": "dist/wasm/crypto/exports.cmake",
+      "sha256": "d40eb74b9127530666a5a196495b09bd6fc14d3b09083ac80f3242328a8d8aba"
+    },
+    {
+      "absent": true,
+      "legacyTokens": [
+        "_ofsn_filesystem_create",
+        "_ofsn_filesystem_destroy"
+      ],
+      "path": "dist/wasm/filesystem/exports.cmake",
+      "sha256": "5156436bfefdbe72b94d9fa3fdf62f2d5dededb1a7c5216f15254ad50c12134c"
+    },
+    {
+      "absent": true,
+      "legacyTokens": [
+        "_ofsn_logger_create",
+        "_ofsn_logger_destroy"
+      ],
+      "path": "dist/wasm/logger/exports.cmake",
+      "sha256": "e90498c65b2022c0007c460b3683c4542a314a8343ad2cce31e3586b26be2dca"
+    }
+  ],
+  "generatorArtifacts": {
+    "indexDigest": "2069aac881f46caf4164a77ef92662e68d2532d293b413355fee835c4cbebbfe",
+    "path": "reports/migrations/v2/generator-artifacts.json"
+  },
+  "profiles": [
+    "crypto",
+    "filesystem",
+    "logger"
+  ],
+  "schemaVersion": "ofsl-v2-modules-deletion-allowlist-1",
+  "scope": "plan0003-independent-module-old-public-surface",
+  "sourceReadback": {
+    "digest": "7ecb49832a3bd612e7369d33b85c6d1ce9dc40714b9cf2c4cdd7ef939f4d18de",
+    "indexDigest": "94f65d4d91f9e650f34bbfc856f609cea157fc5ca16769d308173b36713c7933",
+    "path": "reports/migrations/v2/target-readback.json"
+  },
+  "summary": {
+    "declarationCount": 94,
+    "generatedLegacyTokenCount": 15,
+    "generatedSurfacePathCount": 6
+  }
+}

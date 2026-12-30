@@ -1,0 +1,21 @@
+{
+  "module": "crypto_x509",
+  "idl": "ofsl/idl/crypto_x509/crypto_x509.json",
+  "sdkSurface": "CryptoX509",
+  "tier1": [
+    "wasm",
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "p5-deterministic"
+  ],
+  "sequential": false,
+  "stateful": false,
+  "vectorCoverage": "complete",
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs",
+    "familyProvider": "none"
+  }
+}

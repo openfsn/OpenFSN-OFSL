@@ -1,0 +1,429 @@
+[
+  {
+    "id": "repository-find-readback-dynamic-byte-budgets",
+    "adapters": [
+      "cpp"
+    ],
+    "tags": [
+      "resource",
+      "budget",
+      "readback",
+      "find",
+      "sqlite"
+    ],
+    "steps": [
+      {
+        "id": "open-and-seed-budget-records",
+        "method": "open",
+        "context": {
+          "permissions": [
+            "database.open"
+          ]
+        },
+        "lifecycle": {
+          "seedFindReadbackBudgetRows": true
+        },
+        "input": {
+          "args": {
+            "databaseId": "matrix",
+            "options": {
+              "timeoutMs": null,
+              "poolProfile": null,
+              "readOnlyPoolSize": null,
+              "writePoolSize": null
+            }
+          }
+        },
+        "expect": {
+          "json": {
+            "$type": "object"
+          }
+        },
+        "saveAs": "findBudgetDb"
+      },
+      {
+        "id": "get-text-repository",
+        "method": "getRepository",
+        "context": {
+          "permissions": [
+            "database.open"
+          ]
+        },
+        "input": {
+          "args": {
+            "session": {
+              "$ref": "findBudgetDb"
+            },
+            "entityId": "text_records"
+          }
+        },
+        "expect": {
+          "json": {
+            "$type": "object"
+          }
+        },
+        "saveAs": "findBudgetRecords"
+      },
+      {
+        "id": "get-typed-value-repository",
+        "method": "getRepository",
+        "context": {
+          "permissions": [
+            "database.open"
+          ]
+        },
+        "input": {
+          "args": {
+            "session": {
+              "$ref": "findBudgetDb"
+            },
+            "entityId": "typed_value_records"
+          }
+        },
+        "expect": {
+          "json": {
+            "$type": "object"
+          }
+        },
+        "saveAs": "findBudgetBlobs"
+      },
+      {
+        "id": "reject-oversized-value-after-readback",
+        "method": "find",
+        "context": {
+          "permissions": [
+            "database.query"
+          ]
+        },
+        "lifecycle": {
+          "findTakeJsonExpectedError": -6
+        },
+        "input": {
+          "args": {
+            "repository": {
+              "$ref": "findBudgetRecords"
+            },
+            "id": {
+              "key": {
+                "id": {
+                  "tag": 6,
+                  "boolValue": null,
+                  "int64Value": null,
+                  "uint64Value": null,
+                  "float64Value": null,
+                  "textValue": "find-budget-over-value",
+                  "bytesValue": null,
+                  "decimalValue": null,
+                  "dateValue": null,
+                  "utcDateTimeValue": null
+                }
+              }
+            }
+          }
+        },
+        "expect": {
+          "error": {
+            "code": -6,
+            "name": "OFSN_ERR_RESOURCE_EXHAUSTED"
+          }
+        }
+      },
+      {
+        "id": "reject-oversized-blob-value-after-readback-without-partial-result",
+        "method": "find",
+        "context": {
+          "permissions": [
+            "database.query"
+          ]
+        },
+        "lifecycle": {
+          "findTakeJsonExpectedError": -6
+        },
+        "input": {
+          "args": {
+            "repository": {
+              "$ref": "findBudgetBlobs"
+            },
+            "id": {
+              "key": {
+                "binary_key": {
+                  "tag": 7,
+                  "boolValue": null,
+                  "int64Value": null,
+                  "uint64Value": null,
+                  "float64Value": null,
+                  "textValue": null,
+                  "bytesValue": {
+                    "$ofslBytesHex": "42"
+                  },
+                  "decimalValue": null,
+                  "dateValue": null,
+                  "utcDateTimeValue": null
+                },
+                "date_key": {
+                  "tag": 9,
+                  "boolValue": null,
+                  "int64Value": null,
+                  "uint64Value": null,
+                  "float64Value": null,
+                  "textValue": null,
+                  "bytesValue": null,
+                  "decimalValue": null,
+                  "dateValue": "2024-02-29",
+                  "utcDateTimeValue": null
+                }
+              }
+            }
+          }
+        },
+        "expect": {
+          "error": {
+            "code": -6,
+            "name": "OFSN_ERR_RESOURCE_EXHAUSTED"
+          }
+        }
+      },
+      {
+        "id": "reject-oversized-canonical-result-after-readback",
+        "method": "find",
+        "context": {
+          "permissions": [
+            "database.query"
+          ]
+        },
+        "lifecycle": {
+          "findTakeJsonExpectedError": -2
+        },
+        "input": {
+          "args": {
+            "repository": {
+              "$ref": "findBudgetRecords"
+            },
+            "id": {
+              "key": {
+                "id": {
+                  "tag": 6,
+                  "boolValue": null,
+                  "int64Value": null,
+                  "uint64Value": null,
+                  "float64Value": null,
+                  "textValue": "find-budget-over-result",
+                  "bytesValue": null,
+                  "decimalValue": null,
+                  "dateValue": null,
+                  "utcDateTimeValue": null
+                }
+              }
+            }
+          }
+        },
+        "expect": {
+          "error": {
+            "code": -2,
+            "name": "OFSN_ERR_INVALID_ARG"
+          }
+        }
+      },
+      {
+        "id": "reject-nul-text-with-complete-dto",
+        "method": "find",
+        "context": {
+          "permissions": [
+            "database.query"
+          ]
+        },
+        "lifecycle": {
+          "findTakeJsonExpectedError": -2
+        },
+        "input": {
+          "args": {
+            "repository": {
+              "$ref": "findBudgetRecords"
+            },
+            "id": {
+              "key": {
+                "id": {
+                  "tag": 6,
+                  "boolValue": null,
+                  "int64Value": null,
+                  "uint64Value": null,
+                  "float64Value": null,
+                  "textValue": "find-budget-nul-multibyte",
+                  "bytesValue": null,
+                  "decimalValue": null,
+                  "dateValue": null,
+                  "utcDateTimeValue": null
+                }
+              }
+            }
+          }
+        },
+        "expect": {
+          "error": {
+            "code": -2,
+            "name": "OFSN_ERR_INVALID_ARG"
+          }
+        }
+      },
+      {
+        "id": "read-multibyte-text-with-complete-dto",
+        "method": "find",
+        "context": {
+          "permissions": [
+            "database.query"
+          ]
+        },
+        "input": {
+          "args": {
+            "repository": {
+              "$ref": "findBudgetRecords"
+            },
+            "id": {
+              "key": {
+                "id": {
+                  "tag": 6,
+                  "boolValue": null,
+                  "int64Value": null,
+                  "uint64Value": null,
+                  "float64Value": null,
+                  "textValue": "find-budget-multibyte",
+                  "bytesValue": null,
+                  "decimalValue": null,
+                  "dateValue": null,
+                  "utcDateTimeValue": null
+                }
+              }
+            }
+          }
+        },
+        "expect": {
+          "json": {
+            "fields": {
+              "id": {
+                "tag": 6,
+                "boolValue": null,
+                "int64Value": null,
+                "uint64Value": null,
+                "float64Value": null,
+                "textValue": "find-budget-multibyte",
+                "bytesValue": null,
+                "decimalValue": null,
+                "dateValue": null,
+                "utcDateTimeValue": null
+              },
+              "value": {
+                "tag": 6,
+                "boolValue": null,
+                "int64Value": null,
+                "uint64Value": null,
+                "float64Value": null,
+                "textValue": "Aé猫🙂",
+                "bytesValue": null,
+                "decimalValue": null,
+                "dateValue": null,
+                "utcDateTimeValue": null
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "read-exact-max-value-after-readback",
+        "method": "find",
+        "context": {
+          "permissions": [
+            "database.query"
+          ]
+        },
+        "input": {
+          "args": {
+            "repository": {
+              "$ref": "findBudgetRecords"
+            },
+            "id": {
+              "key": {
+                "id": {
+                  "tag": 6,
+                  "boolValue": null,
+                  "int64Value": null,
+                  "uint64Value": null,
+                  "float64Value": null,
+                  "textValue": "find-budget-at-limit",
+                  "bytesValue": null,
+                  "decimalValue": null,
+                  "dateValue": null,
+                  "utcDateTimeValue": null
+                }
+              }
+            }
+          }
+        },
+        "expect": {
+          "json": {
+            "fields": {
+              "value": {
+                "tag": 6,
+                "boolValue": null,
+                "int64Value": null,
+                "uint64Value": null,
+                "float64Value": null,
+                "textValue": {
+                  "$regex": "^A{262144}(?![\\s\\S])"
+                },
+                "bytesValue": null,
+                "decimalValue": null,
+                "dateValue": null,
+                "utcDateTimeValue": null
+              }
+            }
+          },
+          "jsonOptions": {
+            "unknownFields": "allow"
+          }
+        }
+      },
+      {
+        "id": "dispose-repository",
+        "method": "entityRepositoryDispose",
+        "input": {
+          "args": {
+            "repository": {
+              "$ref": "findBudgetRecords"
+            }
+          }
+        },
+        "expect": {
+          "null": true
+        }
+      },
+      {
+        "id": "dispose-blob-repository",
+        "method": "entityRepositoryDispose",
+        "input": {
+          "args": {
+            "repository": {
+              "$ref": "findBudgetBlobs"
+            }
+          }
+        },
+        "expect": {
+          "null": true
+        }
+      },
+      {
+        "id": "dispose-session",
+        "method": "entityManagerDispose",
+        "input": {
+          "args": {
+            "session": {
+              "$ref": "findBudgetDb"
+            }
+          }
+        },
+        "expect": {
+          "null": true
+        }
+      }
+    ]
+  }
+]

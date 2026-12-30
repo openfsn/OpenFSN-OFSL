@@ -1,0 +1,34 @@
+{
+  "name": "@openfsn/ofsl-consumer-kit",
+  "version": "2.0.0",
+  "type": "module",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "OFSL consumer manifest、SDK route 与 Native 资产校验工具包",
+  "bin": {
+    "ofsl-consumer": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "openfsn": {
+    "kind": "tooling",
+    "owner": "ofsl",
+    "visibility": "internal",
+    "modules": ["_tooling"],
+    "supportedHosts": ["node", "cli"],
+    "dependencyTier": "zero",
+    "officialMaintainer": "OpenFSN OFSL Maintainers",
+    "summary": "OFSL 消费端工具包：只处理 manifest、route、asset verify/copy 与 diagnostics"
+  }
+}

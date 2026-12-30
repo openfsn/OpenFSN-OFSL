@@ -1,0 +1,27 @@
+{
+  "registryVersion": "2.0.0",
+  "closedVerbs": [
+    "accept", "acquire", "add", "aggregate", "append", "apply", "begin", "bind",
+    "call_routine", "calloc", "cancel", "clamp", "cleanup", "clear", "close", "commit",
+    "compare", "complete", "configure", "connect", "convert", "copy", "count", "create",
+    "crypt", "decode", "decrypt", "derive", "describe", "describe_table", "destroy", "detach",
+    "difference", "digest_hex", "dispose", "emit", "encode", "encrypt", "equal", "erase", "execute",
+    "execute_batch", "exists", "fail", "fetch_page", "fill", "find", "find_by", "find_one_by",
+    "flush", "format", "free", "generate", "get", "get_capabilities", "get_next_sequence_value", "get_version", "info",
+    "insert", "insert_many","inspect", "is_ascii", "join","kill", "list", "list_tables", "listen", "load",
+    "lock", "mac", "malloc", "move", "next", "normalize", "notify", "now",
+    "open", "parse", "peek", "pop", "post", "prepare", "push", "query",
+    "read", "realloc", "reconnect", "remove", "remove_by", "remove_many_by_id", "reserve", "reset",
+    "resize", "resolve", "reverse", "rollback", "rotate", "run_one", "save", "set",
+    "sign", "signal", "sleep", "sort", "stat","stop", "store", "submit", "subtract",
+    "trans", "trim", "try_lock", "unlock", "update", "update_by", "update_many_by_id", "validate",
+    "verify", "wait", "write", "yield"
+  ],
+  "subjectOnlyOneShotSubjects": [
+    "aes128ctr", "aes256ctr", "argon2id", "chacha20", "cmac_aes128", "cmac_aes256", "constant_time_equal",
+    "ecdh", "hash", "hkdf_sha256", "hkdf_sha512", "hmac_sha256", "hmac_sha512", "kdf", "keccak256", "mac",
+    "md5_legacy", "pbkdf2_sha256", "pbkdf2_sha512", "poly1305", "ripemd160_legacy", "sha1_legacy", "sha224",
+    "sha256", "sha384", "sha3_224", "sha3_256", "sha3_384", "sha3_512", "sha512", "shared_secret",
+    "stream_cipher", "x25519"
+  ]
+}

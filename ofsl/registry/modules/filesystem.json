@@ -1,0 +1,136 @@
+{
+  "modules": {
+    "filesystem_io": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "binaryUnit": "ofsl_filesystem",
+      "idl": "ofsl/idl/filesystem_io/filesystem_io.json",
+      "sdkSurface": "FilesystemIo",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["smoke", "permission", "path-model", "provider", "resource-lifecycle"],
+        "vectorCoverage": "not_applicable"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs"
+      }
+    },
+    "filesystem_meta": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "binaryUnit": "ofsl_filesystem",
+      "idl": "ofsl/idl/filesystem_meta/filesystem_meta.json",
+      "sdkSurface": "FilesystemMeta",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["core"],
+        "vectorCoverage": "stateful"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs",
+        "familyProvider": "none"
+      }
+    },
+    "filesystem_watch": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "binaryUnit": "ofsl_filesystem",
+      "idl": "ofsl/idl/filesystem_watch/filesystem_watch.json",
+      "sdkSurface": "FilesystemWatch",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["cpp"],
+        "tier2": [],
+        "suites": ["core"],
+        "vectorCoverage": "stateful"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs",
+        "familyProvider": "none"
+      }
+    },
+    "filesystem_lock": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "binaryUnit": "ofsl_filesystem",
+      "idl": "ofsl/idl/filesystem_lock/filesystem_lock.json",
+      "sdkSurface": "FilesystemLock",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["cpp"],
+        "tier2": [],
+        "suites": ["core"],
+        "vectorCoverage": "stateful"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs",
+        "familyProvider": "none"
+      }
+    },
+    "filesystem_acl": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "binaryUnit": "ofsl_filesystem_acl",
+      "idl": "ofsl/idl/filesystem_acl/filesystem_acl.json",
+      "sdkSurface": "FilesystemAcl",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["cpp"],
+        "tier2": [],
+        "suites": ["core"],
+        "vectorCoverage": "stateful"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs",
+        "familyProvider": "none"
+      }
+    },
+    "filesystem_glob": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "binaryUnit": "ofsl_filesystem",
+      "idl": "ofsl/idl/filesystem_glob/filesystem_glob.json",
+      "sdkSurface": "FilesystemGlob",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["core"],
+        "vectorCoverage": "complete"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs",
+        "familyProvider": "none"
+      }
+    },
+    "filesystem_mmap": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "binaryUnit": "ofsl_filesystem_mmap",
+      "idl": "ofsl/idl/filesystem_mmap/filesystem_mmap.json",
+      "sdkSurface": "FilesystemMmap",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["cpp"],
+        "tier2": [],
+        "suites": ["core"],
+        "vectorCoverage": "stateful"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs",
+        "familyProvider": "none"
+      }
+    }
+  }
+}

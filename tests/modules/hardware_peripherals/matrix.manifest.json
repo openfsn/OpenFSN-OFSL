@@ -1,0 +1,17 @@
+{
+  "module": "hardware_peripherals",
+  "idl": "ofsl/idl/hardware_peripherals/hardware_peripherals.json",
+  "sdkSurface": "HardwarePeripherals",
+  "tier1": [
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "core"
+  ],
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs"
+  },
+  "vectorCoverage": "not_applicable"
+}

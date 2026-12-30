@@ -1,0 +1,668 @@
+{
+  "artifacts": {
+    "manifest": "reports/release/2.0.0/artifact_manifest.json"
+  },
+  "baselines": {
+    "abi": "diffed against 0.8.0",
+    "againstVersion": "0.8.0",
+    "idl": "diffed against 0.8.0"
+  },
+  "blockingItems": [],
+  "gates": [
+    {
+      "name": "schema",
+      "receipt": {
+        "artifactManifestDigest": "52f73637459626e008445cb3d47b30b5bdd6bc749caf908dc14409ddc913c97e",
+        "command": {
+          "argv": [
+            "candidate-stage-readback",
+            "ci"
+          ],
+          "path": "candidate-stage-readback"
+        },
+        "commit": "34f5e35fa276bb7adffa6db08d68131aea32f768",
+        "configurationDigest": "f69e3066de2abaaaac7392f628dd44ad21b806bcdb7fad03631d428eac2413e7",
+        "evidenceDigest": "eff6f227bc1800860053f55946113f8c08e3e9c93bb9bbc9fe2fde4201ec2a6c",
+        "exitCode": 0,
+        "gateName": "schema",
+        "receiptType": "formal-gate-receipt",
+        "releaseBinding": {
+          "anchorDigest": "87579191c5c5f8f3e586c6d6b7c118cf35d3e9dd8452b8bc1e5ec0042bfe120e",
+          "anchorPath": "reports/release/2.0.0/source-declaration.json",
+          "sessionId": "c2dad2ce-0368-4ad9-a053-88bced769b0d",
+          "sourceTree": "c222986368da92d1e1bd6ceebe3deda4def7e1f1783129e33751d255728498f0"
+        },
+        "sourceBinding": {
+          "commit": "34f5e35fa276bb7adffa6db08d68131aea32f768",
+          "releaseBinding": {
+            "anchorDigest": "87579191c5c5f8f3e586c6d6b7c118cf35d3e9dd8452b8bc1e5ec0042bfe120e",
+            "anchorPath": "reports/release/2.0.0/source-declaration.json",
+            "sessionId": "c2dad2ce-0368-4ad9-a053-88bced769b0d",
+            "sourceTree": "c222986368da92d1e1bd6ceebe3deda4def7e1f1783129e33751d255728498f0"
+          },
+          "worktreeStatus": ""
+        },
+        "sourceBindingDigest": "6f5764687ca4bfda2acc7b2352aaa20bd48a0fb821044e7eb4ec78ab3ccff939",
+        "status": "GO",
+        "stdoutDigest": "5dfb65e78ad89e522819fb20f3527a29a7759a06dc52c2b9a5d6e74b16d6b8b8",
+        "structuredResultDigest": "fe3ba7d658d1eef0e5bbbfb782cadb7eeed3c1231b181e704fb30226210acfc9",
+        "version": "2.0.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "summary": "同一 candidate DAG stage ci readback"
+    },
+    {
+      "name": "compiler",
+      "receipt": {
+        "artifactManifestDigest": "52f73637459626e008445cb3d47b30b5bdd6bc749caf908dc14409ddc913c97e",
+        "command": {
+          "argv": [
+            "candidate-stage-readback",
+            "ci"
+          ],
+          "path": "candidate-stage-readback"
+        },
+        "commit": "34f5e35fa276bb7adffa6db08d68131aea32f768",
+        "configurationDigest": "f69e3066de2abaaaac7392f628dd44ad21b806bcdb7fad03631d428eac2413e7",
+        "evidenceDigest": "655f07f80f07442f13d928a16f453d00851eb9bd7e3ca96fddfed264fcf889d4",
+        "exitCode": 0,
+        "gateName": "compiler",
+        "receiptType": "formal-gate-receipt",
+        "releaseBinding": {
+          "anchorDigest": "87579191c5c5f8f3e586c6d6b7c118cf35d3e9dd8452b8bc1e5ec0042bfe120e",
+          "anchorPath": "reports/release/2.0.0/source-declaration.json",
+          "sessionId": "c2dad2ce-0368-4ad9-a053-88bced769b0d",
+          "sourceTree": "c222986368da92d1e1bd6ceebe3deda4def7e1f1783129e33751d255728498f0"
+        },
+        "sourceBinding": {
+          "commit": "34f5e35fa276bb7adffa6db08d68131aea32f768",
+          "releaseBinding": {
+            "anchorDigest": "87579191c5c5f8f3e586c6d6b7c118cf35d3e9dd8452b8bc1e5ec0042bfe120e",
+            "anchorPath": "reports/release/2.0.0/source-declaration.json",
+            "sessionId": "c2dad2ce-0368-4ad9-a053-88bced769b0d",
+            "sourceTree": "c222986368da92d1e1bd6ceebe3deda4def7e1f1783129e33751d255728498f0"
+          },
+          "worktreeStatus": ""
+        },
+        "sourceBindingDigest": "6f5764687ca4bfda2acc7b2352aaa20bd48a0fb821044e7eb4ec78ab3ccff939",
+        "status": "GO",
+        "stdoutDigest": "5dfb65e78ad89e522819fb20f3527a29a7759a06dc52c2b9a5d6e74b16d6b8b8",
+        "structuredResultDigest": "fe3ba7d658d1eef0e5bbbfb782cadb7eeed3c1231b181e704fb30226210acfc9",
+        "version": "2.0.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "summary": "同一 candidate DAG stage ci readback"
+    },
+    {
+      "name": "generator",
+      "receipt": {
+        "artifactManifestDigest": "52f73637459626e008445cb3d47b30b5bdd6bc749caf908dc14409ddc913c97e",
+        "command": {
+          "argv": [
+            "candidate-stage-readback",
+            "ci"
+          ],
+          "path": "candidate-stage-readback"
+        },
+        "commit": "34f5e35fa276bb7adffa6db08d68131aea32f768",
+        "configurationDigest": "f69e3066de2abaaaac7392f628dd44ad21b806bcdb7fad03631d428eac2413e7",
+        "evidenceDigest": "4d1068f51ed838bb1ea935b272db73521ff95493f92830f4896bf4aaaadef178",
+        "exitCode": 0,
+        "gateName": "generator",
+        "receiptType": "formal-gate-receipt",
+        "releaseBinding": {
+          "anchorDigest": "87579191c5c5f8f3e586c6d6b7c118cf35d3e9dd8452b8bc1e5ec0042bfe120e",
+          "anchorPath": "reports/release/2.0.0/source-declaration.json",
+          "sessionId": "c2dad2ce-0368-4ad9-a053-88bced769b0d",
+          "sourceTree": "c222986368da92d1e1bd6ceebe3deda4def7e1f1783129e33751d255728498f0"
+        },
+        "sourceBinding": {
+          "commit": "34f5e35fa276bb7adffa6db08d68131aea32f768",
+          "releaseBinding": {
+            "anchorDigest": "87579191c5c5f8f3e586c6d6b7c118cf35d3e9dd8452b8bc1e5ec0042bfe120e",
+            "anchorPath": "reports/release/2.0.0/source-declaration.json",
+            "sessionId": "c2dad2ce-0368-4ad9-a053-88bced769b0d",
+            "sourceTree": "c222986368da92d1e1bd6ceebe3deda4def7e1f1783129e33751d255728498f0"
+          },
+          "worktreeStatus": ""
+        },
+        "sourceBindingDigest": "6f5764687ca4bfda2acc7b2352aaa20bd48a0fb821044e7eb4ec78ab3ccff939",
+        "status": "GO",
+        "stdoutDigest": "5dfb65e78ad89e522819fb20f3527a29a7759a06dc52c2b9a5d6e74b16d6b8b8",
+        "structuredResultDigest": "fe3ba7d658d1eef0e5bbbfb782cadb7eeed3c1231b181e704fb30226210acfc9",
+        "version": "2.0.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "summary": "同一 candidate DAG stage ci readback"
+    },
+    {
+      "name": "registry",
+      "receipt": {
+        "artifactManifestDigest": "52f73637459626e008445cb3d47b30b5bdd6bc749caf908dc14409ddc913c97e",
+        "command": {
+          "argv": [
+            "candidate-stage-readback",
+            "ci"
+          ],
+          "path": "candidate-stage-readback"
+        },
+        "commit": "34f5e35fa276bb7adffa6db08d68131aea32f768",
+        "configurationDigest": "f69e3066de2abaaaac7392f628dd44ad21b806bcdb7fad03631d428eac2413e7",
+        "evidenceDigest": "0173cddf8cf4d4f0e0cefb73b719faad918e673c364fb542de71d87291801d37",
+        "exitCode": 0,
+        "gateName": "registry",
+        "receiptType": "formal-gate-receipt",
+        "releaseBinding": {
+          "anchorDigest": "87579191c5c5f8f3e586c6d6b7c118cf35d3e9dd8452b8bc1e5ec0042bfe120e",
+          "anchorPath": "reports/release/2.0.0/source-declaration.json",
+          "sessionId": "c2dad2ce-0368-4ad9-a053-88bced769b0d",
+          "sourceTree": "c222986368da92d1e1bd6ceebe3deda4def7e1f1783129e33751d255728498f0"
+        },
+        "sourceBinding": {
+          "commit": "34f5e35fa276bb7adffa6db08d68131aea32f768",
+          "releaseBinding": {
+            "anchorDigest": "87579191c5c5f8f3e586c6d6b7c118cf35d3e9dd8452b8bc1e5ec0042bfe120e",
+            "anchorPath": "reports/release/2.0.0/source-declaration.json",
+            "sessionId": "c2dad2ce-0368-4ad9-a053-88bced769b0d",
+            "sourceTree": "c222986368da92d1e1bd6ceebe3deda4def7e1f1783129e33751d255728498f0"
+          },
+          "worktreeStatus": ""
+        },
+        "sourceBindingDigest": "6f5764687ca4bfda2acc7b2352aaa20bd48a0fb821044e7eb4ec78ab3ccff939",
+        "status": "GO",
+        "stdoutDigest": "5dfb65e78ad89e522819fb20f3527a29a7759a06dc52c2b9a5d6e74b16d6b8b8",
+        "structuredResultDigest": "fe3ba7d658d1eef0e5bbbfb782cadb7eeed3c1231b181e704fb30226210acfc9",
+        "version": "2.0.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "summary": "同一 candidate DAG stage ci readback"
+    },
+    {
+      "name": "baseline",
+      "receipt": {
+        "artifactManifestDigest": "52f73637459626e008445cb3d47b30b5bdd6bc749caf908dc14409ddc913c97e",
+        "command": {
+          "argv": [
+            "candidate-stage-readback",
+            "candidate:preflight"
+          ],
+          "path": "candidate-stage-readback"
+        },
+        "commit": "34f5e35fa276bb7adffa6db08d68131aea32f768",
+        "configurationDigest": "f69e3066de2abaaaac7392f628dd44ad21b806bcdb7fad03631d428eac2413e7",
+        "evidenceDigest": "85e6e34d690ecde1aa91a1899949e7fce6ac3e88aeab5d7ac1439c55b1e1b518",
+        "exitCode": 0,
+        "gateName": "baseline",
+        "receiptType": "formal-gate-receipt",
+        "releaseBinding": {
+          "anchorDigest": "87579191c5c5f8f3e586c6d6b7c118cf35d3e9dd8452b8bc1e5ec0042bfe120e",
+          "anchorPath": "reports/release/2.0.0/source-declaration.json",
+          "sessionId": "c2dad2ce-0368-4ad9-a053-88bced769b0d",
+          "sourceTree": "c222986368da92d1e1bd6ceebe3deda4def7e1f1783129e33751d255728498f0"
+        },
+        "sourceBinding": {
+          "commit": "34f5e35fa276bb7adffa6db08d68131aea32f768",
+          "releaseBinding": {
+            "anchorDigest": "87579191c5c5f8f3e586c6d6b7c118cf35d3e9dd8452b8bc1e5ec0042bfe120e",
+            "anchorPath": "reports/release/2.0.0/source-declaration.json",
+            "sessionId": "c2dad2ce-0368-4ad9-a053-88bced769b0d",
+            "sourceTree": "c222986368da92d1e1bd6ceebe3deda4def7e1f1783129e33751d255728498f0"
+          },
+          "worktreeStatus": ""
+        },
+        "sourceBindingDigest": "6f5764687ca4bfda2acc7b2352aaa20bd48a0fb821044e7eb4ec78ab3ccff939",
+        "status": "GO",
+        "stdoutDigest": "34cbb70f08eda2cb74ff0965d8fc2a1c2d083f863de51da360b17a8931311b1f",
+        "structuredResultDigest": "375d4144cfee94757cc285e2cd408c3eeef14eb8f78285637cad270d9a3358f8",
+        "version": "2.0.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "summary": "对 0.8.0 的 243 项 breaking 已由 candidate cutover receipt 授权"
+    },
+    {
+      "name": "native",
+      "receipt": {
+        "artifactManifestDigest": "52f73637459626e008445cb3d47b30b5bdd6bc749caf908dc14409ddc913c97e",
+        "command": {
+          "argv": [
+            "candidate-stage-readback",
+            "ci"
+          ],
+          "path": "candidate-stage-readback"
+        },
+        "commit": "34f5e35fa276bb7adffa6db08d68131aea32f768",
+        "configurationDigest": "f69e3066de2abaaaac7392f628dd44ad21b806bcdb7fad03631d428eac2413e7",
+        "evidenceDigest": "32dc64ea370210a5e3cadaef0651a7792eaaacbac20f7d8fc1fccdd0a2b3233b",
+        "exitCode": 0,
+        "gateName": "native",
+        "receiptType": "formal-gate-receipt",
+        "releaseBinding": {
+          "anchorDigest": "87579191c5c5f8f3e586c6d6b7c118cf35d3e9dd8452b8bc1e5ec0042bfe120e",
+          "anchorPath": "reports/release/2.0.0/source-declaration.json",
+          "sessionId": "c2dad2ce-0368-4ad9-a053-88bced769b0d",
+          "sourceTree": "c222986368da92d1e1bd6ceebe3deda4def7e1f1783129e33751d255728498f0"
+        },
+        "sourceBinding": {
+          "commit": "34f5e35fa276bb7adffa6db08d68131aea32f768",
+          "releaseBinding": {
+            "anchorDigest": "87579191c5c5f8f3e586c6d6b7c118cf35d3e9dd8452b8bc1e5ec0042bfe120e",
+            "anchorPath": "reports/release/2.0.0/source-declaration.json",
+            "sessionId": "c2dad2ce-0368-4ad9-a053-88bced769b0d",
+            "sourceTree": "c222986368da92d1e1bd6ceebe3deda4def7e1f1783129e33751d255728498f0"
+          },
+          "worktreeStatus": ""
+        },
+        "sourceBindingDigest": "6f5764687ca4bfda2acc7b2352aaa20bd48a0fb821044e7eb4ec78ab3ccff939",
+        "status": "GO",
+        "stdoutDigest": "8fc21c546493a026aab24194b97b9c6cb5bb3e8ecef43c83fa1c10a736a1c52b",
+        "structuredResultDigest": "6e549579e5968ddd4e625907394c427614450b166fb76f515a45f795166a8fd1",
+        "version": "2.0.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "summary": "同一 candidate DAG 的 npm run ci readback 覆盖 test:ofstd-native 证据"
+    },
+    {
+      "name": "wasm",
+      "receipt": {
+        "artifactManifestDigest": "52f73637459626e008445cb3d47b30b5bdd6bc749caf908dc14409ddc913c97e",
+        "command": {
+          "argv": [
+            "D:\\nodejs\\node.exe",
+            "tests/ofstd/release/check-wasm-artifacts.mjs",
+            "--version",
+            "2.0.0",
+            "--module",
+            "ofstd",
+            "--reuse-validated-build"
+          ],
+          "path": "D:\\nodejs\\node.exe"
+        },
+        "commit": "34f5e35fa276bb7adffa6db08d68131aea32f768",
+        "configurationDigest": "f69e3066de2abaaaac7392f628dd44ad21b806bcdb7fad03631d428eac2413e7",
+        "evidenceDigest": "62530076d483513bb15e572704978a9760ac5445ea96bf702431118abe909534",
+        "exitCode": 0,
+        "gateName": "wasm",
+        "receiptType": "formal-gate-receipt",
+        "releaseBinding": {
+          "anchorDigest": "87579191c5c5f8f3e586c6d6b7c118cf35d3e9dd8452b8bc1e5ec0042bfe120e",
+          "anchorPath": "reports/release/2.0.0/source-declaration.json",
+          "sessionId": "c2dad2ce-0368-4ad9-a053-88bced769b0d",
+          "sourceTree": "c222986368da92d1e1bd6ceebe3deda4def7e1f1783129e33751d255728498f0"
+        },
+        "sourceBinding": {
+          "commit": "34f5e35fa276bb7adffa6db08d68131aea32f768",
+          "releaseBinding": {
+            "anchorDigest": "87579191c5c5f8f3e586c6d6b7c118cf35d3e9dd8452b8bc1e5ec0042bfe120e",
+            "anchorPath": "reports/release/2.0.0/source-declaration.json",
+            "sessionId": "c2dad2ce-0368-4ad9-a053-88bced769b0d",
+            "sourceTree": "c222986368da92d1e1bd6ceebe3deda4def7e1f1783129e33751d255728498f0"
+          },
+          "worktreeStatus": ""
+        },
+        "sourceBindingDigest": "6f5764687ca4bfda2acc7b2352aaa20bd48a0fb821044e7eb4ec78ab3ccff939",
+        "status": "GO",
+        "stdoutDigest": "bcddf65ed06d3ecb133cf78e2660e3b7baec1644297deb2438a9969e50f6d1e9",
+        "structuredResultDigest": "535fa1b4b705d5f9860057c9d5f12b66d9ae15974317bbfe51b82e9008126386",
+        "version": "2.0.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "summary": "tests/ofstd/release/check-wasm-artifacts.mjs"
+    },
+    {
+      "name": "crosslang",
+      "receipt": {
+        "artifactManifestDigest": "52f73637459626e008445cb3d47b30b5bdd6bc749caf908dc14409ddc913c97e",
+        "command": {
+          "argv": [
+            "candidate-stage-readback",
+            "ci"
+          ],
+          "path": "candidate-stage-readback"
+        },
+        "commit": "34f5e35fa276bb7adffa6db08d68131aea32f768",
+        "configurationDigest": "f69e3066de2abaaaac7392f628dd44ad21b806bcdb7fad03631d428eac2413e7",
+        "evidenceDigest": "aa1460b23bc1c1b286b11327accfc0f1ef651c182d778606f427a472dc8c9dbf",
+        "exitCode": 0,
+        "gateName": "crosslang",
+        "receiptType": "formal-gate-receipt",
+        "releaseBinding": {
+          "anchorDigest": "87579191c5c5f8f3e586c6d6b7c118cf35d3e9dd8452b8bc1e5ec0042bfe120e",
+          "anchorPath": "reports/release/2.0.0/source-declaration.json",
+          "sessionId": "c2dad2ce-0368-4ad9-a053-88bced769b0d",
+          "sourceTree": "c222986368da92d1e1bd6ceebe3deda4def7e1f1783129e33751d255728498f0"
+        },
+        "sourceBinding": {
+          "commit": "34f5e35fa276bb7adffa6db08d68131aea32f768",
+          "releaseBinding": {
+            "anchorDigest": "87579191c5c5f8f3e586c6d6b7c118cf35d3e9dd8452b8bc1e5ec0042bfe120e",
+            "anchorPath": "reports/release/2.0.0/source-declaration.json",
+            "sessionId": "c2dad2ce-0368-4ad9-a053-88bced769b0d",
+            "sourceTree": "c222986368da92d1e1bd6ceebe3deda4def7e1f1783129e33751d255728498f0"
+          },
+          "worktreeStatus": ""
+        },
+        "sourceBindingDigest": "6f5764687ca4bfda2acc7b2352aaa20bd48a0fb821044e7eb4ec78ab3ccff939",
+        "status": "GO",
+        "stdoutDigest": "7b72eef29a353f15dd887f3f645632f55da4f92d6e6115c0b5342095e7e20b94",
+        "structuredResultDigest": "e0b3fcc40af96856180e924e416d33fbab775b809d871bb1b4f9565061f361bb",
+        "version": "2.0.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "summary": "同一 candidate DAG 的 npm run ci readback 覆盖 test:ofstd-matrix 证据"
+    },
+    {
+      "name": "active-sdk",
+      "receipt": {
+        "artifactManifestDigest": "52f73637459626e008445cb3d47b30b5bdd6bc749caf908dc14409ddc913c97e",
+        "command": {
+          "argv": [
+            "candidate-stage-readback",
+            "profile:ofstd:artifact:install-smoke"
+          ],
+          "path": "candidate-stage-readback"
+        },
+        "commit": "34f5e35fa276bb7adffa6db08d68131aea32f768",
+        "configurationDigest": "f69e3066de2abaaaac7392f628dd44ad21b806bcdb7fad03631d428eac2413e7",
+        "evidenceDigest": "581620de83fdf7159231927ebd3fab6f5a12528655c7e4f23bbc57aaafa29b81",
+        "exitCode": 0,
+        "gateName": "active-sdk",
+        "receiptType": "formal-gate-receipt",
+        "releaseBinding": {
+          "anchorDigest": "87579191c5c5f8f3e586c6d6b7c118cf35d3e9dd8452b8bc1e5ec0042bfe120e",
+          "anchorPath": "reports/release/2.0.0/source-declaration.json",
+          "sessionId": "c2dad2ce-0368-4ad9-a053-88bced769b0d",
+          "sourceTree": "c222986368da92d1e1bd6ceebe3deda4def7e1f1783129e33751d255728498f0"
+        },
+        "sourceBinding": {
+          "commit": "34f5e35fa276bb7adffa6db08d68131aea32f768",
+          "releaseBinding": {
+            "anchorDigest": "87579191c5c5f8f3e586c6d6b7c118cf35d3e9dd8452b8bc1e5ec0042bfe120e",
+            "anchorPath": "reports/release/2.0.0/source-declaration.json",
+            "sessionId": "c2dad2ce-0368-4ad9-a053-88bced769b0d",
+            "sourceTree": "c222986368da92d1e1bd6ceebe3deda4def7e1f1783129e33751d255728498f0"
+          },
+          "worktreeStatus": ""
+        },
+        "sourceBindingDigest": "6f5764687ca4bfda2acc7b2352aaa20bd48a0fb821044e7eb4ec78ab3ccff939",
+        "status": "GO",
+        "stdoutDigest": "b8c5d3ef3d61aff1f305c440859203018887ee4a4a133e67441f174726d0b4d5",
+        "structuredResultDigest": "3cfc6f2808244a0c221d0db5a345015906260011fe9794c8491140b761638807",
+        "version": "2.0.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "summary": "同一 candidate DAG 的 OFSTD pack/materialize/version/install-smoke readback 覆盖 active SDK 证据"
+    },
+    {
+      "name": "coverage",
+      "receipt": {
+        "artifactManifestDigest": "52f73637459626e008445cb3d47b30b5bdd6bc749caf908dc14409ddc913c97e",
+        "command": {
+          "argv": [
+            "candidate-stage-readback",
+            "ci"
+          ],
+          "path": "candidate-stage-readback"
+        },
+        "commit": "34f5e35fa276bb7adffa6db08d68131aea32f768",
+        "configurationDigest": "f69e3066de2abaaaac7392f628dd44ad21b806bcdb7fad03631d428eac2413e7",
+        "evidenceDigest": "cfbafd41495910a58f906dc5533fd9653d3bc4376237ec8b1c4541f595f372d7",
+        "exitCode": 0,
+        "gateName": "coverage",
+        "receiptType": "formal-gate-receipt",
+        "releaseBinding": {
+          "anchorDigest": "87579191c5c5f8f3e586c6d6b7c118cf35d3e9dd8452b8bc1e5ec0042bfe120e",
+          "anchorPath": "reports/release/2.0.0/source-declaration.json",
+          "sessionId": "c2dad2ce-0368-4ad9-a053-88bced769b0d",
+          "sourceTree": "c222986368da92d1e1bd6ceebe3deda4def7e1f1783129e33751d255728498f0"
+        },
+        "sourceBinding": {
+          "commit": "34f5e35fa276bb7adffa6db08d68131aea32f768",
+          "releaseBinding": {
+            "anchorDigest": "87579191c5c5f8f3e586c6d6b7c118cf35d3e9dd8452b8bc1e5ec0042bfe120e",
+            "anchorPath": "reports/release/2.0.0/source-declaration.json",
+            "sessionId": "c2dad2ce-0368-4ad9-a053-88bced769b0d",
+            "sourceTree": "c222986368da92d1e1bd6ceebe3deda4def7e1f1783129e33751d255728498f0"
+          },
+          "worktreeStatus": ""
+        },
+        "sourceBindingDigest": "6f5764687ca4bfda2acc7b2352aaa20bd48a0fb821044e7eb4ec78ab3ccff939",
+        "status": "GO",
+        "stdoutDigest": "17e1e7aa4b5ddd0658ce57db6d1cfbd5f341c831ae6c969e55e73744371eafcb",
+        "structuredResultDigest": "370a11d9ca88043cfbbad6b0a23bb23d5ccbbe0e1ad6e49207aae899e6fbce3a",
+        "version": "2.0.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "summary": "同一 candidate DAG 的 npm run ci readback 覆盖 OFSTD finalPolicy=readback 证据"
+    },
+    {
+      "name": "sanitizer",
+      "receipt": {
+        "artifactManifestDigest": "52f73637459626e008445cb3d47b30b5bdd6bc749caf908dc14409ddc913c97e",
+        "command": {
+          "argv": [
+            "D:\\nodejs\\node.exe",
+            "tests/ofstd/sanitizer/check-sanitizers.mjs"
+          ],
+          "path": "D:\\nodejs\\node.exe"
+        },
+        "commit": "34f5e35fa276bb7adffa6db08d68131aea32f768",
+        "configurationDigest": "f69e3066de2abaaaac7392f628dd44ad21b806bcdb7fad03631d428eac2413e7",
+        "evidenceDigest": "66292fc74dcb1eccd9ec0b3a587424e626f624f094a98d8171e6a4d3dde32ab8",
+        "exitCode": 0,
+        "gateName": "sanitizer",
+        "receiptType": "formal-gate-receipt",
+        "releaseBinding": {
+          "anchorDigest": "87579191c5c5f8f3e586c6d6b7c118cf35d3e9dd8452b8bc1e5ec0042bfe120e",
+          "anchorPath": "reports/release/2.0.0/source-declaration.json",
+          "sessionId": "c2dad2ce-0368-4ad9-a053-88bced769b0d",
+          "sourceTree": "c222986368da92d1e1bd6ceebe3deda4def7e1f1783129e33751d255728498f0"
+        },
+        "sourceBinding": {
+          "commit": "34f5e35fa276bb7adffa6db08d68131aea32f768",
+          "releaseBinding": {
+            "anchorDigest": "87579191c5c5f8f3e586c6d6b7c118cf35d3e9dd8452b8bc1e5ec0042bfe120e",
+            "anchorPath": "reports/release/2.0.0/source-declaration.json",
+            "sessionId": "c2dad2ce-0368-4ad9-a053-88bced769b0d",
+            "sourceTree": "c222986368da92d1e1bd6ceebe3deda4def7e1f1783129e33751d255728498f0"
+          },
+          "worktreeStatus": ""
+        },
+        "sourceBindingDigest": "6f5764687ca4bfda2acc7b2352aaa20bd48a0fb821044e7eb4ec78ab3ccff939",
+        "status": "GO",
+        "stdoutDigest": "707dfa7625dc6a643b7203501ae4126af4eabd9a0e875713567ded27748a3fa4",
+        "structuredResultDigest": "9174413c0af6b52c5131affa713b35c786e42a256d58eb66e0c67c81ea7d90d8",
+        "version": "2.0.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "summary": "tests/ofstd/sanitizer/check-sanitizers.mjs"
+    },
+    {
+      "name": "stress",
+      "receipt": {
+        "artifactManifestDigest": "52f73637459626e008445cb3d47b30b5bdd6bc749caf908dc14409ddc913c97e",
+        "command": {
+          "argv": [
+            "D:\\nodejs\\node.exe",
+            "tests/ofstd/stress/check-stress.mjs"
+          ],
+          "path": "D:\\nodejs\\node.exe"
+        },
+        "commit": "34f5e35fa276bb7adffa6db08d68131aea32f768",
+        "configurationDigest": "f69e3066de2abaaaac7392f628dd44ad21b806bcdb7fad03631d428eac2413e7",
+        "evidenceDigest": "313311a03fc1b930e2ee8497c4b84639b3c5b55ab7ed0bd25af499c754dc9bbc",
+        "exitCode": 0,
+        "gateName": "stress",
+        "receiptType": "formal-gate-receipt",
+        "releaseBinding": {
+          "anchorDigest": "87579191c5c5f8f3e586c6d6b7c118cf35d3e9dd8452b8bc1e5ec0042bfe120e",
+          "anchorPath": "reports/release/2.0.0/source-declaration.json",
+          "sessionId": "c2dad2ce-0368-4ad9-a053-88bced769b0d",
+          "sourceTree": "c222986368da92d1e1bd6ceebe3deda4def7e1f1783129e33751d255728498f0"
+        },
+        "sourceBinding": {
+          "commit": "34f5e35fa276bb7adffa6db08d68131aea32f768",
+          "releaseBinding": {
+            "anchorDigest": "87579191c5c5f8f3e586c6d6b7c118cf35d3e9dd8452b8bc1e5ec0042bfe120e",
+            "anchorPath": "reports/release/2.0.0/source-declaration.json",
+            "sessionId": "c2dad2ce-0368-4ad9-a053-88bced769b0d",
+            "sourceTree": "c222986368da92d1e1bd6ceebe3deda4def7e1f1783129e33751d255728498f0"
+          },
+          "worktreeStatus": ""
+        },
+        "sourceBindingDigest": "6f5764687ca4bfda2acc7b2352aaa20bd48a0fb821044e7eb4ec78ab3ccff939",
+        "status": "GO",
+        "stdoutDigest": "47c119661f5fde0ee4c9c45d29fb7eeb0a674e3683bf06d9300e120fb7028bef",
+        "structuredResultDigest": "dfb327224915b97444a176ff5e08fa340b9de5372a4b5c22332dc0e67f77160c",
+        "version": "2.0.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "summary": "tests/ofstd/stress/check-stress.mjs"
+    },
+    {
+      "name": "offline",
+      "receipt": {
+        "artifactManifestDigest": "52f73637459626e008445cb3d47b30b5bdd6bc749caf908dc14409ddc913c97e",
+        "command": {
+          "argv": [
+            "candidate-stage-readback",
+            "profile:ofstd:foundation:install-smoke"
+          ],
+          "path": "candidate-stage-readback"
+        },
+        "commit": "34f5e35fa276bb7adffa6db08d68131aea32f768",
+        "configurationDigest": "f69e3066de2abaaaac7392f628dd44ad21b806bcdb7fad03631d428eac2413e7",
+        "evidenceDigest": "1ce5be394f910327b8238ad496eb75f6605a528090774220ac2e4882dcdfb9ea",
+        "exitCode": 0,
+        "gateName": "offline",
+        "receiptType": "formal-gate-receipt",
+        "releaseBinding": {
+          "anchorDigest": "87579191c5c5f8f3e586c6d6b7c118cf35d3e9dd8452b8bc1e5ec0042bfe120e",
+          "anchorPath": "reports/release/2.0.0/source-declaration.json",
+          "sessionId": "c2dad2ce-0368-4ad9-a053-88bced769b0d",
+          "sourceTree": "c222986368da92d1e1bd6ceebe3deda4def7e1f1783129e33751d255728498f0"
+        },
+        "sourceBinding": {
+          "commit": "34f5e35fa276bb7adffa6db08d68131aea32f768",
+          "releaseBinding": {
+            "anchorDigest": "87579191c5c5f8f3e586c6d6b7c118cf35d3e9dd8452b8bc1e5ec0042bfe120e",
+            "anchorPath": "reports/release/2.0.0/source-declaration.json",
+            "sessionId": "c2dad2ce-0368-4ad9-a053-88bced769b0d",
+            "sourceTree": "c222986368da92d1e1bd6ceebe3deda4def7e1f1783129e33751d255728498f0"
+          },
+          "worktreeStatus": ""
+        },
+        "sourceBindingDigest": "6f5764687ca4bfda2acc7b2352aaa20bd48a0fb821044e7eb4ec78ab3ccff939",
+        "status": "GO",
+        "stdoutDigest": "91edc80a3aaca7ad1aceefd09e9092934a8258b31cf54f1c12552dbe6e9efb49",
+        "structuredResultDigest": "8076afad69c3582465c1c207fa78a08df5622ba918199a4dc5b23c3c5c5be21f",
+        "version": "2.0.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "summary": "同一 candidate DAG 的 foundation offline-cache-assisted install smoke readback 覆盖 offline 证据"
+    },
+    {
+      "name": "usage-gate",
+      "receipt": {
+        "artifactManifestDigest": "52f73637459626e008445cb3d47b30b5bdd6bc749caf908dc14409ddc913c97e",
+        "command": {
+          "argv": [
+            "D:\\nodejs\\node.exe",
+            "scripts/quality/check-ofstd-usage.mjs",
+            "--formal",
+            "--version",
+            "2.0.0"
+          ],
+          "path": "D:\\nodejs\\node.exe"
+        },
+        "commit": "34f5e35fa276bb7adffa6db08d68131aea32f768",
+        "configurationDigest": "f69e3066de2abaaaac7392f628dd44ad21b806bcdb7fad03631d428eac2413e7",
+        "evidenceDigest": "d673b64ce982a52f7b1c2dfd9b6c71b682aab639562db19bc51818ac4ad54b50",
+        "exitCode": 0,
+        "gateName": "usage-gate",
+        "receiptType": "formal-gate-receipt",
+        "releaseBinding": {
+          "anchorDigest": "87579191c5c5f8f3e586c6d6b7c118cf35d3e9dd8452b8bc1e5ec0042bfe120e",
+          "anchorPath": "reports/release/2.0.0/source-declaration.json",
+          "sessionId": "c2dad2ce-0368-4ad9-a053-88bced769b0d",
+          "sourceTree": "c222986368da92d1e1bd6ceebe3deda4def7e1f1783129e33751d255728498f0"
+        },
+        "sourceBinding": {
+          "commit": "34f5e35fa276bb7adffa6db08d68131aea32f768",
+          "releaseBinding": {
+            "anchorDigest": "87579191c5c5f8f3e586c6d6b7c118cf35d3e9dd8452b8bc1e5ec0042bfe120e",
+            "anchorPath": "reports/release/2.0.0/source-declaration.json",
+            "sessionId": "c2dad2ce-0368-4ad9-a053-88bced769b0d",
+            "sourceTree": "c222986368da92d1e1bd6ceebe3deda4def7e1f1783129e33751d255728498f0"
+          },
+          "worktreeStatus": ""
+        },
+        "sourceBindingDigest": "6f5764687ca4bfda2acc7b2352aaa20bd48a0fb821044e7eb4ec78ab3ccff939",
+        "status": "GO",
+        "stdoutDigest": "04c1356c565e0bcf36d5588ab7b3d77bfb75e7d113c4ee7027d893017effe4fe",
+        "structuredResultDigest": "74ab7fe44aa55b3e565b35c99c10c8ee59599b179731c9440ae711976d4fb9ee",
+        "version": "2.0.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "summary": "scripts/quality/check-ofstd-usage.mjs"
+    },
+    {
+      "name": "release-commit-binding",
+      "receipt": {
+        "artifactManifestDigest": "52f73637459626e008445cb3d47b30b5bdd6bc749caf908dc14409ddc913c97e",
+        "command": {
+          "argv": [
+            "formal-gate",
+            "release-commit-binding"
+          ],
+          "path": "formal-gate"
+        },
+        "commit": "34f5e35fa276bb7adffa6db08d68131aea32f768",
+        "configurationDigest": "f69e3066de2abaaaac7392f628dd44ad21b806bcdb7fad03631d428eac2413e7",
+        "evidenceDigest": "9d04fcd89337fe8c1b055c8d3cddc3ded0ce28aca257ce0b6d5bae72e786a8d0",
+        "exitCode": 0,
+        "gateName": "release-commit-binding",
+        "receiptType": "formal-gate-receipt",
+        "releaseBinding": {
+          "anchorDigest": "87579191c5c5f8f3e586c6d6b7c118cf35d3e9dd8452b8bc1e5ec0042bfe120e",
+          "anchorPath": "reports/release/2.0.0/source-declaration.json",
+          "sessionId": "c2dad2ce-0368-4ad9-a053-88bced769b0d",
+          "sourceTree": "c222986368da92d1e1bd6ceebe3deda4def7e1f1783129e33751d255728498f0"
+        },
+        "sourceBinding": {
+          "commit": "34f5e35fa276bb7adffa6db08d68131aea32f768",
+          "releaseBinding": {
+            "anchorDigest": "87579191c5c5f8f3e586c6d6b7c118cf35d3e9dd8452b8bc1e5ec0042bfe120e",
+            "anchorPath": "reports/release/2.0.0/source-declaration.json",
+            "sessionId": "c2dad2ce-0368-4ad9-a053-88bced769b0d",
+            "sourceTree": "c222986368da92d1e1bd6ceebe3deda4def7e1f1783129e33751d255728498f0"
+          },
+          "worktreeStatus": ""
+        },
+        "sourceBindingDigest": "6f5764687ca4bfda2acc7b2352aaa20bd48a0fb821044e7eb4ec78ab3ccff939",
+        "status": "GO",
+        "stdoutDigest": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+        "structuredResultDigest": "327814b36d3855a83f41a0ad9738ee9219a75596f114114a28b4b4af097a8359",
+        "version": "2.0.0",
+        "worktreeStatus": ""
+      },
+      "status": "passed",
+      "summary": ""
+    }
+  ],
+  "status": "passed",
+  "version": "2.0.0"
+}

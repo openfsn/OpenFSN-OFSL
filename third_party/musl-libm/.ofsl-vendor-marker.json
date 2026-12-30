@@ -1,0 +1,234 @@
+{
+  "schema": "ofsl.third-party.vendor-marker@1",
+  "id": "musl-libm-1.2.5",
+  "url": "https://musl.libc.org/releases/musl-1.2.5.tar.gz",
+  "upstreamRepo": "https://git.musl-libc.org/cgit/musl",
+  "upstreamTag": "v1.2.5",
+  "upstreamCommit": "v1.2.5-release-tarball",
+  "license": "MIT",
+  "sha256": "a9a118bbe84d8764da0ea0d28b3ab3fae8477fc7e4085d90102b8596fc7c75e4",
+  "destDir": "third_party/musl-libm",
+  "fetchedAt": "2026-12-14T14:54:13.673Z",
+  "files": {
+    "COPYRIGHT": {
+      "bytes": 6204,
+      "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+    },
+    "include/ofsl_musl_libm.h": {
+      "bytes": 1213,
+      "sha256": "31d8cfb1cb3189c0c8d31372eab4187a65e63f5e8a200599aac5bf88bc857a15"
+    },
+    "src/internal_inc/fp_arch.h": {
+      "bytes": 109,
+      "sha256": "7882f3075fd78d3411f9dd3ef73b69cc2c1d8ba7f2fd3010ba4132359310f7c7"
+    },
+    "src/internal_inc/libm.h": {
+      "bytes": 5172,
+      "sha256": "180b10dd9bdda9282181bd7b03e677248674de1d5118f22748c2eab7a811d63c"
+    },
+    "src/internal_inc/math.h": {
+      "bytes": 1452,
+      "sha256": "dc30654b7c351506b690e171a9fbc32bbef3e16ae6e4ca081734185d7123a2f0"
+    },
+    "src/internal_inc/ofsl_musl_endian.h": {
+      "bytes": 516,
+      "sha256": "5181de90c6c8c1338868ab6b4aba6a0b94bd3e1fd802c4cb3e471fead65add36"
+    },
+    "src/internal_inc/ofsl_musl_features.h": {
+      "bytes": 421,
+      "sha256": "0cad825b80094bc7dc648a32c2bb3b1da6374632e305090e3b792091ab25e321"
+    },
+    "src/internal_inc/ofsl_musl_prefix.h": {
+      "bytes": 2579,
+      "sha256": "cce0c9ebfa7a55c9b8f0e91c7f26a820b7435fd38a76fd0fcde4039f49c330ac"
+    },
+    "src/math/__cos.c": {
+      "bytes": 2884,
+      "sha256": "3f0f774aab60a18d7ef935ffdf121bcda17cbadabff14096c614da22e31a42c1"
+    },
+    "src/math/__expo2.c": {
+      "bytes": 589,
+      "sha256": "29cc9dd6d656cd0fbf921a8a1aeee81b430558d880194832a8d44d82c8d37d94"
+    },
+    "src/math/__math_divzero.c": {
+      "bytes": 105,
+      "sha256": "84aa910bdc5e7ccfed42098c37c44e278aa942d46e5a51d5ee8273336c79e719"
+    },
+    "src/math/__math_invalid.c": {
+      "bytes": 82,
+      "sha256": "b56440ed59fa1e1aaaf6bf8b672c8bb71eaf844457906f7773da1d67d7ef013b"
+    },
+    "src/math/__math_oflow.c": {
+      "bytes": 95,
+      "sha256": "74669de53bc4b250183cfa262a8a03ee8106f33a83e3aca6b217bafc7363b83c"
+    },
+    "src/math/__math_uflow.c": {
+      "bytes": 96,
+      "sha256": "9a841197bbe9ade9bbd684f8bc65424a97c481d37dabb9fa1790bafe7959034a"
+    },
+    "src/math/__math_xflow.c": {
+      "bytes": 123,
+      "sha256": "5feafe10347636884a071a5096f912d5ca4a0939844804ca09b88241405648ad"
+    },
+    "src/math/__rem_pio2_large.c": {
+      "bytes": 16408,
+      "sha256": "b97f19fb5951c83a0c10506fab35646caefde13bd03100ad2af55ef00af0b9fb"
+    },
+    "src/math/__rem_pio2.c": {
+      "bytes": 4793,
+      "sha256": "0704a6af6a1f2245d1c880f67a3c056683cb08bf166dc6569d618faa3e2142ea"
+    },
+    "src/math/__sin.c": {
+      "bytes": 2364,
+      "sha256": "f3a37ef9bcfb8a2f9c809d8c7f1aa2c17c8c3319ad7fb2fe7c0a6284ea8859d2"
+    },
+    "src/math/__tan.c": {
+      "bytes": 3963,
+      "sha256": "e18b65b69fced8dbb2d3ed1a3dc6daea0e9f857f2762f274380bd89a6f89d2c4"
+    },
+    "src/math/acos.c": {
+      "bytes": 2931,
+      "sha256": "cc6f9017e7e2e0ef01516fa12c68aa63865e6415c90dc039dfce9abffae09a4c"
+    },
+    "src/math/acosh.c": {
+      "bytes": 569,
+      "sha256": "eef97dad984a78f7afabb0a62aee7b11113753984157cf44ffb8ac137697207c"
+    },
+    "src/math/asin.c": {
+      "bytes": 3402,
+      "sha256": "9302dd0b2f302f7b7decce82e737ed250bae1bcc65c19eaf3d7ec19010892e63"
+    },
+    "src/math/asinh.c": {
+      "bytes": 697,
+      "sha256": "a0a31b87d1f7b11c43500602fc537097c7f59a483c27a82513944df0b1d6c4f3"
+    },
+    "src/math/atan.c": {
+      "bytes": 3934,
+      "sha256": "1cffb67a65456ae0bc5f07a94df04a4f18ebc1ac0bffe3219250c4e0555ee01d"
+    },
+    "src/math/atan2.c": {
+      "bytes": 3283,
+      "sha256": "a5f94b09b10b4e72bb15d94ae403c9dfd27d7ad881ecd729000004429acfca63"
+    },
+    "src/math/atanh.c": {
+      "bytes": 577,
+      "sha256": "1bfda6f427e5cb7e350cfc2ab08e022968f5d13e9728d35cbe7d601e9977d44f"
+    },
+    "src/math/cbrt.c": {
+      "bytes": 3761,
+      "sha256": "af442893d4048c0eb485b93b5628792fb796d45ffc0f88c682041366c7da611d"
+    },
+    "src/math/cos.c": {
+      "bytes": 2111,
+      "sha256": "3a74e054057d636fa494bdd76a53a40db5cee618264f6ab31cb0538ba63c6bda"
+    },
+    "src/math/cosh.c": {
+      "bytes": 769,
+      "sha256": "5e5ed87e1a80e68734f4c87a4907a55f50a54df58261698aa94d5cb3276a3d43"
+    },
+    "src/math/exp_data.c": {
+      "bytes": 6404,
+      "sha256": "d143ab985d0cb7b58cc1289232856215573b0953abba647eeee0dfb20340dd5f"
+    },
+    "src/math/exp_data.h": {
+      "bytes": 550,
+      "sha256": "e31a915d0fdc317c3c01a8c5f910fa0fdb614bf26f3c954c69805931d40aa72d"
+    },
+    "src/math/exp.c": {
+      "bytes": 4485,
+      "sha256": "7db56f21ca9b8915d36dd5099b707aafeb6a736eae798e19b76b074764e75f34"
+    },
+    "src/math/expm1.c": {
+      "bytes": 6964,
+      "sha256": "c4764166cea03420f2dfc1840a6a7615934192d851b96d5d2dcc321cc1e39460"
+    },
+    "src/math/fabs.c": {
+      "bytes": 135,
+      "sha256": "99880a7802d67077fa54a2bbb5d3388cf42b00c96d3e2b1c16d63f2918157754"
+    },
+    "src/math/floor.c": {
+      "bytes": 722,
+      "sha256": "4dc1a12657423063c6580b45b8f3a3e24d4a65f46e78ac2fd4f116dabb3202e1"
+    },
+    "src/math/hypot.c": {
+      "bytes": 1326,
+      "sha256": "a5532b3328310bb3ac9f7cd9074fd26c5fe7288c719c907c5c03a615442f9e7e"
+    },
+    "src/math/log_data.c": {
+      "bytes": 13927,
+      "sha256": "e96bcd99d88fc57e0f3686299014f4b949a6212603ce237f39e16cedc155617a"
+    },
+    "src/math/log_data.h": {
+      "bytes": 562,
+      "sha256": "5cbb22b2cc52f49ad34ecff3cfe9f36eb08ecd827676248c9ca3f73a8c0aad40"
+    },
+    "src/math/log.c": {
+      "bytes": 3030,
+      "sha256": "a0694d8587a0d145d0f8ae87cbffba014d7988bc2ebcbfad94cea73b394c9ecc"
+    },
+    "src/math/log10.c": {
+      "bytes": 2968,
+      "sha256": "ef9b4b1f0918cf1fcb797f9fa4d4ffe177bfa27f668d74a41d613bfbcd83850a"
+    },
+    "src/math/log1p.c": {
+      "bytes": 3865,
+      "sha256": "c76bbf714cd456a9f0de6e2c94853c27e7865581a2edfdef6d1f861739bbcb46"
+    },
+    "src/math/log2_data.c": {
+      "bytes": 7964,
+      "sha256": "5a62bb213f19dc1364cddb612e3d13831e382f5ae6f7fafd7064362f53478dfb"
+    },
+    "src/math/log2_data.h": {
+      "bytes": 548,
+      "sha256": "0029a25080931a72b77dd13f0dbf4e1a861c4d9beacc7adefadcef3d9020e572"
+    },
+    "src/math/log2.c": {
+      "bytes": 3446,
+      "sha256": "281e4fc0f737419e245019d8bc8a8ca53032c2d88c31d08561e9e59dcb4b4640"
+    },
+    "src/math/pow_data.c": {
+      "bytes": 10629,
+      "sha256": "66f62db42aecdac9c3d5d0123a97196f38b06df1f3c95d53a9ff37a80cd02b0b"
+    },
+    "src/math/pow_data.h": {
+      "bytes": 529,
+      "sha256": "f368e4274e9b51b05ae335d31fe9f10d177fd75383f84f04ac0343a9260ac10e"
+    },
+    "src/math/pow.c": {
+      "bytes": 10817,
+      "sha256": "b06f0a08d74fcff8cced7afa2c0e47e301e3e8a19c0de5becdec28cd7b014027"
+    },
+    "src/math/scalbn.c": {
+      "bytes": 576,
+      "sha256": "a2e766283ed30c2b30c71e01dbdabef58faf92cc9aa84a01c1ce1069b6625696"
+    },
+    "src/math/sin.c": {
+      "bytes": 2192,
+      "sha256": "24e53a9d85f196f66919cc19247be5480bb607ef38844b1a24bc47c4fe4974ef"
+    },
+    "src/math/sinh.c": {
+      "bytes": 838,
+      "sha256": "ab082814c4b1bbad8ea7dcfde1e36167cd72be5ef0e8b3ef3def0e052dd74261"
+    },
+    "src/math/sqrt_data.c": {
+      "bytes": 974,
+      "sha256": "590aaadff964dcfc36ef9e5302423a779cda4f1608e15dbeee8e43e6e5f1c6fe"
+    },
+    "src/math/sqrt_data.h": {
+      "bytes": 362,
+      "sha256": "29c17323857ec726857e94319feaf4390bc3eaff0044f3578706a7fb8fdac170"
+    },
+    "src/math/sqrt.c": {
+      "bytes": 4558,
+      "sha256": "688908f94c3edf7a439cb64094034a596a1fbff08445b9158a22874cb52ead4f"
+    },
+    "src/math/tan.c": {
+      "bytes": 1965,
+      "sha256": "422d411bac962a1077ae394d14e54313012a6faa3476c20b2a66d3fb3f7a923f"
+    },
+    "src/math/tanh.c": {
+      "bytes": 996,
+      "sha256": "7e290e86729cba6ccc8eb1f7db2452736daf1a2a8ce01b210db5787fee5cb762"
+    }
+  }
+}

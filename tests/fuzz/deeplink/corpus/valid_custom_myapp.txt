@@ -1,0 +1,1 @@
+myapp://workspace/open?id=42

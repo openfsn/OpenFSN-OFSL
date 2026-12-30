@@ -1,0 +1,16 @@
+{
+  "version": "ofsl.security.fuzz.v1",
+  "parser": "smbios",
+  "maxInputBytes": 1048576,
+  "syntheticOversizeBytes": 1048576,
+  "seed": "2026122401",
+  "iterationBudget": 64,
+  "corpus": [
+    "corpus/valid_dsp0134_type0_1_2.bin",
+    "corpus/valid_windows_rsmb_header.bin",
+    "corpus/malformed_zero_length_loop.bin",
+    "corpus/malformed_truncated_strings.bin",
+    "corpus/malformed_oob_string_index.bin",
+    "corpus/malformed_tpm2_frames.bin"
+  ]
+}

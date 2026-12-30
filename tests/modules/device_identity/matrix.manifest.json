@@ -1,0 +1,19 @@
+{
+  "module": "device_identity",
+  "idl": "ofsl/idl/device_identity/device_identity.json",
+  "sdkSurface": "DeviceIdentity",
+  "tier1": [
+    "wasm",
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "core"
+  ],
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs",
+    "familyProvider": "none"
+  },
+  "vectorCoverage": "not_applicable"
+}

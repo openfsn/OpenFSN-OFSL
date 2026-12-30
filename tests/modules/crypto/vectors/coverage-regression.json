@@ -1,0 +1,176 @@
+[
+  {
+    "expect": {
+      "bytes": {
+        "hex": "cb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7"
+      }
+    },
+    "id": "sha384-abc-core-parity",
+    "input": {
+      "utf8": "abc"
+    },
+    "method": "sha384",
+    "tags": [
+      "core-parity"
+    ]
+  },
+  {
+    "expect": {
+      "bytes": {
+        "length": 64
+      }
+    },
+    "id": "hmac-sha512-core-parity",
+    "input": {
+      "concat": [
+        {
+          "be32": 20
+        },
+        {
+          "hex": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b"
+        },
+        {
+          "utf8": "Hi There"
+        }
+      ]
+    },
+    "method": "hmacSha512",
+    "tags": [
+      "core-parity"
+    ]
+  },
+  {
+    "expect": {
+      "bytes": {
+        "length": 42
+      }
+    },
+    "id": "hkdf-sha512-core-parity",
+    "input": {
+      "concat": [
+        {
+          "be32": 22
+        },
+        {
+          "hex": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b"
+        },
+        {
+          "be32": 13
+        },
+        {
+          "hex": "000102030405060708090a0b0c"
+        },
+        {
+          "be32": 10
+        },
+        {
+          "hex": "f0f1f2f3f4f5f6f7f8f9"
+        },
+        {
+          "be32": 42
+        }
+      ]
+    },
+    "method": "hkdfSha512",
+    "tags": [
+      "core-parity"
+    ]
+  },
+  {
+    "expect": {
+      "bytes": {
+        "length": 32
+      }
+    },
+    "id": "pbkdf2-sha512-core-parity",
+    "input": {
+      "concat": [
+        {
+          "be32": 8
+        },
+        {
+          "utf8": "password"
+        },
+        {
+          "be32": 4
+        },
+        {
+          "utf8": "salt"
+        },
+        {
+          "be32": 1
+        },
+        {
+          "be32": 32
+        }
+      ]
+    },
+    "method": "pbkdf2Sha512",
+    "tags": [
+      "core-parity"
+    ]
+  },
+  {
+    "expect": {
+      "bytes": {
+        "length": 68
+      }
+    },
+    "id": "ed25519-generate-keypair-core-parity",
+    "input": {
+      "hex": ""
+    },
+    "method": "ed25519GenerateKeyPair",
+    "tags": [
+      "core-parity"
+    ]
+  },
+  {
+    "expect": {
+      "bytes": {
+        "length": 68
+      }
+    },
+    "id": "x25519-generate-keypair-core-parity",
+    "input": {
+      "hex": ""
+    },
+    "method": "x25519GenerateKeyPair",
+    "tags": [
+      "core-parity"
+    ]
+  },
+  {
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    },
+    "id": "rsa-generate-unsupported-bits-core-parity",
+    "input": {
+      "be32": 1024
+    },
+    "method": "rsaGenerateKeyPair",
+    "tags": [
+      "core-parity",
+      "attack"
+    ]
+  },
+  {
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    },
+    "id": "rsa-pss-sign-truncated-private-key-field",
+    "input": {
+      "hex": "00000001"
+    },
+    "method": "rsaPssSign",
+    "tags": [
+      "attack"
+    ]
+  }
+]

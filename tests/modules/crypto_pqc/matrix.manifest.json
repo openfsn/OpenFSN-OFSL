@@ -1,0 +1,21 @@
+{
+  "module": "crypto_pqc",
+  "idl": "ofsl/idl/crypto_pqc/crypto_pqc.json",
+  "sdkSurface": "CryptoPqc",
+  "tier1": [
+    "wasm",
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "core"
+  ],
+  "sequential": false,
+  "stateful": false,
+  "vectorCoverage": "complete",
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs",
+    "familyProvider": "none"
+  }
+}

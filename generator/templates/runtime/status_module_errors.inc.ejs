@@ -1,0 +1,24 @@
+<%#
+OFSL-FILE: generator/templates/runtime/status_module_errors.inc.ejs
+TEMPLATE_VERSION: 1.0.0
+OUTPUT_PATH: cpp/runtime/ofsn_status_<module>_errors.inc
+READS_FIELDS:
+- module
+- errors.values
+%>
+<%# 渲染逻辑：产出模块错误码到字符串的映射片段（cpp/runtime/ofsn_status_<module>_errors.inc），由 ofsn_runtime.cpp 按宏切换包含。
+    OFSN_STATUS_MESSAGE_CASES 分支发射「注册表数值 → 人类可读消息」的 case；OFSN_STATUS_NAME_CASES 分支发射「注册表数值 → 宏名字符串」的 case，
+    两段均按 IDL 的 errors.values 逐条生成，供 ofsn_status_message / ofsn_status_name 查表。 %>
+// 由 OFSL Generator 自动生成的 <%= idl.module %> 模块错误码映射片段；请勿手改，由 ofsn_runtime.cpp 按宏包含。
+// Generated module error mapping for <%= idl.module %>. Included by ofsn_runtime.cpp.
+#ifdef OFSN_STATUS_MESSAGE_CASES
+<% for (const error of errors) { %>
+    case <%= cErrorCode(error) %>: return "<%= error.name.toLowerCase().replaceAll('_', ' ') %>";
+<% } %>
+#endif
+
+#ifdef OFSN_STATUS_NAME_CASES
+<% for (const error of errors) { %>
+    case <%= cErrorCode(error) %>: return "<%= cErrorMacro(error) %>";
+<% } %>
+#endif

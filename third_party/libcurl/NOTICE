@@ -1,0 +1,6 @@
+OFSL 受管第三方源码：libcurl 8.10.1
+
+上游归档：https://curl.se/download/curl-8.10.1.tar.xz
+归档 SHA-256：73a4b0e99596a09fa5924a4fb7e4b995a85fda0d18a2c02ab9cf134bebce04ee
+许可证：curl；完整文本见 COPYING。
+补丁：third_party/libcurl/patches/0001-expose-websocket-fin.patch（patchSha256：8394a57df1da63d968adda3ec8001f47d959a03bf2fc226d675acc3e23c854a8）。

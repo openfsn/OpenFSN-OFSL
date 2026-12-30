@@ -1,0 +1,207 @@
+/* 由 OFSL Generator 自动生成的 network_server 模块 C API 公开头；请勿手改，改契约请走 .ofsl.ts → IR → IDL。 */
+/* Generated C API header for network_server. */
+#ifndef OFSN_NETWORK_SERVER_H
+#define OFSN_NETWORK_SERVER_H
+
+#include "ofsn_runtime.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+
+typedef struct ofsn_server_listener ofsn_server_listener_t;
+typedef struct ofsn_server_session ofsn_server_session_t;
+
+
+typedef int32_t ofsn_network_server_ip_family_wire_t;
+#define OFSN_NETWORK_SERVER_IP_FAMILY_WIRE_IPV4 (1)
+#define OFSN_NETWORK_SERVER_IP_FAMILY_WIRE_IPV6 (2)
+
+
+typedef int32_t ofsn_network_server_network_listener_state_t;
+#define OFSN_NETWORK_SERVER_NETWORK_LISTENER_STATE_LISTENING (1)
+#define OFSN_NETWORK_SERVER_NETWORK_LISTENER_STATE_DISPOSED (2)
+#define OFSN_NETWORK_SERVER_NETWORK_LISTENER_STATE_FAILED (3)
+
+
+typedef int32_t ofsn_network_server_network_provider_mode_wire_t;
+#define OFSN_NETWORK_SERVER_NETWORK_PROVIDER_MODE_WIRE_AUTO (1)
+#define OFSN_NETWORK_SERVER_NETWORK_PROVIDER_MODE_WIRE_NATIVE (2)
+#define OFSN_NETWORK_SERVER_NETWORK_PROVIDER_MODE_WIRE_BROWSER (3)
+#define OFSN_NETWORK_SERVER_NETWORK_PROVIDER_MODE_WIRE_HOST_BRIDGE (4)
+#define OFSN_NETWORK_SERVER_NETWORK_PROVIDER_MODE_WIRE_DIRECT (5)
+#define OFSN_NETWORK_SERVER_NETWORK_PROVIDER_MODE_WIRE_WEBTRANSPORT_GATEWAY (6)
+#define OFSN_NETWORK_SERVER_NETWORK_PROVIDER_MODE_WIRE_WEBSOCKET_GATEWAY (7)
+
+
+typedef int32_t ofsn_network_server_network_server_placement_t;
+#define OFSN_NETWORK_SERVER_NETWORK_SERVER_PLACEMENT_LOCAL (1)
+#define OFSN_NETWORK_SERVER_NETWORK_SERVER_PLACEMENT_GATEWAY (2)
+#define OFSN_NETWORK_SERVER_NETWORK_SERVER_PLACEMENT_AUTO (3)
+
+
+typedef int32_t ofsn_network_server_network_server_protocol_t;
+#define OFSN_NETWORK_SERVER_NETWORK_SERVER_PROTOCOL_TCP (1)
+#define OFSN_NETWORK_SERVER_NETWORK_SERVER_PROTOCOL_HTTP (2)
+#define OFSN_NETWORK_SERVER_NETWORK_SERVER_PROTOCOL_WEBSOCKET (3)
+#define OFSN_NETWORK_SERVER_NETWORK_SERVER_PROTOCOL_HTTP2 (4)
+#define OFSN_NETWORK_SERVER_NETWORK_SERVER_PROTOCOL_HTTP3 (5)
+#define OFSN_NETWORK_SERVER_NETWORK_SERVER_PROTOCOL_UDS (6)
+
+
+typedef int32_t ofsn_network_server_network_session_state_t;
+#define OFSN_NETWORK_SERVER_NETWORK_SESSION_STATE_OPEN (1)
+#define OFSN_NETWORK_SERVER_NETWORK_SESSION_STATE_CLOSING (2)
+#define OFSN_NETWORK_SERVER_NETWORK_SESSION_STATE_CLOSED (3)
+#define OFSN_NETWORK_SERVER_NETWORK_SESSION_STATE_DISPOSED (4)
+#define OFSN_NETWORK_SERVER_NETWORK_SESSION_STATE_FAILED (5)
+
+
+typedef int32_t ofsn_network_server_network_transport_semantics_wire_t;
+#define OFSN_NETWORK_SERVER_NETWORK_TRANSPORT_SEMANTICS_WIRE_NATIVE (1)
+#define OFSN_NETWORK_SERVER_NETWORK_TRANSPORT_SEMANTICS_WIRE_REMOTE_STREAM (2)
+#define OFSN_NETWORK_SERVER_NETWORK_TRANSPORT_SEMANTICS_WIRE_REMOTE_DATAGRAM (3)
+#define OFSN_NETWORK_SERVER_NETWORK_TRANSPORT_SEMANTICS_WIRE_RELIABLE_TUNNEL (4)
+
+
+typedef int32_t ofsn_network_server_server_tls_mode_t;
+#define OFSN_NETWORK_SERVER_SERVER_TLS_MODE_DISABLED (1)
+#define OFSN_NETWORK_SERVER_SERVER_TLS_MODE_TERMINATE (2)
+
+
+
+typedef int32_t ofsn_network_server_network_message_wire_kind_t;
+#define OFSN_NETWORK_SERVER_NETWORK_MESSAGE_WIRE_TEXT (1)
+#define OFSN_NETWORK_SERVER_NETWORK_MESSAGE_WIRE_BINARY (2)
+typedef struct ofsn_network_server_network_message_wire_wire {
+  ofsn_network_server_network_message_wire_kind_t kind;
+  const uint8_t* payload;
+  uint64_t payload_len;
+} ofsn_network_server_network_message_wire_wire_t;
+
+
+typedef int32_t ofsn_network_server_network_server_frame_kind_t;
+#define OFSN_NETWORK_SERVER_NETWORK_SERVER_FRAME_TCP (1)
+#define OFSN_NETWORK_SERVER_NETWORK_SERVER_FRAME_HTTP_REQUEST (2)
+#define OFSN_NETWORK_SERVER_NETWORK_SERVER_FRAME_HTTP_RESPONSE (3)
+#define OFSN_NETWORK_SERVER_NETWORK_SERVER_FRAME_WEBSOCKET (4)
+typedef struct ofsn_network_server_network_server_frame_wire {
+  ofsn_network_server_network_server_frame_kind_t kind;
+  const uint8_t* payload;
+  uint64_t payload_len;
+} ofsn_network_server_network_server_frame_wire_t;
+
+
+#define OFSN_NETWORK_SERVER_ERR_INVALID_ARG (-3001)
+
+#define OFSN_NETWORK_SERVER_ERR_NOT_INITIALIZED (-3002)
+
+#define OFSN_NETWORK_SERVER_ERR_NOT_SUPPORTED (-3003)
+
+#define OFSN_NETWORK_SERVER_ERR_RESOURCE_EXHAUSTED (-3004)
+
+#define OFSN_NETWORK_SERVER_ERR_BUSY (-3005)
+
+#define OFSN_NETWORK_SERVER_ERR_TIMEOUT (-3006)
+
+#define OFSN_NETWORK_SERVER_ERR_PERMISSION_DENIED (-3007)
+
+#define OFSN_NETWORK_SERVER_ERR_INTERNAL (-3008)
+
+
+
+ofsn_status_t ofsn_server_listener_info(const ofsn_context_t* context, ofsn_server_listener_t* listener, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len);
+
+ofsn_status_t ofsn_server_session_info(const ofsn_context_t* context, ofsn_server_session_t* session, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len);
+
+ofsn_status_t ofsn_server_listener_destroy(ofsn_server_listener_t* listener);
+
+ofsn_status_t ofsn_server_session_destroy(ofsn_server_session_t* session);
+
+
+typedef struct ofsn_server_listen_operation_t ofsn_server_listen_operation_t;
+typedef enum ofsn_network_server_operation_state_t {
+  OFSN_NETWORK_SERVER_OPERATION_PENDING = 0,
+  OFSN_NETWORK_SERVER_OPERATION_READY = 1,
+  OFSN_NETWORK_SERVER_OPERATION_FAILED = 2,
+  OFSN_NETWORK_SERVER_OPERATION_CANCELLED = 3,
+  OFSN_NETWORK_SERVER_OPERATION_CONSUMED = 4,
+} ofsn_network_server_operation_state_t;
+ofsn_status_t ofsn_server_listen(const ofsn_context_t* context, const uint8_t* options, uint64_t options_len, ofsn_server_listen_operation_t** out_operation);
+ofsn_status_t ofsn_server_listen_operation_poll(ofsn_server_listen_operation_t* operation, ofsn_network_server_operation_state_t* out_state);
+ofsn_status_t ofsn_server_listen_operation_take_listener(ofsn_server_listen_operation_t* operation, ofsn_server_listener_t** out_resource);
+ofsn_status_t ofsn_server_listen_operation_cancel(ofsn_server_listen_operation_t* operation);
+ofsn_status_t ofsn_server_listen_operation_destroy(ofsn_server_listen_operation_t* operation);
+
+typedef struct ofsn_server_listener_accept_operation_t ofsn_server_listener_accept_operation_t;
+ofsn_status_t ofsn_server_listener_accept(const ofsn_context_t* context, ofsn_server_listener_t* listener, const uint8_t* options, uint64_t options_len, ofsn_server_listener_accept_operation_t** out_operation);
+ofsn_status_t ofsn_server_listener_accept_operation_poll(ofsn_server_listener_accept_operation_t* operation, ofsn_network_server_operation_state_t* out_state);
+ofsn_status_t ofsn_server_listener_accept_operation_take_session(ofsn_server_listener_accept_operation_t* operation, ofsn_server_session_t** out_resource);
+ofsn_status_t ofsn_server_listener_accept_operation_cancel(ofsn_server_listener_accept_operation_t* operation);
+ofsn_status_t ofsn_server_listener_accept_operation_destroy(ofsn_server_listener_accept_operation_t* operation);
+
+typedef struct ofsn_server_session_read_operation_t ofsn_server_session_read_operation_t;
+ofsn_status_t ofsn_server_session_read(const ofsn_context_t* context, ofsn_server_session_t* session, const uint8_t* options, uint64_t options_len, ofsn_server_session_read_operation_t** out_operation);
+ofsn_status_t ofsn_server_session_read_operation_poll(ofsn_server_session_read_operation_t* operation, ofsn_network_server_operation_state_t* out_state);
+ofsn_status_t ofsn_server_session_read_operation_take_frame_info_json(ofsn_server_session_read_operation_t* operation, uint8_t* output, uint64_t output_capacity, uint64_t* output_length);
+ofsn_status_t ofsn_server_session_read_operation_take_payload_bytes(ofsn_server_session_read_operation_t* operation, uint8_t* output, uint64_t output_capacity, uint64_t* output_length);
+ofsn_status_t ofsn_server_session_read_operation_cancel(ofsn_server_session_read_operation_t* operation);
+ofsn_status_t ofsn_server_session_read_operation_destroy(ofsn_server_session_read_operation_t* operation);
+
+typedef struct ofsn_server_session_write_operation_t ofsn_server_session_write_operation_t;
+ofsn_status_t ofsn_server_session_write(const ofsn_context_t* context, ofsn_server_session_t* session, const uint8_t* frame_info_json, uint64_t frame_info_json_len, const uint8_t* payload, uint64_t payload_len, const uint8_t* options, uint64_t options_len, ofsn_server_session_write_operation_t** out_operation);
+ofsn_status_t ofsn_server_session_write_operation_poll(ofsn_server_session_write_operation_t* operation, ofsn_network_server_operation_state_t* out_state);
+ofsn_status_t ofsn_server_session_write_operation_take(ofsn_server_session_write_operation_t* operation);
+ofsn_status_t ofsn_server_session_write_operation_cancel(ofsn_server_session_write_operation_t* operation);
+ofsn_status_t ofsn_server_session_write_operation_destroy(ofsn_server_session_write_operation_t* operation);
+
+typedef struct ofsn_server_session_close_operation_t ofsn_server_session_close_operation_t;
+ofsn_status_t ofsn_server_session_close(const ofsn_context_t* context, ofsn_server_session_t* session, const uint8_t* code, uint64_t code_len, const uint8_t* reason, uint64_t reason_len, ofsn_server_session_close_operation_t** out_operation);
+ofsn_status_t ofsn_server_session_close_operation_poll(ofsn_server_session_close_operation_t* operation, ofsn_network_server_operation_state_t* out_state);
+ofsn_status_t ofsn_server_session_close_operation_take(ofsn_server_session_close_operation_t* operation);
+ofsn_status_t ofsn_server_session_close_operation_cancel(ofsn_server_session_close_operation_t* operation);
+ofsn_status_t ofsn_server_session_close_operation_destroy(ofsn_server_session_close_operation_t* operation);
+
+typedef struct ofsn_server_request_read_operation_t ofsn_server_request_read_operation_t;
+ofsn_status_t ofsn_server_request_read(const ofsn_context_t* context, ofsn_server_listener_t* listener, const uint8_t* options, uint64_t options_len, ofsn_server_request_read_operation_t** out_operation);
+ofsn_status_t ofsn_server_request_read_operation_poll(ofsn_server_request_read_operation_t* operation, ofsn_network_server_operation_state_t* out_state);
+ofsn_status_t ofsn_server_request_read_operation_take_info_json(ofsn_server_request_read_operation_t* operation, uint8_t* output, uint64_t output_capacity, uint64_t* output_length);
+ofsn_status_t ofsn_server_request_read_operation_take_payload_bytes(ofsn_server_request_read_operation_t* operation, uint8_t* output, uint64_t output_capacity, uint64_t* output_length);
+ofsn_status_t ofsn_server_request_read_operation_cancel(ofsn_server_request_read_operation_t* operation);
+ofsn_status_t ofsn_server_request_read_operation_destroy(ofsn_server_request_read_operation_t* operation);
+
+typedef struct ofsn_server_request_write_operation_t ofsn_server_request_write_operation_t;
+ofsn_status_t ofsn_server_request_write(const ofsn_context_t* context, ofsn_server_listener_t* listener, const uint8_t* response, uint64_t response_len, const uint8_t* options, uint64_t options_len, ofsn_server_request_write_operation_t** out_operation);
+ofsn_status_t ofsn_server_request_write_operation_poll(ofsn_server_request_write_operation_t* operation, ofsn_network_server_operation_state_t* out_state);
+ofsn_status_t ofsn_server_request_write_operation_take(ofsn_server_request_write_operation_t* operation);
+ofsn_status_t ofsn_server_request_write_operation_cancel(ofsn_server_request_write_operation_t* operation);
+ofsn_status_t ofsn_server_request_write_operation_destroy(ofsn_server_request_write_operation_t* operation);
+
+typedef struct ofsn_server_static_profile_write_operation_t ofsn_server_static_profile_write_operation_t;
+ofsn_status_t ofsn_server_static_profile_write(const ofsn_context_t* context, ofsn_server_listener_t* listener, const uint8_t* request, uint64_t request_len, ofsn_server_static_profile_write_operation_t** out_operation);
+ofsn_status_t ofsn_server_static_profile_write_operation_poll(ofsn_server_static_profile_write_operation_t* operation, ofsn_network_server_operation_state_t* out_state);
+ofsn_status_t ofsn_server_static_profile_write_operation_take(ofsn_server_static_profile_write_operation_t* operation);
+ofsn_status_t ofsn_server_static_profile_write_operation_cancel(ofsn_server_static_profile_write_operation_t* operation);
+ofsn_status_t ofsn_server_static_profile_write_operation_destroy(ofsn_server_static_profile_write_operation_t* operation);
+
+typedef struct ofsn_server_sse_event_write_operation_t ofsn_server_sse_event_write_operation_t;
+ofsn_status_t ofsn_server_sse_event_write(const ofsn_context_t* context, ofsn_server_listener_t* listener, const uint8_t* event, uint64_t event_len, const uint8_t* options, uint64_t options_len, ofsn_server_sse_event_write_operation_t** out_operation);
+ofsn_status_t ofsn_server_sse_event_write_operation_poll(ofsn_server_sse_event_write_operation_t* operation, ofsn_network_server_operation_state_t* out_state);
+ofsn_status_t ofsn_server_sse_event_write_operation_take(ofsn_server_sse_event_write_operation_t* operation);
+ofsn_status_t ofsn_server_sse_event_write_operation_cancel(ofsn_server_sse_event_write_operation_t* operation);
+ofsn_status_t ofsn_server_sse_event_write_operation_destroy(ofsn_server_sse_event_write_operation_t* operation);
+
+typedef struct ofsn_server_listener_close_operation_t ofsn_server_listener_close_operation_t;
+ofsn_status_t ofsn_server_listener_close(const ofsn_context_t* context, ofsn_server_listener_t* listener, const uint8_t* timeout_ms, uint64_t timeout_ms_len, ofsn_server_listener_close_operation_t** out_operation);
+ofsn_status_t ofsn_server_listener_close_operation_poll(ofsn_server_listener_close_operation_t* operation, ofsn_network_server_operation_state_t* out_state);
+ofsn_status_t ofsn_server_listener_close_operation_take(ofsn_server_listener_close_operation_t* operation);
+ofsn_status_t ofsn_server_listener_close_operation_cancel(ofsn_server_listener_close_operation_t* operation);
+ofsn_status_t ofsn_server_listener_close_operation_destroy(ofsn_server_listener_close_operation_t* operation);
+
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* OFSN_NETWORK_SERVER_H */

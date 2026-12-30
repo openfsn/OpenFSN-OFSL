@@ -1,0 +1,101 @@
+{
+  "schema": "ofsl.network-native-provider.dependencies@1",
+  "dependencies": {
+    "libuv": {
+      "id": "libuv",
+      "version": "1.49.2",
+      "sourceUrl": "https://dist.libuv.org/dist/v1.49.2/libuv-v1.49.2.tar.gz",
+      "sourceSha256": "8c10706bd2cf129045c42b94799a92df9aaa75d05f07e99cf083507239bae5a8",
+      "licenseSpdx": "MIT",
+      "noticeFile": "LICENSE",
+      "vendorMarker": "libuv/.ofsl-vendor-marker.json",
+      "cmakeTarget": "ofsl_network_libuv",
+      "staticLink": true,
+      "patchPath": null,
+      "patchSha256": null
+    },
+    "libcurl": {
+      "id": "libcurl",
+      "version": "8.10.1",
+      "sourceUrl": "https://curl.se/download/curl-8.10.1.tar.xz",
+      "sourceSha256": "73a4b0e99596a09fa5924a4fb7e4b995a85fda0d18a2c02ab9cf134bebce04ee",
+      "licenseSpdx": "curl",
+      "noticeFile": "COPYING",
+      "vendorMarker": "libcurl/.ofsl-vendor-marker.json",
+      "cmakeTarget": "ofsl_network_libcurl",
+      "staticLink": true,
+      "patchPath": "third_party/libcurl/patches/0001-expose-websocket-fin.patch",
+      "patchSha256": "8394a57df1da63d968adda3ec8001f47d959a03bf2fc226d675acc3e23c854a8"
+    },
+    "aws-lc": {
+      "id": "aws-lc",
+      "version": "1.73.0",
+      "tag": "v1.73.0",
+      "commit": "44766fa7daa88e5afc7fc6de3311c48eeeb02f39",
+      "sourceUrl": "https://github.com/aws/aws-lc.git",
+      "licenseSpdx": "Apache-2.0 AND ISC",
+      "noticeFile": "LICENSE",
+      "vendorMarker": "aws-lc/.ofsl-vendor-marker.json",
+      "cmakeTarget": "ofsl_awslc",
+      "staticLink": true,
+      "patchPath": null,
+      "patchSha256": null
+    },
+    "llhttp": {
+      "id": "llhttp",
+      "version": "9.5.0",
+      "tag": "release/v9.5.0",
+      "commit": "ef74aca5c673d6f682214a63ec9f5d23aff977f4",
+      "sourceUrl": "https://github.com/nodejs/llhttp.git",
+      "licenseSpdx": "MIT",
+      "noticeFile": "LICENSE",
+      "vendorMarker": "llhttp/.ofsl-vendor-marker.json",
+      "cmakeTarget": "ofsl_llhttp",
+      "staticLink": true,
+      "patchPath": null,
+      "patchSha256": null
+    },
+    "nghttp2": {
+      "id": "nghttp2",
+      "version": "1.69.0",
+      "tag": "v1.69.0",
+      "commit": "68cb6900fde14c77f0cd7add0e094a862960eb99",
+      "sourceUrl": "https://github.com/nghttp2/nghttp2.git",
+      "licenseSpdx": "MIT",
+      "noticeFile": "COPYING",
+      "vendorMarker": "nghttp2/.ofsl-vendor-marker.json",
+      "cmakeTarget": "ofsl_nghttp2",
+      "staticLink": true,
+      "patchPath": null,
+      "patchSha256": null
+    },
+    "nghttp3": {
+      "id": "nghttp3",
+      "version": "1.9.0",
+      "tag": "v1.9.0",
+      "commit": "9ee0c9248f97c502cce01e6c8edcccd3723c61e6",
+      "sourceUrl": "https://github.com/ngtcp2/nghttp3.git",
+      "licenseSpdx": "MIT",
+      "noticeFile": "COPYING",
+      "vendorMarker": "nghttp3/.ofsl-vendor-marker.json",
+      "cmakeTarget": "ofsl_nghttp3",
+      "staticLink": true,
+      "patchPath": null,
+      "patchSha256": null
+    },
+    "ngtcp2": {
+      "id": "ngtcp2",
+      "version": "1.9.1",
+      "tag": "v1.9.1",
+      "commit": "7c068a856c3385c250563b3abd7c8ad7a5950a1e",
+      "sourceUrl": "https://github.com/ngtcp2/ngtcp2.git",
+      "licenseSpdx": "MIT",
+      "noticeFile": "COPYING",
+      "vendorMarker": "ngtcp2/.ofsl-vendor-marker.json",
+      "cmakeTarget": "ofsl_ngtcp2",
+      "staticLink": true,
+      "patchPath": null,
+      "patchSha256": null
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "module": "foundation",
+  "idl": "ofsl/idl/foundation/foundation.json",
+  "tier1": [
+    "wasm",
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "foundation",
+    "numeric",
+    "math",
+    "binary",
+    "memory_buffer",
+    "text_codec",
+    "collections",
+    "time",
+    "deterministic-random",
+    "atomic",
+    "synchronization",
+    "execution",
+    "debug",
+    "text_utils"
+  ],
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs"
+  },
+  "vectorCoverage": "complete"
+}

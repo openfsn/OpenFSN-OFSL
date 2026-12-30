@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "ofsl-network-example@1",
+  "package": "@openfsn/ofsl-network-http",
+  "unit": "network_http",
+  "version": "2.6.0",
+  "caseIds": ["NET-HTTP-EXECUTE-001", "NET-HTTP-OPEN-001"],
+  "target": "ofsl_network_http_example",
+  "typescript": "case.ts",
+  "cpp": "cpp/main.cpp",
+  "cmake": "cpp/CMakeLists.txt",
+  "requiredArtifacts": ["@openfsn/ofsl-network-http tgz", "@openfsn/ofsl-network tgz", "network_http.wasm", "OpenFSNOFSLNetwork CMake package", "ofsl_network_http_static"]
+}

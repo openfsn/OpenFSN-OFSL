@@ -1,0 +1,21 @@
+{
+  "module": "composite",
+  "idlFixture": {
+    "dsl": "tests/fixtures/composite/composite.ofsl.ts",
+    "virtualSourcePath": "ofsl/dsl/modules/composite/composite.ofsl.ts"
+  },
+  "sdkSurface": "Composite",
+  "tier1": [
+    "test-wasm",
+    "test-native"
+  ],
+  "tier2": [],
+  "suites": [
+    "typed"
+  ],
+  "sequential": true,
+  "localAdapters": {
+    "test-wasm": "tests/framework/adapters/test-wasm.mjs",
+    "test-native": "tests/framework/adapters/test-native.mjs"
+  }
+}

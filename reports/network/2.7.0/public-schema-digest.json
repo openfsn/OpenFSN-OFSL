@@ -1,0 +1,26 @@
+{
+  "schema": "ofsl.network.public-schema-digest@1",
+  "version": "2.7.0",
+  "sourceHead": "0c8811a06fc29e128dee5756dbf3793cec1c7716",
+  "workingTree": "clean-source-commit",
+  "generatedAt": "2026-09-03T19:31:38+08:00",
+  "algorithm": "sha256(path\\0bytes\\0 sorted)",
+  "selection": [
+    "ofsl/dsl/modules/network_*/*.ofsl.ts",
+    "ofsl/idl/network_*/*.json",
+    "dist/sdk/modules/network_*/c/include/ofsn_network_*.h",
+    "dist/sdk/modules/network_*/ts/dist/**/*.d.ts",
+    "dist/sdk/modules/network_*/cpp/include/*.hpp"
+  ],
+  "counts": {
+    "dsl": 7,
+    "idl": 7,
+    "cHeader": 7,
+    "tsDeclaration": 80,
+    "cppHeader": 14,
+    "total": 115
+  },
+  "publicSchemaDigest": "efab02ec8500c89765a27f238290b7c6f0293eefc8c8c98cd14c44e570ba42b9",
+  "providerIdentityExcluded": true,
+  "result": "pass"
+}

@@ -1,0 +1,23 @@
+[
+  {
+    "id": "p5-x509-parse-empty-rejected",
+    "method": "x509Parse",
+    "input": { "args": { "certInput": { "$ofslBytesHex": "" } } },
+    "expect": { "error": { "code": -33002, "name": "OFSN_CRYPTO_X509_ERR_INVALID_CERTIFICATE" } },
+    "tags": ["p5", "x509", "error"]
+  },
+  {
+    "id": "p5-x509-spki-pin-empty-rejected",
+    "method": "x509ComputeSpkiPin",
+    "input": { "args": { "certInput": { "$ofslBytesHex": "" } } },
+    "expect": { "error": { "code": -33002, "name": "OFSN_CRYPTO_X509_ERR_INVALID_CERTIFICATE" } },
+    "tags": ["p5", "x509", "error"]
+  },
+  {
+    "id": "p5-x509-verify-empty-anchors-rejected",
+    "method": "x509VerifyChain",
+    "input": { "args": { "leafInput": { "$ofslBytesHex": "3000" }, "intermediates": [], "trustAnchors": [], "options": null } },
+    "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG" } },
+    "tags": ["p5", "x509", "error"]
+  }
+]

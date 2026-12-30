@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "capability": "binary-helper",
+  "migratedOwners": [
+    "M-Crypto",
+    "M-Language",
+    "M-Logger",
+    "M-Storage"
+  ],
+  "residualOwners": {},
+  "canonicalOwner": "cpp/core/binary/binary_core.cpp",
+  "canonicalApi": "ofsl::binary::readNumeric/writeNumeric",
+  "goldenVectors": [
+    "tests/modules/ofstd/vectors/binary.json",
+    "tests/ofstd/native/binary_core_test.cpp"
+  ]
+}

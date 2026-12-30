@@ -1,0 +1,18 @@
+{
+  "module": "archive",
+  "idl": "ofsl/idl/archive/archive.json",
+  "sdkSurface": "Archive",
+  "tier1": [
+    "wasm",
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "core"
+  ],
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs"
+  },
+  "vectorCoverage": "complete"
+}

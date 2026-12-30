@@ -1,0 +1,89 @@
+[
+  {
+    "id": "json-validate-valid-object",
+    "method": "jsonValidate",
+    "input": {
+      "args": {
+        "input": { "utf8": "{\"b\":1,\"a\":2}" },
+        "maxDepth": 16,
+        "maxNodes": { "$ofslU64": "64" },
+        "maxBytes": { "$ofslU64": "1024" }
+      }
+    },
+    "expect": { "value": true },
+    "tags": ["json", "rfc8259"]
+  },
+  {
+    "id": "json-validate-invalid-syntax",
+    "method": "jsonValidate",
+    "input": {
+      "args": {
+        "input": { "utf8": "{\"a\":}" },
+        "maxDepth": 16,
+        "maxNodes": { "$ofslU64": "64" },
+        "maxBytes": { "$ofslU64": "1024" }
+      }
+    },
+    "expect": { "value": false },
+    "tags": ["json", "rfc8259"]
+  },
+  {
+    "id": "json-canonicalize-sorted-keys",
+    "method": "jsonCanonicalize",
+    "input": {
+      "args": {
+        "input": { "utf8": "{ \"b\" : 1 , \"a\" : [ true , null ] }" },
+        "maxDepth": 16,
+        "maxNodes": { "$ofslU64": "64" },
+        "maxBytes": { "$ofslU64": "1024" }
+      }
+    },
+    "expect": { "bytes": { "utf8": "{\"a\":[true,null],\"b\":1}" } },
+    "tags": ["json", "canonical"]
+  },
+  {
+    "id": "json-pointer-get-escaped-token",
+    "method": "jsonPointerGet",
+    "input": {
+      "args": {
+        "document": { "utf8": "{\"a\":{\"b~1/c\":42}}" },
+        "pointer": "/a/b~01~1c",
+        "maxDepth": 16,
+        "maxNodes": { "$ofslU64": "64" },
+        "maxBytes": { "$ofslU64": "1024" }
+      }
+    },
+    "expect": { "bytes": { "utf8": "42" } },
+    "tags": ["json", "rfc6901"]
+  },
+  {
+    "id": "json-pointer-exists-array-index",
+    "method": "jsonPointerExists",
+    "input": {
+      "args": {
+        "document": { "utf8": "{\"items\":[10,20]}" },
+        "pointer": "/items/1",
+        "maxDepth": 16,
+        "maxNodes": { "$ofslU64": "64" },
+        "maxBytes": { "$ofslU64": "1024" }
+      }
+    },
+    "expect": { "value": true },
+    "tags": ["json", "rfc6901"]
+  },
+  {
+    "id": "json-patch-apply-add-member",
+    "method": "jsonPatchApply",
+    "input": {
+      "args": {
+        "document": { "utf8": "{\"a\":1}" },
+        "patch": { "utf8": "[{\"op\":\"add\",\"path\":\"/b\",\"value\":2}]" },
+        "maxDepth": 16,
+        "maxNodes": { "$ofslU64": "64" },
+        "maxBytes": { "$ofslU64": "1024" }
+      }
+    },
+    "expect": { "bytes": { "utf8": "{\"a\":1,\"b\":2}" } },
+    "tags": ["json", "rfc6902"]
+  }
+]

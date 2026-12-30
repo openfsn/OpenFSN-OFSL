@@ -1,0 +1,13 @@
+{
+  "version": "ofsl.security.fuzz.v1",
+  "parser": "regexp",
+  "maxInputBytes": 16777216,
+  "syntheticOversizeBytes": 16777216,
+  "seed": "22003",
+  "iterationBudget": 24,
+  "corpus": [
+    "corpus/redos_backtrack.txt",
+    "corpus/deep_groups.txt",
+    "corpus/invalid_unicode_esc.txt"
+  ]
+}

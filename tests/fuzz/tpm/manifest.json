@@ -1,0 +1,15 @@
+{
+  "version": "ofsl.security.fuzz.v1",
+  "parser": "tpm",
+  "maxInputBytes": 4096,
+  "syntheticOversizeBytes": 4096,
+  "seed": "2026122403",
+  "iterationBudget": 64,
+  "corpus": [
+    "corpus/valid_tpm2_readpublic_rsa_ek.bin",
+    "corpus/valid_tpm2_readpublic_ecc_ek.bin",
+    "corpus/malformed_nonzero_rc.bin",
+    "corpus/malformed_truncated_short.bin",
+    "corpus/malformed_oob_pubsize.bin"
+  ]
+}

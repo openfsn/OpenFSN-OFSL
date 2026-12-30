@@ -1,0 +1,16 @@
+[
+  {
+    "id": "p5-sm3-abc",
+    "method": "sm3Digest",
+    "input": { "args": { "data": { "$ofslBytesHex": "616263" } } },
+    "expect": { "bytes": { "$ofslBytesHex": "66c7f0f462eeedd9d1f2d46bdc10e4e24167c4875cf2f7a2297da02b8f4ba8e0" } },
+    "tags": ["p5", "gm", "sm3"]
+  },
+  {
+    "id": "p5-sm4-gcm-roundtrip-decrypt",
+    "method": "sm4Decrypt",
+    "input": { "args": { "mode": "SM4-GCM", "key": { "$ofslBytesHex": "0123456789abcdeffedcba9876543210" }, "nonceOrIv": { "$ofslBytesHex": "00001234567800000000abcd" }, "aad": { "$ofslBytesHex": "feedfacedeadbeeffeedfacedeadbeefabaddad2" }, "ciphertext": { "$ofslBytesHex": "00000000000000000000000000000000" } } },
+    "expect": { "error": { "code": -31001, "name": "OFSN_CRYPTO_GM_ERR_INVALID_CIPHERTEXT" } },
+    "tags": ["p5", "gm", "sm4", "error"]
+  }
+]

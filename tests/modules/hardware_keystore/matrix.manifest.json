@@ -1,0 +1,18 @@
+{
+  "module": "hardware_keystore",
+  "idl": "ofsl/idl/hardware_keystore/hardware_keystore.json",
+  "sdkSurface": "HardwareKeystore",
+  "tier1": [
+    "wasm",
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "core"
+  ],
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs"
+  },
+  "vectorCoverage": "not_applicable"
+}

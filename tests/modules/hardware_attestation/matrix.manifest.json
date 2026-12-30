@@ -1,0 +1,17 @@
+{
+  "module": "hardware_attestation",
+  "idl": "ofsl/idl/hardware_attestation/hardware_attestation.json",
+  "sdkSurface": "HardwareAttestation",
+  "tier1": [
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "core"
+  ],
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs"
+  },
+  "vectorCoverage": "not_applicable"
+}

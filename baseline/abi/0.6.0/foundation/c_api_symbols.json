@@ -1,0 +1,1296 @@
+{
+  "constants": [
+    {
+      "name": "OFSN_OK",
+      "value": "0"
+    },
+    {
+      "name": "OFSN_ERR_NULL_PTR",
+      "value": "-1"
+    },
+    {
+      "name": "OFSN_ERR_INVALID_ARG",
+      "value": "-2"
+    },
+    {
+      "name": "OFSN_ERR_BUFFER_TOO_SMALL",
+      "value": "-3"
+    },
+    {
+      "name": "OFSN_ERR_NOT_INITIALIZED",
+      "value": "-4"
+    },
+    {
+      "name": "OFSN_ERR_NOT_SUPPORTED",
+      "value": "-5"
+    },
+    {
+      "name": "OFSN_ERR_RESOURCE_EXHAUSTED",
+      "value": "-6"
+    },
+    {
+      "name": "OFSN_ERR_BUSY",
+      "value": "-7"
+    },
+    {
+      "name": "OFSN_ERR_TIMEOUT",
+      "value": "-8"
+    },
+    {
+      "name": "OFSN_ERR_PERMISSION_DENIED",
+      "value": "-9"
+    },
+    {
+      "name": "OFSN_ERR_INTERNAL",
+      "value": "-999"
+    },
+    {
+      "name": "OFSN_ABI_VERSION_MAJOR",
+      "value": "1"
+    },
+    {
+      "name": "OFSN_ABI_VERSION_MINOR",
+      "value": "0"
+    },
+    {
+      "name": "OFSN_ABI_VERSION_PATCH",
+      "value": "0"
+    },
+    {
+      "name": "OFSN_ABI_VERSION",
+      "value": "OFSN_VERSION_ENCODE(OFSN_ABI_VERSION_MAJOR, OFSN_ABI_VERSION_MINOR, OFSN_ABI_VERSION_PATCH)"
+    },
+    {
+      "name": "OFSN_OFSTD_VERSION_MAJOR",
+      "value": "0"
+    },
+    {
+      "name": "OFSN_OFSTD_VERSION_MINOR",
+      "value": "7"
+    },
+    {
+      "name": "OFSN_OFSTD_VERSION_PATCH",
+      "value": "0"
+    },
+    {
+      "name": "OFSN_OFSTD_VERSION",
+      "value": "OFSN_VERSION_ENCODE(OFSN_OFSTD_VERSION_MAJOR, OFSN_OFSTD_VERSION_MINOR, OFSN_OFSTD_VERSION_PATCH)"
+    },
+    {
+      "name": "OFSN_CAPABILITY_FOUNDATION",
+      "value": "UINT32_C(1)"
+    },
+    {
+      "name": "OFSN_CAPABILITY_MEMORY",
+      "value": "UINT32_C(2)"
+    },
+    {
+      "name": "OFSN_CAPABILITY_STATUS",
+      "value": "UINT32_C(3)"
+    },
+    {
+      "name": "OFSN_CAPABILITY_RANDOM",
+      "value": "UINT32_C(4)"
+    },
+    {
+      "name": "OFSN_CAPABILITY_TIME",
+      "value": "UINT32_C(5)"
+    },
+    {
+      "name": "OFSN_CAPABILITY_DETERMINISTIC_RANDOM",
+      "value": "UINT32_C(6)"
+    },
+    {
+      "name": "OFSN_CAPABILITY_ATOMIC",
+      "value": "UINT32_C(7)"
+    },
+    {
+      "name": "OFSN_CAPABILITY_SYNCHRONIZATION",
+      "value": "UINT32_C(8)"
+    },
+    {
+      "name": "OFSN_CAPABILITY_BLOCKING_WAIT",
+      "value": "UINT32_C(9)"
+    },
+    {
+      "name": "OFSN_CAPABILITY_EXECUTION",
+      "value": "UINT32_C(10)"
+    },
+    {
+      "name": "OFSN_CAPABILITY_HOST_CALLBACKS",
+      "value": "UINT32_C(11)"
+    },
+    {
+      "name": "OFSN_CAPABILITY_PARALLEL_THREADS",
+      "value": "UINT32_C(12)"
+    },
+    {
+      "name": "OFSN_NUMERIC_NOTATION_SHORTEST",
+      "value": "(1)"
+    },
+    {
+      "name": "OFSN_NUMERIC_NOTATION_FIXED",
+      "value": "(2)"
+    },
+    {
+      "name": "OFSN_NUMERIC_NOTATION_SCIENTIFIC",
+      "value": "(3)"
+    },
+    {
+      "name": "OFSN_NUMERIC_OPERATION_ADD",
+      "value": "(1)"
+    },
+    {
+      "name": "OFSN_NUMERIC_OPERATION_SUBTRACT",
+      "value": "(2)"
+    },
+    {
+      "name": "OFSN_NUMERIC_OPERATION_MULTIPLY",
+      "value": "(3)"
+    },
+    {
+      "name": "OFSN_NUMERIC_OPERATION_DIVIDE",
+      "value": "(4)"
+    },
+    {
+      "name": "OFSN_NUMERIC_OPERATION_MODULO",
+      "value": "(5)"
+    },
+    {
+      "name": "OFSN_NUMERIC_OPERATION_NEGATE",
+      "value": "(6)"
+    },
+    {
+      "name": "OFSN_NUMERIC_OPERATION_ABSOLUTE",
+      "value": "(7)"
+    },
+    {
+      "name": "OFSN_NUMERIC_OPERATION_MINIMUM",
+      "value": "(8)"
+    },
+    {
+      "name": "OFSN_NUMERIC_OPERATION_MAXIMUM",
+      "value": "(9)"
+    },
+    {
+      "name": "OFSN_NUMERIC_TYPE_INT8",
+      "value": "(1)"
+    },
+    {
+      "name": "OFSN_NUMERIC_TYPE_UINT8",
+      "value": "(2)"
+    },
+    {
+      "name": "OFSN_NUMERIC_TYPE_INT16",
+      "value": "(3)"
+    },
+    {
+      "name": "OFSN_NUMERIC_TYPE_UINT16",
+      "value": "(4)"
+    },
+    {
+      "name": "OFSN_NUMERIC_TYPE_INT32",
+      "value": "(5)"
+    },
+    {
+      "name": "OFSN_NUMERIC_TYPE_UINT32",
+      "value": "(6)"
+    },
+    {
+      "name": "OFSN_NUMERIC_TYPE_INT64",
+      "value": "(7)"
+    },
+    {
+      "name": "OFSN_NUMERIC_TYPE_UINT64",
+      "value": "(8)"
+    },
+    {
+      "name": "OFSN_NUMERIC_TYPE_FLOAT32",
+      "value": "(9)"
+    },
+    {
+      "name": "OFSN_NUMERIC_TYPE_FLOAT64",
+      "value": "(10)"
+    },
+    {
+      "name": "OFSN_MATH_OPERATION_FLOOR",
+      "value": "(1)"
+    },
+    {
+      "name": "OFSN_MATH_OPERATION_CEILING",
+      "value": "(2)"
+    },
+    {
+      "name": "OFSN_MATH_OPERATION_TRUNCATE",
+      "value": "(3)"
+    },
+    {
+      "name": "OFSN_MATH_OPERATION_ROUND_TO_NEAREST_EVEN",
+      "value": "(4)"
+    },
+    {
+      "name": "OFSN_MATH_OPERATION_SQUARE_ROOT",
+      "value": "(5)"
+    },
+    {
+      "name": "OFSN_MATH_TYPE_FLOAT32",
+      "value": "(1)"
+    },
+    {
+      "name": "OFSN_MATH_TYPE_FLOAT64",
+      "value": "(2)"
+    },
+    {
+      "name": "OFSN_BINARY_BYTE_ORDER_LITTLE_ENDIAN",
+      "value": "(1)"
+    },
+    {
+      "name": "OFSN_BINARY_BYTE_ORDER_BIG_ENDIAN",
+      "value": "(2)"
+    },
+    {
+      "name": "OFSN_BINARY_TYPE_INT8",
+      "value": "(1)"
+    },
+    {
+      "name": "OFSN_BINARY_TYPE_UINT8",
+      "value": "(2)"
+    },
+    {
+      "name": "OFSN_BINARY_TYPE_INT16",
+      "value": "(3)"
+    },
+    {
+      "name": "OFSN_BINARY_TYPE_UINT16",
+      "value": "(4)"
+    },
+    {
+      "name": "OFSN_BINARY_TYPE_INT32",
+      "value": "(5)"
+    },
+    {
+      "name": "OFSN_BINARY_TYPE_UINT32",
+      "value": "(6)"
+    },
+    {
+      "name": "OFSN_BINARY_TYPE_INT64",
+      "value": "(7)"
+    },
+    {
+      "name": "OFSN_BINARY_TYPE_UINT64",
+      "value": "(8)"
+    },
+    {
+      "name": "OFSN_BINARY_TYPE_FLOAT32",
+      "value": "(9)"
+    },
+    {
+      "name": "OFSN_BINARY_TYPE_FLOAT64",
+      "value": "(10)"
+    },
+    {
+      "name": "OFSN_MEMORY_ENCODING_HEX_LOWERCASE",
+      "value": "(1)"
+    },
+    {
+      "name": "OFSN_MEMORY_ENCODING_HEX_UPPERCASE",
+      "value": "(2)"
+    },
+    {
+      "name": "OFSN_MEMORY_ENCODING_BASE64_STANDARD",
+      "value": "(3)"
+    },
+    {
+      "name": "OFSN_MEMORY_ENCODING_BASE64_URL",
+      "value": "(4)"
+    },
+    {
+      "name": "OFSN_MEMORY_UTF8_REJECT_NUL",
+      "value": "(1)"
+    },
+    {
+      "name": "OFSN_COLLECTIONS_DEQUE_END_FRONT",
+      "value": "(1)"
+    },
+    {
+      "name": "OFSN_COLLECTIONS_DEQUE_END_BACK",
+      "value": "(2)"
+    },
+    {
+      "name": "OFSN_COLLECTIONS_SORT_ORDER_ASCENDING",
+      "value": "(1)"
+    },
+    {
+      "name": "OFSN_COLLECTIONS_SORT_ORDER_DESCENDING",
+      "value": "(2)"
+    },
+    {
+      "name": "OFSN_COLLECTIONS_VALUE_KIND_NULL",
+      "value": "(1)"
+    },
+    {
+      "name": "OFSN_COLLECTIONS_VALUE_KIND_BOOLEAN",
+      "value": "(2)"
+    },
+    {
+      "name": "OFSN_COLLECTIONS_VALUE_KIND_INT8",
+      "value": "(3)"
+    },
+    {
+      "name": "OFSN_COLLECTIONS_VALUE_KIND_UINT8",
+      "value": "(4)"
+    },
+    {
+      "name": "OFSN_COLLECTIONS_VALUE_KIND_INT16",
+      "value": "(5)"
+    },
+    {
+      "name": "OFSN_COLLECTIONS_VALUE_KIND_UINT16",
+      "value": "(6)"
+    },
+    {
+      "name": "OFSN_COLLECTIONS_VALUE_KIND_INT32",
+      "value": "(7)"
+    },
+    {
+      "name": "OFSN_COLLECTIONS_VALUE_KIND_UINT32",
+      "value": "(8)"
+    },
+    {
+      "name": "OFSN_COLLECTIONS_VALUE_KIND_INT64",
+      "value": "(9)"
+    },
+    {
+      "name": "OFSN_COLLECTIONS_VALUE_KIND_UINT64",
+      "value": "(10)"
+    },
+    {
+      "name": "OFSN_COLLECTIONS_VALUE_KIND_FLOAT32",
+      "value": "(11)"
+    },
+    {
+      "name": "OFSN_COLLECTIONS_VALUE_KIND_FLOAT64",
+      "value": "(12)"
+    },
+    {
+      "name": "OFSN_COLLECTIONS_VALUE_KIND_CODE_POINT",
+      "value": "(13)"
+    },
+    {
+      "name": "OFSN_COLLECTIONS_VALUE_KIND_STRING",
+      "value": "(14)"
+    },
+    {
+      "name": "OFSN_COLLECTIONS_VALUE_KIND_BYTES",
+      "value": "(15)"
+    },
+    {
+      "name": "OFSN_COLLECTIONS_VALUE_KIND_LIST",
+      "value": "(16)"
+    },
+    {
+      "name": "OFSN_COLLECTIONS_VALUE_KIND_DEQUE",
+      "value": "(17)"
+    },
+    {
+      "name": "OFSN_COLLECTIONS_VALUE_KIND_MAP",
+      "value": "(18)"
+    },
+    {
+      "name": "OFSN_COLLECTIONS_VALUE_KIND_SET",
+      "value": "(19)"
+    },
+    {
+      "name": "OFSN_TIME_CLOCK_KIND_WALL",
+      "value": "(1)"
+    },
+    {
+      "name": "OFSN_TIME_CLOCK_KIND_MONOTONIC",
+      "value": "(2)"
+    },
+    {
+      "name": "OFSN_TIME_TIME_ROUNDING_TOWARD_ZERO",
+      "value": "(1)"
+    },
+    {
+      "name": "OFSN_TIME_TIME_ROUNDING_FLOOR",
+      "value": "(2)"
+    },
+    {
+      "name": "OFSN_TIME_TIME_ROUNDING_CEILING",
+      "value": "(3)"
+    },
+    {
+      "name": "OFSN_TIME_TIME_ROUNDING_EXACT",
+      "value": "(4)"
+    },
+    {
+      "name": "OFSN_TIME_TIME_UNIT_SECOND",
+      "value": "(1)"
+    },
+    {
+      "name": "OFSN_TIME_TIME_UNIT_MILLISECOND",
+      "value": "(2)"
+    },
+    {
+      "name": "OFSN_TIME_TIME_UNIT_MICROSECOND",
+      "value": "(3)"
+    },
+    {
+      "name": "OFSN_TIME_TIME_UNIT_NANOSECOND",
+      "value": "(4)"
+    },
+    {
+      "name": "OFSN_DETERMINISTIC_RANDOM_DETERMINISTIC_RANDOM_ALGORITHM_MT19937_64_V1",
+      "value": "(1)"
+    },
+    {
+      "name": "OFSN_DETERMINISTIC_RANDOM_ENGINE_SECURITY_NOT_CRYPTOGRAPHIC",
+      "value": "(1)"
+    },
+    {
+      "name": "OFSN_ATOMIC_FETCH_OPERATION_ADD",
+      "value": "(1)"
+    },
+    {
+      "name": "OFSN_ATOMIC_FETCH_OPERATION_SUBTRACT",
+      "value": "(2)"
+    },
+    {
+      "name": "OFSN_ATOMIC_FETCH_OPERATION_BITWISE_AND",
+      "value": "(3)"
+    },
+    {
+      "name": "OFSN_ATOMIC_FETCH_OPERATION_BITWISE_OR",
+      "value": "(4)"
+    },
+    {
+      "name": "OFSN_ATOMIC_FETCH_OPERATION_BITWISE_XOR",
+      "value": "(5)"
+    },
+    {
+      "name": "OFSN_ATOMIC_MEMORY_ORDER_RELAXED",
+      "value": "(1)"
+    },
+    {
+      "name": "OFSN_ATOMIC_MEMORY_ORDER_ACQUIRE",
+      "value": "(2)"
+    },
+    {
+      "name": "OFSN_ATOMIC_MEMORY_ORDER_RELEASE",
+      "value": "(3)"
+    },
+    {
+      "name": "OFSN_ATOMIC_MEMORY_ORDER_ACQUIRE_RELEASE",
+      "value": "(4)"
+    },
+    {
+      "name": "OFSN_ATOMIC_MEMORY_ORDER_SEQUENTIALLY_CONSISTENT",
+      "value": "(5)"
+    },
+    {
+      "name": "OFSN_ATOMIC_TYPE_BOOLEAN",
+      "value": "(1)"
+    },
+    {
+      "name": "OFSN_ATOMIC_TYPE_INT32",
+      "value": "(2)"
+    },
+    {
+      "name": "OFSN_ATOMIC_TYPE_UINT32",
+      "value": "(3)"
+    },
+    {
+      "name": "OFSN_ATOMIC_TYPE_INT64",
+      "value": "(4)"
+    },
+    {
+      "name": "OFSN_ATOMIC_TYPE_UINT64",
+      "value": "(5)"
+    },
+    {
+      "name": "OFSN_SYNCHRONIZATION_EVENT_RESET_MODE_AUTOMATIC",
+      "value": "(1)"
+    },
+    {
+      "name": "OFSN_SYNCHRONIZATION_EVENT_RESET_MODE_MANUAL",
+      "value": "(2)"
+    },
+    {
+      "name": "OFSN_SYNCHRONIZATION_LOCK_MODE_READ",
+      "value": "(1)"
+    },
+    {
+      "name": "OFSN_SYNCHRONIZATION_LOCK_MODE_WRITE",
+      "value": "(2)"
+    },
+    {
+      "name": "OFSN_SYNCHRONIZATION_NOTIFY_MODE_ONE",
+      "value": "(1)"
+    },
+    {
+      "name": "OFSN_SYNCHRONIZATION_NOTIFY_MODE_ALL",
+      "value": "(2)"
+    },
+    {
+      "name": "OFSN_SYNCHRONIZATION_QUEUE_VALUE_KIND_NULL",
+      "value": "(1)"
+    },
+    {
+      "name": "OFSN_SYNCHRONIZATION_QUEUE_VALUE_KIND_BOOLEAN",
+      "value": "(2)"
+    },
+    {
+      "name": "OFSN_SYNCHRONIZATION_QUEUE_VALUE_KIND_INT8",
+      "value": "(3)"
+    },
+    {
+      "name": "OFSN_SYNCHRONIZATION_QUEUE_VALUE_KIND_UINT8",
+      "value": "(4)"
+    },
+    {
+      "name": "OFSN_SYNCHRONIZATION_QUEUE_VALUE_KIND_INT16",
+      "value": "(5)"
+    },
+    {
+      "name": "OFSN_SYNCHRONIZATION_QUEUE_VALUE_KIND_UINT16",
+      "value": "(6)"
+    },
+    {
+      "name": "OFSN_SYNCHRONIZATION_QUEUE_VALUE_KIND_INT32",
+      "value": "(7)"
+    },
+    {
+      "name": "OFSN_SYNCHRONIZATION_QUEUE_VALUE_KIND_UINT32",
+      "value": "(8)"
+    },
+    {
+      "name": "OFSN_SYNCHRONIZATION_QUEUE_VALUE_KIND_INT64",
+      "value": "(9)"
+    },
+    {
+      "name": "OFSN_SYNCHRONIZATION_QUEUE_VALUE_KIND_UINT64",
+      "value": "(10)"
+    },
+    {
+      "name": "OFSN_SYNCHRONIZATION_QUEUE_VALUE_KIND_FLOAT32",
+      "value": "(11)"
+    },
+    {
+      "name": "OFSN_SYNCHRONIZATION_QUEUE_VALUE_KIND_FLOAT64",
+      "value": "(12)"
+    },
+    {
+      "name": "OFSN_SYNCHRONIZATION_QUEUE_VALUE_KIND_CODE_POINT",
+      "value": "(13)"
+    },
+    {
+      "name": "OFSN_SYNCHRONIZATION_QUEUE_VALUE_KIND_STRING",
+      "value": "(14)"
+    },
+    {
+      "name": "OFSN_SYNCHRONIZATION_QUEUE_VALUE_KIND_BYTES",
+      "value": "(15)"
+    },
+    {
+      "name": "OFSN_SYNCHRONIZATION_QUEUE_VALUE_KIND_LIST",
+      "value": "(16)"
+    },
+    {
+      "name": "OFSN_SYNCHRONIZATION_QUEUE_VALUE_KIND_DEQUE",
+      "value": "(17)"
+    },
+    {
+      "name": "OFSN_SYNCHRONIZATION_QUEUE_VALUE_KIND_MAP",
+      "value": "(18)"
+    },
+    {
+      "name": "OFSN_SYNCHRONIZATION_QUEUE_VALUE_KIND_SET",
+      "value": "(19)"
+    }
+  ],
+  "header": "cpp/runtime/ofsn_alloc.h,cpp/runtime/ofsn_random.h,cpp/runtime/ofsn_status.h,cpp/runtime/ofsn_abi.h,cpp/c_api/ofsn_numeric.h,cpp/c_api/ofsn_math.h,cpp/c_api/ofsn_binary.h,cpp/c_api/ofsn_memory.h,cpp/c_api/ofsn_collections.h,cpp/c_api/ofsn_time.h,cpp/c_api/ofsn_deterministic_random.h,cpp/c_api/ofsn_atomic.h,cpp/c_api/ofsn_synchronization.h",
+  "module": "foundation",
+  "symbols": [
+    {
+      "name": "ofsn_alloc",
+      "signature": "void* ofsn_alloc(uint64_t size)"
+    },
+    {
+      "name": "ofsn_free",
+      "signature": "void ofsn_free(void* ptr)"
+    },
+    {
+      "name": "ofsn_random_bytes",
+      "signature": "ofsn_status_t ofsn_random_bytes(uint8_t* out, uint64_t out_len)"
+    },
+    {
+      "name": "ofsn_status_message",
+      "signature": "const char* ofsn_status_message(ofsn_status_t status)"
+    },
+    {
+      "name": "ofsn_status_name",
+      "signature": "const char* ofsn_status_name(ofsn_status_t status)"
+    },
+    {
+      "name": "ofsn_abi_get_version",
+      "signature": "ofsn_status_t ofsn_abi_get_version(ofsn_version_t* out_version)"
+    },
+    {
+      "name": "ofsn_abi_get_capability_version",
+      "signature": "ofsn_status_t ofsn_abi_get_capability_version(ofsn_capability_t capability, ofsn_version_t* out_version, int32_t* out_supported)"
+    },
+    {
+      "name": "ofsn_numeric_create",
+      "signature": "ofsn_status_t ofsn_numeric_create(ofsn_numeric_t** out_ctx)"
+    },
+    {
+      "name": "ofsn_numeric_destroy",
+      "signature": "ofsn_status_t ofsn_numeric_destroy(ofsn_numeric_t* ctx)"
+    },
+    {
+      "name": "ofsn_numeric_convert",
+      "signature": "ofsn_status_t ofsn_numeric_convert(ofsn_numeric_t* ctx, ofsn_numeric_type_t source_type, uint64_t source_payload, ofsn_numeric_type_t target_type, uint64_t* out_payload)"
+    },
+    {
+      "name": "ofsn_numeric_parse",
+      "signature": "ofsn_status_t ofsn_numeric_parse(ofsn_numeric_t* ctx, const char* text, uint64_t text_len, ofsn_numeric_type_t target_type, uint32_t radix, uint64_t* out_payload)"
+    },
+    {
+      "name": "ofsn_numeric_format",
+      "signature": "ofsn_status_t ofsn_numeric_format(ofsn_numeric_t* ctx, ofsn_numeric_type_t type, uint64_t payload, uint32_t radix, ofsn_numeric_notation_t notation, uint32_t precision, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_numeric_unary",
+      "signature": "ofsn_status_t ofsn_numeric_unary(ofsn_numeric_t* ctx, ofsn_numeric_operation_t operation, ofsn_numeric_type_t type, uint64_t value_payload, uint64_t* out_payload)"
+    },
+    {
+      "name": "ofsn_numeric_binary",
+      "signature": "ofsn_status_t ofsn_numeric_binary(ofsn_numeric_t* ctx, ofsn_numeric_operation_t operation, ofsn_numeric_type_t left_type, uint64_t left_payload, ofsn_numeric_type_t right_type, uint64_t right_payload, ofsn_numeric_type_t* out_type, uint64_t* out_payload)"
+    },
+    {
+      "name": "ofsn_numeric_compare",
+      "signature": "ofsn_status_t ofsn_numeric_compare(ofsn_numeric_t* ctx, ofsn_numeric_type_t left_type, uint64_t left_payload, ofsn_numeric_type_t right_type, uint64_t right_payload, int32_t* out_order)"
+    },
+    {
+      "name": "ofsn_numeric_clamp",
+      "signature": "ofsn_status_t ofsn_numeric_clamp(ofsn_numeric_t* ctx, ofsn_numeric_type_t type, uint64_t value_payload, uint64_t minimum_payload, uint64_t maximum_payload, uint64_t* out_payload)"
+    },
+    {
+      "name": "ofsn_math_create",
+      "signature": "ofsn_status_t ofsn_math_create(ofsn_math_t** out_ctx)"
+    },
+    {
+      "name": "ofsn_math_destroy",
+      "signature": "ofsn_status_t ofsn_math_destroy(ofsn_math_t* ctx)"
+    },
+    {
+      "name": "ofsn_math_unary",
+      "signature": "ofsn_status_t ofsn_math_unary(ofsn_math_t* ctx, ofsn_math_operation_t operation, ofsn_math_type_t type, uint64_t value_payload, uint64_t* out_payload)"
+    },
+    {
+      "name": "ofsn_binary_create",
+      "signature": "ofsn_status_t ofsn_binary_create(ofsn_binary_t** out_ctx)"
+    },
+    {
+      "name": "ofsn_binary_destroy",
+      "signature": "ofsn_status_t ofsn_binary_destroy(ofsn_binary_t* ctx)"
+    },
+    {
+      "name": "ofsn_binary_read_numeric",
+      "signature": "ofsn_status_t ofsn_binary_read_numeric(ofsn_binary_t* ctx, const uint8_t* input, uint64_t input_len, uint64_t offset, ofsn_binary_type_t type, ofsn_binary_byte_order_t byte_order, uint64_t* out_payload, uint64_t* out_next_offset)"
+    },
+    {
+      "name": "ofsn_binary_write_numeric",
+      "signature": "ofsn_status_t ofsn_binary_write_numeric(ofsn_binary_t* ctx, ofsn_binary_type_t type, uint64_t payload, ofsn_binary_byte_order_t byte_order, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_binary_inspect_length_prefixed_bytes",
+      "signature": "ofsn_status_t ofsn_binary_inspect_length_prefixed_bytes(ofsn_binary_t* ctx, const uint8_t* input, uint64_t input_len, uint64_t offset, ofsn_binary_type_t length_type, ofsn_binary_byte_order_t byte_order, uint64_t* out_payload_offset, uint64_t* out_payload_length, uint64_t* out_next_offset)"
+    },
+    {
+      "name": "ofsn_binary_read_length_prefixed_bytes",
+      "signature": "ofsn_status_t ofsn_binary_read_length_prefixed_bytes(ofsn_binary_t* ctx, const uint8_t* input, uint64_t input_len, uint64_t offset, ofsn_binary_type_t length_type, ofsn_binary_byte_order_t byte_order, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_binary_write_length_prefixed_bytes",
+      "signature": "ofsn_status_t ofsn_binary_write_length_prefixed_bytes(ofsn_binary_t* ctx, const uint8_t* input, uint64_t input_len, ofsn_binary_type_t length_type, ofsn_binary_byte_order_t byte_order, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_memory_create",
+      "signature": "ofsn_status_t ofsn_memory_create(ofsn_memory_t** out_ctx)"
+    },
+    {
+      "name": "ofsn_memory_destroy",
+      "signature": "ofsn_status_t ofsn_memory_destroy(ofsn_memory_t* ctx)"
+    },
+    {
+      "name": "ofsn_memory_bytes_copy",
+      "signature": "ofsn_status_t ofsn_memory_bytes_copy(ofsn_memory_t* ctx, const uint8_t* input, uint64_t input_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_memory_bytes_move",
+      "signature": "ofsn_status_t ofsn_memory_bytes_move(ofsn_memory_t* ctx, const uint8_t* input, uint64_t input_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_memory_bytes_fill",
+      "signature": "ofsn_status_t ofsn_memory_bytes_fill(ofsn_memory_t* ctx, uint64_t length, uint32_t value, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_memory_bytes_compare",
+      "signature": "ofsn_status_t ofsn_memory_bytes_compare(ofsn_memory_t* ctx, const uint8_t* left, uint64_t left_len, const uint8_t* right, uint64_t right_len, int32_t* out_value)"
+    },
+    {
+      "name": "ofsn_memory_bytes_equal",
+      "signature": "ofsn_status_t ofsn_memory_bytes_equal(ofsn_memory_t* ctx, const uint8_t* left, uint64_t left_len, const uint8_t* right, uint64_t right_len, int32_t* out_value)"
+    },
+    {
+      "name": "ofsn_memory_bytes_find",
+      "signature": "ofsn_status_t ofsn_memory_bytes_find(ofsn_memory_t* ctx, const uint8_t* input, uint64_t input_len, const uint8_t* needle, uint64_t needle_len, uint64_t start_offset, int32_t* out_found, uint64_t* out_offset)"
+    },
+    {
+      "name": "ofsn_memory_bytes_secure_zero",
+      "signature": "ofsn_status_t ofsn_memory_bytes_secure_zero(ofsn_memory_t* ctx, uint64_t length, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_memory_buffer_create",
+      "signature": "ofsn_status_t ofsn_memory_buffer_create(ofsn_memory_t* ctx, uint64_t max_size, ofsn_memory_buffer_t** out_handle)"
+    },
+    {
+      "name": "ofsn_memory_buffer_create_copy",
+      "signature": "ofsn_status_t ofsn_memory_buffer_create_copy(ofsn_memory_t* ctx, const uint8_t* input, uint64_t input_len, uint64_t max_size, ofsn_memory_buffer_t** out_handle)"
+    },
+    {
+      "name": "ofsn_memory_buffer_destroy",
+      "signature": "ofsn_status_t ofsn_memory_buffer_destroy(ofsn_memory_t* ctx, ofsn_memory_buffer_t* buffer)"
+    },
+    {
+      "name": "ofsn_memory_buffer_get_size",
+      "signature": "ofsn_status_t ofsn_memory_buffer_get_size(ofsn_memory_t* ctx, ofsn_memory_buffer_t* buffer, uint64_t* out_value)"
+    },
+    {
+      "name": "ofsn_memory_buffer_get_capacity",
+      "signature": "ofsn_status_t ofsn_memory_buffer_get_capacity(ofsn_memory_t* ctx, ofsn_memory_buffer_t* buffer, uint64_t* out_value)"
+    },
+    {
+      "name": "ofsn_memory_buffer_get_max_size",
+      "signature": "ofsn_status_t ofsn_memory_buffer_get_max_size(ofsn_memory_t* ctx, ofsn_memory_buffer_t* buffer, uint64_t* out_value)"
+    },
+    {
+      "name": "ofsn_memory_buffer_clear",
+      "signature": "ofsn_status_t ofsn_memory_buffer_clear(ofsn_memory_t* ctx, ofsn_memory_buffer_t* buffer)"
+    },
+    {
+      "name": "ofsn_memory_buffer_reserve",
+      "signature": "ofsn_status_t ofsn_memory_buffer_reserve(ofsn_memory_t* ctx, ofsn_memory_buffer_t* buffer, uint64_t capacity)"
+    },
+    {
+      "name": "ofsn_memory_buffer_resize",
+      "signature": "ofsn_status_t ofsn_memory_buffer_resize(ofsn_memory_t* ctx, ofsn_memory_buffer_t* buffer, uint64_t size, uint32_t fill)"
+    },
+    {
+      "name": "ofsn_memory_buffer_assign",
+      "signature": "ofsn_status_t ofsn_memory_buffer_assign(ofsn_memory_t* ctx, ofsn_memory_buffer_t* buffer, const uint8_t* input, uint64_t input_len)"
+    },
+    {
+      "name": "ofsn_memory_buffer_append",
+      "signature": "ofsn_status_t ofsn_memory_buffer_append(ofsn_memory_t* ctx, ofsn_memory_buffer_t* buffer, const uint8_t* input, uint64_t input_len)"
+    },
+    {
+      "name": "ofsn_memory_buffer_insert",
+      "signature": "ofsn_status_t ofsn_memory_buffer_insert(ofsn_memory_t* ctx, ofsn_memory_buffer_t* buffer, uint64_t offset, const uint8_t* input, uint64_t input_len)"
+    },
+    {
+      "name": "ofsn_memory_buffer_erase",
+      "signature": "ofsn_status_t ofsn_memory_buffer_erase(ofsn_memory_t* ctx, ofsn_memory_buffer_t* buffer, uint64_t offset, uint64_t length)"
+    },
+    {
+      "name": "ofsn_memory_buffer_read",
+      "signature": "ofsn_status_t ofsn_memory_buffer_read(ofsn_memory_t* ctx, ofsn_memory_buffer_t* buffer, uint64_t offset, uint64_t requested_length, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_memory_utf8_validate",
+      "signature": "ofsn_status_t ofsn_memory_utf8_validate(ofsn_memory_t* ctx, const uint8_t* input, uint64_t input_len, uint32_t flags)"
+    },
+    {
+      "name": "ofsn_memory_utf8_is_ascii",
+      "signature": "ofsn_status_t ofsn_memory_utf8_is_ascii(ofsn_memory_t* ctx, const uint8_t* input, uint64_t input_len, int32_t* out_value)"
+    },
+    {
+      "name": "ofsn_memory_utf8_get_code_point_count",
+      "signature": "ofsn_status_t ofsn_memory_utf8_get_code_point_count(ofsn_memory_t* ctx, const uint8_t* input, uint64_t input_len, uint64_t* out_value)"
+    },
+    {
+      "name": "ofsn_memory_utf8_decode_next",
+      "signature": "ofsn_status_t ofsn_memory_utf8_decode_next(ofsn_memory_t* ctx, const uint8_t* input, uint64_t input_len, uint64_t offset, uint64_t* out_packed)"
+    },
+    {
+      "name": "ofsn_memory_utf8_encode_code_point",
+      "signature": "ofsn_status_t ofsn_memory_utf8_encode_code_point(ofsn_memory_t* ctx, uint32_t code_point, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_memory_utf8_compare",
+      "signature": "ofsn_status_t ofsn_memory_utf8_compare(ofsn_memory_t* ctx, const uint8_t* left, uint64_t left_len, const uint8_t* right, uint64_t right_len, int32_t* out_value)"
+    },
+    {
+      "name": "ofsn_memory_encoding_encode",
+      "signature": "ofsn_status_t ofsn_memory_encoding_encode(ofsn_memory_t* ctx, ofsn_memory_encoding_t encoding, const uint8_t* input, uint64_t input_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_memory_encoding_decode",
+      "signature": "ofsn_status_t ofsn_memory_encoding_decode(ofsn_memory_t* ctx, ofsn_memory_encoding_t encoding, const uint8_t* input, uint64_t input_len, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_collections_create",
+      "signature": "ofsn_status_t ofsn_collections_create(ofsn_collections_t** out_ctx)"
+    },
+    {
+      "name": "ofsn_collections_destroy",
+      "signature": "ofsn_status_t ofsn_collections_destroy(ofsn_collections_t* ctx)"
+    },
+    {
+      "name": "ofsn_collections_value_create",
+      "signature": "ofsn_status_t ofsn_collections_value_create(ofsn_collections_t* ctx, ofsn_collections_value_kind_t kind, uint64_t scalar_payload, const uint8_t* bytes_payload, uint64_t bytes_payload_len, ofsn_collections_value_t** out_handle)"
+    },
+    {
+      "name": "ofsn_collections_value_clone",
+      "signature": "ofsn_status_t ofsn_collections_value_clone(ofsn_collections_t* ctx, ofsn_collections_value_t* value, ofsn_collections_value_t** out_handle)"
+    },
+    {
+      "name": "ofsn_collections_value_destroy",
+      "signature": "ofsn_status_t ofsn_collections_value_destroy(ofsn_collections_t* ctx, ofsn_collections_value_t* value)"
+    },
+    {
+      "name": "ofsn_collections_value_get_kind",
+      "signature": "ofsn_status_t ofsn_collections_value_get_kind(ofsn_collections_t* ctx, ofsn_collections_value_t* value, ofsn_collections_value_kind_t* out_value)"
+    },
+    {
+      "name": "ofsn_collections_value_get_scalar",
+      "signature": "ofsn_status_t ofsn_collections_value_get_scalar(ofsn_collections_t* ctx, ofsn_collections_value_t* value, uint64_t* out_value)"
+    },
+    {
+      "name": "ofsn_collections_value_copy_bytes",
+      "signature": "ofsn_status_t ofsn_collections_value_copy_bytes(ofsn_collections_t* ctx, ofsn_collections_value_t* value, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_collections_list_create",
+      "signature": "ofsn_status_t ofsn_collections_list_create(ofsn_collections_t* ctx, ofsn_collections_value_kind_t element_kind, uint64_t max_entries, uint64_t max_payload_bytes, ofsn_collections_list_t** out_handle)"
+    },
+    {
+      "name": "ofsn_collections_list_destroy",
+      "signature": "ofsn_status_t ofsn_collections_list_destroy(ofsn_collections_t* ctx, ofsn_collections_list_t* list)"
+    },
+    {
+      "name": "ofsn_collections_list_get_size",
+      "signature": "ofsn_status_t ofsn_collections_list_get_size(ofsn_collections_t* ctx, ofsn_collections_list_t* list, uint64_t* out_value)"
+    },
+    {
+      "name": "ofsn_collections_list_clear",
+      "signature": "ofsn_status_t ofsn_collections_list_clear(ofsn_collections_t* ctx, ofsn_collections_list_t* list)"
+    },
+    {
+      "name": "ofsn_collections_list_get",
+      "signature": "ofsn_status_t ofsn_collections_list_get(ofsn_collections_t* ctx, ofsn_collections_list_t* list, uint64_t index, ofsn_collections_value_t** out_handle)"
+    },
+    {
+      "name": "ofsn_collections_list_set",
+      "signature": "ofsn_status_t ofsn_collections_list_set(ofsn_collections_t* ctx, ofsn_collections_list_t* list, uint64_t index, ofsn_collections_value_t* value)"
+    },
+    {
+      "name": "ofsn_collections_list_append",
+      "signature": "ofsn_status_t ofsn_collections_list_append(ofsn_collections_t* ctx, ofsn_collections_list_t* list, ofsn_collections_value_t* value)"
+    },
+    {
+      "name": "ofsn_collections_list_insert",
+      "signature": "ofsn_status_t ofsn_collections_list_insert(ofsn_collections_t* ctx, ofsn_collections_list_t* list, uint64_t index, ofsn_collections_value_t* value)"
+    },
+    {
+      "name": "ofsn_collections_list_remove",
+      "signature": "ofsn_status_t ofsn_collections_list_remove(ofsn_collections_t* ctx, ofsn_collections_list_t* list, uint64_t index, ofsn_collections_value_t** out_handle)"
+    },
+    {
+      "name": "ofsn_collections_deque_create",
+      "signature": "ofsn_status_t ofsn_collections_deque_create(ofsn_collections_t* ctx, ofsn_collections_value_kind_t element_kind, uint64_t max_entries, uint64_t max_payload_bytes, ofsn_collections_deque_t** out_handle)"
+    },
+    {
+      "name": "ofsn_collections_deque_destroy",
+      "signature": "ofsn_status_t ofsn_collections_deque_destroy(ofsn_collections_t* ctx, ofsn_collections_deque_t* deque)"
+    },
+    {
+      "name": "ofsn_collections_deque_get_size",
+      "signature": "ofsn_status_t ofsn_collections_deque_get_size(ofsn_collections_t* ctx, ofsn_collections_deque_t* deque, uint64_t* out_value)"
+    },
+    {
+      "name": "ofsn_collections_deque_clear",
+      "signature": "ofsn_status_t ofsn_collections_deque_clear(ofsn_collections_t* ctx, ofsn_collections_deque_t* deque)"
+    },
+    {
+      "name": "ofsn_collections_deque_push",
+      "signature": "ofsn_status_t ofsn_collections_deque_push(ofsn_collections_t* ctx, ofsn_collections_deque_t* deque, ofsn_collections_deque_end_t end, ofsn_collections_value_t* value)"
+    },
+    {
+      "name": "ofsn_collections_deque_peek",
+      "signature": "ofsn_status_t ofsn_collections_deque_peek(ofsn_collections_t* ctx, ofsn_collections_deque_t* deque, ofsn_collections_deque_end_t end, ofsn_collections_value_t** out_handle, int32_t* out_present)"
+    },
+    {
+      "name": "ofsn_collections_deque_pop",
+      "signature": "ofsn_status_t ofsn_collections_deque_pop(ofsn_collections_t* ctx, ofsn_collections_deque_t* deque, ofsn_collections_deque_end_t end, ofsn_collections_value_t** out_handle, int32_t* out_present)"
+    },
+    {
+      "name": "ofsn_collections_map_create",
+      "signature": "ofsn_status_t ofsn_collections_map_create(ofsn_collections_t* ctx, ofsn_collections_value_kind_t key_kind, ofsn_collections_value_kind_t value_kind, uint64_t max_entries, uint64_t max_payload_bytes, ofsn_collections_map_t** out_handle)"
+    },
+    {
+      "name": "ofsn_collections_map_destroy",
+      "signature": "ofsn_status_t ofsn_collections_map_destroy(ofsn_collections_t* ctx, ofsn_collections_map_t* map)"
+    },
+    {
+      "name": "ofsn_collections_map_get_size",
+      "signature": "ofsn_status_t ofsn_collections_map_get_size(ofsn_collections_t* ctx, ofsn_collections_map_t* map, uint64_t* out_value)"
+    },
+    {
+      "name": "ofsn_collections_map_clear",
+      "signature": "ofsn_status_t ofsn_collections_map_clear(ofsn_collections_t* ctx, ofsn_collections_map_t* map)"
+    },
+    {
+      "name": "ofsn_collections_map_put",
+      "signature": "ofsn_status_t ofsn_collections_map_put(ofsn_collections_t* ctx, ofsn_collections_map_t* map, ofsn_collections_value_t* key, ofsn_collections_value_t* value, int32_t* out_value)"
+    },
+    {
+      "name": "ofsn_collections_map_get",
+      "signature": "ofsn_status_t ofsn_collections_map_get(ofsn_collections_t* ctx, ofsn_collections_map_t* map, ofsn_collections_value_t* key, ofsn_collections_value_t** out_handle, int32_t* out_present)"
+    },
+    {
+      "name": "ofsn_collections_map_remove",
+      "signature": "ofsn_status_t ofsn_collections_map_remove(ofsn_collections_t* ctx, ofsn_collections_map_t* map, ofsn_collections_value_t* key, ofsn_collections_value_t** out_handle, int32_t* out_present)"
+    },
+    {
+      "name": "ofsn_collections_set_create",
+      "signature": "ofsn_status_t ofsn_collections_set_create(ofsn_collections_t* ctx, ofsn_collections_value_kind_t element_kind, uint64_t max_entries, uint64_t max_payload_bytes, ofsn_collections_set_t** out_handle)"
+    },
+    {
+      "name": "ofsn_collections_set_destroy",
+      "signature": "ofsn_status_t ofsn_collections_set_destroy(ofsn_collections_t* ctx, ofsn_collections_set_t* set)"
+    },
+    {
+      "name": "ofsn_collections_set_get_size",
+      "signature": "ofsn_status_t ofsn_collections_set_get_size(ofsn_collections_t* ctx, ofsn_collections_set_t* set, uint64_t* out_value)"
+    },
+    {
+      "name": "ofsn_collections_set_clear",
+      "signature": "ofsn_status_t ofsn_collections_set_clear(ofsn_collections_t* ctx, ofsn_collections_set_t* set)"
+    },
+    {
+      "name": "ofsn_collections_set_add",
+      "signature": "ofsn_status_t ofsn_collections_set_add(ofsn_collections_t* ctx, ofsn_collections_set_t* set, ofsn_collections_value_t* value, int32_t* out_value)"
+    },
+    {
+      "name": "ofsn_collections_set_contains",
+      "signature": "ofsn_status_t ofsn_collections_set_contains(ofsn_collections_t* ctx, ofsn_collections_set_t* set, ofsn_collections_value_t* value, int32_t* out_value)"
+    },
+    {
+      "name": "ofsn_collections_set_remove",
+      "signature": "ofsn_status_t ofsn_collections_set_remove(ofsn_collections_t* ctx, ofsn_collections_set_t* set, ofsn_collections_value_t* value, int32_t* out_value)"
+    },
+    {
+      "name": "ofsn_collections_list_sort",
+      "signature": "ofsn_status_t ofsn_collections_list_sort(ofsn_collections_t* ctx, ofsn_collections_list_t* list, ofsn_collections_sort_order_t order, uint64_t offset, uint64_t count)"
+    },
+    {
+      "name": "ofsn_collections_list_binary_search",
+      "signature": "ofsn_status_t ofsn_collections_list_binary_search(ofsn_collections_t* ctx, ofsn_collections_list_t* list, ofsn_collections_value_t* value, ofsn_collections_sort_order_t order, uint64_t offset, uint64_t count, uint64_t* out_value, int32_t* out_present)"
+    },
+    {
+      "name": "ofsn_collections_list_reverse",
+      "signature": "ofsn_status_t ofsn_collections_list_reverse(ofsn_collections_t* ctx, ofsn_collections_list_t* list, uint64_t offset, uint64_t count)"
+    },
+    {
+      "name": "ofsn_collections_list_rotate",
+      "signature": "ofsn_status_t ofsn_collections_list_rotate(ofsn_collections_t* ctx, ofsn_collections_list_t* list, uint64_t offset, uint64_t count, int64_t distance)"
+    },
+    {
+      "name": "ofsn_collections_list_equal",
+      "signature": "ofsn_status_t ofsn_collections_list_equal(ofsn_collections_t* ctx, ofsn_collections_list_t* left, ofsn_collections_list_t* right, int32_t* out_value)"
+    },
+    {
+      "name": "ofsn_collections_value_encode_canonical_json",
+      "signature": "ofsn_status_t ofsn_collections_value_encode_canonical_json(ofsn_collections_t* ctx, ofsn_collections_value_t* value, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_collections_value_decode_canonical_json",
+      "signature": "ofsn_status_t ofsn_collections_value_decode_canonical_json(ofsn_collections_t* ctx, ofsn_collections_value_kind_t expected_kind, const uint8_t* payload, uint64_t payload_len, uint32_t max_depth, uint64_t max_nodes, uint64_t max_bytes, ofsn_collections_value_t** out_handle)"
+    },
+    {
+      "name": "ofsn_time_create",
+      "signature": "ofsn_status_t ofsn_time_create(ofsn_time_t** out_ctx)"
+    },
+    {
+      "name": "ofsn_time_destroy",
+      "signature": "ofsn_status_t ofsn_time_destroy(ofsn_time_t* ctx)"
+    },
+    {
+      "name": "ofsn_time_duration_normalize",
+      "signature": "ofsn_status_t ofsn_time_duration_normalize(ofsn_time_t* ctx, int64_t input_seconds, int32_t input_nanoseconds, int64_t* out_seconds, int32_t* out_nanoseconds)"
+    },
+    {
+      "name": "ofsn_time_duration_compare",
+      "signature": "ofsn_status_t ofsn_time_duration_compare(ofsn_time_t* ctx, int64_t left_seconds, int32_t left_nanoseconds, int64_t right_seconds, int32_t right_nanoseconds, int32_t* out_order)"
+    },
+    {
+      "name": "ofsn_time_duration_add",
+      "signature": "ofsn_status_t ofsn_time_duration_add(ofsn_time_t* ctx, int64_t left_seconds, int32_t left_nanoseconds, int64_t right_seconds, int32_t right_nanoseconds, int64_t* out_seconds, int32_t* out_nanoseconds)"
+    },
+    {
+      "name": "ofsn_time_duration_subtract",
+      "signature": "ofsn_status_t ofsn_time_duration_subtract(ofsn_time_t* ctx, int64_t left_seconds, int32_t left_nanoseconds, int64_t right_seconds, int32_t right_nanoseconds, int64_t* out_seconds, int32_t* out_nanoseconds)"
+    },
+    {
+      "name": "ofsn_time_duration_convert",
+      "signature": "ofsn_status_t ofsn_time_duration_convert(ofsn_time_t* ctx, int64_t input_seconds, int32_t input_nanoseconds, ofsn_time_time_unit_t unit, ofsn_time_time_rounding_t rounding, int64_t* out_value)"
+    },
+    {
+      "name": "ofsn_time_instant_compare",
+      "signature": "ofsn_status_t ofsn_time_instant_compare(ofsn_time_t* ctx, ofsn_time_clock_kind_t left_kind, int64_t left_seconds, int32_t left_nanoseconds, uint64_t left_domain_hi, uint64_t left_domain_lo, ofsn_time_clock_kind_t right_kind, int64_t right_seconds, int32_t right_nanoseconds, uint64_t right_domain_hi, uint64_t right_domain_lo, int32_t* out_order)"
+    },
+    {
+      "name": "ofsn_time_instant_add_duration",
+      "signature": "ofsn_status_t ofsn_time_instant_add_duration(ofsn_time_t* ctx, ofsn_time_clock_kind_t instant_kind, int64_t instant_seconds, int32_t instant_nanoseconds, uint64_t instant_domain_hi, uint64_t instant_domain_lo, int64_t duration_seconds, int32_t duration_nanoseconds, ofsn_time_clock_kind_t* out_kind, int64_t* out_seconds, int32_t* out_nanoseconds, uint64_t* out_domain_hi, uint64_t* out_domain_lo)"
+    },
+    {
+      "name": "ofsn_time_instant_subtract_duration",
+      "signature": "ofsn_status_t ofsn_time_instant_subtract_duration(ofsn_time_t* ctx, ofsn_time_clock_kind_t instant_kind, int64_t instant_seconds, int32_t instant_nanoseconds, uint64_t instant_domain_hi, uint64_t instant_domain_lo, int64_t duration_seconds, int32_t duration_nanoseconds, ofsn_time_clock_kind_t* out_kind, int64_t* out_seconds, int32_t* out_nanoseconds, uint64_t* out_domain_hi, uint64_t* out_domain_lo)"
+    },
+    {
+      "name": "ofsn_time_instant_difference",
+      "signature": "ofsn_status_t ofsn_time_instant_difference(ofsn_time_t* ctx, ofsn_time_clock_kind_t left_kind, int64_t left_seconds, int32_t left_nanoseconds, uint64_t left_domain_hi, uint64_t left_domain_lo, ofsn_time_clock_kind_t right_kind, int64_t right_seconds, int32_t right_nanoseconds, uint64_t right_domain_hi, uint64_t right_domain_lo, int64_t* out_seconds, int32_t* out_nanoseconds)"
+    },
+    {
+      "name": "ofsn_time_clock_get_time",
+      "signature": "ofsn_status_t ofsn_time_clock_get_time(ofsn_time_t* ctx, ofsn_time_clock_kind_t kind, int64_t* out_seconds, int32_t* out_nanoseconds, uint64_t* out_domain_hi, uint64_t* out_domain_lo)"
+    },
+    {
+      "name": "ofsn_time_clock_get_info",
+      "signature": "ofsn_status_t ofsn_time_clock_get_info(ofsn_time_t* ctx, ofsn_time_clock_kind_t kind, int32_t* out_supported, int64_t* out_resolution_seconds, int32_t* out_resolution_nanoseconds, uint64_t* out_version)"
+    },
+    {
+      "name": "ofsn_deterministic_random_create",
+      "signature": "ofsn_status_t ofsn_deterministic_random_create(ofsn_deterministic_random_t** out_ctx)"
+    },
+    {
+      "name": "ofsn_deterministic_random_destroy",
+      "signature": "ofsn_status_t ofsn_deterministic_random_destroy(ofsn_deterministic_random_t* ctx)"
+    },
+    {
+      "name": "ofsn_deterministic_random_engine_create",
+      "signature": "ofsn_status_t ofsn_deterministic_random_engine_create(ofsn_deterministic_random_t* ctx, ofsn_deterministic_random_deterministic_random_algorithm_t algorithm, uint64_t seed, ofsn_deterministic_random_engine_t** out_handle)"
+    },
+    {
+      "name": "ofsn_deterministic_random_engine_destroy",
+      "signature": "ofsn_status_t ofsn_deterministic_random_engine_destroy(ofsn_deterministic_random_t* ctx, ofsn_deterministic_random_engine_t* engine)"
+    },
+    {
+      "name": "ofsn_deterministic_random_engine_fill_bytes",
+      "signature": "ofsn_status_t ofsn_deterministic_random_engine_fill_bytes(ofsn_deterministic_random_t* ctx, ofsn_deterministic_random_engine_t* engine, uint64_t length, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    },
+    {
+      "name": "ofsn_deterministic_random_engine_next_uint64",
+      "signature": "ofsn_status_t ofsn_deterministic_random_engine_next_uint64(ofsn_deterministic_random_t* ctx, ofsn_deterministic_random_engine_t* engine, uint64_t* out_value)"
+    },
+    {
+      "name": "ofsn_deterministic_random_engine_get_algorithm",
+      "signature": "ofsn_status_t ofsn_deterministic_random_engine_get_algorithm(ofsn_deterministic_random_t* ctx, ofsn_deterministic_random_engine_t* engine, ofsn_deterministic_random_deterministic_random_algorithm_t* out_value)"
+    },
+    {
+      "name": "ofsn_atomic_create",
+      "signature": "ofsn_status_t ofsn_atomic_create(ofsn_atomic_t** out_ctx)"
+    },
+    {
+      "name": "ofsn_atomic_destroy",
+      "signature": "ofsn_status_t ofsn_atomic_destroy(ofsn_atomic_t* ctx)"
+    },
+    {
+      "name": "ofsn_atomic_value_create",
+      "signature": "ofsn_status_t ofsn_atomic_value_create(ofsn_atomic_t* ctx, ofsn_atomic_type_t type, uint64_t initial_value, ofsn_atomic_value_t** out_handle)"
+    },
+    {
+      "name": "ofsn_atomic_value_destroy",
+      "signature": "ofsn_status_t ofsn_atomic_value_destroy(ofsn_atomic_t* ctx, ofsn_atomic_value_t* value)"
+    },
+    {
+      "name": "ofsn_atomic_value_load",
+      "signature": "ofsn_status_t ofsn_atomic_value_load(ofsn_atomic_t* ctx, ofsn_atomic_value_t* value, ofsn_atomic_memory_order_t order, uint64_t* out_value)"
+    },
+    {
+      "name": "ofsn_atomic_value_store",
+      "signature": "ofsn_status_t ofsn_atomic_value_store(ofsn_atomic_t* ctx, ofsn_atomic_value_t* value, uint64_t new_value, ofsn_atomic_memory_order_t order)"
+    },
+    {
+      "name": "ofsn_atomic_value_exchange",
+      "signature": "ofsn_status_t ofsn_atomic_value_exchange(ofsn_atomic_t* ctx, ofsn_atomic_value_t* value, uint64_t new_value, ofsn_atomic_memory_order_t order, uint64_t* out_value)"
+    },
+    {
+      "name": "ofsn_atomic_value_compare_exchange",
+      "signature": "ofsn_status_t ofsn_atomic_value_compare_exchange(ofsn_atomic_t* ctx, ofsn_atomic_value_t* value, uint64_t expected, uint64_t desired, ofsn_atomic_memory_order_t success_order, ofsn_atomic_memory_order_t failure_order, uint64_t* out_observed, int32_t* out_exchanged)"
+    },
+    {
+      "name": "ofsn_atomic_value_fetch_calculate",
+      "signature": "ofsn_status_t ofsn_atomic_value_fetch_calculate(ofsn_atomic_t* ctx, ofsn_atomic_value_t* value, ofsn_atomic_fetch_operation_t operation, uint64_t operand, ofsn_atomic_memory_order_t order, uint64_t* out_value)"
+    },
+    {
+      "name": "ofsn_synchronization_create",
+      "signature": "ofsn_status_t ofsn_synchronization_create(ofsn_synchronization_t** out_ctx)"
+    },
+    {
+      "name": "ofsn_synchronization_destroy",
+      "signature": "ofsn_status_t ofsn_synchronization_destroy(ofsn_synchronization_t* ctx)"
+    },
+    {
+      "name": "ofsn_synchronization_mutex_create",
+      "signature": "ofsn_status_t ofsn_synchronization_mutex_create(ofsn_synchronization_t* ctx, ofsn_synchronization_mutex_t** out_handle)"
+    },
+    {
+      "name": "ofsn_synchronization_mutex_destroy",
+      "signature": "ofsn_status_t ofsn_synchronization_mutex_destroy(ofsn_synchronization_t* ctx, ofsn_synchronization_mutex_t* mutex)"
+    },
+    {
+      "name": "ofsn_synchronization_mutex_lock",
+      "signature": "ofsn_status_t ofsn_synchronization_mutex_lock(ofsn_synchronization_t* ctx, ofsn_synchronization_mutex_t* mutex)"
+    },
+    {
+      "name": "ofsn_synchronization_mutex_try_lock",
+      "signature": "ofsn_status_t ofsn_synchronization_mutex_try_lock(ofsn_synchronization_t* ctx, ofsn_synchronization_mutex_t* mutex, int64_t timeout_seconds, int32_t timeout_nanoseconds, int32_t* out_value)"
+    },
+    {
+      "name": "ofsn_synchronization_mutex_unlock",
+      "signature": "ofsn_status_t ofsn_synchronization_mutex_unlock(ofsn_synchronization_t* ctx, ofsn_synchronization_mutex_t* mutex)"
+    },
+    {
+      "name": "ofsn_synchronization_read_write_lock_create",
+      "signature": "ofsn_status_t ofsn_synchronization_read_write_lock_create(ofsn_synchronization_t* ctx, ofsn_synchronization_read_write_lock_t** out_handle)"
+    },
+    {
+      "name": "ofsn_synchronization_read_write_lock_destroy",
+      "signature": "ofsn_status_t ofsn_synchronization_read_write_lock_destroy(ofsn_synchronization_t* ctx, ofsn_synchronization_read_write_lock_t* lock)"
+    },
+    {
+      "name": "ofsn_synchronization_read_write_lock_lock",
+      "signature": "ofsn_status_t ofsn_synchronization_read_write_lock_lock(ofsn_synchronization_t* ctx, ofsn_synchronization_read_write_lock_t* lock, ofsn_synchronization_lock_mode_t mode)"
+    },
+    {
+      "name": "ofsn_synchronization_read_write_lock_try_lock",
+      "signature": "ofsn_status_t ofsn_synchronization_read_write_lock_try_lock(ofsn_synchronization_t* ctx, ofsn_synchronization_read_write_lock_t* lock, ofsn_synchronization_lock_mode_t mode, int64_t timeout_seconds, int32_t timeout_nanoseconds, int32_t* out_value)"
+    },
+    {
+      "name": "ofsn_synchronization_read_write_lock_unlock",
+      "signature": "ofsn_status_t ofsn_synchronization_read_write_lock_unlock(ofsn_synchronization_t* ctx, ofsn_synchronization_read_write_lock_t* lock, ofsn_synchronization_lock_mode_t mode)"
+    },
+    {
+      "name": "ofsn_synchronization_condition_create",
+      "signature": "ofsn_status_t ofsn_synchronization_condition_create(ofsn_synchronization_t* ctx, ofsn_synchronization_mutex_t* mutex, ofsn_synchronization_condition_t** out_handle)"
+    },
+    {
+      "name": "ofsn_synchronization_condition_destroy",
+      "signature": "ofsn_status_t ofsn_synchronization_condition_destroy(ofsn_synchronization_t* ctx, ofsn_synchronization_condition_t* condition)"
+    },
+    {
+      "name": "ofsn_synchronization_condition_wait",
+      "signature": "ofsn_status_t ofsn_synchronization_condition_wait(ofsn_synchronization_t* ctx, ofsn_synchronization_condition_t* condition, ofsn_synchronization_mutex_t* mutex, int64_t timeout_seconds, int32_t timeout_nanoseconds)"
+    },
+    {
+      "name": "ofsn_synchronization_condition_notify",
+      "signature": "ofsn_status_t ofsn_synchronization_condition_notify(ofsn_synchronization_t* ctx, ofsn_synchronization_condition_t* condition, ofsn_synchronization_notify_mode_t mode)"
+    },
+    {
+      "name": "ofsn_synchronization_semaphore_create",
+      "signature": "ofsn_status_t ofsn_synchronization_semaphore_create(ofsn_synchronization_t* ctx, uint64_t initial_count, uint64_t maximum_count, ofsn_synchronization_semaphore_t** out_handle)"
+    },
+    {
+      "name": "ofsn_synchronization_semaphore_destroy",
+      "signature": "ofsn_status_t ofsn_synchronization_semaphore_destroy(ofsn_synchronization_t* ctx, ofsn_synchronization_semaphore_t* semaphore)"
+    },
+    {
+      "name": "ofsn_synchronization_semaphore_acquire",
+      "signature": "ofsn_status_t ofsn_synchronization_semaphore_acquire(ofsn_synchronization_t* ctx, ofsn_synchronization_semaphore_t* semaphore)"
+    },
+    {
+      "name": "ofsn_synchronization_semaphore_try_acquire",
+      "signature": "ofsn_status_t ofsn_synchronization_semaphore_try_acquire(ofsn_synchronization_t* ctx, ofsn_synchronization_semaphore_t* semaphore, int64_t timeout_seconds, int32_t timeout_nanoseconds, int32_t* out_value)"
+    },
+    {
+      "name": "ofsn_synchronization_semaphore_release",
+      "signature": "ofsn_status_t ofsn_synchronization_semaphore_release(ofsn_synchronization_t* ctx, ofsn_synchronization_semaphore_t* semaphore, uint64_t count)"
+    },
+    {
+      "name": "ofsn_synchronization_event_create",
+      "signature": "ofsn_status_t ofsn_synchronization_event_create(ofsn_synchronization_t* ctx, ofsn_synchronization_event_reset_mode_t reset_mode, int32_t initially_signaled, ofsn_synchronization_event_t** out_handle)"
+    },
+    {
+      "name": "ofsn_synchronization_event_destroy",
+      "signature": "ofsn_status_t ofsn_synchronization_event_destroy(ofsn_synchronization_t* ctx, ofsn_synchronization_event_t* event)"
+    },
+    {
+      "name": "ofsn_synchronization_event_wait",
+      "signature": "ofsn_status_t ofsn_synchronization_event_wait(ofsn_synchronization_t* ctx, ofsn_synchronization_event_t* event, int64_t timeout_seconds, int32_t timeout_nanoseconds)"
+    },
+    {
+      "name": "ofsn_synchronization_event_signal",
+      "signature": "ofsn_status_t ofsn_synchronization_event_signal(ofsn_synchronization_t* ctx, ofsn_synchronization_event_t* event)"
+    },
+    {
+      "name": "ofsn_synchronization_event_reset",
+      "signature": "ofsn_status_t ofsn_synchronization_event_reset(ofsn_synchronization_t* ctx, ofsn_synchronization_event_t* event)"
+    },
+    {
+      "name": "ofsn_synchronization_once_create",
+      "signature": "ofsn_status_t ofsn_synchronization_once_create(ofsn_synchronization_t* ctx, ofsn_synchronization_once_t** out_handle)"
+    },
+    {
+      "name": "ofsn_synchronization_once_destroy",
+      "signature": "ofsn_status_t ofsn_synchronization_once_destroy(ofsn_synchronization_t* ctx, ofsn_synchronization_once_t* once)"
+    },
+    {
+      "name": "ofsn_synchronization_once_begin",
+      "signature": "ofsn_status_t ofsn_synchronization_once_begin(ofsn_synchronization_t* ctx, ofsn_synchronization_once_t* once, int32_t* out_value)"
+    },
+    {
+      "name": "ofsn_synchronization_once_complete",
+      "signature": "ofsn_status_t ofsn_synchronization_once_complete(ofsn_synchronization_t* ctx, ofsn_synchronization_once_t* once)"
+    },
+    {
+      "name": "ofsn_synchronization_once_fail",
+      "signature": "ofsn_status_t ofsn_synchronization_once_fail(ofsn_synchronization_t* ctx, ofsn_synchronization_once_t* once)"
+    },
+    {
+      "name": "ofsn_synchronization_once_wait",
+      "signature": "ofsn_status_t ofsn_synchronization_once_wait(ofsn_synchronization_t* ctx, ofsn_synchronization_once_t* once, int64_t timeout_seconds, int32_t timeout_nanoseconds)"
+    },
+    {
+      "name": "ofsn_synchronization_bounded_queue_create",
+      "signature": "ofsn_status_t ofsn_synchronization_bounded_queue_create(ofsn_synchronization_t* ctx, ofsn_synchronization_queue_value_kind_t kind, uint64_t capacity, uint64_t max_payload_bytes, ofsn_synchronization_bounded_queue_t** out_handle)"
+    },
+    {
+      "name": "ofsn_synchronization_bounded_queue_destroy",
+      "signature": "ofsn_status_t ofsn_synchronization_bounded_queue_destroy(ofsn_synchronization_t* ctx, ofsn_synchronization_bounded_queue_t* queue)"
+    },
+    {
+      "name": "ofsn_synchronization_bounded_queue_close",
+      "signature": "ofsn_status_t ofsn_synchronization_bounded_queue_close(ofsn_synchronization_t* ctx, ofsn_synchronization_bounded_queue_t* queue)"
+    },
+    {
+      "name": "ofsn_synchronization_bounded_queue_get_size",
+      "signature": "ofsn_status_t ofsn_synchronization_bounded_queue_get_size(ofsn_synchronization_t* ctx, ofsn_synchronization_bounded_queue_t* queue, uint64_t* out_value)"
+    },
+    {
+      "name": "ofsn_synchronization_bounded_queue_get_capacity",
+      "signature": "ofsn_status_t ofsn_synchronization_bounded_queue_get_capacity(ofsn_synchronization_t* ctx, ofsn_synchronization_bounded_queue_t* queue, uint64_t* out_value)"
+    },
+    {
+      "name": "ofsn_synchronization_bounded_queue_put",
+      "signature": "ofsn_status_t ofsn_synchronization_bounded_queue_put(ofsn_synchronization_t* ctx, ofsn_synchronization_bounded_queue_t* queue, uint64_t scalar_payload, const uint8_t* bytes_payload, uint64_t bytes_payload_len, int64_t timeout_seconds, int32_t timeout_nanoseconds)"
+    },
+    {
+      "name": "ofsn_synchronization_bounded_queue_take",
+      "signature": "ofsn_status_t ofsn_synchronization_bounded_queue_take(ofsn_synchronization_t* ctx, ofsn_synchronization_bounded_queue_t* queue, int64_t timeout_seconds, int32_t timeout_nanoseconds, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len)"
+    }
+  ]
+}

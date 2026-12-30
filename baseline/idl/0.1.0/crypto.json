@@ -1,0 +1,1581 @@
+{
+  "$schema": "../../../ofsl/schema/idl.v1.schema.json",
+  "encoding": {
+    "composite": "utf8_json"
+  },
+  "errors": {
+    "values": [
+      {
+        "name": "INVALID_CIPHERTEXT",
+        "value": 1
+      },
+      {
+        "name": "INVALID_KEY",
+        "value": 2
+      },
+      {
+        "name": "INVALID_SIGNATURE",
+        "value": 3
+      },
+      {
+        "name": "UNSUPPORTED_CURVE",
+        "value": 4
+      }
+    ]
+  },
+  "idlVersion": "1.0.0",
+  "module": "crypto",
+  "namespace": "ofsl.crypto",
+  "services": {
+    "Crypto": {
+      "functions": {
+        "aes128CbcDecrypt": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.aes128cbc_decrypt"
+            ]
+          },
+          "errors": [
+            "INVALID_CIPHERTEXT"
+          ],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "aes128CbcEncrypt": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.aes128cbc_encrypt"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "aes128CcmDecrypt": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.aes128ccm_decrypt"
+            ]
+          },
+          "errors": [
+            "INVALID_CIPHERTEXT"
+          ],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "aes128CcmEncrypt": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.aes128ccm_encrypt"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "aes128CtrCrypt": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.aes128ctr_crypt"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "aes128GcmDecrypt": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.aes128gcm_decrypt"
+            ]
+          },
+          "errors": [
+            "INVALID_CIPHERTEXT"
+          ],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "aes128GcmEncrypt": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.aes128gcm_encrypt"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "aes192CbcDecrypt": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.aes192cbc_decrypt"
+            ]
+          },
+          "errors": [
+            "INVALID_CIPHERTEXT"
+          ],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "aes192CbcEncrypt": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.aes192cbc_encrypt"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "aes192GcmDecrypt": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.aes192gcm_decrypt"
+            ]
+          },
+          "errors": [
+            "INVALID_CIPHERTEXT"
+          ],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "aes192GcmEncrypt": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.aes192gcm_encrypt"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "aes256CbcDecrypt": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.aes256cbc_decrypt"
+            ]
+          },
+          "errors": [
+            "INVALID_CIPHERTEXT"
+          ],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "aes256CbcEncrypt": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.aes256cbc_encrypt"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "aes256CcmDecrypt": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.aes256ccm_decrypt"
+            ]
+          },
+          "errors": [
+            "INVALID_CIPHERTEXT"
+          ],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "aes256CcmEncrypt": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.aes256ccm_encrypt"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "aes256CtrCrypt": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.aes256ctr_crypt"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "aes256GcmDecrypt": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.aes256gcm_decrypt"
+            ]
+          },
+          "errors": [
+            "INVALID_CIPHERTEXT"
+          ],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "aes256GcmEncrypt": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.aes256gcm_encrypt"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "argon2idDerive": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.argon2id_derive"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "chacha20Crypt": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.chacha20_crypt"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "chacha20Poly1305Decrypt": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.chacha20_poly1305_decrypt"
+            ]
+          },
+          "errors": [
+            "INVALID_CIPHERTEXT"
+          ],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "chacha20Poly1305Encrypt": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.chacha20_poly1305_encrypt"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "cmacAes128": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.cmac_aes128"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "cmacAes256": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.cmac_aes256"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "constantTimeEqual": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.constant_time_equal"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "decrypt": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.decrypt"
+            ]
+          },
+          "errors": [
+            "INVALID_CIPHERTEXT"
+          ],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "ecGenerateKeyPair": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.ec_generate_keypair"
+            ]
+          },
+          "errors": [
+            "UNSUPPORTED_CURVE"
+          ],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "ecdhDeriveSharedSecret": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.ecdh_derive"
+            ]
+          },
+          "errors": [
+            "INVALID_KEY",
+            "UNSUPPORTED_CURVE"
+          ],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "ecdsaSign": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.ecdsa_sign"
+            ]
+          },
+          "errors": [
+            "INVALID_KEY",
+            "UNSUPPORTED_CURVE"
+          ],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "ecdsaVerify": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.ecdsa_verify"
+            ]
+          },
+          "errors": [
+            "UNSUPPORTED_CURVE"
+          ],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "eciesDecrypt": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.ecies_decrypt"
+            ]
+          },
+          "errors": [
+            "INVALID_CIPHERTEXT",
+            "INVALID_KEY",
+            "UNSUPPORTED_CURVE"
+          ],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "eciesEncrypt": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.ecies_encrypt"
+            ]
+          },
+          "errors": [
+            "INVALID_KEY",
+            "UNSUPPORTED_CURVE"
+          ],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "ed25519GenerateKeyPair": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.ed25519_generate_keypair"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "ed25519PublicFromPrivate": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.ed25519_public_from_private"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "ed25519Sign": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.ed25519_sign"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "ed25519Verify": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.ed25519_verify"
+            ]
+          },
+          "errors": [
+            "INVALID_KEY"
+          ],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "encrypt": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.encrypt"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "fipsSha3224": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.fips_sha3_224"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "data",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "fipsSha3256": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.fips_sha3_256"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "data",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "fipsSha3384": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.fips_sha3_384"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "data",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "fipsSha3512": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.fips_sha3_512"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "data",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "hkdfSha256": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.hkdf_sha256"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "hkdfSha512": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.hkdf_sha512"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "hmacSha256": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.hmac_sha256"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "hmacSha512": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.hmac_sha512"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "keccak256": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.keccak256"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "data",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "md5Legacy": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.md5_legacy"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "data",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "pbkdf2Sha256": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.pbkdf2_sha256"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "pbkdf2Sha512": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.pbkdf2_sha512"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "poly1305Mac": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.poly1305_mac"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "randomBytes": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.random_bytes"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "ripemd160Legacy": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.ripemd160_legacy"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "data",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "rsaGenerateKeyPair": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.rsa_generate_keypair"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "rsaOaepDecrypt": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.rsa_oaep_decrypt"
+            ]
+          },
+          "errors": [
+            "INVALID_CIPHERTEXT"
+          ],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "rsaOaepEncrypt": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.rsa_oaep_encrypt"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "rsaPkcs1v15Decrypt": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.rsa_pkcs1v15_decrypt"
+            ]
+          },
+          "errors": [
+            "INVALID_CIPHERTEXT"
+          ],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "rsaPkcs1v15Encrypt": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.rsa_pkcs1v15_encrypt"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "rsaPkcs1v15Sign": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.rsa_pkcs1v15_sign"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "rsaPkcs1v15Verify": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.rsa_pkcs1v15_verify"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "rsaPssSign": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.rsa_pss_sign"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "rsaPssVerify": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.rsa_pss_verify"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "sha1Legacy": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.sha1_legacy"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "data",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "sha224": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.sha224"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "data",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "sha256": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.sha256"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "data",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "sha384": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.sha384"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "data",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "sha512": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.sha512"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "data",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "x25519DeriveSharedSecret": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.x25519_derive_shared_secret"
+            ]
+          },
+          "errors": [
+            "INVALID_KEY"
+          ],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "x25519GenerateKeyPair": {
+          "attributes": {
+            "async": false,
+            "requires": [
+              "crypto.x25519_generate_keypair"
+            ]
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        }
+      },
+      "lifecycle": {
+        "create": true,
+        "destroy": true
+      }
+    }
+  },
+  "types": {}
+}

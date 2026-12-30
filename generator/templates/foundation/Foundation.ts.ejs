@@ -1,0 +1,12 @@
+<%#
+OFSL-FILE: generator/templates/foundation/Foundation.ts.ejs
+TEMPLATE_VERSION: 1.0.0
+OUTPUT_PATH: dist/ts/foundation/Foundation.ts
+READS_FIELDS:
+- contract.globalSymbols
+%>
+<%# 保留 Foundation 聚合入口，SecureRandom 的实现由同名文件提供。 %>
+export { SecureRandom } from './SecureRandom';
+<% for (const owner of foundationSdkOwners) { %>export { <%= owner.className %> } from './<%= owner.className %>';
+<% for (const fn of owner.functions) { %><% if (fn.hasOutputs) { %>export type { <%= fn.resultName %> } from './<%= owner.className %>';
+<% } %><% } %><% } %>

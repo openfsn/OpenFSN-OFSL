@@ -1,0 +1,370 @@
+{
+  "generationRunId": "fe1a2d57e66cf9b259275dac4e0b252470ebe99d9011e9111175cdc53d8d803c",
+  "indexDigest": "3a01a162978f22c58ee72f157f3b2b296ce4adceafb47844ceeb9cbf310e5b33",
+  "modules": [
+    {
+      "cabiDigest": "99fda86c819ad89e25bfacb6a2055b75a675c29b7329db29d1a03f290c687a30",
+      "module": "atomic",
+      "sdkDigest": "cf2c7887c7608d69ec5afe253fdafea0dc9aa2cdadc8c7274610077511f230f7",
+      "wasmDigest": "8e7327dc02bf7b669d8e086bc9dd0be7361060f9dbfc06c211c4b9657acfbe41"
+    },
+    {
+      "cabiDigest": "772d0b45c423f85efffb56e4344ac1e91a1192ba6f4cbafb8af73af9600ae52a",
+      "module": "binary",
+      "sdkDigest": "db589c88bee40dde85f46eca29b6c23b406183a37b7e55c65d9a85509a680a17",
+      "wasmDigest": "c634d7eb52c93f3007082b078a446d6752f4487a580184e7f6a816b0f6930ad9"
+    },
+    {
+      "cabiDigest": "15c5d13c745f8d647af730bc63728b83e1a4d06951a207f97b95b1a6a9603e21",
+      "module": "collections",
+      "sdkDigest": "9d55a9f05696c0f93914de1d78e3f6db22c95da8d524395d97c66974a788b3bc",
+      "wasmDigest": "af0bf2a906655d68c7802d23b926378f55f14813103844b7e1f65ec0c8dded7a"
+    },
+    {
+      "cabiDigest": "58bef07c47ae372a0303f74a551e609579d6572eb12296b131073cba63590b08",
+      "module": "crypto",
+      "sdkDigest": "dc54940b29d55053641fd8e3a5ceb0da3f161256009b3f71af460af59f53d0ac",
+      "wasmDigest": "071677e36a933074bcdd4e11a4ad2bc10fec924a75f8d205590ae19d9204615b"
+    },
+    {
+      "cabiDigest": "87313d67e25fc42dcabee3f95f0c999f27de951f5fcb9379b076a6c9fe41edc9",
+      "module": "deterministic_random",
+      "sdkDigest": "493d50982a8e2c29791278718d34a1f8a5a1b3104c820638da4e44a08414da89",
+      "wasmDigest": "dceebe3c9019829939843cbccf3979986bf97145db9481840003584df101c323"
+    },
+    {
+      "cabiDigest": "4f8cfa66faf11c3003076c2258eef1d83c33a1989bfaa7dc5f94739ad7d5cd13",
+      "module": "execution",
+      "sdkDigest": "0677308b8ba7e43a312885a73f39fb6eae116b65db8a8fd4ab8fa8dec7c7c14e",
+      "wasmDigest": "2141b3c21dfee9d7771d39c415f91ea3aa5d05647599244c889ee6debcaa10cf"
+    },
+    {
+      "cabiDigest": "7c1c71cfba137fedf5a43aa390d780c3063f1a82746e6b80c069577e4238cd8c",
+      "module": "filesystem",
+      "sdkDigest": "a79cf10337a5a4bbcde7fcb6fc571ac7c3ec03aa5daf3a9eb2fe4233ae5f4c70",
+      "wasmDigest": "716e8d8e11d377206f4e7642661ff2a8dae17355760656f5105509fec2785353"
+    },
+    {
+      "cabiDigest": "a52d4c723ba04686a678c6f4c107cf616bccb4a500cb028cba503b260b5d4b7f",
+      "module": "foundation",
+      "sdkDigest": "50d1fd5b05567fe25e430a22c8b2b4b516eb4ab43581308b5d70ce605db7027a",
+      "wasmDigest": "7988c2a45f275f6e4c6f2795b9590bc88e6b3e764fe3c40f9b0d14f50056036a"
+    },
+    {
+      "cabiDigest": "d38132ebda2cd116ff9dba79be3f7568c6141321c68c88c7e70b5d367a7dc6dc",
+      "module": "logger",
+      "sdkDigest": "1520a6ee6a131889ad48e7d775a0767418c5b6353b66ff07fdbeca6d6f014e1b",
+      "wasmDigest": "6b3a205c2a0fcec30c041194a7d5b5be32665dc090a38be496218b588d321217"
+    },
+    {
+      "cabiDigest": "dcf9da19cd5b4931f0773c491807bb653fca35b98ab5b1f56d6afbb2a26c2d55",
+      "module": "math",
+      "sdkDigest": "c67378240f3f103c13090df928d3a4b1219655bb0b16768a55797ff9c37ae2b6",
+      "wasmDigest": "e32954d53556bd755bef9882cd974215718e009f13b323c4f2f2fbf3d980a021"
+    },
+    {
+      "cabiDigest": "4c36b436a5e8ff7e555ca045ffcc252f7bed1813fc2a3afeb8be293d09ff53a5",
+      "module": "memory",
+      "sdkDigest": "67b4a2c8389f12adb06313cb0fc742f95ad297b137e77871909b0b0a84d3b20d",
+      "wasmDigest": "7106fb5771b69895bb2917a858406a8bc46c0d0c571ff87f740cfefb600f32f0"
+    },
+    {
+      "cabiDigest": "156e94ba9956625e4800d0540c676433f7c51a8eaa8a4ba17c96e7846b2cace2",
+      "module": "numeric",
+      "sdkDigest": "ad0b973489924a709bbdf7b28580f9c36bfae760da7d6bdf98ee03ad75540f54",
+      "wasmDigest": "5e9482abeb604724eced72e0fc5d1fdf5acf4f47f5739494c0216ea84211f903"
+    },
+    {
+      "cabiDigest": "5f069363bb2d92b6e3b4f1609d13402737236aa40f0f3ae9d6003b1d54cd572b",
+      "module": "synchronization",
+      "sdkDigest": "6e8aba235fc62000b433733e254880280214c805e08a19d8226866685abea6fb",
+      "wasmDigest": "b4aabed8cba6ea980a22e90e220c8022b1e603e19317c230d7139016ea6343c1"
+    },
+    {
+      "cabiDigest": "b41bae8ddc765bcd56140ef114eb72290ca25aad405d30d351e0a1bbbc3ffe59",
+      "module": "time",
+      "sdkDigest": "dd54bd3f133ec0e37a6467eb14c0624eaa6294b0dbee827dc84e4c040bb6b518",
+      "wasmDigest": "bc737d595d40a1b4bcd9a4bc0c6950273f601825866b9317cf4d2620e3b5e835"
+    }
+  ],
+  "oldSurfaceNegative": [
+    {
+      "absent": true,
+      "legacyTokens": [
+        "ofsn_atomic_create",
+        "ofsn_atomic_destroy",
+        "ofsn_atomic_t"
+      ],
+      "path": "cpp/c_api/ofsn_atomic.h",
+      "sha256": "cb8ca09d8eefd461d46be4e02878fb37c294880835bee9821ad26e0db5d7a50b"
+    },
+    {
+      "absent": true,
+      "legacyTokens": [
+        "ofsn_binary_create",
+        "ofsn_binary_destroy",
+        "ofsn_binary_t"
+      ],
+      "path": "cpp/c_api/ofsn_binary.h",
+      "sha256": "8122cde4d90eed7f7ba6dab1e117900a91edaaa2eb96e0ed4a9b1bb635593dee"
+    },
+    {
+      "absent": true,
+      "legacyTokens": [
+        "ofsn_collections_create",
+        "ofsn_collections_destroy",
+        "ofsn_collections_t"
+      ],
+      "path": "cpp/c_api/ofsn_collections.h",
+      "sha256": "15e5e3a10bcf6733b4b34b3b3ced5f62cb5a872b6bbd72ff57525676fac89f79"
+    },
+    {
+      "absent": true,
+      "legacyTokens": [
+        "ofsn_crypto_create",
+        "ofsn_crypto_destroy",
+        "ofsn_crypto_t"
+      ],
+      "path": "cpp/c_api/ofsn_crypto.h",
+      "sha256": "20726bfc5c64eaa3c31078ae4d909b36321a00004e1ca2d41051ce5b934cfab3"
+    },
+    {
+      "absent": true,
+      "legacyTokens": [
+        "ofsn_deterministic_random_create",
+        "ofsn_deterministic_random_destroy",
+        "ofsn_deterministic_random_t"
+      ],
+      "path": "cpp/c_api/ofsn_deterministic_random.h",
+      "sha256": "469e47f8e2f406ff6bce88789524d3f39fe92444d70009ae2970147e5b4e183b"
+    },
+    {
+      "absent": true,
+      "legacyTokens": [
+        "ofsn_execution_create",
+        "ofsn_execution_destroy",
+        "ofsn_execution_t"
+      ],
+      "path": "cpp/c_api/ofsn_execution.h",
+      "sha256": "1159fd917c5d04f8a0289189840d90abf8ff7e213e728f352694bf8737c8d00c"
+    },
+    {
+      "absent": true,
+      "legacyTokens": [
+        "ofsn_filesystem_create",
+        "ofsn_filesystem_destroy",
+        "ofsn_filesystem_t"
+      ],
+      "path": "cpp/c_api/ofsn_filesystem.h",
+      "sha256": "adebdb1794587f5c26e6f264b18e0a593056d92d62defb01cc6b5611ab9aecfc"
+    },
+    {
+      "absent": true,
+      "legacyTokens": [
+        "ofsn_logger_create",
+        "ofsn_logger_destroy",
+        "ofsn_logger_t"
+      ],
+      "path": "cpp/c_api/ofsn_logger.h",
+      "sha256": "e6092edcc8fa8bed783af7484fa27e40642eb17cec475a609574bddf94a2116d"
+    },
+    {
+      "absent": true,
+      "legacyTokens": [
+        "ofsn_math_create",
+        "ofsn_math_destroy",
+        "ofsn_math_t"
+      ],
+      "path": "cpp/c_api/ofsn_math.h",
+      "sha256": "2d6709fd326c80634e7c174e73d639dd709f9e86c482fd2f1eec2d6256bb4df5"
+    },
+    {
+      "absent": true,
+      "legacyTokens": [
+        "ofsn_memory_create",
+        "ofsn_memory_destroy",
+        "ofsn_memory_t"
+      ],
+      "path": "cpp/c_api/ofsn_memory.h",
+      "sha256": "0089666c28ffe5dd10add3aa9da4ef85328efd02c6dcfb09dcec8869aaa74296"
+    },
+    {
+      "absent": true,
+      "legacyTokens": [
+        "ofsn_numeric_create",
+        "ofsn_numeric_destroy",
+        "ofsn_numeric_t"
+      ],
+      "path": "cpp/c_api/ofsn_numeric.h",
+      "sha256": "80e194382122ce098395f6b2af1794d55581c0cfaa89463ba0c2b19309a9db27"
+    },
+    {
+      "absent": true,
+      "legacyTokens": [
+        "ofsn_synchronization_create",
+        "ofsn_synchronization_destroy",
+        "ofsn_synchronization_t"
+      ],
+      "path": "cpp/c_api/ofsn_synchronization.h",
+      "sha256": "bf5d0b61dc241f9eb7acab87079cfc423f4e364e53f2c444d5ab93a780db8590"
+    },
+    {
+      "absent": true,
+      "legacyTokens": [
+        "ofsn_time_create",
+        "ofsn_time_destroy",
+        "ofsn_time_t"
+      ],
+      "path": "cpp/c_api/ofsn_time.h",
+      "sha256": "06fe627121eaafcf6c176ad3d64d300573e4812c2efd084c4ebfb6e7d1f7a081"
+    },
+    {
+      "absent": true,
+      "legacyTokens": [
+        "_ofsn_atomic_create",
+        "_ofsn_atomic_destroy"
+      ],
+      "path": "dist/wasm/atomic/exports.cmake",
+      "sha256": "b54bfbc24676a614ddef06cbfb35cdf7ea65d057f01a2f2142a08ed5859a8373"
+    },
+    {
+      "absent": true,
+      "legacyTokens": [
+        "_ofsn_binary_create",
+        "_ofsn_binary_destroy"
+      ],
+      "path": "dist/wasm/binary/exports.cmake",
+      "sha256": "81062f127172f6550cdd419124efabcd7da3d2027945611a0806dec688ec820c"
+    },
+    {
+      "absent": true,
+      "legacyTokens": [
+        "_ofsn_collections_create",
+        "_ofsn_collections_destroy"
+      ],
+      "path": "dist/wasm/collections/exports.cmake",
+      "sha256": "80c8444be897a0f50d60420b95f9cb44cff04563879dd5d280a44be4ed90929e"
+    },
+    {
+      "absent": true,
+      "legacyTokens": [
+        "_ofsn_crypto_create",
+        "_ofsn_crypto_destroy"
+      ],
+      "path": "dist/wasm/crypto/exports.cmake",
+      "sha256": "d40eb74b9127530666a5a196495b09bd6fc14d3b09083ac80f3242328a8d8aba"
+    },
+    {
+      "absent": true,
+      "legacyTokens": [
+        "_ofsn_deterministic_random_create",
+        "_ofsn_deterministic_random_destroy"
+      ],
+      "path": "dist/wasm/deterministic_random/exports.cmake",
+      "sha256": "60a795108cee26e8e9575b595a7c63c6c0d1417984fae44109acbbb50ca152e0"
+    },
+    {
+      "absent": true,
+      "legacyTokens": [
+        "_ofsn_execution_create",
+        "_ofsn_execution_destroy"
+      ],
+      "path": "dist/wasm/execution/exports.cmake",
+      "sha256": "cc68e4e767e91f67f280db93373bc2b064a626a0dbf7630f20b639c451c676c9"
+    },
+    {
+      "absent": true,
+      "legacyTokens": [
+        "_ofsn_filesystem_create",
+        "_ofsn_filesystem_destroy"
+      ],
+      "path": "dist/wasm/filesystem/exports.cmake",
+      "sha256": "5156436bfefdbe72b94d9fa3fdf62f2d5dededb1a7c5216f15254ad50c12134c"
+    },
+    {
+      "absent": true,
+      "legacyTokens": [
+        "_ofsn_logger_create",
+        "_ofsn_logger_destroy"
+      ],
+      "path": "dist/wasm/logger/exports.cmake",
+      "sha256": "e90498c65b2022c0007c460b3683c4542a314a8343ad2cce31e3586b26be2dca"
+    },
+    {
+      "absent": true,
+      "legacyTokens": [
+        "_ofsn_math_create",
+        "_ofsn_math_destroy"
+      ],
+      "path": "dist/wasm/math/exports.cmake",
+      "sha256": "69aa10fe10e72306e2ec6ae2a3e1d335615814b049cf16589c20602e2361b021"
+    },
+    {
+      "absent": true,
+      "legacyTokens": [
+        "_ofsn_memory_create",
+        "_ofsn_memory_destroy"
+      ],
+      "path": "dist/wasm/memory/exports.cmake",
+      "sha256": "4451a1e379532d7a5985778c490207a94eee74ee50f5fe901682806b0a195c1c"
+    },
+    {
+      "absent": true,
+      "legacyTokens": [
+        "_ofsn_numeric_create",
+        "_ofsn_numeric_destroy"
+      ],
+      "path": "dist/wasm/numeric/exports.cmake",
+      "sha256": "22fb776b65b3ebd9ed42f5c1b63fcad9a95068ebab577add200354885d8e7b83"
+    },
+    {
+      "absent": true,
+      "legacyTokens": [
+        "_ofsn_synchronization_create",
+        "_ofsn_synchronization_destroy"
+      ],
+      "path": "dist/wasm/synchronization/exports.cmake",
+      "sha256": "e387a04ce5120b6af2e9e5af3fd4dda7700b73fe9ccf3df83e8ea211355515dd"
+    },
+    {
+      "absent": true,
+      "legacyTokens": [
+        "_ofsn_time_create",
+        "_ofsn_time_destroy"
+      ],
+      "path": "dist/wasm/time/exports.cmake",
+      "sha256": "0ca00c08e01dadd7984eab99714f7f6e4ab16e0a1e4e82c2af7d0a9532e6fe88"
+    }
+  ],
+  "schemaVersion": "ofsl-v2-generator-artifact-index-1",
+  "scope": "rendered-active-v2-artifact-digests",
+  "sourceObservationIndexDigest": "06f9865f7c2e2e93146683ebbd54fdd9996ca71531adde17d23dcafd365743c4",
+  "templateDigestMap": {
+    "generator/templates/c_api/header.ejs": "589da5b8bcb4e68502152919f72e09aa5fd991aef1f0bae08b4ab38b3f60af6a",
+    "generator/templates/c_api/native-exports.def.ejs": "7b2f6710464067537e1e4ab2e10d8c7a039775d2cee2ee9be002ec783d3ed48f",
+    "generator/templates/cpp_core/c_api_glue.ejs": "23b60ffc673f4fbf5bab3a5016a14768ae7e3e0775cc29f7af2bc26c54026824",
+    "generator/templates/cpp_core/impl.skeleton.ejs": "313e15ad8f7d07500c8568e5942abe5722adc3ab798346cc8352a4059e09ee7d",
+    "generator/templates/cpp_sdk/dto.hpp.ejs": "5602c6d132f20176f4a10b051a06be46fd5d603d7dae133036c2099db34dd407",
+    "generator/templates/cpp_sdk/sdk.cpp.ejs": "605e80b204b17bd7643d4929f6cd888a69ca1350a3911c5356b9e4f354699807",
+    "generator/templates/cpp_sdk/sdk.hpp.ejs": "0742ec830d1fd8c7dcd434ff36c0e05f427d30188393082e6aedf96823efa7d4",
+    "generator/templates/foundation/Foundation.hpp.ejs": "1f15f38d0f79e27de942dd617145980f8d0b23acce72b60c9f0ea92e34082c6a",
+    "generator/templates/foundation/Foundation.ts.ejs": "539927397ee1ee449014d9cca9de36813dddfb4f360aa57cf1a3e6b7ad7a822e",
+    "generator/templates/foundation/abi.h.ejs": "6a529d9069144b3aaa25f2f7886b3820441ebf05ba30ab694f6c361cb1274f03",
+    "generator/templates/foundation/alloc.h.ejs": "059c79d5d1f365c5599ddc1e6fc96baec9d59866ee558d52b1ee9fb091191829",
+    "generator/templates/foundation/capabilities.inc.ejs": "4ca2e4f46866d969772387ca6779ed107914f5ed041b72947a4428c9eac22a58",
+    "generator/templates/foundation/package.json.ejs": "b7b05cfc963c87cbc74b32b3446bfd93ae65888effc89d25c4439ba9a73b1550",
+    "generator/templates/foundation/random.h.ejs": "d2f3badd2a554cba19f6eaf9a76fe0a873f3a340a160f34ddb47d286f7b35077",
+    "generator/templates/foundation/status.h.ejs": "8f45f236ea05d053e527efd5ac0e476806abaa04f9396426f584ccf1d7e5d47b",
+    "generator/templates/foundation/status_all_errors.inc.ejs": "9e315184e49b7244b64bf37a8cf847cce489346321d0a8c678c91b4207c22066",
+    "generator/templates/foundation/status_global_errors.inc.ejs": "480bbdb9fc1e70ebede39046236f5c63be290bbfb81b89ccd9390065b1974072",
+    "generator/templates/foundation/tsconfig.json.ejs": "02ddf57ae5cd165c92982233badd3b36940593ed312dac1ec0f98c97dadd796f",
+    "generator/templates/foundation/wasm-exports.cmake.ejs": "7298b55c79914752de3efbca4931495f239613131e19f040a471665a47e0dd4f",
+    "generator/templates/runtime/status_module_errors.inc.ejs": "4906db8d06dc220059d08661718443e6eb91c76b328555b7f019910766382d64",
+    "generator/templates/ts_sdk/dto.ejs": "a3ba9a9530346e5fed4491d5ab0a7fcf057beb550342a7d0464230dec34acded",
+    "generator/templates/ts_sdk/package.json.ejs": "df191141f0ffd28627afa4acf19e95df644aa9ad47ce624bfe87e0dad697d189",
+    "generator/templates/ts_sdk/sdk-owner.ejs": "f1391612778f20dca91cdd279803445b46270604820f2c7ce6b7fa2307b61e04",
+    "generator/templates/ts_sdk/sdk.ejs": "f486131a0d567a5fe7f0df4110fb6f1ed5cd49c3742b216a2c71615f13e1d0df",
+    "generator/templates/ts_sdk/tsconfig.json.ejs": "b21e46e218c121733aeb5abb2712769b237a5784eb83ca7a035ba4f5e6cfebe0",
+    "generator/templates/wasm/exports.cmake.ejs": "b65185f78c98954d89267636f2c77491428bf84618c127b09ee1f4bebfe380a1"
+  }
+}

@@ -1,0 +1,4 @@
+[
+  {"id":"crypto-asymmetric-ed448-keygen","method":"ed448GenerateKeyPair","input":{"args":{}},"expect":{"json":{"publicKey":{"$type":"object"},"privateKey":{"$type":"object"}}},"tags":["core","asymmetric"]},
+  {"id":"crypto-asymmetric-x448-keygen","method":"x448GenerateKeyPair","input":{"args":{}},"expect":{"json":{"publicKey":{"$type":"object"},"privateKey":{"$type":"object"}}},"tags":["core","asymmetric"]}
+]

@@ -1,0 +1,256 @@
+{
+  "$schema": "../schema/verify-ir-rule-registry.v1.schema.json",
+  "registryVersion": "1.0.0",
+  "stage": "VerifyIR",
+  "domainPriority": [
+    "Schema",
+    "Type",
+    "Resource",
+    "Ownership",
+    "AttributePolicy",
+    "Error",
+    "EmitBoundary"
+  ],
+  "rules": [
+    {
+      "id": "VIR-001",
+      "domain": "Schema",
+      "category": "SCHEMA",
+      "severity": "ERROR",
+      "stage": "VerifyIR",
+      "dependsOn": [],
+      "doc": ["SPEC-IDL-IR §7.1", "SPEC-IDL-IR §8.2"],
+      "summary": "IDL / IR root fields are complete and additional fields are rejected."
+    },
+    {
+      "id": "VIR-002",
+      "domain": "Schema",
+      "category": "SCHEMA",
+      "severity": "ERROR",
+      "stage": "VerifyIR",
+      "dependsOn": ["VIR-001"],
+      "doc": ["SPEC-IDL-IR §7.2"],
+      "summary": "services has exactly one key and that key equals module PascalCase."
+    },
+    {
+      "id": "VIR-003",
+      "domain": "Schema",
+      "category": "SCHEMA",
+      "severity": "ERROR",
+      "stage": "VerifyIR",
+      "dependsOn": ["VIR-001"],
+      "doc": ["SPEC-IDL-IR §7.1"],
+      "summary": "namespace starts with ofsl and the second segment equals module."
+    },
+    {
+      "id": "VIR-004",
+      "domain": "Type",
+      "category": "TYPE",
+      "severity": "ERROR",
+      "stage": "VerifyIR",
+      "dependsOn": ["VIR-001"],
+      "doc": ["SPEC-IDL-IR §6.1"],
+      "summary": "All type references belong to the IDL v1 closed set."
+    },
+    {
+      "id": "VIR-005",
+      "domain": "Type",
+      "category": "TYPE",
+      "severity": "ERROR",
+      "stage": "VerifyIR",
+      "dependsOn": ["VIR-004"],
+      "doc": ["SPEC-IDL-IR §6.2"],
+      "summary": "map.key is exactly string."
+    },
+    {
+      "id": "VIR-006",
+      "domain": "Resource",
+      "category": "RESOURCE",
+      "severity": "ERROR",
+      "stage": "VerifyIR",
+      "dependsOn": ["VIR-004"],
+      "doc": ["SPEC-IDL-IR §6.1"],
+      "summary": "resource is forbidden in arrays, maps, optionals and struct fields."
+    },
+    {
+      "id": "VIR-007",
+      "domain": "Ownership",
+      "category": "OWNERSHIP",
+      "severity": "ERROR",
+      "stage": "VerifyIR",
+      "dependsOn": ["VIR-004"],
+      "doc": ["SPEC-IDL-IR §6.3"],
+      "summary": "resource type references cannot carry ownership."
+    },
+    {
+      "id": "VIR-008",
+      "domain": "Resource",
+      "category": "RESOURCE",
+      "severity": "ERROR",
+      "stage": "VerifyIR",
+      "dependsOn": ["VIR-004"],
+      "doc": ["SPEC-IDL-IR §7.2"],
+      "summary": "resource references must be local to the current module."
+    },
+    {
+      "id": "VIR-009",
+      "domain": "Resource",
+      "category": "RESOURCE",
+      "severity": "ERROR",
+      "stage": "VerifyIR",
+      "dependsOn": ["VIR-002", "VIR-008"],
+      "doc": ["SPEC-IDL-IR §7.2"],
+      "summary": "resource lifecycle targets resolve in the only canonical service; create directly returns its resource with 0..N ordinary inputs, while destroy accepts exactly that handle and returns void."
+    },
+    {
+      "id": "VIR-010",
+      "domain": "Type",
+      "category": "TYPE",
+      "severity": "ERROR",
+      "stage": "VerifyIR",
+      "dependsOn": ["VIR-004"],
+      "doc": ["SPEC-IDL-IR §6.2"],
+      "summary": "optional struct fields preserve keys and cannot use missing keys for null."
+    },
+    {
+      "id": "VIR-011",
+      "domain": "Ownership",
+      "category": "OWNERSHIP",
+      "severity": "ERROR",
+      "stage": "VerifyIR",
+      "dependsOn": ["VIR-017"],
+      "doc": ["SPEC-IDL-IR §6.3"],
+      "summary": "ownership borrow is forbidden on returns."
+    },
+    {
+      "id": "VIR-012",
+      "domain": "Ownership",
+      "category": "OWNERSHIP",
+      "severity": "ERROR",
+      "stage": "VerifyIR",
+      "dependsOn": ["VIR-017"],
+      "doc": ["SPEC-IDL-IR §6.3", "SPEC-DSL §5.6.1"],
+      "summary": "ownership transfer requires explicit holds semantics."
+    },
+    {
+      "id": "VIR-013",
+      "domain": "Error",
+      "category": "ERROR",
+      "severity": "ERROR",
+      "stage": "VerifyIR",
+      "dependsOn": ["VIR-001"],
+      "doc": ["SPEC-IDL-IR §7.3"],
+      "summary": "errors is a single container and function errors reference local names."
+    },
+    {
+      "id": "VIR-014",
+      "domain": "Error",
+      "category": "ERROR",
+      "severity": "ERROR",
+      "stage": "VerifyIR",
+      "dependsOn": ["VIR-013"],
+      "doc": ["SPEC-IDL-IR §7.4", "SPEC-CAPI §14.1"],
+      "summary": "function errors cannot list global error names."
+    },
+    {
+      "id": "VIR-015",
+      "domain": "AttributePolicy",
+      "category": "ATTRIBUTE",
+      "severity": "ERROR",
+      "stage": "VerifyIR",
+      "dependsOn": ["VIR-001", "VIR-002"],
+      "doc": ["SPEC-IDL-IR §7.4"],
+      "summary": "attributes.async and attributes.requires are required."
+    },
+    {
+      "id": "VIR-016",
+      "domain": "EmitBoundary",
+      "category": "BOUNDARY",
+      "severity": "ERROR",
+      "stage": "VerifyIR",
+      "dependsOn": ["VIR-001"],
+      "doc": ["SPEC-IDL-IR §7.4", "SPEC-IDL-IR §8.3"],
+      "summary": "IDL cannot contain attributes.encoding, attributes.sync or Class B fields."
+    },
+    {
+      "id": "VIR-017",
+      "domain": "Ownership",
+      "category": "OWNERSHIP",
+      "severity": "ERROR",
+      "stage": "VerifyIR",
+      "dependsOn": ["VIR-004"],
+      "doc": ["SPEC-IDL-IR §6.3"],
+      "summary": "ownership is only allowed on top-level string or bytes params and returns."
+    },
+    {
+      "id": "VIR-018",
+      "domain": "AttributePolicy",
+      "category": "ATTRIBUTE",
+      "severity": "ERROR",
+      "stage": "VerifyIR",
+      "dependsOn": ["VIR-015"],
+      "doc": ["SPEC-IDL-IR §7.4"],
+      "summary": "attributes.requires entries use the current module prefix, are unique and sorted."
+    },
+    {
+      "id": "VIR-019",
+      "domain": "EmitBoundary",
+      "category": "BOUNDARY",
+      "severity": "ERROR",
+      "stage": "VerifyIR",
+      "dependsOn": ["VIR-001", "VIR-016"],
+      "doc": ["SPEC-IDL-IR §8.3"],
+      "summary": "Class B fields start with underscore and are stripped before IDL."
+    },
+    {
+      "id": "VIR-020",
+      "domain": "EmitBoundary",
+      "category": "BOUNDARY",
+      "severity": "ERROR",
+      "stage": "VerifyIR",
+      "dependsOn": ["VIR-001"],
+      "doc": ["SPEC-IDL-IR §6.2"],
+      "summary": "Composite JSON output follows canonical JSON rules."
+    },
+    {
+      "id": "VIR-021",
+      "domain": "AttributePolicy",
+      "category": "ATTRIBUTE",
+      "severity": "ERROR",
+      "stage": "VerifyIR",
+      "dependsOn": ["VIR-006", "VIR-009", "VIR-015"],
+      "doc": ["SPEC-IDL-IR §7.4"],
+      "summary": "Before resource-lifecycle-linearization, attributes.thread_safe true is forbidden on resource lifecycle functions and direct resource params, returns or out params."
+    },
+    {
+      "id": "VIR-022",
+      "domain": "Ownership",
+      "category": "OWNERSHIP",
+      "severity": "ERROR",
+      "stage": "VerifyIR",
+      "dependsOn": ["VIR-006", "VIR-008", "VIR-009"],
+      "doc": ["SPEC-IDL-IR §7.4", "SPEC-CAPI §7.3"],
+      "summary": "Resource-returning functions explicitly declare independent or dependent result ownership; dependent results name only direct input resource parameters."
+    },
+    {
+      "id": "VIR-023",
+      "domain": "AttributePolicy",
+      "category": "ATTRIBUTE",
+      "severity": "ERROR",
+      "stage": "VerifyIR",
+      "dependsOn": ["VIR-015", "VIR-018", "VIR-021", "VIR-022"],
+      "doc": ["OFSL-Core §C1.4", "SPEC-IDL-IR §7.4"],
+      "summary": "V2 public metadata uses the single versioned public-surface registry: owner path, closed verb or registered subject-only one-shot, mechanical C symbol and run-wide uniqueness."
+    },
+    {
+      "id": "VIR-024",
+      "domain": "AttributePolicy",
+      "category": "ATTRIBUTE",
+      "severity": "ERROR",
+      "stage": "VerifyIR",
+      "dependsOn": ["VIR-001", "VIR-002", "VIR-015"],
+      "doc": ["SPEC-DSL §5.6.3", "SPEC-IDL-IR §7.4"],
+      "summary": "Service and function attributes.targetSupport must be valid with web in {supported, degraded, gateway, unsupported} and 1..256 UTF-8 byte webReason when web != supported."
+    }
+  ]
+}

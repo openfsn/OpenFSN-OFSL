@@ -1,0 +1,29 @@
+[
+  {
+    "id": "crypto-stream-hash-stream-lifecycle",
+    "tags": ["core", "stateful", "stream"],
+    "steps": [
+      {"id":"create-sha256","method":"hashStreamCreate","input":{"args":{"algorithm":"SHA-256","outputLength":0}},"expect":{"json":{"$type":"object"}},"saveAs":"hs256"},
+      {"id":"destroy-sha256","method":"hashStreamDestroy","input":{"args":{"stream":{"$ref":"hs256"}}},"expect":{"null":true}},
+      {"id":"create-sha384","method":"hashStreamCreate","input":{"args":{"algorithm":"SHA-384","outputLength":0}},"expect":{"json":{"$type":"object"}},"saveAs":"hs384"},
+      {"id":"destroy-sha384","method":"hashStreamDestroy","input":{"args":{"stream":{"$ref":"hs384"}}},"expect":{"null":true}},
+      {"id":"create-sha3-256","method":"hashStreamCreate","input":{"args":{"algorithm":"SHA3-256","outputLength":0}},"expect":{"json":{"$type":"object"}},"saveAs":"hs3"},
+      {"id":"destroy-sha3-256","method":"hashStreamDestroy","input":{"args":{"stream":{"$ref":"hs3"}}},"expect":{"null":true}},
+      {"id":"create-blake2b-512","method":"hashStreamCreate","input":{"args":{"algorithm":"BLAKE2b-512","outputLength":0}},"expect":{"json":{"$type":"object"}},"saveAs":"hb2"},
+      {"id":"destroy-blake2b-512","method":"hashStreamDestroy","input":{"args":{"stream":{"$ref":"hb2"}}},"expect":{"null":true}},
+      {"id":"create-sm3","method":"hashStreamCreate","input":{"args":{"algorithm":"SM3","outputLength":0}},"expect":{"json":{"$type":"object"}},"saveAs":"hsm3"},
+      {"id":"destroy-sm3","method":"hashStreamDestroy","input":{"args":{"stream":{"$ref":"hsm3"}}},"expect":{"null":true}},
+      {"id":"create-shake128","method":"hashStreamCreate","input":{"args":{"algorithm":"SHAKE-128","outputLength":32}},"expect":{"json":{"$type":"object"}},"saveAs":"hshake128"},
+      {"id":"destroy-shake128","method":"hashStreamDestroy","input":{"args":{"stream":{"$ref":"hshake128"}}},"expect":{"null":true}},
+      {"id":"create-shake256","method":"hashStreamCreate","input":{"args":{"algorithm":"SHAKE-256","outputLength":64}},"expect":{"json":{"$type":"object"}},"saveAs":"hshake256"},
+      {"id":"destroy-shake256","method":"hashStreamDestroy","input":{"args":{"stream":{"$ref":"hshake256"}}},"expect":{"null":true}},
+      {"id":"owner-cleanup","method":"ownerCleanup","input":{"args":{}},"expect":{"null":true}}
+    ]
+  },
+  {"id":"crypto-stream-hash-stream-unknown-alg-rejected","method":"hashStreamCreate","input":{"args":{"algorithm":"MD5","outputLength":0}},"expect":{"error":{"code":-30003,"name":"OFSN_CRYPTO_STREAM_ERR_UNSUPPORTED_ALGORITHM"}},"tags":["core","stream","error"]},
+  {"id":"crypto-stream-hash-stream-shake-zero-len-rejected","method":"hashStreamCreate","input":{"args":{"algorithm":"SHAKE-128","outputLength":0}},"expect":{"error":{"code":-2,"name":"OFSN_ERR_INVALID_ARG"}},"tags":["core","stream","error"]},
+  {"id":"crypto-stream-hash-stream-bad-fixed-len-rejected","method":"hashStreamCreate","input":{"args":{"algorithm":"SHA-256","outputLength":64}},"expect":{"error":{"code":-2,"name":"OFSN_ERR_INVALID_ARG"}},"tags":["core","stream","error"]},
+  {"id":"crypto-stream-hash-stream-null-destroy-rejected","method":"hashStreamDestroy","input":{"args":{"stream":null}},"expect":{"error":{"code":-4,"name":"OFSN_ERR_NOT_INITIALIZED"}},"tags":["core","stream","error"]},
+  {"id":"crypto-stream-hmac-stream-null-destroy-rejected","method":"hmacStreamDestroy","input":{"args":{"stream":null}},"expect":{"error":{"code":-4,"name":"OFSN_ERR_NOT_INITIALIZED"}},"tags":["core","stream","error"]},
+  {"id":"crypto-stream-aead-stream-null-destroy-rejected","method":"aeadStreamDestroy","input":{"args":{"stream":null}},"expect":{"error":{"code":-4,"name":"OFSN_ERR_NOT_INITIALIZED"}},"tags":["core","stream","error"]}
+]

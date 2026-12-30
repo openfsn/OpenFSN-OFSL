@@ -1,0 +1,27 @@
+<%#
+OFSL-FILE: generator/templates/foundation/SecureRandom.ts.ejs
+TEMPLATE_VERSION: 1.0.0
+OUTPUT_PATH: dist/ts/foundation/SecureRandom.ts
+READS_FIELDS:
+- contract.globalSymbols
+%>
+<%# TS 门面只调用 Foundation 的唯一 CSPRNG Runtime；生成结果禁止手改，随机数语义由共享 Core 提供。 %>
+declare global {
+  interface ImportMeta {
+    url: string;
+  }
+}
+declare const URL: { new (url: string, base?: string): string };
+import { loadOfslWasm } from '@openfsn/ofsl-runtime';
+
+export class SecureRandom {
+  static async fill(buffer: Uint8Array): Promise<void> {
+    if (!(buffer instanceof Uint8Array)) {
+      throw new TypeError('SecureRandom.fill 需要 Uint8Array');
+    }
+    const wasm = await loadOfslWasm('foundation', {
+      defaultModuleUrl: new URL('./foundation.wasm.js', import.meta.url),
+    });
+    await wasm.callNoHandle('ofsn_random_fill', [buffer], 'void', { copyBackInputs: [0] });
+  }
+}

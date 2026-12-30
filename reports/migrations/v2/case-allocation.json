@@ -1,0 +1,24 @@
+{
+  "aggregateDigest": "5043d934cd21c9e1150d0c528f9521490bfd89ec9830352412355adb65c92475",
+  "caseAllocationDigest": "5043d934cd21c9e1150d0c528f9521490bfd89ec9830352412355adb65c92475",
+  "caseAllocationGraphDigest": "b8e10f021be52d1e3ec78d38fb3ede9b66afb211d12691121c8b4f136a7c5bf0",
+  "caseRowCount": 15,
+  "indexDigest": "58ca2f13bb3d7cea65758322cda67bb1e83b16107508b64e890d50ee4e05a030",
+  "parts": [
+    {
+      "path": "reports/migrations/v2/case-allocation/part-000.jsonl",
+      "rowCount": 11,
+      "sha256": "a32006984d0f4a3deb42bcce9a74829ca791ecb97d296c461bf98f5ee90f619f",
+      "sizeBytes": 31568
+    },
+    {
+      "path": "reports/migrations/v2/case-allocation/part-001.jsonl",
+      "rowCount": 4,
+      "sha256": "c8a5e189e03aa665094f0045720d17e3a0abac93ebc59665e596c50b51dd9143",
+      "sizeBytes": 36151
+    }
+  ],
+  "rowCount": 15,
+  "schemaVersion": "ofsl-v2-case-allocation-1",
+  "scope": "target-decision-case-allocation"
+}

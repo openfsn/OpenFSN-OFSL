@@ -1,0 +1,26 @@
+[
+  {
+    "id": "network-quic-stage2a-connect-not-supported",
+    "method": "connect",
+    "tags": ["stage2a-placeholder", "negative"],
+    "input": {
+      "args": {
+        "endpoint": { "address": { "family": "IPv4", "bytes": [127, 0, 0, 1] }, "port": 4433 },
+        "options": { "sniHostname": "localhost", "alpnProtocols": ["h3"] }
+      }
+    },
+    "expect": { "error": { "code": -5, "name": "OFSN_ERR_NOT_SUPPORTED" } }
+  },
+  {
+    "id": "network-quic-invalid-arg-empty-alpn",
+    "method": "connect",
+    "tags": ["stage2a-placeholder", "invalid-arg"],
+    "input": {
+      "args": {
+        "endpoint": { "address": { "family": "IPv4", "bytes": [127, 0, 0, 1] }, "port": 4433 },
+        "options": { "sniHostname": "localhost", "alpnProtocols": [] }
+      }
+    },
+    "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG" } }
+  }
+]

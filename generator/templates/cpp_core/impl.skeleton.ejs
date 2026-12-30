@@ -1,0 +1,12 @@
+<%#
+OFSL-FILE: generator/templates/cpp_core/impl.skeleton.ejs
+TEMPLATE_VERSION: 1.0.0
+OUTPUT_PATH: dist/cpp/<module>/<module>_impl.cpp
+READS_FIELDS:
+- module
+%>
+<%# 渲染逻辑：产出 C++ Core 的初始骨架（dist/cpp/<module>/<module>_impl.cpp），仅含对 Core 头的 include。
+    该骨架是「一次性种子」：首次落地时拷贝到 cpp/core/<module>/ 作为唯一手填语义层的起点，之后由人手工实现，不再被覆盖。 %>
+/* 由 OFSL Generator 自动生成的 <%= idl.module %> 模块 C++ Core 初始骨架；首次请拷贝到 cpp/core/<%= idl.module %>/ 后再手工实现，勿原地改本生成件。 */
+/* Generated initial C++ Core skeleton for <%= idl.module %>; copy once to cpp/core/<%= idl.module %>/ before manual implementation. */
+#include "../../../cpp/core/<%= idl.module %>/<%= idl.module %>_core.h"

@@ -1,0 +1,70 @@
+[
+  {
+    "id": "format-msgpack-encode-simple-map",
+    "method": "encode",
+    "input": {
+      "args": {
+        "jsonInput": "{\"a\":1}"
+      }
+    },
+    "expect": { "bytes": { "hex": "81a16101" } },
+    "tags": ["core", "msgpack"]
+  },
+  {
+    "id": "format-msgpack-decode-simple-map",
+    "method": "decode",
+    "input": {
+      "args": {
+        "input": { "$ofslBytesHex": "81a16101" },
+        "options": null
+      }
+    },
+    "expect": { "value": "{\"a\":1}" },
+    "tags": ["core", "msgpack"]
+  },
+  {
+    "id": "format-msgpack-decode-forged-array32-truncated",
+    "method": "decode",
+    "input": {
+      "args": {
+        "input": { "$ofslBytesHex": "ddffffffff01" },
+        "options": null
+      }
+    },
+    "expect": { "error": { "code": -61002, "name": "OFSN_FORMAT_MSGPACK_ERR_MSGPACK_TRUNCATED" } },
+    "tags": ["core", "msgpack", "security", "error"]
+  },
+  {
+    "id": "format-msgpack-decode-cross-type-duplicate-key-rejected",
+    "method": "decode",
+    "input": {
+      "args": {
+        "input": { "$ofslBytesHex": "8201a161a131a162" },
+        "options": null
+      }
+    },
+    "expect": { "error": { "code": -61001, "name": "OFSN_FORMAT_MSGPACK_ERR_MSGPACK_SYNTAX_ERROR" } },
+    "tags": ["core", "msgpack", "security", "error"]
+  },
+  {
+    "id": "format-msgpack-validate-simple-map",
+    "method": "validate",
+    "input": {
+      "args": {
+        "input": { "$ofslBytesHex": "81a16101" },
+        "options": null
+      }
+    },
+    "expect": {
+      "json": {
+        "valid": true,
+        "nodeCount": { "$type": "integer" },
+        "maxDepthObserved": { "$type": "integer" },
+        "consumedBytes": { "$ofslU64": "4" },
+        "errorCode": null,
+        "errorMessage": null
+      }
+    },
+    "tags": ["core", "msgpack"]
+  }
+]

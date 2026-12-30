@@ -1,0 +1,14 @@
+{
+  "version": "ofsl.security.fuzz.v1",
+  "parser": "json",
+  "maxInputBytes": 16777216,
+  "syntheticOversizeBytes": 16777216,
+  "seed": "22001",
+  "iterationBudget": 24,
+  "corpus": [
+    "corpus/nested_depth.json",
+    "corpus/duplicate_keys.json",
+    "corpus/lone_surrogate.bin",
+    "corpus/truncated.json"
+  ]
+}

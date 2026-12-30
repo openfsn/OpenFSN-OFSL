@@ -1,0 +1,18 @@
+{
+  "module": "app_permissions",
+  "idl": "ofsl/idl/app_permissions/app_permissions.json",
+  "sdkSurface": "AppPermissions",
+  "tier1": [
+    "wasm",
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "core"
+  ],
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs"
+  },
+  "vectorCoverage": "not_applicable"
+}

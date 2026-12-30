@@ -1,0 +1,378 @@
+[
+  {
+    "id": "permission-deny-read",
+    "tags": ["permission", "deny", "api-scope"],
+    "method": "readFile",
+    "input": {
+      "args": {
+        "uri": "datafile://app/private/report.txt",
+        "options": {
+          "encoding": "utf8"
+        }
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.stat", "filesystem.scheme.datafile"],
+      "grants": [
+        {
+          "scheme": "datafile",
+          "root": "datafile://app/private",
+          "mode": "read"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -9,
+        "name": "OFSN_ERR_PERMISSION_DENIED"
+      }
+    }
+  },
+  {
+    "id": "permission-expired-grant-read",
+    "tags": ["permission", "expired-grant", "osfile"],
+    "method": "readFile",
+    "input": {
+      "args": {
+        "uri": "osfile://grant-expired/documents/report.txt",
+        "options": {
+          "encoding": "utf8"
+        }
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.read", "filesystem.scheme.osfile"],
+      "grants": [
+        {
+          "scheme": "osfile",
+          "root": "osfile://grant-expired/documents",
+          "mode": "read",
+          "expiresAt": "2026-01-01T00:00:00Z"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -9,
+        "name": "OFSN_ERR_PERMISSION_DENIED"
+      }
+    }
+  },
+  {
+    "id": "permission-revoked-grant-read",
+    "tags": ["permission", "revoked-grant", "grant-lifecycle"],
+    "method": "readFile",
+    "input": {
+      "args": {
+        "uri": "datafile://app/private/report.txt",
+        "options": {
+          "encoding": "utf8"
+        }
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.grant_valid", "filesystem.read", "filesystem.scheme.datafile"],
+      "grants": [
+        {
+          "scheme": "datafile",
+          "root": "datafile://app/private",
+          "mode": "read",
+          "revoked": true
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -9,
+        "name": "OFSN_ERR_PERMISSION_DENIED"
+      }
+    }
+  },
+  {
+    "id": "permission-rotated-grant-root-read",
+    "tags": ["permission", "rotated-grant", "grant-lifecycle"],
+    "method": "readFile",
+    "input": {
+      "args": {
+        "uri": "datafile://app/private/report.txt",
+        "options": {
+          "encoding": "utf8"
+        }
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.grant_valid", "filesystem.read", "filesystem.scheme.datafile"],
+      "grants": [
+        {
+          "scheme": "datafile",
+          "root": "datafile://app/old-private",
+          "mode": "read"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -9,
+        "name": "OFSN_ERR_PERMISSION_DENIED"
+      }
+    }
+  },
+  {
+    "id": "permission-missing-context-stat",
+    "tags": ["permission", "missing-context"],
+    "method": "stat",
+    "input": {
+      "args": {
+        "uri": "datafile://app/private/report.txt"
+      }
+    },
+    "expect": {
+      "error": {
+        "code": -9,
+        "name": "OFSN_ERR_PERMISSION_DENIED"
+      }
+    }
+  },
+  {
+    "id": "permission-invalid-context-json",
+    "tags": ["permission", "invalid-json"],
+    "method": "readFile",
+    "input": {
+      "args": {
+        "uri": "datafile://app/private/report.txt"
+      }
+    },
+    "context": {
+      "rawJson": "{\"permissions\":[1]}"
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    }
+  },
+  {
+    "id": "permission-wrong-scheme-miniapp",
+    "tags": ["permission", "wrong-scheme", "miniapp"],
+    "method": "stat",
+    "input": {
+      "args": {
+        "uri": "miniapp://open/settings"
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.stat", "filesystem.scheme.datafile"]
+    },
+    "expect": {
+      "error": {
+        "code": -2,
+        "name": "OFSN_ERR_INVALID_ARG"
+      }
+    }
+  },
+  {
+    "id": "permission-missing-scheme-datafile",
+    "tags": ["permission", "deny", "scheme-scope"],
+    "method": "exists",
+    "input": {
+      "args": {
+        "uri": "datafile://app/private/report.txt"
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.stat"]
+    },
+    "expect": {
+      "error": {
+        "code": -9,
+        "name": "OFSN_ERR_PERMISSION_DENIED"
+      }
+    }
+  },
+  {
+    "id": "permission-missing-grant-root-read",
+    "tags": ["permission", "deny", "grant-root"],
+    "method": "readFile",
+    "input": {
+      "args": {
+        "uri": "datafile://app/private/report.txt",
+        "options": {
+          "encoding": "utf8"
+        }
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.grant_valid", "filesystem.read", "filesystem.scheme.datafile"]
+    },
+    "expect": {
+      "error": {
+        "code": -9,
+        "name": "OFSN_ERR_PERMISSION_DENIED"
+      }
+    }
+  },
+  {
+    "id": "permission-grant-mode-write-denied",
+    "tags": ["permission", "deny", "grant-mode"],
+    "method": "writeFile",
+    "input": {
+      "args": {
+        "uri": "datafile://app/private/report.txt",
+        "content": {
+          "utf8": "openfsn"
+        }
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.write", "filesystem.scheme.datafile"],
+      "grants": [
+        {
+          "scheme": "datafile",
+          "root": "datafile://app/private",
+          "mode": "read"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -9,
+        "name": "OFSN_ERR_PERMISSION_DENIED"
+      }
+    }
+  },
+  {
+    "id": "permission-context-rebind-deny-to-allow-write",
+    "tags": ["permission", "context-rebind", "grant-lifecycle"],
+    "method": "writeFile",
+    "input": {
+      "args": {
+        "uri": "datafile://app/private/rebind.txt",
+        "content": {
+          "utf8": "openfsn rebind"
+        }
+      }
+    },
+    "lifecycle": {
+      "rebindContextBeforeCall": {
+        "permissions": ["filesystem.stat", "filesystem.scheme.datafile"]
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.write", "filesystem.scheme.datafile"],
+      "grants": [
+        {
+          "scheme": "datafile",
+          "root": "datafile://app/private",
+          "mode": "read-write"
+        }
+      ]
+    },
+    "expect": { "bytes": { "hex": "" } }
+  },
+  {
+    "id": "permission-active-handle-grant-swap-deny-read",
+    "tags": ["permission", "context-rebind", "grant-lifecycle", "deny"],
+    "method": "readFile",
+    "input": {
+      "args": {
+        "uri": "datafile://app/private/report.txt",
+        "options": {
+          "encoding": "utf8"
+        }
+      }
+    },
+    "lifecycle": {
+      "rebindContextBeforeCall": {
+        "permissions": ["filesystem.grant_valid", "filesystem.read", "filesystem.scheme.datafile"],
+        "grants": [
+          {
+            "scheme": "datafile",
+            "root": "datafile://app/private",
+            "mode": "read"
+          }
+        ]
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.grant_valid", "filesystem.read", "filesystem.scheme.datafile"],
+      "grants": [
+        {
+          "scheme": "datafile",
+          "root": "datafile://app/rotated-private",
+          "mode": "read"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": -9,
+        "name": "OFSN_ERR_PERMISSION_DENIED"
+      }
+    }
+  },
+  {
+    "id": "permission-readonly-managed-delete-deny-recursive",
+    "tags": ["permission", "deny", "managed-r1", "readonly-grant"],
+    "method": "rmRecursive",
+    "input": { "args": { "owner": { "$ofslBytesHex": "0000000000000000000000000000000000000000000000000000000000000000" }, "request": { "uri": "datafile://root/private/tree" } } },
+    "context": {
+      "permissions": ["filesystem.grant_valid", "filesystem.delete", "filesystem.scheme.datafile"],
+      "grants": [{ "scheme": "datafile", "root": "datafile://root/private", "mode": "read" }]
+    },
+    "expect": { "error": { "code": -9, "name": "OFSN_ERR_PERMISSION_DENIED" } }
+  },
+  {
+    "id": "permission-readonly-managed-write-deny-mkdtemp",
+    "tags": ["permission", "deny", "managed-r1", "readonly-grant"],
+    "method": "mkdtemp",
+    "input": { "args": { "owner": { "$ofslBytesHex": "0000000000000000000000000000000000000000000000000000000000000000" }, "request": { "uri": "datafile://root/private/tmp-XXXXXX" } } },
+    "context": {
+      "permissions": ["filesystem.grant_valid", "filesystem.write", "filesystem.scheme.datafile"],
+      "grants": [{ "scheme": "datafile", "root": "datafile://root/private", "mode": "read" }]
+    },
+    "expect": { "error": { "code": -9, "name": "OFSN_ERR_PERMISSION_DENIED" } }
+  },
+  {
+    "id": "permission-readonly-managed-write-deny-symlink",
+    "tags": ["permission", "deny", "managed-r1", "readonly-grant"],
+    "method": "symlink",
+    "input": {
+      "args": {
+        "owner": { "$ofslBytesHex": "0000000000000000000000000000000000000000000000000000000000000000" },
+        "request": {
+          "targetUri": "datafile://root/private/tree/keep.txt",
+          "linkUri": "datafile://root/private/tree/link.txt",
+          "isDirectory": null
+        }
+      }
+    },
+    "context": {
+      "permissions": ["filesystem.grant_valid", "filesystem.link", "filesystem.write", "filesystem.scheme.datafile"],
+      "grants": [{ "scheme": "datafile", "root": "datafile://root/private", "mode": "read" }]
+    },
+    "expect": { "error": { "code": -9, "name": "OFSN_ERR_PERMISSION_DENIED" } }
+  },
+  {
+    "id": "permission-readonly-managed-write-deny-chmod",
+    "tags": ["permission", "deny", "managed-r1", "readonly-grant"],
+    "method": "chmod",
+    "input": { "args": { "owner": { "$ofslBytesHex": "0000000000000000000000000000000000000000000000000000000000000000" }, "request": { "uri": "datafile://root/private/tree/keep.txt", "mode": 384 } } },
+    "context": {
+      "permissions": ["filesystem.grant_valid", "filesystem.metadata", "filesystem.write", "filesystem.scheme.datafile"],
+      "grants": [{ "scheme": "datafile", "root": "datafile://root/private", "mode": "read" }]
+    },
+    "expect": { "error": { "code": -9, "name": "OFSN_ERR_PERMISSION_DENIED" } }
+  },
+  {
+    "id": "permission-readonly-managed-write-deny-utimes",
+    "tags": ["permission", "deny", "managed-r1", "readonly-grant"],
+    "method": "utimes",
+    "input": { "args": { "owner": { "$ofslBytesHex": "0000000000000000000000000000000000000000000000000000000000000000" }, "request": { "uri": "datafile://root/private/tree/keep.txt", "atimeMs": 1, "mtimeMs": 2 } } },
+    "context": {
+      "permissions": ["filesystem.grant_valid", "filesystem.metadata", "filesystem.write", "filesystem.scheme.datafile"],
+      "grants": [{ "scheme": "datafile", "root": "datafile://root/private", "mode": "read" }]
+    },
+    "expect": { "error": { "code": -9, "name": "OFSN_ERR_PERMISSION_DENIED" } }
+  }
+]

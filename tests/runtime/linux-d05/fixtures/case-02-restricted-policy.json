@@ -1,0 +1,50 @@
+{
+  "launchPrincipal": {
+    "issuer": "ofsl-d05-local-admin",
+    "audience": "ofsl-d05-linux-acceptance",
+    "applicationId": "ofsl-d05-acceptance",
+    "subjectId": "ofsl-d05-acceptance",
+    "tenantId": null
+  },
+  "groups": [
+    {
+      "id": "d0500002-0000-4000-8000-000000000001",
+      "revision": "1",
+      "displayName": "D05 本地 SQLite 只读拒绝验收",
+      "description": "只授予打开和释放资源所需的 database.open，不授予写入。",
+      "actions": [
+        "database.open"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "id": "d0500002-0000-4000-8000-000000000002",
+      "revision": "1",
+      "principal": {
+        "issuer": "ofsl-d05-local-admin",
+        "audience": "ofsl-d05-linux-acceptance",
+        "applicationId": "ofsl-d05-acceptance",
+        "subjectId": "ofsl-d05-acceptance",
+        "tenantId": null,
+        "session": {
+          "mode": "any_authenticated"
+        }
+      },
+      "groupId": "d0500002-0000-4000-8000-000000000001",
+      "resource": {
+        "kind": "filesystem",
+        "resourceDomain": "database",
+        "rootId": "root",
+        "uri": "datafile://database/acceptance.sqlite",
+        "scopeKind": "exact"
+      },
+      "effect": "allow",
+      "validUntilMs": "1798761600000"
+    }
+  ],
+  "retiredIds": {
+    "groups": [],
+    "bindings": []
+  }
+}

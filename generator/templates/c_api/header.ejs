@@ -1,0 +1,63 @@
+<%#
+@aiep ofsl-zero-trust-permission-runtime-closure-plan#generator-glue
+@aiep ofsl-zero-trust-permission-runtime-closure-plan#feature/generator-glue
+OFSL-FILE: generator/templates/c_api/header.ejs
+TEMPLATE_VERSION: 1.0.0
+OUTPUT_PATH: cpp/c_api/ofsn_<module>.h
+READS_FIELDS:
+- module
+- types.*
+- errors.values
+- services.*.lifecycle
+- services.*.functions
+- services.*.functions.*.attributes.async
+- services.*.functions.*.attributes.deferred
+%>
+<%# 渲染逻辑：产出模块的稳定 C API 公开头（唯一稳定 ABI，only-add）。
+    依次发射：头文件 include guard、不透明句柄 typedef、模块错误码宏（moduleBase + 各 error.value 取负）、
+    生命周期函数 create/destroy 原型，以及每个能力函数的原型（cFunctionPrototype）。 %>
+/* 由 OFSL Generator 自动生成的 <%= idl.module %> 模块 C API 公开头；请勿手改，改契约请走 .ofsl.ts → IR → IDL。 */
+/* Generated C API header for <%= idl.module %>. */
+#ifndef <%= guard %>
+#define <%= guard %>
+
+#include "ofsn_runtime.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+<%- resourceCHeaderTypedefs %><%- callbackCHeaderTypedefs %>
+<% for (const model of enumTypeModelList) { %>
+
+typedef int32_t <%= model.cType %>;
+<% for (const value of model.cValues) { %>#define <%= value.cName %> (<%= value.value %>)
+<% } %><% } %>
+<% for (const model of unionTypeModelList) { %>
+
+typedef int32_t <%= model.cKindType %>;
+<% for (const variant of model.variants) { %>#define <%= variant.cName %> (<%= variant.cValue %>)
+<% } %>typedef struct <%= model.cWireTag %> {
+  <%= model.cKindType %> kind;
+  const uint8_t* payload;
+  uint64_t payload_len;
+} <%= model.cWireType %>;
+<% } %>
+<% for (const error of errors) { %>
+#define <%= cErrorMacro(error) %> (-<%= moduleBase + error.value %>)
+<% } %>
+
+<% for (const fn of syncFunctions) { %>
+<%= cFunctionPrototype(fn) %>
+<% } %>
+<% for (const operationHeader of operationCHeaders) { %>
+<%- operationHeader %>
+<% } %>
+<% for (const operationHeader of deferredOperationCHeaders) { %>
+<%- operationHeader %>
+<% } %>
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* <%= guard %> */

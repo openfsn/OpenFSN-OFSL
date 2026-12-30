@@ -1,0 +1,75 @@
+[
+  {
+    "id": "p5-hotp-rfc4226-ctr0",
+    "method": "hotpGenerate",
+    "input": {
+      "args": {
+        "secret": { "$ofslBytesHex": "3132333435363738393031323334353637383930" },
+        "counter": { "$ofslU64": "0" },
+        "digits": 6,
+        "algorithm": 1
+      }
+    },
+    "expect": { "value": "755224" },
+    "tags": ["p5", "otp", "rfc4226"]
+  },
+  {
+    "id": "p5-hotp-rfc4226-ctr2",
+    "method": "hotpGenerate",
+    "input": {
+      "args": {
+        "secret": { "$ofslBytesHex": "3132333435363738393031323334353637383930" },
+        "counter": { "$ofslU64": "2" },
+        "digits": 6,
+        "algorithm": 1
+      }
+    },
+    "expect": { "value": "359152" },
+    "tags": ["p5", "otp", "rfc4226"]
+  },
+  {
+    "id": "p5-totp-rfc6238-sha1-t59",
+    "method": "totpGenerate",
+    "input": {
+      "args": {
+        "secret": { "$ofslBytesHex": "3132333435363738393031323334353637383930" },
+        "unixTimeSec": { "$ofslU64": "59" },
+        "stepSec": 30,
+        "digits": 8,
+        "algorithm": 1
+      }
+    },
+    "expect": { "value": "94287082" },
+    "tags": ["p5", "otp", "rfc6238"]
+  },
+  {
+    "id": "p5-totp-rfc6238-sha256-t59",
+    "method": "totpGenerate",
+    "input": {
+      "args": {
+        "secret": { "$ofslBytesHex": "3132333435363738393031323334353637383930313233343536373839303132" },
+        "unixTimeSec": { "$ofslU64": "59" },
+        "stepSec": 30,
+        "digits": 8,
+        "algorithm": 2
+      }
+    },
+    "expect": { "value": "46119246" },
+    "tags": ["p5", "otp", "rfc6238"]
+  },
+  {
+    "id": "p5-totp-rfc6238-sha512-t59",
+    "method": "totpGenerate",
+    "input": {
+      "args": {
+        "secret": { "$ofslBytesHex": "31323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334" },
+        "unixTimeSec": { "$ofslU64": "59" },
+        "stepSec": 30,
+        "digits": 8,
+        "algorithm": 3
+      }
+    },
+    "expect": { "value": "90693936" },
+    "tags": ["p5", "otp", "rfc6238"]
+  }
+]

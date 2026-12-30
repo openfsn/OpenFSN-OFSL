@@ -1,0 +1,18 @@
+{
+  "module": "network_websocket",
+  "idl": "ofsl/idl/network_websocket/network_websocket.json",
+  "sdkSurface": "WebSocket",
+  "tier1": [
+    "wasm",
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "network-websocket"
+  ],
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs"
+  },
+  "vectorCoverage": "not_applicable"
+}

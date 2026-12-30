@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfsn.org/schemas/ofsl/permission-catalog/v1/schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schemaVersion",
+    "contractUnits",
+    "definitions",
+    "operations",
+    "compatibilityId"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ofsl.permission-catalog@1"
+    },
+    "schemaVersion": {
+      "const": "1"
+    },
+    "contractUnits": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$"
+      }
+    },
+    "definitions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "unit"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?:[a-z][a-z0-9_]{0,63}\\.)+[a-z][a-z0-9_]{0,63}$"
+          },
+          "kind": {
+            "enum": [
+              "assignable_action",
+              "verification_condition"
+            ]
+          },
+          "proofKind": {
+            "const": "runtime.filesystem.grant_current.v1"
+          },
+          "unit": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          }
+        },
+        "if": {
+          "properties": {
+            "kind": {
+              "const": "verification_condition"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        "then": {
+          "required": [
+            "proofKind"
+          ]
+        },
+        "else": {
+          "not": {
+            "required": [
+              "proofKind"
+            ]
+          }
+        }
+      }
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "unit",
+          "service",
+          "method",
+          "cSymbol",
+          "authorizationRoute",
+          "requires",
+          "contextParameterIndex"
+        ],
+        "properties": {
+          "unit": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "cSymbol": {
+            "type": "string",
+            "pattern": "^ofsn_[a-z][a-z0-9_]*$"
+          },
+          "authorizationRoute": {
+            "enum": [
+              "legacy_literal",
+              "managed_r1"
+            ]
+          },
+          "requires": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "all"
+            ],
+            "properties": {
+              "all": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^(?:[a-z][a-z0-9_]{0,63}\\.)+[a-z][a-z0-9_]{0,63}$"
+                }
+              },
+              "select": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "parameter",
+                  "field",
+                  "cases"
+                ],
+                "properties": {
+                  "parameter": {
+                    "const": "request"
+                  },
+                  "field": {
+                    "const": "mode"
+                  },
+                  "cases": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "value",
+                        "all"
+                      ],
+                      "properties": {
+                        "value": {
+                          "enum": [
+                            "r",
+                            "w",
+                            "wx"
+                          ]
+                        },
+                        "all": {
+                          "type": "array",
+                          "uniqueItems": true,
+                          "items": {
+                            "type": "string",
+                            "pattern": "^(?:[a-z][a-z0-9_]{0,63}\\.)+[a-z][a-z0-9_]{0,63}$"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "contextParameterIndex": {
+            "enum": [
+              0,
+              null
+            ]
+          }
+        }
+      }
+    },
+    "compatibilityId": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "capability": "map-set",
+  "migratedOwners": [],
+  "residualOwners": {
+    "M-Atomic": {
+      "migratable": false,
+      "reason": "atomic 状态句柄 registry 属于模块生命周期与并发语义，不是 OFSTD map/set 能力"
+    },
+    "M-Collections": {
+      "migratable": false,
+      "reason": "value/list/deque/map/set handle 与 key/order/limit 语义由 Collections Core 拥有"
+    },
+    "M-DeterministicRandom": {
+      "migratable": false,
+      "reason": "随机引擎 handle registry 绑定确定性随机资源生命周期"
+    },
+    "M-Execution": {
+      "migratable": false,
+      "reason": "callback/future/thread/task registry 绑定执行器生命周期与并发语义"
+    },
+    "M-Filesystem": {
+      "migratable": false,
+      "reason": "文件、打开句柄与平台保留名属于 filesystem path/provider 语义"
+    },
+    "M-Language": {
+      "migratable": false,
+      "reason": "locale catalog 与参数 key/value 覆盖语义属于 language 模块"
+    },
+    "M-Memory": {
+      "migratable": false,
+      "reason": "buffer handle registry 是 Memory 自身 owner，不能迁移到自身"
+    },
+    "M-Storage": {
+      "migratable": false,
+      "reason": "secure key/value store 的 key equality、wire 与权限语义属于 storage"
+    },
+    "M-Synchronization": {
+      "migratable": false,
+      "reason": "同步原语 handle registry 与并发生命周期属于 synchronization"
+    }
+  }
+}

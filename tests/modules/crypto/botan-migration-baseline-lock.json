@@ -1,0 +1,32 @@
+{
+  "schema": "ofsl.crypto.botan-migration-baseline-lock@1",
+  "description": "Botan 迁移前冻结的 matrix 向量基线；Botan Core 合入前 smoke.json 与 attack.json 的 SHA-256 不得变更，除非 RFC-0006 批准 wire breaking。",
+  "rfc": "ofsl-rfc-rfc-0006-botan-unified-backend",
+  "plan": "ofsl-development-crypto-botan-unified-backend",
+  "lockedFiles": [
+    {
+      "path": "tests/modules/crypto/vectors/smoke.json",
+      "role": "green",
+      "note": "P5 tier-1 绿向量；Botan 迁移后 expect 字节 MUST 一致"
+    },
+    {
+      "path": "tests/modules/crypto/vectors/attack.json",
+      "role": "red",
+      "note": "错误码/拒绝路径红向量；Botan 迁移后 expect.error MUST 一致"
+    }
+  ],
+  "criticalGreenIds": [
+    "sha256-abc",
+    "aes256-gcm-roundtrip",
+    "fips-sha3-256-empty",
+    "chacha20-poly1305-roundtrip",
+    "constant-time-equal-match"
+  ],
+  "pendingSuites": {
+    "noble-gap-green": {
+      "file": "tests/modules/crypto/vectors/noble-gap-green.json",
+      "manifestSuite": "noble-gap-green",
+      "enabledAfter": "DSL methods keccak256/argon2idDerive/ed25519*/x25519*/mlKem768* merged"
+    }
+  }
+}

@@ -1,0 +1,34 @@
+<%#
+OFSL-FILE: generator/templates/foundation/package.json.ejs
+TEMPLATE_VERSION: 1.0.1
+OUTPUT_PATH: dist/ts/foundation/package.json
+READS_FIELDS:
+- contract.kind
+- contract.globalSymbols
+%>
+<%# OFSTD 容器采用原配置包计划中的 composition 版本。 %>
+{
+  "name": "@openfsn/ofstd",
+  "version": "<%= packageVersion %>",
+  "license": <%- packageLicenseJson %>,
+  "openfsn": {
+    "kind": "lib",
+    "owner": "ofsl",
+    "visibility": "public"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "openfsn-src": "./Foundation.ts",
+      "types": "./Foundation.d.ts",
+      "default": "./Foundation.js"
+    },
+    "./wasm": "./foundation.wasm.js",
+    "./api": <%- packageApiExportTargetJson %>,
+    "./package.json": "./package.json"
+  },
+  "files": ["Foundation.js", "Foundation.d.ts", "Foundation.ts", "SecureRandom.js", "SecureRandom.d.ts", "SecureRandom.ts",<% for (const owner of foundationSdkOwners) { %> "<%= owner.className %>.js", "<%= owner.className %>.d.ts", "<%= owner.className %>.ts",<% } %> "foundation.wasm", "foundation.wasm.js", <%- packageApiFilesEntryJson %>],
+  "dependencies": {
+    "@openfsn/ofsl-runtime": "<%= tsSdkRuntimeDependencyRange %>"
+  }
+}

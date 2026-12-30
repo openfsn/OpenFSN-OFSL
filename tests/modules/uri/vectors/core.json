@@ -1,0 +1,222 @@
+[
+  {
+    "id": "uri-parse-path-relative",
+    "method": "uriParse",
+    "input": { "args": { "input": "../g" } },
+    "expect": { "json": { "scheme": null, "authority": null, "path": "../g", "query": null, "fragment": null } }
+  },
+  {
+    "id": "uri-parse-network-path",
+    "method": "uriParse",
+    "input": { "args": { "input": "//h.example/x" } },
+    "expect": { "json": { "scheme": null, "authority": "h.example", "path": "/x", "query": null, "fragment": null } }
+  },
+  {
+    "id": "uri-parse-empty-query-fragment",
+    "method": "uriParse",
+    "input": { "args": { "input": "https://a.example/p?#" } },
+    "expect": { "json": { "scheme": "https", "authority": "a.example", "path": "/p", "query": "", "fragment": "" } }
+  },
+  {
+    "id": "uri-parse-miniapp-is-pure-value",
+    "method": "uriParse",
+    "input": { "args": { "input": "miniapp://demo.example/p?q=a+b" } },
+    "expect": { "json": { "scheme": "miniapp", "authority": "demo.example", "path": "/p", "query": "q=a+b", "fragment": null } }
+  },
+  {
+    "id": "uri-parse-invalid-percent",
+    "method": "uriParse",
+    "input": { "args": { "input": "https://a.example/%2" } },
+    "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG" } }
+  },
+  {
+    "id": "uri-parse-unsupported-opaque-scheme",
+    "method": "uriParse",
+    "input": { "args": { "input": "mailto:a@b" } },
+    "expect": { "error": { "code": -5, "name": "OFSN_ERR_NOT_SUPPORTED" } }
+  },
+  {
+    "id": "uri-format-preserves-empty-components",
+    "method": "uriFormat",
+    "input": { "args": { "reference": { "scheme": "https", "authority": "a.example", "path": "/p", "query": "", "fragment": "" } } },
+    "expect": { "value": "https://a.example/p?#" }
+  },
+  {
+    "id": "uri-resolve-rfc3986-path-relative",
+    "method": "uriResolve",
+    "input": { "args": { "base": "http://a/b/c/d;p?q", "reference": "g" } },
+    "expect": { "value": "http://a/b/c/g" }
+  },
+  {
+    "id": "uri-resolve-rfc3986-parent-path",
+    "method": "uriResolve",
+    "input": { "args": { "base": "http://a/b/c/d;p?q", "reference": "../g" } },
+    "expect": { "value": "http://a/b/g" }
+  },
+  {
+    "id": "uri-resolve-rfc3986-root-relative-path",
+    "method": "uriResolve",
+    "input": { "args": { "base": "http://a/b/c/d;p?q", "reference": "/g" } },
+    "expect": { "value": "http://a/g" }
+  },
+  {
+    "id": "uri-resolve-rfc3986-dot-segment-reference",
+    "method": "uriResolve",
+    "input": { "args": { "base": "http://a/b/c/d;p?q", "reference": "g/../h" } },
+    "expect": { "value": "http://a/b/c/h" }
+  },
+  {
+    "id": "uri-resolve-preserves-percent-encoded-dot-segment",
+    "method": "uriResolve",
+    "input": { "args": { "base": "http://a/b/c/d", "reference": "%2E%2E/g" } },
+    "expect": { "value": "http://a/b/c/%2E%2E/g" }
+  },
+  {
+    "id": "uri-resolve-rfc3986-network-path",
+    "method": "uriResolve",
+    "input": { "args": { "base": "http://a/b/c/d;p?q", "reference": "//h.example/x" } },
+    "expect": { "value": "http://h.example/x" }
+  },
+  {
+    "id": "uri-resolve-rfc3986-absolute-uri-reference",
+    "method": "uriResolve",
+    "input": { "args": { "base": "http://a/b/c/d;p?q", "reference": "https://h.example/g" } },
+    "expect": { "value": "https://h.example/g" }
+  },
+  {
+    "id": "uri-resolve-rfc3986-query-only",
+    "method": "uriResolve",
+    "input": { "args": { "base": "http://a/b/c/d;p?q", "reference": "?y" } },
+    "expect": { "value": "http://a/b/c/d;p?y" }
+  },
+  {
+    "id": "uri-resolve-rfc3986-fragment-only",
+    "method": "uriResolve",
+    "input": { "args": { "base": "http://a/b/c/d;p?q", "reference": "#s" } },
+    "expect": { "value": "http://a/b/c/d;p?q#s" }
+  },
+  {
+    "id": "uri-resolve-rfc3986-empty-reference",
+    "method": "uriResolve",
+    "input": { "args": { "base": "http://a/b/c/d;p?q", "reference": "" } },
+    "expect": { "value": "http://a/b/c/d;p?q" }
+  },
+  {
+    "id": "uri-resolve-requires-absolute-base",
+    "method": "uriResolve",
+    "input": { "args": { "base": "../base", "reference": "g" } },
+    "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG" } }
+  },
+  {
+    "id": "uri-normalize-is-conservative",
+    "method": "uriNormalize",
+    "input": { "args": { "input": "HTTPS://EXAMPLE.COM:443/a/../b?x=%2f" } },
+    "expect": { "value": "https://EXAMPLE.COM:443/a/../b?x=%2F" }
+  },
+  {
+    "id": "form-query-ordered-duplicates-and-flags",
+    "method": "formQueryParse",
+    "input": { "args": { "query": "?q=hello+world&tag=c%2B%2B&tag=%E4%B8%AD%E6%96%87&flag" } },
+    "expect": { "json": [ { "key": "q", "value": "hello world" }, { "key": "tag", "value": "c++" }, { "key": "tag", "value": "中文" }, { "key": "flag", "value": "" } ] }
+  },
+  {
+    "id": "form-query-rejects-decoded-nul",
+    "method": "formQueryParse",
+    "input": { "args": { "query": "q=%00" } },
+    "expect": { "error": { "code": -2, "name": "OFSN_ERR_INVALID_ARG" } }
+  },
+  {
+    "id": "form-query-preserves-large-control-value",
+    "method": "formQueryParse",
+    "input": { "args": { "query": { "$uriTestData": "form-query-controls-44000" } } },
+    "expect": { "json": [ { "key": "q", "value": { "$regex": "^\\x01{44000}$" } } ] }
+  },
+  {
+    "id": "form-query-format-keeps-urlencoded-contract",
+    "method": "formQueryFormat",
+    "input": { "args": { "entries": [ { "key": "q", "value": "hello world" }, { "key": "tag", "value": "c++" }, { "key": "flag", "value": "" } ] } },
+    "expect": { "value": "q=hello%20world&tag=c%2B%2B&flag=" }
+  },
+  {
+    "id": "url-view-retains-httpurl-default-port-and-path-rules",
+    "method": "urlParse",
+    "input": { "args": { "input": "HTTPS://EXAMPLE.COM:443/a/b/../c/./d?k=1#frag" } },
+    "expect": { "json": { "scheme": "https", "username": null, "password": null, "host": "example.com", "port": null, "path": "/a/c/d", "query": "k=1", "fragment": "frag" } }
+  },
+  {
+    "id": "url-view-format-remains-absolute",
+    "method": "urlFormat",
+    "input": { "args": { "parts": { "scheme": "https", "username": null, "password": null, "host": "example.com", "port": null, "path": "/a/c/d", "query": "k=1", "fragment": "frag" } } },
+    "expect": { "value": "https://example.com/a/c/d?k=1#frag" }
+  },
+  {
+    "id": "uri-parse-string-at-64k",
+    "method": "uriParse",
+    "input": { "args": { "input": { "$uriTestData": "uri-string-at-limit" } } },
+    "expect": { "json": { "scheme": null, "authority": null, "path": { "$regex": "^a{65536}$" }, "query": null, "fragment": null } }
+  },
+  {
+    "id": "uri-parse-string-over-64k",
+    "method": "uriParse",
+    "input": { "args": { "input": { "$uriTestData": "uri-string-over-limit" } } },
+    "expect": { "error": { "code": -6, "name": "OFSN_ERR_RESOURCE_EXHAUSTED" } }
+  },
+  {
+    "id": "uri-format-result-at-64k",
+    "steps": [
+      { "id": "format-at-limit", "method": "uriFormat", "input": { "args": { "reference": { "scheme": null, "authority": null, "path": { "$uriTestData": "uri-string-at-limit" }, "query": null, "fragment": null } } }, "expect": { "json": { "$type": "string" } }, "saveAs": "formatted" },
+      { "id": "parse-formatted-result", "method": "uriParse", "input": { "args": { "input": { "$ref": "formatted" } } }, "expect": { "json": { "scheme": null, "authority": null, "path": { "$regex": "^a{65536}$" }, "query": null, "fragment": null } } }
+    ]
+  },
+  {
+    "id": "uri-format-result-over-64k",
+    "method": "uriFormat",
+    "input": { "args": { "reference": { "scheme": null, "authority": null, "path": { "$uriTestData": "uri-string-over-limit" }, "query": null, "fragment": null } } },
+    "expect": { "error": { "code": -6, "name": "OFSN_ERR_RESOURCE_EXHAUSTED" } }
+  },
+  {
+    "id": "form-query-parse-string-at-64k-utf8-bytes",
+    "method": "formQueryParse",
+    "input": { "args": { "query": { "$uriTestData": "form-query-string-at-limit" } } },
+    "expect": { "json": [ { "key": "q", "value": { "$regex": "^中{21844}a{2}$" } } ] }
+  },
+  {
+    "id": "form-query-parse-string-over-64k-utf8-bytes",
+    "method": "formQueryParse",
+    "input": { "args": { "query": { "$uriTestData": "form-query-string-over-limit" } } },
+    "expect": { "error": { "code": -6, "name": "OFSN_ERR_RESOURCE_EXHAUSTED" } }
+  },
+  {
+    "id": "form-query-format-result-at-64k",
+    "steps": [
+      { "id": "format-at-limit", "method": "formQueryFormat", "input": { "args": { "entries": [ { "key": "q", "value": { "$uriTestData": "form-query-format-value-at-limit" } } ] } }, "expect": { "json": { "$type": "string" } }, "saveAs": "formatted" },
+      { "id": "parse-formatted-result", "method": "formQueryParse", "input": { "args": { "query": { "$ref": "formatted" } } }, "expect": { "json": [ { "key": "q", "value": { "$regex": "^a{65534}$" } } ] } }
+    ]
+  },
+  {
+    "id": "form-query-format-result-over-64k",
+    "method": "formQueryFormat",
+    "input": { "args": { "entries": [ { "key": "q", "value": { "$uriTestData": "form-query-format-value-over-limit" } } ] } },
+    "expect": { "error": { "code": -6, "name": "OFSN_ERR_RESOURCE_EXHAUSTED" } }
+  },
+  {
+    "id": "form-query-4096-items-roundtrip",
+    "steps": [
+      { "id": "parse-all-items", "method": "formQueryParse", "input": { "args": { "query": { "$uriTestData": "form-query-items-at-limit" } } }, "expect": { "json": { "$type": "array" } }, "saveAs": "entries" },
+      { "id": "format-all-items", "method": "formQueryFormat", "input": { "args": { "entries": { "$ref": "entries" } } }, "expect": { "json": { "$type": "string" } }, "saveAs": "formatted" },
+      { "id": "parse-formatted-result", "method": "uriParse", "input": { "args": { "input": { "$ref": "formatted" } } }, "expect": { "json": { "scheme": null, "authority": null, "path": { "$regex": "^(?:q=&){4095}q=$" }, "query": null, "fragment": null } } }
+    ]
+  },
+  {
+    "id": "form-query-4097-items-rejected",
+    "method": "formQueryParse",
+    "input": { "args": { "query": { "$uriTestData": "form-query-items-over-limit" } } },
+    "expect": { "error": { "code": -6, "name": "OFSN_ERR_RESOURCE_EXHAUSTED" } }
+  },
+  {
+    "id": "form-query-format-4097-items-rejected",
+    "method": "formQueryFormat",
+    "input": { "args": { "entries": { "$uriTestData": "form-query-entries-over-limit" } } },
+    "expect": { "error": { "code": -6, "name": "OFSN_ERR_RESOURCE_EXHAUSTED" } }
+  }
+]

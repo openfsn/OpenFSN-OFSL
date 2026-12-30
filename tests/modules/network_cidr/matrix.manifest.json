@@ -1,0 +1,19 @@
+{
+  "module": "network_cidr",
+  "idl": "ofsl/idl/network_cidr/network_cidr.json",
+  "sdkSurface": "CIDR",
+  "tier1": [
+    "wasm",
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "network-cidr"
+  ],
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs",
+    "familyProvider": "none"
+  },
+  "vectorCoverage": "complete"
+}

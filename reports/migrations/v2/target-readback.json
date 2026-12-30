@@ -1,0 +1,120 @@
+{
+  "aggregateDigest": "7ecb49832a3bd612e7369d33b85c6d1ce9dc40714b9cf2c4cdd7ef939f4d18de",
+  "generatedCoreAnchor": {
+    "count": 235,
+    "digest": "f0f632d7f9be90bf5755f3d0d86ed5e2599c8f0a13a0c183b87bd5b57d0caa60",
+    "units": [
+      "atomic",
+      "binary",
+      "collections",
+      "crypto",
+      "deterministic_random",
+      "execution",
+      "filesystem",
+      "logger",
+      "math",
+      "memory",
+      "numeric",
+      "synchronization",
+      "time"
+    ]
+  },
+  "indexDigest": "94f65d4d91f9e650f34bbfc856f609cea157fc5ca16769d308173b36713c7933",
+  "parts": [
+    {
+      "path": "reports/migrations/v2/target-readback/part-000.jsonl",
+      "rowCount": 23,
+      "sha256": "5af1390521f52cd34ff2672f132421a7930dd0786c1cdbf649161e7cf78a6397",
+      "sizeBytes": 38494
+    },
+    {
+      "path": "reports/migrations/v2/target-readback/part-001.jsonl",
+      "rowCount": 26,
+      "sha256": "cec9b7ca324b37c1f70f251fde27394779f57a01624e6e8f6cb0b04b87736d6a",
+      "sizeBytes": 37798
+    },
+    {
+      "path": "reports/migrations/v2/target-readback/part-002.jsonl",
+      "rowCount": 27,
+      "sha256": "e058271616dd81b9975ae3eb48914138f5bcd80093a40dd07054eeb39ba1307c",
+      "sizeBytes": 37933
+    },
+    {
+      "path": "reports/migrations/v2/target-readback/part-003.jsonl",
+      "rowCount": 24,
+      "sha256": "aa0ccfc321effbe46ace5e3a336de2db3e1f8169e4f9cdf40d794850dace0289",
+      "sizeBytes": 38209
+    },
+    {
+      "path": "reports/migrations/v2/target-readback/part-004.jsonl",
+      "rowCount": 25,
+      "sha256": "98da69d77f252daa57d440a676f369ffdb72cab6483eef2906e92857b0280909",
+      "sizeBytes": 37895
+    },
+    {
+      "path": "reports/migrations/v2/target-readback/part-005.jsonl",
+      "rowCount": 23,
+      "sha256": "2b9baf1ee0734f554036728ef662beb09126d42c8a1a4270ff6d25ce6196c58d",
+      "sizeBytes": 38113
+    },
+    {
+      "path": "reports/migrations/v2/target-readback/part-006.jsonl",
+      "rowCount": 22,
+      "sha256": "0fdea0e6b939f6d939c22801da32ea5861bc50a29f663a96494dce4ff0a6a4e6",
+      "sizeBytes": 38375
+    },
+    {
+      "path": "reports/migrations/v2/target-readback/part-007.jsonl",
+      "rowCount": 23,
+      "sha256": "7d1c3e1c2b71df8a998fee03aa3535b290427018e8871760d53c2ca7ebfbad46",
+      "sizeBytes": 37924
+    },
+    {
+      "path": "reports/migrations/v2/target-readback/part-008.jsonl",
+      "rowCount": 28,
+      "sha256": "5e48f003a4591be07ac3c230d16f7d2dad9b13ca8bacf29fb46da8e6acbf4b89",
+      "sizeBytes": 38927
+    },
+    {
+      "path": "reports/migrations/v2/target-readback/part-009.jsonl",
+      "rowCount": 27,
+      "sha256": "87ae17e98144faaddc938c987dcbf0708a6ea9b8acff2b3af7e6c1c69965e33d",
+      "sizeBytes": 38558
+    },
+    {
+      "path": "reports/migrations/v2/target-readback/part-010.jsonl",
+      "rowCount": 23,
+      "sha256": "4df0a298df859b1c17a67345da7ba96048ce340ac666a8556d25c8b11e48ac6e",
+      "sizeBytes": 38234
+    },
+    {
+      "path": "reports/migrations/v2/target-readback/part-011.jsonl",
+      "rowCount": 22,
+      "sha256": "4a2a590e7b90eebbf2a62b347d46b0381e3a6da4e5abb1e8083bc3df0daf1c13",
+      "sizeBytes": 38658
+    },
+    {
+      "path": "reports/migrations/v2/target-readback/part-012.jsonl",
+      "rowCount": 21,
+      "sha256": "5fa4400bc1e99562f8746e564b8e7bfdf4581333536e999bf4ce5a6a65e25fdf",
+      "sizeBytes": 37863
+    },
+    {
+      "path": "reports/migrations/v2/target-readback/part-013.jsonl",
+      "rowCount": 24,
+      "sha256": "c52a2cd6e3270e5d7ce9c27e87847835fa58323c231863adb716ad978bac3418",
+      "sizeBytes": 37645
+    },
+    {
+      "path": "reports/migrations/v2/target-readback/part-014.jsonl",
+      "rowCount": 13,
+      "sha256": "f5343bec7c182ff34723fdec620d548a584af700314e05756934bce8c9a38a80",
+      "sizeBytes": 18614
+    }
+  ],
+  "readbackDigest": "7ecb49832a3bd612e7369d33b85c6d1ce9dc40714b9cf2c4cdd7ef939f4d18de",
+  "rowCount": 351,
+  "schemaVersion": "ofsl-v2-target-readback-2",
+  "scope": "generator-source-verified-target-readback",
+  "status": "pending-core"
+}

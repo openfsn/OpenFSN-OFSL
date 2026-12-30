@@ -1,0 +1,301 @@
+<%#
+OFSL-FILE: generator/templates/cpp_sdk/sdk.hpp.ejs
+TEMPLATE_VERSION: 1.0.0
+OUTPUT_PATH: dist/cpp_sdk/<module>/<SdkSurface>.hpp
+READS_FIELDS:
+- module
+- services.*.functions
+%>
+<%# 渲染逻辑：产出 C++ SDK 头（dist/cpp_sdk/<module>/<SdkSurface>.hpp）。
+    声明把 ofsn_status_t 包装为可抛异常的 OFSLError，以及 RAII 的 SDK 类（持有不透明句柄、禁拷贝、允许移动），
+    并按 IDL 的 functions 逐一声明 adapter model 计算出的入参和返回类型。 %>
+<% if (isV2) { %>// 由 OFSL Generator 自动生成的 <%= idl.module %> v2 C++ SDK 声明；请勿手改。
+#ifndef OPENFSN_OFSL_<%= moduleName.toUpperCase() %>_SDK_HPP
+#define OPENFSN_OFSL_<%= moduleName.toUpperCase() %>_SDK_HPP
+<% if (hasCppSdkOwnerHeaders) { %><% for (const part of cppSdkOwnerHeaderParts) { %>#include "<%= part.includeSpecifier %>"
+<% } %><% } else { %>
+#include "ofsn_<%= moduleName %>.h"
+<% for (const include of cppPublicTypeIncludes) { %>#include <%= include %>
+<% } %>
+
+#include <cstdint>
+#include <memory>
+<%- cppFunctionalInclude %>
+#include <map>
+#include <optional>
+#include <set><%- cppSpanInclude %>
+#include <stdexcept>
+#include <string>
+#include <utility>
+#include <vector><%- cppVariantInclude %>
+
+<% if (!!hasCppTargetDiagnostics) { %>#ifndef OPENFSN_OFSL_TARGET_DIAGNOSTICS_HPP
+#define OPENFSN_OFSL_TARGET_DIAGNOSTICS_HPP
+#ifndef OFSL_PLATFORM_WINDOWS
+#define OFSL_PLATFORM_WINDOWS 1
+#define OFSL_PLATFORM_LINUX 2
+#define OFSL_PLATFORM_MACOS 3
+#define OFSL_PLATFORM_WEB 4
+#define OFSL_PLATFORM_ANDROID 5
+#define OFSL_PLATFORM_IOS 6
+#endif
+#ifndef OFSL_TARGET_PLATFORM
+#if defined(__EMSCRIPTEN__)
+#define OFSL_TARGET_PLATFORM OFSL_PLATFORM_WEB
+#elif defined(_WIN32)
+#define OFSL_TARGET_PLATFORM OFSL_PLATFORM_WINDOWS
+#elif defined(__ANDROID__)
+#define OFSL_TARGET_PLATFORM OFSL_PLATFORM_ANDROID
+#elif defined(__APPLE__)
+#if defined(__has_include)
+#if __has_include(<TargetConditionals.h>)
+#include <TargetConditionals.h>
+#endif
+#endif
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
+#define OFSL_TARGET_PLATFORM OFSL_PLATFORM_IOS
+#else
+#define OFSL_TARGET_PLATFORM OFSL_PLATFORM_MACOS
+#endif
+#elif defined(__linux__)
+#define OFSL_TARGET_PLATFORM OFSL_PLATFORM_LINUX
+#else
+#define OFSL_TARGET_PLATFORM 0
+#endif
+#endif
+#if defined(OFSL_SUPPRESS_TARGET_WARNINGS)
+#define OFSL_UNSUPPORTED_ON_TARGET(msg)
+#elif defined(OFSL_STRICT_TARGET_CHECK)
+#if defined(_MSC_VER)
+#define OFSL_UNSUPPORTED_ON_TARGET(msg) __pragma(warning(error: 4996)) [[deprecated(msg)]]
+#elif defined(__clang__) || defined(__GNUC__)
+#define OFSL_UNSUPPORTED_ON_TARGET(msg) __attribute__((unavailable(msg)))
+#else
+#define OFSL_UNSUPPORTED_ON_TARGET(msg) [[deprecated(msg)]]
+#endif
+#else
+#define OFSL_UNSUPPORTED_ON_TARGET(msg) [[deprecated(msg)]]
+#endif
+#endif // OPENFSN_OFSL_TARGET_DIAGNOSTICS_HPP
+
+<% } %><% if (moduleName === 'network_server') { %>#ifndef OPENFSN_OFSL_<%= moduleName.toUpperCase() %>_SDK_COMMON_HPP
+#define OPENFSN_OFSL_<%= moduleName.toUpperCase() %>_SDK_COMMON_HPP
+<% } %>namespace openfsn::<%= moduleName %> {
+<% if (moduleName === 'network_server') { %>enum class NetworkServerPlacement : std::int32_t;
+struct NetworkServerRouteDiagnostic final {
+  const std::optional<NetworkServerPlacement> requestedPlacement;
+  const std::optional<NetworkServerPlacement> actualPlacement;
+  const std::optional<::openfsn::network_capability::NetworkProviderIdentity> provider;
+  const std::optional<::openfsn::network_capability::IPEndpoint> endpoint;
+};
+<% } %>struct OwnerToken { bool live = true; };
+inline std::shared_ptr<OwnerToken> moduleOwnerToken() {
+  static const auto token = std::make_shared<OwnerToken>();
+  return token;
+}
+class OfslContext final {
+public:
+  explicit OfslContext(const ofsn_context_t* handle) noexcept : handle_(handle) {}
+  const ofsn_context_t* nativeHandle() const noexcept { return handle_; }
+private:
+  const ofsn_context_t* handle_ = nullptr;
+};
+class OFSLError : public std::runtime_error {
+public:
+  explicit OFSLError(ofsn_status_t code)
+      : std::runtime_error(ofsn_status_message_get(code)),
+        module("<%= moduleName %>"),
+        code(code),
+        name(ofsn_status_name_get(code)),
+        message(ofsn_status_message_get(code)) {}
+<% if (moduleName === 'network_server') { %>  OFSLError(const OFSLError& original, NetworkServerRouteDiagnostic diagnostic)
+      : std::runtime_error(original), module(original.module), code(original.code),
+        name(original.name), message(original.message), route(std::move(diagnostic)) {}
+<% } %>  const std::string module;
+  const ofsn_status_t code;
+  const std::string name;
+  const std::string message;
+<% if (moduleName === 'network_server') { %>  const std::optional<NetworkServerRouteDiagnostic> route;
+<% } %>};
+} // namespace openfsn::<%= moduleName %>
+<% if (moduleName === 'network_server') { %>#endif
+<% } %>
+
+<% for (const owner of cppSdkDeclarationModels) { %><% if (!!owner.resourceOperationFriends) { %><% for (const friendOperation of owner.resourceOperationFriends) { %>namespace openfsn::<%= friendOperation.cppNamespace %> { class <%= friendOperation.className %>; }
+<% } %><% } %>namespace openfsn::<%= owner.cppNamespace %> {
+<% if (owner.emitUsingOfslError) { %>using ::openfsn::<%= moduleName %>::OFSLError;
+<% } %><% if (owner.declaresCallbackScope) { %>
+<% for (const callbackScopeFriend of owner.callbackScopeFriends) { %>class <%= callbackScopeFriend.className %>;
+<% } %>
+#ifndef <%= owner.callbackScopeGuard %>
+#define <%= owner.callbackScopeGuard %>
+class CallbackScope final {
+public:
+  CallbackScope(const CallbackScope&) = default;
+  CallbackScope& operator=(const CallbackScope&) = default;
+  CallbackScope(CallbackScope&&) noexcept = default;
+  CallbackScope& operator=(CallbackScope&&) noexcept = default;
+  std::vector<std::uint8_t> requestBytes;
+private:
+  CallbackScope() = default;
+  [[maybe_unused]] std::uint64_t ownerToken = 0;
+  [[maybe_unused]] std::uint64_t generation = 0;
+  [[maybe_unused]] std::uint64_t requestToken = 0;
+  [[maybe_unused]] std::uint64_t causalToken = 0;
+<% for (const callbackScopeFriend of owner.callbackScopeFriends) { %>  friend class <%= callbackScopeFriend.className %>;
+<% } %>};
+#endif
+<% } %>
+<% for (const fn of owner.functions) { %><% if (fn.isAsyncOperation === true) { %>
+<%- fn.operationSdkProjection.cppHeaderCode %>
+<% } %><% } %>
+<% for (const result of owner.resultModels) { %>struct <%= result.cppName %> {
+<% for (const field of result.fields) { %>  <%= field.cppType %> <%= field.name %>;
+<% } %>};
+
+<% } %><% if (owner.typeKind === 'union') { %><% for (const variant of owner.variants) { %>struct <%= owner.className %><%= variant.pascalTag %> {
+<% for (const field of variant.fields) { %>  <%= field.cppType %> <%= field.cppName %>;
+<% } %>};
+<% } %>using <%= owner.className %> = std::variant<<%= owner.cppUnionVariantList %>>;
+<% } %><% if (owner.typeKind === 'enum') { %><% if (!!owner.cppTypeDefinitionGuard) { %>#ifndef <%= owner.cppTypeDefinitionGuard %>
+#define <%= owner.cppTypeDefinitionGuard %>
+<% } %><% for (const value of owner.values) { %>#ifdef <%= value.cppName %>
+#undef <%= value.cppName %>
+#endif
+<% } %>enum class <%= owner.className %> : std::int32_t {
+<% for (const value of owner.values) { %>  <%= value.cppName %> = <%= value.value %>,
+<% } %>};
+<% if (!!owner.cppTypeDefinitionGuard) { %>#endif
+<% } %><% } %><% if (owner.typeKind === 'alias') { %>using <%= owner.className %> = <%= owner.aliasPublicTypes.cpp_sdk %>;
+<% } %><% if (owner.typeKind === 'struct') { %><% if (!!owner.cppTypeDefinitionGuard) { %>#ifndef <%= owner.cppTypeDefinitionGuard %>
+#define <%= owner.cppTypeDefinitionGuard %>
+<% } %>struct <%= owner.className %> {
+<% for (const field of owner.fields) { %>  <%= field.cppType %> <%= field.cppName %>;
+<% } %>
+<% for (const fn of owner.functions) { %>
+<% if (fn.sdkSignatureModel.isDestroy) { %>  void dispose() noexcept;
+<% } else { %><% if (!!fn.cppTargetDiagnostic) { %><% for (const targetDiag of fn.cppTargetDiagnostic.unsupportedTargets) { %>
+#if OFSL_TARGET_PLATFORM == <%= targetDiag.macro %>
+  OFSL_UNSUPPORTED_ON_TARGET(<%- targetDiag.messageLiteral %>)
+#endif
+<% } %><% } %>  static <%= fn.sdkSignatureModel.cppReturnType %> <%= fn.cppMethod %>(<%= fn.sdkSignatureModel.cppParamList %>);
+<% } %><% } %>};
+<% if (!!owner.cppTypeDefinitionGuard) { %>#endif
+<% } %><% } %><% if (owner.typeKind !== 'alias' && owner.typeKind !== 'enum' && owner.typeKind !== 'struct' && owner.typeKind !== 'union') { %>class <%= owner.className %> final {
+public:
+  <%= owner.className %>() = default;
+<% if (owner.resource) { %>
+<% if (owner.hasResourceDestructor) { %>  ~<%= owner.className %>() noexcept;
+  <%= owner.className %>(<%= owner.className %>&& other) noexcept
+      : handle_(std::exchange(other.handle_, nullptr)), owner_token_(std::move(other.owner_token_))<% if (!!owner.resourceCompanion) { %>, resource_owner_(std::move(other.resource_owner_)), resource_companion_(std::move(other.resource_companion_))<% } %> {}
+  <%= owner.className %>& operator=(<%= owner.className %>&& other) noexcept {
+    if (this == &other) return *this;
+    // 复用既有析构清理，避免复制资源释放语义。
+    { <%= owner.className %> previous(std::move(*this)); }
+    handle_ = std::exchange(other.handle_, nullptr);
+    owner_token_ = std::move(other.owner_token_);
+<% if (!!owner.resourceCompanion) { %>    resource_owner_ = std::move(other.resource_owner_);
+    resource_companion_ = std::move(other.resource_companion_);
+<% } %>
+    return *this;
+  }
+<% } else { %>
+  <%= owner.className %>(<%= owner.className %>&&) noexcept = default;
+  <%= owner.className %>& operator=(<%= owner.className %>&&) noexcept = default;
+<% } %>
+<% if (!!owner.resourceCompanion) { %>  void dispose() noexcept;
+<% } %>  <%= owner.className %>(const <%= owner.className %>&) = delete;
+  <%= owner.className %>& operator=(const <%= owner.className %>&) = delete;
+<% } %>
+<% for (const fn of owner.functions) { %>
+<% if (fn.sdkSignatureModel.isDestroy) { %>  void dispose() noexcept;
+<% } else { %><% if (!!fn.cppTargetDiagnostic) { %><% for (const targetDiag of fn.cppTargetDiagnostic.unsupportedTargets) { %>
+#if OFSL_TARGET_PLATFORM == <%= targetDiag.macro %>
+  OFSL_UNSUPPORTED_ON_TARGET(<%- targetDiag.messageLiteral %>)
+#endif
+<% } %><% } %>  <% if (fn.sdkSignatureModel.isStatic) { %>static <% } %><%= fn.sdkSignatureModel.cppReturnType %> <%= fn.cppMethod %>(<%= fn.sdkSignatureModel.cppParamList %>);
+<% } %><% } %>
+<% if (owner.resource) { %>private:
+<% for (const friendOwner of owner.resourceFriendClasses) { %>  friend class <%= friendOwner %>;
+<% } %><% if (!!owner.resourceOperationFriends) { %><% for (const friendOperation of owner.resourceOperationFriends) { %>  friend class ::openfsn::<%= friendOperation.cppNamespace %>::<%= friendOperation.className %>;
+<% } %><% } %>
+  <%= owner.resourceCType %>* bindingNativeHandle() const noexcept { return owner_token_ != nullptr && owner_token_->live ? handle_ : nullptr; }
+  std::shared_ptr<::openfsn::<%= moduleName %>::OwnerToken> bindingOwnerToken() const noexcept { return owner_token_; }
+  bool bindingIsLiveFor(const std::shared_ptr<::openfsn::<%= moduleName %>::OwnerToken>& token) const noexcept { return bindingNativeHandle() != nullptr && token != nullptr && owner_token_ == token; }
+  bool bindingIsDestroyedFor(const std::shared_ptr<::openfsn::<%= moduleName %>::OwnerToken>& token) const noexcept { return handle_ == nullptr && owner_token_ != nullptr && owner_token_ == token; }
+  void bindingMarkDestroyed() noexcept {
+    handle_ = nullptr;
+  }
+  <%= owner.className %>(<%= owner.resourceCType %>* handle, std::shared_ptr<::openfsn::<%= moduleName %>::OwnerToken> owner_token<% if (!!owner.resourceCompanion) { %>, std::vector<std::uint8_t> resource_owner = {}, std::vector<std::uint8_t> resource_companion = {}<% } %>) noexcept
+      : handle_(handle), owner_token_(std::move(owner_token))<% if (!!owner.resourceCompanion) { %>, resource_owner_(std::move(resource_owner)), resource_companion_(std::move(resource_companion))<% } %> {}
+  <%= owner.resourceCType %>* handle_ = nullptr;
+  std::shared_ptr<::openfsn::<%= moduleName %>::OwnerToken> owner_token_;
+<% if (!!owner.resourceCompanion) { %>  std::vector<std::uint8_t> resource_owner_;
+  std::vector<std::uint8_t> resource_companion_;
+<% } %>
+<% } %>};
+<% } %>
+} // namespace openfsn::<%= owner.cppNamespace %>
+
+<% } %><% } %>#endif // OPENFSN_OFSL_<%= moduleName.toUpperCase() %>_SDK_HPP
+<% } else { %>// 由 OFSL Generator 自动生成的 <%= idl.module %> 模块 C++ SDK 声明；请勿手改，它是 C API 之上的薄包装层（核心实现只在 C++ Core）。
+#pragma once
+#include "ofsn_<%= moduleName %>.h"<%- cppTypeSidecarInclude %>
+
+#include <cstdint>
+#include <functional>
+#include <map>
+#include <memory>
+#include <optional><%- cppSetInclude %>
+#include <span>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+namespace ofsl::<%= moduleName %> {
+
+class OfslContext final {
+public:
+  explicit OfslContext(const ofsn_context_t* handle) noexcept : handle_(handle) {}
+  const ofsn_context_t* nativeHandle() const noexcept { return handle_; }
+private:
+  const ofsn_context_t* handle_ = nullptr;
+};
+
+<%- functions[0].cAbi.sdk.cppHeaderSupportCode %>
+class OFSLError : public std::runtime_error {
+public:
+  explicit OFSLError(ofsn_status_t code)
+      : std::runtime_error(ofsn_status_message_get(code)),
+        module("<%= moduleName %>"),
+        code(code),
+        name(ofsn_status_name_get(code)),
+        message(ofsn_status_message_get(code)) {}
+
+  std::string module;
+  ofsn_status_t code;
+  std::string name;
+  std::string message;
+};
+
+class <%= sdkSurface %> {
+public:
+  <%= sdkSurface %>();
+  ofsn_status_t destroy() noexcept;
+  ~<%= sdkSurface %>() noexcept;
+  <%= sdkSurface %>(<%= sdkSurface %>&& other) noexcept;
+  <%= sdkSurface %>& operator=(<%= sdkSurface %>&& other) noexcept;
+  <%= sdkSurface %>(const <%= sdkSurface %>&) = delete;
+  <%= sdkSurface %>& operator=(const <%= sdkSurface %>&) = delete;
+
+<% for (const fn of functions) { %>
+  <%= fn.cAbi.sdk.cppReturnType %> <%= fn.name %>(<%= fn.cAbi.sdk.cppParamList %>);
+<% } %>
+
+private:
+  ofsn_<%= moduleName %>_t* handle_ = nullptr;
+  std::shared_ptr<<%= sdkSurface %>OwnerState> owner_state_;
+};
+
+} // namespace ofsl::<%= moduleName %>
+<% } %>

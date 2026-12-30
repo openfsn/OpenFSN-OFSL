@@ -1,0 +1,19 @@
+{
+  "schema": "ofsl.third-party.vendor-marker@1",
+  "id": "nghttp3",
+  "version": "1.9.0",
+  "tag": "v1.9.0",
+  "tagObjectSha": "7be2bb0f1bd814b0c0d75cf2232c23ded7f7a413",
+  "commit": "9ee0c9248f97c502cce01e6c8edcccd3723c61e6",
+  "sourceUrl": "https://github.com/ngtcp2/nghttp3.git",
+  "licenseSpdx": "MIT",
+  "noticeFile": "COPYING",
+  "cmakeTarget": "ofsl_nghttp3",
+  "staticLink": true,
+  "destDir": "third_party/nghttp3",
+  "submodules": {
+    "lib/sfparse": "7eaf5b651f67123edf2605391023ed2fd7e2ef16"
+  },
+  "patchPath": null,
+  "patchSha256": null
+}

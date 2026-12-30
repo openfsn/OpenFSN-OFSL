@@ -1,0 +1,175 @@
+{
+  "modules": {
+    "crypto_primitives": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "binaryUnit": "ofsl_crypto",
+      "idl": "ofsl/idl/crypto_primitives/crypto_primitives.json",
+      "sdkSurface": "CryptoPrimitives",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["core", "p5-deterministic"],
+        "vectorCoverage": "complete"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs",
+        "familyProvider": "none"
+      }
+    },
+    "crypto_symmetric": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "binaryUnit": "ofsl_crypto",
+      "idl": "ofsl/idl/crypto_symmetric/crypto_symmetric.json",
+      "sdkSurface": "CryptoSymmetric",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["p5-deterministic"],
+        "vectorCoverage": "complete"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs",
+        "familyProvider": "none"
+      }
+    },
+    "crypto_asymmetric": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "binaryUnit": "ofsl_crypto",
+      "idl": "ofsl/idl/crypto_asymmetric/crypto_asymmetric.json",
+      "sdkSurface": "CryptoAsymmetric",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["core"],
+        "vectorCoverage": "complete"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs",
+        "familyProvider": "none"
+      }
+    },
+    "crypto_stream": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "binaryUnit": "ofsl_crypto",
+      "idl": "ofsl/idl/crypto_stream/crypto_stream.json",
+      "sdkSurface": "CryptoStream",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["core", "p5-deterministic"],
+        "vectorCoverage": "stateful"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs",
+        "familyProvider": "none"
+      }
+    },
+    "crypto_gm": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "binaryUnit": "ofsl_crypto_gm",
+      "idl": "ofsl/idl/crypto_gm/crypto_gm.json",
+      "sdkSurface": "CryptoGm",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["core", "p5-deterministic"],
+        "vectorCoverage": "complete"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs",
+        "familyProvider": "none"
+      }
+    },
+    "crypto_pqc": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "binaryUnit": "ofsl_crypto_pqc",
+      "idl": "ofsl/idl/crypto_pqc/crypto_pqc.json",
+      "sdkSurface": "CryptoPqc",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["core"],
+        "vectorCoverage": "complete"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs",
+        "familyProvider": "none"
+      }
+    },
+    "crypto_x509": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "binaryUnit": "ofsl_crypto_x509",
+      "idl": "ofsl/idl/crypto_x509/crypto_x509.json",
+      "sdkSurface": "CryptoX509",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["p5-deterministic"],
+        "vectorCoverage": "complete"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs",
+        "familyProvider": "none"
+      }
+    },
+    "crypto_otp": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "binaryUnit": "ofsl_crypto",
+      "idl": "ofsl/idl/crypto_otp/crypto_otp.json",
+      "sdkSurface": "CryptoOtp",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["core", "p5-deterministic"],
+        "vectorCoverage": "complete"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs",
+        "familyProvider": "none"
+      }
+    },
+    "crypto_jose": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "binaryUnit": "ofsl_crypto",
+      "idl": "ofsl/idl/crypto_jose/crypto_jose.json",
+      "sdkSurface": "CryptoJose",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["core", "p5-deterministic"],
+        "vectorCoverage": "complete"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs",
+        "familyProvider": "none"
+      }
+    }
+  }
+}

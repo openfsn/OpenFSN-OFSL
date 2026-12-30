@@ -1,0 +1,94 @@
+{
+  "schema": "ofsl.network.provider-sbom@1",
+  "version": "2.7.0",
+  "sourceHead": "0c8811a06fc29e128dee5756dbf3793cec1c7716",
+  "workingTree": "clean-source-commit",
+  "generatedAt": "2026-09-03T19:31:38+08:00",
+  "lock": {
+    "path": "third_party/network-provider-dependencies.json",
+    "sha256": "a0e4355d35fad6f998d70ef8a6a859632deded16f5203114ea9a28247e121b36"
+  },
+  "providerProvenance": {
+    "algorithm": "sha256(path\\0bytes\\0 sorted)",
+    "selection": [
+      "third_party/network-provider-dependencies.json",
+      "cmake/ofsl-module.cmake",
+      "cmake/ofsl-native-module.cmake",
+      "scripts/cmake/module-third-party-build-plan.mjs",
+      "cpp/pal/network/**"
+    ],
+    "fileCount": 33,
+    "providerProvenanceDigest": "b42092a32e86e1150fe9d2df3145316cd486580a9c05005f3637908c35052789"
+  },
+  "dependencies": [
+    {
+      "id": "libuv",
+      "version": "1.49.2",
+      "sourceUrl": "https://dist.libuv.org/dist/v1.49.2/libuv-v1.49.2.tar.gz",
+      "sourceSha256": "8c10706bd2cf129045c42b94799a92df9aaa75d05f07e99cf083507239bae5a8",
+      "licenseSpdx": "MIT",
+      "licensePath": "third_party/libuv/LICENSE",
+      "licenseSha256": "16de0c32b265cb7d46a6d3bd614f259dd4d693a5e26b3407b04aae8d73041f0c",
+      "markerPath": "third_party/libuv/.ofsl-vendor-marker.json",
+      "markerSha256": "a79d6350814fe50309de538738750fff039062dc1ea0e52d66ee346e9e5a86f4",
+      "cmakeTarget": "ofsl_network_libuv",
+      "linkage": "static",
+      "patch": null
+    },
+    {
+      "id": "libcurl",
+      "version": "8.10.1",
+      "sourceUrl": "https://curl.se/download/curl-8.10.1.tar.xz",
+      "sourceSha256": "73a4b0e99596a09fa5924a4fb7e4b995a85fda0d18a2c02ab9cf134bebce04ee",
+      "licenseSpdx": "curl",
+      "licensePath": "third_party/libcurl/COPYING",
+      "licenseSha256": "adb1fc06547fd136244179809f7b7c2d2ae6c4534f160aa513af9b6a12866a32",
+      "markerPath": "third_party/libcurl/.ofsl-vendor-marker.json",
+      "markerSha256": "4f085002955e4c71372128183c619fc509e3eb343def871c4466b56e38b38d68",
+      "cmakeTarget": "ofsl_network_libcurl",
+      "linkage": "static",
+      "patch": {
+        "path": "third_party/libcurl/patches/0001-expose-websocket-fin.patch",
+        "sha256": "8394a57df1da63d968adda3ec8001f47d959a03bf2fc226d675acc3e23c854a8"
+      }
+    },
+    {
+      "id": "civetweb",
+      "version": "1.16.0",
+      "sourceUrl": "https://github.com/civetweb/civetweb/archive/v1.16.tar.gz",
+      "sourceSha256": "f0e471c1bf4e7804a6cfb41ea9d13e7d623b2bcc7bc1e2a4dd54951a24d60285",
+      "licenseSpdx": "MIT",
+      "licensePath": "third_party/civetweb/LICENSE.md",
+      "licenseSha256": "bc24af9ffb777f4842f8556ac752efd5ea212c55d2eccfae58cc2c2a24ea1f03",
+      "markerPath": "third_party/civetweb/.ofsl-vendor-marker.json",
+      "markerSha256": "66dfefa955d4af97453aa898a30e42c61ddf6c9946f5dd6d64c81d26eb34b3e4",
+      "cmakeTarget": "ofsl_network_civetweb",
+      "linkage": "static",
+      "patch": {
+        "path": "third_party/civetweb/patches/0001-interrupt-server-connection.patch",
+        "sha256": "7dd9a6359e70cd00f5c4367453b0aeb9934568caa4c0992880b1080968bfc283"
+      }
+    },
+    {
+      "id": "mbedtls",
+      "version": "3.6.3",
+      "sourceUrl": "https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.3/mbedtls-3.6.3.tar.bz2",
+      "sourceSha256": "64cd73842cdc05e101172f7b437c65e7312e476206e1dbfd644433d11bc56327",
+      "licenseSpdx": "Apache-2.0",
+      "licensePath": "third_party/mbedtls/LICENSE",
+      "licenseSha256": "9b405ef4c89342f5eae1dd828882f931747f71001cfba7d114801039b52ad09b",
+      "markerPath": "third_party/mbedtls/.ofsl-vendor-marker.json",
+      "markerSha256": "c959f3bdafd351f8670f7498e01192445e2b554554584bccf829e4a0dcdcc086",
+      "cmakeTarget": "ofsl_network_mbedtls",
+      "linkage": "static",
+      "patch": null
+    }
+  ],
+  "verification": {
+    "markerLockParity": "pass",
+    "patchDigestParity": "pass",
+    "licenseReadback": "pass",
+    "offlineVendorGate": "pass",
+    "result": "pass"
+  }
+}

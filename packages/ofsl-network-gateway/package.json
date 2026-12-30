@@ -1,0 +1,41 @@
+{
+  "name": "@openfsn/ofsl-network-gateway",
+  "version": "2.5.0",
+  "type": "module",
+  "description": "OpenFSN OFSL Network Server 的受控 Standard Web Gateway 基础设施",
+  "license": "Apache-2.0",
+  "openfsn": {
+    "kind": "runtime",
+    "owner": "ofsl",
+    "visibility": "public",
+    "modules": [
+      "network"
+    ],
+    "supportedHosts": [
+      "node"
+    ],
+    "dependencyTier": "zero",
+    "officialMaintainer": "OpenFSN OFSL Maintainers",
+    "summary": "OpenFSN OFSL Network Server 的受控 Standard Web Gateway 基础设施"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./*": {
+      "types": "./dist/*.d.ts",
+      "import": "./dist/*.js"
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  }
+}

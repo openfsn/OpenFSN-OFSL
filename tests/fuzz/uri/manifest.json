@@ -1,0 +1,13 @@
+{
+  "version": "ofsl.security.fuzz.v1",
+  "parser": "uri",
+  "maxInputBytes": 16777216,
+  "syntheticOversizeBytes": 16777216,
+  "seed": "22002",
+  "iterationBudget": 24,
+  "corpus": [
+    "corpus/traversal_win32.txt",
+    "corpus/bad_percent_ipv6.txt",
+    "corpus/oversized_scheme_ctrl.txt"
+  ]
+}

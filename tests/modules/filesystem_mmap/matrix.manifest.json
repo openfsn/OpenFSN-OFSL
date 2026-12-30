@@ -1,0 +1,18 @@
+{
+  "module": "filesystem_mmap",
+  "idl": "ofsl/idl/filesystem_mmap/filesystem_mmap.json",
+  "sdkSurface": "FilesystemMmap",
+  "tier1": [
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "core"
+  ],
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs",
+    "familyProvider": "none"
+  },
+  "vectorCoverage": "stateful"
+}

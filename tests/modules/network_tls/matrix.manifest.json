@@ -1,0 +1,17 @@
+{
+  "module": "network_tls",
+  "idl": "ofsl/idl/network_tls/network_tls.json",
+  "sdkSurface": "TLS",
+  "tier1": [
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "network-tls"
+  ],
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs"
+  },
+  "vectorCoverage": "not_applicable"
+}

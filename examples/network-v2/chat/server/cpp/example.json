@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "ofsl-network-example@1",
+  "package": "@openfsn/ofsl-network-server",
+  "unit": "network_chat_server",
+  "version": "2.7.0",
+  "runtime": "native-cpp",
+  "mode": "package-first/source-free",
+  "entry": "ofsl_network_chat_server",
+  "caseIds": [
+    "NET-CHAT-HEALTH-001",
+    "NET-CHAT-HTTP-MSG-ACK-001",
+    "NET-CHAT-WS-JOIN-001",
+    "NET-CHAT-WS-MSG-ACK-CHAT-001",
+    "NET-CHAT-WS-MSG-BEFORE-JOIN-001",
+    "NET-CHAT-WS-DUPLICATE-MSG-001",
+    "NET-CHAT-WS-SEQUENCE-ERROR-001",
+    "NET-CHAT-INVALID-TOKEN-001",
+    "NET-CHAT-EMPTY-TEXT-001",
+    "NET-CHAT-CRLF-TEXT-001",
+    "NET-CHAT-INVALID-UTF8-001",
+    "NET-CHAT-INVALID-ENDPOINT-001",
+    "NET-CHAT-INVALID-URL-001",
+    "NET-CHAT-HTTP-OVERSIZE-001",
+    "NET-CHAT-WS-OVERSIZE-001",
+    "NET-CHAT-CLOSE-001",
+    "NET-CHAT-PERMISSION-001",
+    "NET-CHAT-BROWSER-LOCAL-LISTEN-001"
+  ],
+  "requiredArtifacts": [
+    "@openfsn/ofsl-network-server@2.7.0.tgz",
+    "OpenFSNOFSLNetwork CMake package 2.7.0"
+  ],
+  "permissions": [
+    "network.server.listen",
+    "network.server.accept",
+    "network.server.read",
+    "network.server.write",
+    "network.server.close"
+  ],
+  "listeners": [
+    { "protocol": "HTTP", "routes": ["/chat/health", "/chat/message"] },
+    { "protocol": "WebSocket", "routes": ["/chat/ws"] }
+  ],
+  "projection": "argv: vectorId/vectorDigest/readyFile/join-ready-file/join-ready-client-id/chat-max-message-bytes; stdin: LIMIT/STOP"
+}

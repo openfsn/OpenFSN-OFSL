@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfsn.invalid/ofsl/schema/release-baseline-record.v2.schema.json",
+  "title": "OFSL Release Baseline Record v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "kind", "releaseVersion", "profile", "units", "commit", "worktreeStatus", "layout", "against", "configuration", "packagePlanDigest", "files", "sourceDigests"],
+  "properties": {
+    "schemaVersion": { "const": "2.0.0" },
+    "kind": { "enum": ["candidate-baseline", "immutable-baseline"] },
+    "releaseVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][A-Za-z0-9_.-]+)?$" },
+    "profile": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "units": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" } },
+    "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "worktreeStatus": { "const": "" },
+    "layout": {
+      "type": "object", "additionalProperties": false,
+      "required": ["mode", "candidateId", "outputRoot"],
+      "properties": {
+        "mode": { "const": "release" },
+        "candidateId": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$" },
+        "outputRoot": { "type": "string", "minLength": 1 },
+        "outputTarget": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "deliveryReceipt": { "$ref": "#/$defs/rawFile" },
+        "web": {
+          "type": "object", "additionalProperties": false,
+          "required": ["outputTarget", "outputRoot", "candidateId", "deliveryReceipt"],
+          "properties": {
+            "outputTarget": { "const": "web" },
+            "outputRoot": { "type": "string", "minLength": 1 },
+            "candidateId": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$" },
+            "deliveryReceipt": { "$ref": "#/$defs/rawFile" }
+          }
+        }
+      }
+    },
+    "against": {
+      "type": "object", "additionalProperties": false,
+      "required": ["version", "record"],
+      "properties": {
+        "version": { "type": "string", "minLength": 1 },
+        "record": { "$ref": "#/$defs/rawFile" },
+        "kind": { "const": "approved-initial-reference" },
+        "outputRoot": { "type": "string", "minLength": 1 },
+        "referenceDigest": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "configuration": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/rawFile" } },
+    "packagePlanDigest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "files": { "type": "object", "additionalProperties": { "$ref": "#/$defs/unitFiles" } },
+    "sourceDigests": { "type": "object", "additionalProperties": { "$ref": "#/$defs/unitSources" } },
+    "promotion": {
+      "type": "object", "additionalProperties": false,
+      "required": ["candidateRecord", "requiredReceipts"],
+      "properties": {
+        "candidateRecord": { "$ref": "#/$defs/rawFile" },
+        "requiredReceipts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/rawFile" } }
+      }
+    }
+  },
+  "$defs": {
+    "rawFile": {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "sha256", "sizeBytes"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "sizeBytes": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "unitFiles": {
+      "type": "object", "additionalProperties": false,
+      "required": ["idl", "c_api_symbols", "wasm_exports"],
+      "properties": {
+        "idl": { "$ref": "#/$defs/rawFile" },
+        "c_api_symbols": { "$ref": "#/$defs/rawFile" },
+        "wasm_exports": { "$ref": "#/$defs/rawFile" }
+      }
+    },
+    "unitSources": {
+      "type": "object", "additionalProperties": false,
+      "required": ["dsl", "ir", "idl", "headers", "wasmExports", "wasmBinary"],
+      "properties": {
+        "dsl": { "$ref": "#/$defs/rawFile" },
+        "ir": { "$ref": "#/$defs/rawFile" },
+        "idl": { "$ref": "#/$defs/rawFile" },
+        "headers": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/rawFile" } },
+        "wasmExports": { "$ref": "#/$defs/rawFile" },
+        "wasmBinary": { "$ref": "#/$defs/rawFile" }
+      }
+    }
+  }
+}

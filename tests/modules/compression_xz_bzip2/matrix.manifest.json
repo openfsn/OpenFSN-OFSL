@@ -1,0 +1,20 @@
+{
+  "module": "compression_xz_bzip2",
+  "idl": "ofsl/idl/compression_xz_bzip2/compression_xz_bzip2.json",
+  "sdkSurface": "CompressionXzBzip2",
+  "sequential": true,
+  "stateful": true,
+  "tier1": [
+    "wasm",
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "compression_xz_bzip2"
+  ],
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs"
+  },
+  "vectorCoverage": "complete"
+}

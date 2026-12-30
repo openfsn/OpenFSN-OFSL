@@ -1,0 +1,996 @@
+{
+  "$schema": "../../../ofsl/schema/idl.v1.schema.json",
+  "contract": {
+    "capabilities": [
+      {
+        "available": true,
+        "id": 1,
+        "name": "FOUNDATION"
+      },
+      {
+        "available": true,
+        "id": 2,
+        "name": "MEMORY"
+      },
+      {
+        "available": true,
+        "id": 3,
+        "name": "STATUS"
+      },
+      {
+        "available": true,
+        "id": 4,
+        "name": "RANDOM"
+      }
+    ],
+    "globalErrors": [
+      {
+        "code": 0,
+        "message": "ok",
+        "name": "OFSN_OK"
+      },
+      {
+        "code": -1,
+        "message": "null pointer",
+        "name": "OFSN_ERR_NULL_PTR"
+      },
+      {
+        "code": -2,
+        "message": "invalid argument",
+        "name": "OFSN_ERR_INVALID_ARG"
+      },
+      {
+        "code": -3,
+        "message": "buffer too small",
+        "name": "OFSN_ERR_BUFFER_TOO_SMALL"
+      },
+      {
+        "code": -4,
+        "message": "not initialized",
+        "name": "OFSN_ERR_NOT_INITIALIZED"
+      },
+      {
+        "code": -5,
+        "message": "not supported",
+        "name": "OFSN_ERR_NOT_SUPPORTED"
+      },
+      {
+        "code": -6,
+        "message": "resource exhausted",
+        "name": "OFSN_ERR_RESOURCE_EXHAUSTED"
+      },
+      {
+        "code": -7,
+        "message": "busy",
+        "name": "OFSN_ERR_BUSY"
+      },
+      {
+        "code": -8,
+        "message": "timeout",
+        "name": "OFSN_ERR_TIMEOUT"
+      },
+      {
+        "code": -9,
+        "message": "permission denied",
+        "name": "OFSN_ERR_PERMISSION_DENIED"
+      },
+      {
+        "code": -999,
+        "message": "internal error",
+        "name": "OFSN_ERR_INTERNAL"
+      }
+    ],
+    "globalSymbols": [
+      {
+        "header": "alloc",
+        "name": "ofsn_alloc",
+        "params": [
+          {
+            "name": "size",
+            "type": "uint64"
+          }
+        ],
+        "result": {
+          "nullable": true,
+          "ownership": "caller",
+          "pointee": "void",
+          "type": "pointer"
+        }
+      },
+      {
+        "header": "alloc",
+        "name": "ofsn_free",
+        "params": [
+          {
+            "name": "ptr",
+            "nullable": true,
+            "ownership": "transfer",
+            "pointee": "void",
+            "type": "pointer"
+          }
+        ],
+        "result": {
+          "type": "void"
+        }
+      },
+      {
+        "header": "status",
+        "name": "ofsn_status_message",
+        "params": [
+          {
+            "name": "status",
+            "type": "status"
+          }
+        ],
+        "result": {
+          "nullable": false,
+          "ownership": "static",
+          "type": "cstring"
+        }
+      },
+      {
+        "header": "status",
+        "name": "ofsn_status_name",
+        "params": [
+          {
+            "name": "status",
+            "type": "status"
+          }
+        ],
+        "result": {
+          "nullable": false,
+          "ownership": "static",
+          "type": "cstring"
+        }
+      },
+      {
+        "header": "random",
+        "name": "ofsn_random_bytes",
+        "params": [
+          {
+            "name": "out",
+            "nullable": true,
+            "ownership": "borrow",
+            "pointee": "uint8",
+            "type": "pointer"
+          },
+          {
+            "name": "outLen",
+            "type": "uint64"
+          }
+        ],
+        "result": {
+          "type": "status"
+        }
+      },
+      {
+        "header": "abi",
+        "name": "ofsn_abi_get_version",
+        "params": [
+          {
+            "name": "outVersion",
+            "nullable": true,
+            "ownership": "borrow",
+            "type": "version"
+          }
+        ],
+        "result": {
+          "type": "status"
+        }
+      },
+      {
+        "header": "abi",
+        "name": "ofsn_abi_get_capability_version",
+        "params": [
+          {
+            "name": "capability",
+            "type": "capability"
+          },
+          {
+            "name": "outVersion",
+            "nullable": true,
+            "ownership": "borrow",
+            "type": "version"
+          },
+          {
+            "name": "outSupported",
+            "nullable": true,
+            "ownership": "borrow",
+            "type": "int32"
+          }
+        ],
+        "result": {
+          "type": "status"
+        }
+      }
+    ],
+    "kind": "foundation"
+  },
+  "encoding": {
+    "composite": "utf8_json"
+  },
+  "errors": {
+    "values": []
+  },
+  "idlVersion": "1.0.0",
+  "module": "foundation",
+  "namespace": "ofsl.foundation",
+  "services": {
+    "Binary": {
+      "functions": {
+        "inspectLengthPrefixedBytes": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "input",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            },
+            {
+              "name": "offset",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "name": "lengthType",
+              "type": {
+                "type": "Type"
+              }
+            },
+            {
+              "name": "byteOrder",
+              "type": {
+                "type": "ByteOrder"
+              }
+            },
+            {
+              "direction": "out",
+              "name": "payloadOffset",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "direction": "out",
+              "name": "payloadLength",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "direction": "out",
+              "name": "nextOffset",
+              "type": {
+                "type": "uint64"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "readLengthPrefixedBytes": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "input",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            },
+            {
+              "name": "offset",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "name": "lengthType",
+              "type": {
+                "type": "Type"
+              }
+            },
+            {
+              "name": "byteOrder",
+              "type": {
+                "type": "ByteOrder"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "readNumeric": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "input",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            },
+            {
+              "name": "offset",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "name": "type",
+              "type": {
+                "type": "Type"
+              }
+            },
+            {
+              "name": "byteOrder",
+              "type": {
+                "type": "ByteOrder"
+              }
+            },
+            {
+              "direction": "out",
+              "name": "payload",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "direction": "out",
+              "name": "nextOffset",
+              "type": {
+                "type": "uint64"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "writeLengthPrefixedBytes": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "input",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            },
+            {
+              "name": "lengthType",
+              "type": {
+                "type": "Type"
+              }
+            },
+            {
+              "name": "byteOrder",
+              "type": {
+                "type": "ByteOrder"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "writeNumeric": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "type",
+              "type": {
+                "type": "Type"
+              }
+            },
+            {
+              "name": "payload",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "name": "byteOrder",
+              "type": {
+                "type": "ByteOrder"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        }
+      },
+      "lifecycle": {
+        "create": true,
+        "destroy": true
+      }
+    },
+    "Foundation": {
+      "functions": {},
+      "lifecycle": {
+        "create": false,
+        "destroy": false
+      }
+    },
+    "Math": {
+      "functions": {
+        "unary": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "operation",
+              "type": {
+                "type": "Operation"
+              }
+            },
+            {
+              "name": "type",
+              "type": {
+                "type": "Type"
+              }
+            },
+            {
+              "name": "valuePayload",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "direction": "out",
+              "name": "payload",
+              "type": {
+                "type": "uint64"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        }
+      },
+      "lifecycle": {
+        "create": true,
+        "destroy": true
+      }
+    },
+    "Numeric": {
+      "functions": {
+        "binary": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "operation",
+              "type": {
+                "type": "Operation"
+              }
+            },
+            {
+              "name": "leftType",
+              "type": {
+                "type": "Type"
+              }
+            },
+            {
+              "name": "leftPayload",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "name": "rightType",
+              "type": {
+                "type": "Type"
+              }
+            },
+            {
+              "name": "rightPayload",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "direction": "out",
+              "name": "type",
+              "type": {
+                "type": "Type"
+              }
+            },
+            {
+              "direction": "out",
+              "name": "payload",
+              "type": {
+                "type": "uint64"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "clamp": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "type",
+              "type": {
+                "type": "Type"
+              }
+            },
+            {
+              "name": "valuePayload",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "name": "minimumPayload",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "name": "maximumPayload",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "direction": "out",
+              "name": "payload",
+              "type": {
+                "type": "uint64"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "compare": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "leftType",
+              "type": {
+                "type": "Type"
+              }
+            },
+            {
+              "name": "leftPayload",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "name": "rightType",
+              "type": {
+                "type": "Type"
+              }
+            },
+            {
+              "name": "rightPayload",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "direction": "out",
+              "name": "order",
+              "type": {
+                "type": "int32"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "convert": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "sourceType",
+              "type": {
+                "type": "Type"
+              }
+            },
+            {
+              "name": "sourcePayload",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "name": "targetType",
+              "type": {
+                "type": "Type"
+              }
+            },
+            {
+              "direction": "out",
+              "name": "payload",
+              "type": {
+                "type": "uint64"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "format": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "type",
+              "type": {
+                "type": "Type"
+              }
+            },
+            {
+              "name": "payload",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "name": "radix",
+              "type": {
+                "type": "uint32"
+              }
+            },
+            {
+              "name": "notation",
+              "type": {
+                "type": "Notation"
+              }
+            },
+            {
+              "name": "precision",
+              "type": {
+                "type": "uint32"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "string"
+          }
+        },
+        "parse": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "text",
+              "type": {
+                "ownership": "borrow",
+                "type": "string"
+              }
+            },
+            {
+              "name": "targetType",
+              "type": {
+                "type": "Type"
+              }
+            },
+            {
+              "name": "radix",
+              "type": {
+                "type": "uint32"
+              }
+            },
+            {
+              "direction": "out",
+              "name": "payload",
+              "type": {
+                "type": "uint64"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "unary": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "operation",
+              "type": {
+                "type": "Operation"
+              }
+            },
+            {
+              "name": "type",
+              "type": {
+                "type": "Type"
+              }
+            },
+            {
+              "name": "valuePayload",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "direction": "out",
+              "name": "payload",
+              "type": {
+                "type": "uint64"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        }
+      },
+      "lifecycle": {
+        "create": true,
+        "destroy": true
+      }
+    }
+  },
+  "types": {
+    "binary.ByteOrder": {
+      "kind": "enum",
+      "values": [
+        {
+          "name": "LITTLE_ENDIAN",
+          "value": 1
+        },
+        {
+          "name": "BIG_ENDIAN",
+          "value": 2
+        }
+      ]
+    },
+    "binary.Type": {
+      "kind": "enum",
+      "values": [
+        {
+          "name": "INT8",
+          "value": 1
+        },
+        {
+          "name": "UINT8",
+          "value": 2
+        },
+        {
+          "name": "INT16",
+          "value": 3
+        },
+        {
+          "name": "UINT16",
+          "value": 4
+        },
+        {
+          "name": "INT32",
+          "value": 5
+        },
+        {
+          "name": "UINT32",
+          "value": 6
+        },
+        {
+          "name": "INT64",
+          "value": 7
+        },
+        {
+          "name": "UINT64",
+          "value": 8
+        },
+        {
+          "name": "FLOAT32",
+          "value": 9
+        },
+        {
+          "name": "FLOAT64",
+          "value": 10
+        }
+      ]
+    },
+    "math.Operation": {
+      "kind": "enum",
+      "values": [
+        {
+          "name": "FLOOR",
+          "value": 1
+        },
+        {
+          "name": "CEILING",
+          "value": 2
+        },
+        {
+          "name": "TRUNCATE",
+          "value": 3
+        },
+        {
+          "name": "ROUND_TO_NEAREST_EVEN",
+          "value": 4
+        },
+        {
+          "name": "SQUARE_ROOT",
+          "value": 5
+        }
+      ]
+    },
+    "math.Type": {
+      "kind": "enum",
+      "values": [
+        {
+          "name": "FLOAT32",
+          "value": 1
+        },
+        {
+          "name": "FLOAT64",
+          "value": 2
+        }
+      ]
+    },
+    "numeric.Notation": {
+      "kind": "enum",
+      "values": [
+        {
+          "name": "SHORTEST",
+          "value": 1
+        },
+        {
+          "name": "FIXED",
+          "value": 2
+        },
+        {
+          "name": "SCIENTIFIC",
+          "value": 3
+        }
+      ]
+    },
+    "numeric.Operation": {
+      "kind": "enum",
+      "values": [
+        {
+          "name": "ADD",
+          "value": 1
+        },
+        {
+          "name": "SUBTRACT",
+          "value": 2
+        },
+        {
+          "name": "MULTIPLY",
+          "value": 3
+        },
+        {
+          "name": "DIVIDE",
+          "value": 4
+        },
+        {
+          "name": "MODULO",
+          "value": 5
+        },
+        {
+          "name": "NEGATE",
+          "value": 6
+        },
+        {
+          "name": "ABSOLUTE",
+          "value": 7
+        },
+        {
+          "name": "MINIMUM",
+          "value": 8
+        },
+        {
+          "name": "MAXIMUM",
+          "value": 9
+        }
+      ]
+    },
+    "numeric.Type": {
+      "kind": "enum",
+      "values": [
+        {
+          "name": "INT8",
+          "value": 1
+        },
+        {
+          "name": "UINT8",
+          "value": 2
+        },
+        {
+          "name": "INT16",
+          "value": 3
+        },
+        {
+          "name": "UINT16",
+          "value": 4
+        },
+        {
+          "name": "INT32",
+          "value": 5
+        },
+        {
+          "name": "UINT32",
+          "value": 6
+        },
+        {
+          "name": "INT64",
+          "value": 7
+        },
+        {
+          "name": "UINT64",
+          "value": 8
+        },
+        {
+          "name": "FLOAT32",
+          "value": 9
+        },
+        {
+          "name": "FLOAT64",
+          "value": 10
+        }
+      ]
+    }
+  }
+}

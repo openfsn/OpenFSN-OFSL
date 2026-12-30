@@ -1,0 +1,3023 @@
+{
+  "$schema": "../../../ofsl/schema/idl.v1.schema.json",
+  "contract": {
+    "capabilities": [
+      {
+        "available": true,
+        "id": 1,
+        "name": "FOUNDATION"
+      },
+      {
+        "available": true,
+        "id": 2,
+        "name": "MEMORY"
+      },
+      {
+        "available": true,
+        "id": 3,
+        "name": "STATUS"
+      },
+      {
+        "available": true,
+        "id": 4,
+        "name": "RANDOM"
+      }
+    ],
+    "globalErrors": [
+      {
+        "code": 0,
+        "message": "ok",
+        "name": "OFSN_OK"
+      },
+      {
+        "code": -1,
+        "message": "null pointer",
+        "name": "OFSN_ERR_NULL_PTR"
+      },
+      {
+        "code": -2,
+        "message": "invalid argument",
+        "name": "OFSN_ERR_INVALID_ARG"
+      },
+      {
+        "code": -3,
+        "message": "buffer too small",
+        "name": "OFSN_ERR_BUFFER_TOO_SMALL"
+      },
+      {
+        "code": -4,
+        "message": "not initialized",
+        "name": "OFSN_ERR_NOT_INITIALIZED"
+      },
+      {
+        "code": -5,
+        "message": "not supported",
+        "name": "OFSN_ERR_NOT_SUPPORTED"
+      },
+      {
+        "code": -6,
+        "message": "resource exhausted",
+        "name": "OFSN_ERR_RESOURCE_EXHAUSTED"
+      },
+      {
+        "code": -7,
+        "message": "busy",
+        "name": "OFSN_ERR_BUSY"
+      },
+      {
+        "code": -8,
+        "message": "timeout",
+        "name": "OFSN_ERR_TIMEOUT"
+      },
+      {
+        "code": -9,
+        "message": "permission denied",
+        "name": "OFSN_ERR_PERMISSION_DENIED"
+      },
+      {
+        "code": -999,
+        "message": "internal error",
+        "name": "OFSN_ERR_INTERNAL"
+      }
+    ],
+    "globalSymbols": [
+      {
+        "header": "alloc",
+        "name": "ofsn_alloc",
+        "params": [
+          {
+            "name": "size",
+            "type": "uint64"
+          }
+        ],
+        "result": {
+          "nullable": true,
+          "ownership": "caller",
+          "pointee": "void",
+          "type": "pointer"
+        }
+      },
+      {
+        "header": "alloc",
+        "name": "ofsn_free",
+        "params": [
+          {
+            "name": "ptr",
+            "nullable": true,
+            "ownership": "transfer",
+            "pointee": "void",
+            "type": "pointer"
+          }
+        ],
+        "result": {
+          "type": "void"
+        }
+      },
+      {
+        "header": "status",
+        "name": "ofsn_status_message",
+        "params": [
+          {
+            "name": "status",
+            "type": "status"
+          }
+        ],
+        "result": {
+          "nullable": false,
+          "ownership": "static",
+          "type": "cstring"
+        }
+      },
+      {
+        "header": "status",
+        "name": "ofsn_status_name",
+        "params": [
+          {
+            "name": "status",
+            "type": "status"
+          }
+        ],
+        "result": {
+          "nullable": false,
+          "ownership": "static",
+          "type": "cstring"
+        }
+      },
+      {
+        "header": "random",
+        "name": "ofsn_random_bytes",
+        "params": [
+          {
+            "name": "out",
+            "nullable": true,
+            "ownership": "borrow",
+            "pointee": "uint8",
+            "type": "pointer"
+          },
+          {
+            "name": "outLen",
+            "type": "uint64"
+          }
+        ],
+        "result": {
+          "type": "status"
+        }
+      },
+      {
+        "header": "abi",
+        "name": "ofsn_abi_get_version",
+        "params": [
+          {
+            "name": "outVersion",
+            "nullable": true,
+            "ownership": "borrow",
+            "type": "version"
+          }
+        ],
+        "result": {
+          "type": "status"
+        }
+      },
+      {
+        "header": "abi",
+        "name": "ofsn_abi_get_capability_version",
+        "params": [
+          {
+            "name": "capability",
+            "type": "capability"
+          },
+          {
+            "name": "outVersion",
+            "nullable": true,
+            "ownership": "borrow",
+            "type": "version"
+          },
+          {
+            "name": "outSupported",
+            "nullable": true,
+            "ownership": "borrow",
+            "type": "int32"
+          }
+        ],
+        "result": {
+          "type": "status"
+        }
+      }
+    ],
+    "kind": "foundation"
+  },
+  "encoding": {
+    "composite": "utf8_json"
+  },
+  "errors": {
+    "values": []
+  },
+  "idlVersion": "1.0.0",
+  "module": "foundation",
+  "namespace": "ofsl.foundation",
+  "services": {
+    "Binary": {
+      "functions": {
+        "inspectLengthPrefixedBytes": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "input",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            },
+            {
+              "name": "offset",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "name": "lengthType",
+              "type": {
+                "type": "Type"
+              }
+            },
+            {
+              "name": "byteOrder",
+              "type": {
+                "type": "ByteOrder"
+              }
+            },
+            {
+              "direction": "out",
+              "name": "payloadOffset",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "direction": "out",
+              "name": "payloadLength",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "direction": "out",
+              "name": "nextOffset",
+              "type": {
+                "type": "uint64"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "readLengthPrefixedBytes": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "input",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            },
+            {
+              "name": "offset",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "name": "lengthType",
+              "type": {
+                "type": "Type"
+              }
+            },
+            {
+              "name": "byteOrder",
+              "type": {
+                "type": "ByteOrder"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "readNumeric": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "input",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            },
+            {
+              "name": "offset",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "name": "type",
+              "type": {
+                "type": "Type"
+              }
+            },
+            {
+              "name": "byteOrder",
+              "type": {
+                "type": "ByteOrder"
+              }
+            },
+            {
+              "direction": "out",
+              "name": "payload",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "direction": "out",
+              "name": "nextOffset",
+              "type": {
+                "type": "uint64"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "writeLengthPrefixedBytes": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "input",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            },
+            {
+              "name": "lengthType",
+              "type": {
+                "type": "Type"
+              }
+            },
+            {
+              "name": "byteOrder",
+              "type": {
+                "type": "ByteOrder"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "writeNumeric": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "type",
+              "type": {
+                "type": "Type"
+              }
+            },
+            {
+              "name": "payload",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "name": "byteOrder",
+              "type": {
+                "type": "ByteOrder"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        }
+      },
+      "lifecycle": {
+        "create": true,
+        "destroy": true
+      }
+    },
+    "Collections": {
+      "functions": {
+        "dequeClear": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "deque",
+              "type": {
+                "type": "Deque"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "dequeCreate": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "elementKind",
+              "type": {
+                "type": "ValueKind"
+              }
+            },
+            {
+              "name": "maxEntries",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "name": "maxPayloadBytes",
+              "type": {
+                "type": "uint64"
+              }
+            }
+          ],
+          "resource_result": {
+            "dependencies": [],
+            "relation": "independent"
+          },
+          "returns": {
+            "type": "Deque"
+          }
+        },
+        "dequeDestroy": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "deque",
+              "type": {
+                "type": "Deque"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "dequeGetSize": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "deque",
+              "type": {
+                "type": "Deque"
+              }
+            }
+          ],
+          "returns": {
+            "type": "uint64"
+          }
+        },
+        "dequePeek": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "deque",
+              "type": {
+                "type": "Deque"
+              }
+            },
+            {
+              "name": "end",
+              "type": {
+                "type": "DequeEnd"
+              }
+            }
+          ],
+          "resource_result": {
+            "dependencies": [],
+            "relation": "independent"
+          },
+          "returns": {
+            "item": {
+              "type": "Value"
+            },
+            "type": "optional"
+          }
+        },
+        "dequePop": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "deque",
+              "type": {
+                "type": "Deque"
+              }
+            },
+            {
+              "name": "end",
+              "type": {
+                "type": "DequeEnd"
+              }
+            }
+          ],
+          "resource_result": {
+            "dependencies": [],
+            "relation": "independent"
+          },
+          "returns": {
+            "item": {
+              "type": "Value"
+            },
+            "type": "optional"
+          }
+        },
+        "dequePush": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "deque",
+              "type": {
+                "type": "Deque"
+              }
+            },
+            {
+              "name": "end",
+              "type": {
+                "type": "DequeEnd"
+              }
+            },
+            {
+              "name": "value",
+              "type": {
+                "type": "Value"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "listAppend": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "list",
+              "type": {
+                "type": "List"
+              }
+            },
+            {
+              "name": "value",
+              "type": {
+                "type": "Value"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "listBinarySearch": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "list",
+              "type": {
+                "type": "List"
+              }
+            },
+            {
+              "name": "value",
+              "type": {
+                "type": "Value"
+              }
+            },
+            {
+              "name": "order",
+              "type": {
+                "type": "SortOrder"
+              }
+            },
+            {
+              "name": "offset",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "name": "count",
+              "type": {
+                "type": "uint64"
+              }
+            }
+          ],
+          "returns": {
+            "item": {
+              "type": "uint64"
+            },
+            "type": "optional"
+          }
+        },
+        "listClear": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "list",
+              "type": {
+                "type": "List"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "listCreate": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "elementKind",
+              "type": {
+                "type": "ValueKind"
+              }
+            },
+            {
+              "name": "maxEntries",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "name": "maxPayloadBytes",
+              "type": {
+                "type": "uint64"
+              }
+            }
+          ],
+          "resource_result": {
+            "dependencies": [],
+            "relation": "independent"
+          },
+          "returns": {
+            "type": "List"
+          }
+        },
+        "listDestroy": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "list",
+              "type": {
+                "type": "List"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "listEqual": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "left",
+              "type": {
+                "type": "List"
+              }
+            },
+            {
+              "name": "right",
+              "type": {
+                "type": "List"
+              }
+            }
+          ],
+          "returns": {
+            "type": "bool"
+          }
+        },
+        "listGet": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "list",
+              "type": {
+                "type": "List"
+              }
+            },
+            {
+              "name": "index",
+              "type": {
+                "type": "uint64"
+              }
+            }
+          ],
+          "resource_result": {
+            "dependencies": [],
+            "relation": "independent"
+          },
+          "returns": {
+            "type": "Value"
+          }
+        },
+        "listGetSize": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "list",
+              "type": {
+                "type": "List"
+              }
+            }
+          ],
+          "returns": {
+            "type": "uint64"
+          }
+        },
+        "listInsert": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "list",
+              "type": {
+                "type": "List"
+              }
+            },
+            {
+              "name": "index",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "name": "value",
+              "type": {
+                "type": "Value"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "listRemove": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "list",
+              "type": {
+                "type": "List"
+              }
+            },
+            {
+              "name": "index",
+              "type": {
+                "type": "uint64"
+              }
+            }
+          ],
+          "resource_result": {
+            "dependencies": [],
+            "relation": "independent"
+          },
+          "returns": {
+            "type": "Value"
+          }
+        },
+        "listReverse": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "list",
+              "type": {
+                "type": "List"
+              }
+            },
+            {
+              "name": "offset",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "name": "count",
+              "type": {
+                "type": "uint64"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "listRotate": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "list",
+              "type": {
+                "type": "List"
+              }
+            },
+            {
+              "name": "offset",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "name": "count",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "name": "distance",
+              "type": {
+                "type": "int64"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "listSet": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "list",
+              "type": {
+                "type": "List"
+              }
+            },
+            {
+              "name": "index",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "name": "value",
+              "type": {
+                "type": "Value"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "listSort": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "list",
+              "type": {
+                "type": "List"
+              }
+            },
+            {
+              "name": "order",
+              "type": {
+                "type": "SortOrder"
+              }
+            },
+            {
+              "name": "offset",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "name": "count",
+              "type": {
+                "type": "uint64"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "mapClear": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "map",
+              "type": {
+                "type": "Map"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "mapCreate": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "keyKind",
+              "type": {
+                "type": "ValueKind"
+              }
+            },
+            {
+              "name": "valueKind",
+              "type": {
+                "type": "ValueKind"
+              }
+            },
+            {
+              "name": "maxEntries",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "name": "maxPayloadBytes",
+              "type": {
+                "type": "uint64"
+              }
+            }
+          ],
+          "resource_result": {
+            "dependencies": [],
+            "relation": "independent"
+          },
+          "returns": {
+            "type": "Map"
+          }
+        },
+        "mapDestroy": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "map",
+              "type": {
+                "type": "Map"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "mapGet": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "map",
+              "type": {
+                "type": "Map"
+              }
+            },
+            {
+              "name": "key",
+              "type": {
+                "type": "Value"
+              }
+            }
+          ],
+          "resource_result": {
+            "dependencies": [],
+            "relation": "independent"
+          },
+          "returns": {
+            "item": {
+              "type": "Value"
+            },
+            "type": "optional"
+          }
+        },
+        "mapGetSize": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "map",
+              "type": {
+                "type": "Map"
+              }
+            }
+          ],
+          "returns": {
+            "type": "uint64"
+          }
+        },
+        "mapPut": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "map",
+              "type": {
+                "type": "Map"
+              }
+            },
+            {
+              "name": "key",
+              "type": {
+                "type": "Value"
+              }
+            },
+            {
+              "name": "value",
+              "type": {
+                "type": "Value"
+              }
+            }
+          ],
+          "returns": {
+            "type": "bool"
+          }
+        },
+        "mapRemove": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "map",
+              "type": {
+                "type": "Map"
+              }
+            },
+            {
+              "name": "key",
+              "type": {
+                "type": "Value"
+              }
+            }
+          ],
+          "resource_result": {
+            "dependencies": [],
+            "relation": "independent"
+          },
+          "returns": {
+            "item": {
+              "type": "Value"
+            },
+            "type": "optional"
+          }
+        },
+        "setAdd": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "set",
+              "type": {
+                "type": "Set"
+              }
+            },
+            {
+              "name": "value",
+              "type": {
+                "type": "Value"
+              }
+            }
+          ],
+          "returns": {
+            "type": "bool"
+          }
+        },
+        "setClear": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "set",
+              "type": {
+                "type": "Set"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "setContains": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "set",
+              "type": {
+                "type": "Set"
+              }
+            },
+            {
+              "name": "value",
+              "type": {
+                "type": "Value"
+              }
+            }
+          ],
+          "returns": {
+            "type": "bool"
+          }
+        },
+        "setCreate": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "elementKind",
+              "type": {
+                "type": "ValueKind"
+              }
+            },
+            {
+              "name": "maxEntries",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "name": "maxPayloadBytes",
+              "type": {
+                "type": "uint64"
+              }
+            }
+          ],
+          "resource_result": {
+            "dependencies": [],
+            "relation": "independent"
+          },
+          "returns": {
+            "type": "Set"
+          }
+        },
+        "setDestroy": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "set",
+              "type": {
+                "type": "Set"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "setGetSize": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "set",
+              "type": {
+                "type": "Set"
+              }
+            }
+          ],
+          "returns": {
+            "type": "uint64"
+          }
+        },
+        "setRemove": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "set",
+              "type": {
+                "type": "Set"
+              }
+            },
+            {
+              "name": "value",
+              "type": {
+                "type": "Value"
+              }
+            }
+          ],
+          "returns": {
+            "type": "bool"
+          }
+        },
+        "valueClone": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "value",
+              "type": {
+                "type": "Value"
+              }
+            }
+          ],
+          "resource_result": {
+            "dependencies": [],
+            "relation": "independent"
+          },
+          "returns": {
+            "type": "Value"
+          }
+        },
+        "valueCopyBytes": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "value",
+              "type": {
+                "type": "Value"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "valueCreate": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "kind",
+              "type": {
+                "type": "ValueKind"
+              }
+            },
+            {
+              "name": "scalarPayload",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "name": "bytesPayload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "resource_result": {
+            "dependencies": [],
+            "relation": "independent"
+          },
+          "returns": {
+            "type": "Value"
+          }
+        },
+        "valueDecodeCanonicalJson": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "expectedKind",
+              "type": {
+                "type": "ValueKind"
+              }
+            },
+            {
+              "name": "payload",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            },
+            {
+              "name": "maxDepth",
+              "type": {
+                "type": "uint32"
+              }
+            },
+            {
+              "name": "maxNodes",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "name": "maxBytes",
+              "type": {
+                "type": "uint64"
+              }
+            }
+          ],
+          "resource_result": {
+            "dependencies": [],
+            "relation": "independent"
+          },
+          "returns": {
+            "type": "Value"
+          }
+        },
+        "valueDestroy": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "value",
+              "type": {
+                "type": "Value"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "valueEncodeCanonicalJson": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "value",
+              "type": {
+                "type": "Value"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "valueGetKind": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "value",
+              "type": {
+                "type": "Value"
+              }
+            }
+          ],
+          "returns": {
+            "type": "ValueKind"
+          }
+        },
+        "valueGetScalar": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "value",
+              "type": {
+                "type": "Value"
+              }
+            }
+          ],
+          "returns": {
+            "type": "uint64"
+          }
+        }
+      },
+      "lifecycle": {
+        "create": true,
+        "destroy": true
+      }
+    },
+    "Foundation": {
+      "functions": {},
+      "lifecycle": {
+        "create": false,
+        "destroy": false
+      }
+    },
+    "Math": {
+      "functions": {
+        "unary": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "operation",
+              "type": {
+                "type": "Operation"
+              }
+            },
+            {
+              "name": "type",
+              "type": {
+                "type": "Type"
+              }
+            },
+            {
+              "name": "valuePayload",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "direction": "out",
+              "name": "payload",
+              "type": {
+                "type": "uint64"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        }
+      },
+      "lifecycle": {
+        "create": true,
+        "destroy": true
+      }
+    },
+    "Memory": {
+      "functions": {
+        "bufferAppend": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "buffer",
+              "type": {
+                "type": "Buffer"
+              }
+            },
+            {
+              "name": "input",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "bufferAssign": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "buffer",
+              "type": {
+                "type": "Buffer"
+              }
+            },
+            {
+              "name": "input",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "bufferClear": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "buffer",
+              "type": {
+                "type": "Buffer"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "bufferCreate": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "maxSize",
+              "type": {
+                "type": "uint64"
+              }
+            }
+          ],
+          "resource_result": {
+            "dependencies": [],
+            "relation": "independent"
+          },
+          "returns": {
+            "type": "Buffer"
+          }
+        },
+        "bufferCreateCopy": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "input",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            },
+            {
+              "name": "maxSize",
+              "type": {
+                "type": "uint64"
+              }
+            }
+          ],
+          "resource_result": {
+            "dependencies": [],
+            "relation": "independent"
+          },
+          "returns": {
+            "type": "Buffer"
+          }
+        },
+        "bufferDestroy": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "buffer",
+              "type": {
+                "type": "Buffer"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "bufferErase": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "buffer",
+              "type": {
+                "type": "Buffer"
+              }
+            },
+            {
+              "name": "offset",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "name": "length",
+              "type": {
+                "type": "uint64"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "bufferGetCapacity": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "buffer",
+              "type": {
+                "type": "Buffer"
+              }
+            }
+          ],
+          "returns": {
+            "type": "uint64"
+          }
+        },
+        "bufferGetMaxSize": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "buffer",
+              "type": {
+                "type": "Buffer"
+              }
+            }
+          ],
+          "returns": {
+            "type": "uint64"
+          }
+        },
+        "bufferGetSize": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "buffer",
+              "type": {
+                "type": "Buffer"
+              }
+            }
+          ],
+          "returns": {
+            "type": "uint64"
+          }
+        },
+        "bufferInsert": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "buffer",
+              "type": {
+                "type": "Buffer"
+              }
+            },
+            {
+              "name": "offset",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "name": "input",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "bufferRead": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "buffer",
+              "type": {
+                "type": "Buffer"
+              }
+            },
+            {
+              "name": "offset",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "name": "requestedLength",
+              "type": {
+                "type": "uint64"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "bufferReserve": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "buffer",
+              "type": {
+                "type": "Buffer"
+              }
+            },
+            {
+              "name": "capacity",
+              "type": {
+                "type": "uint64"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "bufferResize": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "buffer",
+              "type": {
+                "type": "Buffer"
+              }
+            },
+            {
+              "name": "size",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "name": "fill",
+              "type": {
+                "type": "uint32"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "bytesCompare": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "left",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            },
+            {
+              "name": "right",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "type": "int32"
+          }
+        },
+        "bytesCopy": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "input",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "bytesEqual": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "left",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            },
+            {
+              "name": "right",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "type": "bool"
+          }
+        },
+        "bytesFill": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "length",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "name": "value",
+              "type": {
+                "type": "uint32"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "bytesFind": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "input",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            },
+            {
+              "name": "needle",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            },
+            {
+              "name": "startOffset",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "direction": "out",
+              "name": "found",
+              "type": {
+                "type": "bool"
+              }
+            },
+            {
+              "direction": "out",
+              "name": "offset",
+              "type": {
+                "type": "uint64"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "bytesMove": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "input",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "bytesSecureZero": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "length",
+              "type": {
+                "type": "uint64"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "encodingDecode": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "encoding",
+              "type": {
+                "type": "Encoding"
+              }
+            },
+            {
+              "name": "input",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "encodingEncode": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "encoding",
+              "type": {
+                "type": "Encoding"
+              }
+            },
+            {
+              "name": "input",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "utf8Compare": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "left",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            },
+            {
+              "name": "right",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "type": "int32"
+          }
+        },
+        "utf8DecodeNext": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "input",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            },
+            {
+              "name": "offset",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "direction": "out",
+              "name": "packed",
+              "type": {
+                "type": "uint64"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "utf8EncodeCodePoint": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "codePoint",
+              "type": {
+                "type": "uint32"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "bytes"
+          }
+        },
+        "utf8GetCodePointCount": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "input",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "type": "uint64"
+          }
+        },
+        "utf8IsAscii": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "input",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            }
+          ],
+          "returns": {
+            "type": "bool"
+          }
+        },
+        "utf8Validate": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "input",
+              "type": {
+                "ownership": "borrow",
+                "type": "bytes"
+              }
+            },
+            {
+              "name": "flags",
+              "type": {
+                "type": "uint32"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        }
+      },
+      "lifecycle": {
+        "create": true,
+        "destroy": true
+      }
+    },
+    "Numeric": {
+      "functions": {
+        "binary": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "operation",
+              "type": {
+                "type": "Operation"
+              }
+            },
+            {
+              "name": "leftType",
+              "type": {
+                "type": "Type"
+              }
+            },
+            {
+              "name": "leftPayload",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "name": "rightType",
+              "type": {
+                "type": "Type"
+              }
+            },
+            {
+              "name": "rightPayload",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "direction": "out",
+              "name": "type",
+              "type": {
+                "type": "Type"
+              }
+            },
+            {
+              "direction": "out",
+              "name": "payload",
+              "type": {
+                "type": "uint64"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "clamp": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "type",
+              "type": {
+                "type": "Type"
+              }
+            },
+            {
+              "name": "valuePayload",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "name": "minimumPayload",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "name": "maximumPayload",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "direction": "out",
+              "name": "payload",
+              "type": {
+                "type": "uint64"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "compare": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "leftType",
+              "type": {
+                "type": "Type"
+              }
+            },
+            {
+              "name": "leftPayload",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "name": "rightType",
+              "type": {
+                "type": "Type"
+              }
+            },
+            {
+              "name": "rightPayload",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "direction": "out",
+              "name": "order",
+              "type": {
+                "type": "int32"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "convert": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "sourceType",
+              "type": {
+                "type": "Type"
+              }
+            },
+            {
+              "name": "sourcePayload",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "name": "targetType",
+              "type": {
+                "type": "Type"
+              }
+            },
+            {
+              "direction": "out",
+              "name": "payload",
+              "type": {
+                "type": "uint64"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "format": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "type",
+              "type": {
+                "type": "Type"
+              }
+            },
+            {
+              "name": "payload",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "name": "radix",
+              "type": {
+                "type": "uint32"
+              }
+            },
+            {
+              "name": "notation",
+              "type": {
+                "type": "Notation"
+              }
+            },
+            {
+              "name": "precision",
+              "type": {
+                "type": "uint32"
+              }
+            }
+          ],
+          "returns": {
+            "ownership": "caller",
+            "type": "string"
+          }
+        },
+        "parse": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "text",
+              "type": {
+                "ownership": "borrow",
+                "type": "string"
+              }
+            },
+            {
+              "name": "targetType",
+              "type": {
+                "type": "Type"
+              }
+            },
+            {
+              "name": "radix",
+              "type": {
+                "type": "uint32"
+              }
+            },
+            {
+              "direction": "out",
+              "name": "payload",
+              "type": {
+                "type": "uint64"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        },
+        "unary": {
+          "attributes": {
+            "async": false,
+            "requires": []
+          },
+          "errors": [],
+          "params": [
+            {
+              "name": "operation",
+              "type": {
+                "type": "Operation"
+              }
+            },
+            {
+              "name": "type",
+              "type": {
+                "type": "Type"
+              }
+            },
+            {
+              "name": "valuePayload",
+              "type": {
+                "type": "uint64"
+              }
+            },
+            {
+              "direction": "out",
+              "name": "payload",
+              "type": {
+                "type": "uint64"
+              }
+            }
+          ],
+          "returns": {
+            "type": "void"
+          }
+        }
+      },
+      "lifecycle": {
+        "create": true,
+        "destroy": true
+      }
+    }
+  },
+  "types": {
+    "binary.ByteOrder": {
+      "kind": "enum",
+      "values": [
+        {
+          "name": "LITTLE_ENDIAN",
+          "value": 1
+        },
+        {
+          "name": "BIG_ENDIAN",
+          "value": 2
+        }
+      ]
+    },
+    "binary.Type": {
+      "kind": "enum",
+      "values": [
+        {
+          "name": "INT8",
+          "value": 1
+        },
+        {
+          "name": "UINT8",
+          "value": 2
+        },
+        {
+          "name": "INT16",
+          "value": 3
+        },
+        {
+          "name": "UINT16",
+          "value": 4
+        },
+        {
+          "name": "INT32",
+          "value": 5
+        },
+        {
+          "name": "UINT32",
+          "value": 6
+        },
+        {
+          "name": "INT64",
+          "value": 7
+        },
+        {
+          "name": "UINT64",
+          "value": 8
+        },
+        {
+          "name": "FLOAT32",
+          "value": 9
+        },
+        {
+          "name": "FLOAT64",
+          "value": 10
+        }
+      ]
+    },
+    "collections.Deque": {
+      "kind": "resource",
+      "lifecycle": {
+        "create": "dequeCreate",
+        "destroy": "dequeDestroy"
+      }
+    },
+    "collections.DequeEnd": {
+      "kind": "enum",
+      "values": [
+        {
+          "name": "FRONT",
+          "value": 1
+        },
+        {
+          "name": "BACK",
+          "value": 2
+        }
+      ]
+    },
+    "collections.List": {
+      "kind": "resource",
+      "lifecycle": {
+        "create": "listCreate",
+        "destroy": "listDestroy"
+      }
+    },
+    "collections.Map": {
+      "kind": "resource",
+      "lifecycle": {
+        "create": "mapCreate",
+        "destroy": "mapDestroy"
+      }
+    },
+    "collections.Set": {
+      "kind": "resource",
+      "lifecycle": {
+        "create": "setCreate",
+        "destroy": "setDestroy"
+      }
+    },
+    "collections.SortOrder": {
+      "kind": "enum",
+      "values": [
+        {
+          "name": "ASCENDING",
+          "value": 1
+        },
+        {
+          "name": "DESCENDING",
+          "value": 2
+        }
+      ]
+    },
+    "collections.Value": {
+      "kind": "resource",
+      "lifecycle": {
+        "create": "valueCreate",
+        "destroy": "valueDestroy"
+      }
+    },
+    "collections.ValueKind": {
+      "kind": "enum",
+      "values": [
+        {
+          "name": "NULL",
+          "value": 1
+        },
+        {
+          "name": "BOOLEAN",
+          "value": 2
+        },
+        {
+          "name": "INT8",
+          "value": 3
+        },
+        {
+          "name": "UINT8",
+          "value": 4
+        },
+        {
+          "name": "INT16",
+          "value": 5
+        },
+        {
+          "name": "UINT16",
+          "value": 6
+        },
+        {
+          "name": "INT32",
+          "value": 7
+        },
+        {
+          "name": "UINT32",
+          "value": 8
+        },
+        {
+          "name": "INT64",
+          "value": 9
+        },
+        {
+          "name": "UINT64",
+          "value": 10
+        },
+        {
+          "name": "FLOAT32",
+          "value": 11
+        },
+        {
+          "name": "FLOAT64",
+          "value": 12
+        },
+        {
+          "name": "CODE_POINT",
+          "value": 13
+        },
+        {
+          "name": "STRING",
+          "value": 14
+        },
+        {
+          "name": "BYTES",
+          "value": 15
+        },
+        {
+          "name": "LIST",
+          "value": 16
+        },
+        {
+          "name": "DEQUE",
+          "value": 17
+        },
+        {
+          "name": "MAP",
+          "value": 18
+        },
+        {
+          "name": "SET",
+          "value": 19
+        }
+      ]
+    },
+    "math.Operation": {
+      "kind": "enum",
+      "values": [
+        {
+          "name": "FLOOR",
+          "value": 1
+        },
+        {
+          "name": "CEILING",
+          "value": 2
+        },
+        {
+          "name": "TRUNCATE",
+          "value": 3
+        },
+        {
+          "name": "ROUND_TO_NEAREST_EVEN",
+          "value": 4
+        },
+        {
+          "name": "SQUARE_ROOT",
+          "value": 5
+        }
+      ]
+    },
+    "math.Type": {
+      "kind": "enum",
+      "values": [
+        {
+          "name": "FLOAT32",
+          "value": 1
+        },
+        {
+          "name": "FLOAT64",
+          "value": 2
+        }
+      ]
+    },
+    "memory.Buffer": {
+      "kind": "resource",
+      "lifecycle": {
+        "create": "bufferCreate",
+        "destroy": "bufferDestroy"
+      }
+    },
+    "memory.Encoding": {
+      "kind": "enum",
+      "values": [
+        {
+          "name": "HEX_LOWERCASE",
+          "value": 1
+        },
+        {
+          "name": "HEX_UPPERCASE",
+          "value": 2
+        },
+        {
+          "name": "BASE64_STANDARD",
+          "value": 3
+        },
+        {
+          "name": "BASE64_URL",
+          "value": 4
+        }
+      ]
+    },
+    "memory.Utf8": {
+      "kind": "enum",
+      "values": [
+        {
+          "name": "REJECT_NUL",
+          "value": 1
+        }
+      ]
+    },
+    "numeric.Notation": {
+      "kind": "enum",
+      "values": [
+        {
+          "name": "SHORTEST",
+          "value": 1
+        },
+        {
+          "name": "FIXED",
+          "value": 2
+        },
+        {
+          "name": "SCIENTIFIC",
+          "value": 3
+        }
+      ]
+    },
+    "numeric.Operation": {
+      "kind": "enum",
+      "values": [
+        {
+          "name": "ADD",
+          "value": 1
+        },
+        {
+          "name": "SUBTRACT",
+          "value": 2
+        },
+        {
+          "name": "MULTIPLY",
+          "value": 3
+        },
+        {
+          "name": "DIVIDE",
+          "value": 4
+        },
+        {
+          "name": "MODULO",
+          "value": 5
+        },
+        {
+          "name": "NEGATE",
+          "value": 6
+        },
+        {
+          "name": "ABSOLUTE",
+          "value": 7
+        },
+        {
+          "name": "MINIMUM",
+          "value": 8
+        },
+        {
+          "name": "MAXIMUM",
+          "value": 9
+        }
+      ]
+    },
+    "numeric.Type": {
+      "kind": "enum",
+      "values": [
+        {
+          "name": "INT8",
+          "value": 1
+        },
+        {
+          "name": "UINT8",
+          "value": 2
+        },
+        {
+          "name": "INT16",
+          "value": 3
+        },
+        {
+          "name": "UINT16",
+          "value": 4
+        },
+        {
+          "name": "INT32",
+          "value": 5
+        },
+        {
+          "name": "UINT32",
+          "value": 6
+        },
+        {
+          "name": "INT64",
+          "value": 7
+        },
+        {
+          "name": "UINT64",
+          "value": 8
+        },
+        {
+          "name": "FLOAT32",
+          "value": 9
+        },
+        {
+          "name": "FLOAT64",
+          "value": 10
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "requiredGates": [
+    "schema",
+    "compiler",
+    "generator",
+    "registry",
+    "baseline",
+    "native",
+    "wasm",
+    "crosslang",
+    "active-sdk",
+    "coverage",
+    "sanitizer",
+    "stress",
+    "offline",
+    "usage-gate",
+    "release-commit-binding"
+  ],
+  "sessionId": "ofsl-plan0042-p50-current-20261029-s60",
+  "sourceTree": "f794bd33095b7be65883151505e15fa3d3b232f1fc9359ed689101a50bebf9d1",
+  "version": "2.0.0"
+}

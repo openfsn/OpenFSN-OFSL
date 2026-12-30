@@ -1,0 +1,93 @@
+<%#
+@aiep ofsl-zero-trust-permission-runtime-closure-plan#generator-glue
+@aiep ofsl-zero-trust-permission-runtime-closure-plan#feature/generator-glue
+OFSL-FILE: generator/templates/cpp_core/c_api_glue.ejs
+TEMPLATE_VERSION: 1.0.1
+OUTPUT_PATH: dist/cpp/<module>/<module>_c_api.cpp
+READS_FIELDS:
+- module
+- errors.values
+- services.*.functions
+%>
+<%# 当前 C API 只调用 IDL 显式声明的受管 Core anchor。 %>
+/* 由 OFSL Generator 自动生成的 <%= idl.module %> 模块 C API 胶水层；请勿手改，唯一手填层是 cpp/core/<%= idl.module %>/。 */
+/* Generated C API glue for <%= idl.module %>. */
+<% if (cAbiGlueHasParts) { %>
+#include "ofsn_<%= moduleName %>.h"
+<% if (cAbiGlueNeedsUtf8) { %>#include "ofsn_utf8.h"
+<% } %>
+
+<% if (cAbiGlueNeedsLimits || hasGeneratedCoreAnchorBindings) { %>#include <cstddef>
+#include <cstdint>
+<% } %><% if (cAbiGlueNeedsLimits) { %>#include <limits>
+<% } %>
+
+<% } %><% if (!cAbiGlueHasParts) { %>
+#include "ofsn_<%= moduleName %>.h"
+#include "ofsn_status.h"
+<% if (cAbiGlueNeedsUtf8) { %>#include "ofsn_utf8.h"
+<% } %>
+#include "ofsn_runtime_errors.h"
+
+<% if (cAbiGlueNeedsLimits || hasGeneratedCoreAnchorBindings) { %>#include <cstddef>
+#include <cstdint>
+<% } %><% if (cAbiGlueNeedsLimits) { %>#include <limits>
+<% } %>
+
+<% } %>
+<% if (cAbiGlueEmitModuleSupport) { %>
+<% if (cAbiGlueNeedsChrono) { %>#include <chrono>
+<% } %><% if (operationGlue !== '' || deferredOperationGlue !== '') { %>#include <cstring>
+#include <new>
+#include <limits>
+#include <utility>
+#include <vector>
+<% } %>
+<% if (deferredOperationGlue !== '') { %>#include "ofsn_deferred_completion.hpp"
+<% } %>
+<% if (cppCanonicalJsonAdapter.active) { %>#include "../../../cpp/core/ofstd/ofstd_canonical_json.h"
+<% } %><% if (hasGeneratedCoreAnchorBindings) { %>#include "../../../cpp/core/<%= moduleName %>/<%= moduleName %>_core.h"
+<% } %><% if (cppCanonicalJsonAdapter.active) { %>#include <cstring>
+#include <limits>
+<% } %><% if (cppCanonicalJsonAdapter.active) { %>#include <new>
+#include <optional>
+#include <type_traits>
+<% } %>
+<% if (cppCanonicalJsonAdapter.active) { %>namespace {
+<%- cppCanonicalJsonAdapter.descriptors %>
+}
+
+namespace ofsl::<%= moduleName %> {
+<%- cppCanonicalJsonAdapter.aliases %>
+<%- cppCanonicalJsonAdapter.lowering %>
+<%- cppCanonicalJsonAdapter.bridges %>
+}  // namespace ofsl::<%= moduleName %>
+<% } %>
+<% if (hasGeneratedCoreAnchorBindings) { %>#if !defined(OFSL_CANONICAL_ADAPTER_ONLY)
+/* managed 入口在此唯一解码 owned value；旧入口保留原 raw carrier seam。 */
+<% for (const binding of generatedCoreAnchorBindings) { %>namespace <%= binding.namespace %> {
+ofsn_status_t <%= binding.symbol %>(<%= binding.params.join(', ') %>) noexcept;
+}
+<% } %>
+#endif
+<% } %>
+<% } %>
+<% if (cAbiGlueEmitModuleSupport && operationGlue !== '') { %>
+#if !defined(OFSL_CANONICAL_ADAPTER_ONLY)
+<%- operationGlue %>
+#endif
+<% } %>
+<% if (cAbiGlueEmitModuleSupport && deferredOperationGlue !== '') { %>
+#if !defined(OFSL_CANONICAL_ADAPTER_ONLY)
+<%- deferredOperationGlue %>
+#endif
+<% } %>
+
+<% if (cAbiGlueHasParts) { %><% for (const partName of cAbiGluePartIncludes) { %>#include "<%= partName %>"
+<% } %><% } %><% if (!cAbiGlueHasParts) { %>
+#if !defined(OFSL_CANONICAL_ADAPTER_ONLY)
+<% for (const fn of functions) { %><% if (fn.isAsyncOperation !== true || fn.isDeferredOperation === true || fn.hasAsyncPublicProjection === true) { %>
+<%= fn.cAbi.glueBody %>
+<% } %><% } %>
+#endif
+<% } %>

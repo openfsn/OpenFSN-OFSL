@@ -1,0 +1,17 @@
+[
+  {"id":"crypto-pqc-mlkem-512-keygen","method":"mlKemGenerateKeyPair","input":{"args":{"variant":"ML-KEM-512"}},"expect":{"json":{"publicKey":{"$type":"object"},"privateKey":{"$type":"object"}}},"tags":["core","pqc"]},
+  {"id":"crypto-pqc-mlkem-768-keygen","method":"mlKemGenerateKeyPair","input":{"args":{"variant":"ML-KEM-768"}},"expect":{"json":{"publicKey":{"$type":"object"},"privateKey":{"$type":"object"}}},"tags":["core","pqc"]},
+  {"id":"crypto-pqc-mlkem-1024-keygen","method":"mlKemGenerateKeyPair","input":{"args":{"variant":"ML-KEM-1024"}},"expect":{"json":{"publicKey":{"$type":"object"},"privateKey":{"$type":"object"}}},"tags":["core","pqc"]},
+  {"id":"crypto-pqc-mlkem-invalid-variant-rejected","method":"mlKemGenerateKeyPair","input":{"args":{"variant":"ML-KEM-999"}},"expect":{"error":{"code":-32004,"name":"OFSN_CRYPTO_PQC_ERR_UNSUPPORTED_ALGORITHM"}},"tags":["core","pqc","error"]},
+  {"id":"crypto-pqc-mldsa-44-keygen","method":"mlDsaGenerateKeyPair","input":{"args":{"variant":"ML-DSA-44"}},"expect":{"json":{"publicKey":{"$type":"object"},"privateKey":{"$type":"object"}}},"tags":["core","pqc"]},
+  {"id":"crypto-pqc-mldsa-65-keygen","method":"mlDsaGenerateKeyPair","input":{"args":{"variant":"ML-DSA-65"}},"expect":{"json":{"publicKey":{"$type":"object"},"privateKey":{"$type":"object"}}},"tags":["core","pqc"]},
+  {"id":"crypto-pqc-mldsa-87-keygen","method":"mlDsaGenerateKeyPair","input":{"args":{"variant":"ML-DSA-87"}},"expect":{"json":{"publicKey":{"$type":"object"},"privateKey":{"$type":"object"}}},"tags":["core","pqc"]},
+  {"id":"crypto-pqc-mldsa-invalid-variant-rejected","method":"mlDsaGenerateKeyPair","input":{"args":{"variant":"ML-DSA-99"}},"expect":{"error":{"code":-32004,"name":"OFSN_CRYPTO_PQC_ERR_UNSUPPORTED_ALGORITHM"}},"tags":["core","pqc","error"]},
+  {"id":"crypto-pqc-slhdsa-sha2-128f-keygen","method":"slhDsaGenerateKeyPair","input":{"args":{"variant":"SLH-DSA-SHA2-128f"}},"expect":{"json":{"publicKey":{"$type":"object"},"privateKey":{"$type":"object"}}},"tags":["core","pqc"]},
+  {"id":"crypto-pqc-slhdsa-sha2-192f-keygen","method":"slhDsaGenerateKeyPair","input":{"args":{"variant":"SLH-DSA-SHA2-192f"}},"expect":{"json":{"publicKey":{"$type":"object"},"privateKey":{"$type":"object"}}},"tags":["core","pqc"]},
+  {"id":"crypto-pqc-slhdsa-sha2-256f-keygen","method":"slhDsaGenerateKeyPair","input":{"args":{"variant":"SLH-DSA-SHA2-256f"}},"expect":{"json":{"publicKey":{"$type":"object"},"privateKey":{"$type":"object"}}},"tags":["core","pqc"]},
+  {"id":"crypto-pqc-slhdsa-shake-128f-keygen","method":"slhDsaGenerateKeyPair","input":{"args":{"variant":"SLH-DSA-SHAKE-128f"}},"expect":{"json":{"publicKey":{"$type":"object"},"privateKey":{"$type":"object"}}},"tags":["core","pqc"]},
+  {"id":"crypto-pqc-slhdsa-shake-192f-keygen","method":"slhDsaGenerateKeyPair","input":{"args":{"variant":"SLH-DSA-SHAKE-192f"}},"expect":{"json":{"publicKey":{"$type":"object"},"privateKey":{"$type":"object"}}},"tags":["core","pqc"]},
+  {"id":"crypto-pqc-slhdsa-shake-256f-keygen","method":"slhDsaGenerateKeyPair","input":{"args":{"variant":"SLH-DSA-SHAKE-256f"}},"expect":{"json":{"publicKey":{"$type":"object"},"privateKey":{"$type":"object"}}},"tags":["core","pqc"]},
+  {"id":"crypto-pqc-slhdsa-invalid-variant-rejected","method":"slhDsaGenerateKeyPair","input":{"args":{"variant":"SLH-DSA-INVALID"}},"expect":{"error":{"code":-32004,"name":"OFSN_CRYPTO_PQC_ERR_UNSUPPORTED_ALGORITHM"}},"tags":["core","pqc","error"]}
+]

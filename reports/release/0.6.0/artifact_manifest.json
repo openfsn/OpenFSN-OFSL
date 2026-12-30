@@ -1,0 +1,632 @@
+{
+  "artifacts": [
+    {
+      "arch": "any",
+      "kind": "header",
+      "module": "atomic",
+      "path": "cpp/c_api/ofsn_atomic.h",
+      "platform": "any",
+      "sha256": "91d92e1e91c5cc20f3b64029cfb13f69023508d14a6b5deddd1e547720e8a4db",
+      "sizeBytes": 2529
+    },
+    {
+      "arch": "any",
+      "kind": "header",
+      "module": "binary",
+      "path": "cpp/c_api/ofsn_binary.h",
+      "platform": "any",
+      "sha256": "949a97026565d353bdf4b07272bbf62e65fb3e79e9a8dbf3b6e189ca37ce0133",
+      "sizeBytes": 2258
+    },
+    {
+      "arch": "any",
+      "kind": "header",
+      "module": "collections",
+      "path": "cpp/c_api/ofsn_collections.h",
+      "platform": "any",
+      "sha256": "d83bbae3d4b77fcf4ebe53218c2052cba7ef7b358adceb31f5555c2f8185279f",
+      "sizeBytes": 8772
+    },
+    {
+      "arch": "any",
+      "kind": "header",
+      "module": "deterministic_random",
+      "path": "cpp/c_api/ofsn_deterministic_random.h",
+      "platform": "any",
+      "sha256": "313b7549aa7e0362c482d5ca825141ec985d9fadceb3334681a43d99e728dd76",
+      "sizeBytes": 1977
+    },
+    {
+      "arch": "any",
+      "kind": "header",
+      "module": "math",
+      "path": "cpp/c_api/ofsn_math.h",
+      "platform": "any",
+      "sha256": "56bdfffbd49356d187c25eecf689e2f53df44c9ba00e6d8345f92d3da559ee7e",
+      "sizeBytes": 997
+    },
+    {
+      "arch": "any",
+      "kind": "header",
+      "module": "memory",
+      "path": "cpp/c_api/ofsn_memory.h",
+      "platform": "any",
+      "sha256": "a407db014810293f3b00a213ecdca53dfe4580608f025f66c1cc29e9e38e3e04",
+      "sizeBytes": 5006
+    },
+    {
+      "arch": "any",
+      "kind": "header",
+      "module": "numeric",
+      "path": "cpp/c_api/ofsn_numeric.h",
+      "platform": "any",
+      "sha256": "2135c9ebbc1d20adbd95773e8babb8a0340b858aa86f877baefa51217f91d0f4",
+      "sizeBytes": 2871
+    },
+    {
+      "arch": "any",
+      "kind": "header",
+      "module": "synchronization",
+      "path": "cpp/c_api/ofsn_synchronization.h",
+      "platform": "any",
+      "sha256": "9bb9d2ec3da49a7e5856ae6c601dae31d70226cf4b581e28b65b523c9a7114d9",
+      "sizeBytes": 8567
+    },
+    {
+      "arch": "any",
+      "kind": "header",
+      "module": "time",
+      "path": "cpp/c_api/ofsn_time.h",
+      "platform": "any",
+      "sha256": "c4b6e630d5fd4afa68c9c831086d5378d2ad87a761ccc8cb99a2d820c6ffbb48",
+      "sizeBytes": 3906
+    },
+    {
+      "arch": "any",
+      "kind": "header",
+      "module": "foundation",
+      "path": "cpp/runtime/ofsn_abi.h",
+      "platform": "any",
+      "sha256": "9efc38fa2b836aa00ac2df427cb76e0ce08bdf9e8f2dc19175be874cf83a5850",
+      "sizeBytes": 1766
+    },
+    {
+      "arch": "any",
+      "kind": "header",
+      "module": "foundation",
+      "path": "cpp/runtime/ofsn_alloc.h",
+      "platform": "any",
+      "sha256": "21972e45192f8e7979c7b87bf5fffedff45df5993a0933a9d514f072e57a22af",
+      "sizeBytes": 373
+    },
+    {
+      "arch": "any",
+      "kind": "header",
+      "module": "foundation",
+      "path": "cpp/runtime/ofsn_random.h",
+      "platform": "any",
+      "sha256": "b82cd7f79809de41b8ff044e3275c0206ecf5c616fdc471df4a39c9784e8a44f",
+      "sizeBytes": 428
+    },
+    {
+      "arch": "any",
+      "kind": "header",
+      "module": "foundation",
+      "path": "cpp/runtime/ofsn_status.h",
+      "platform": "any",
+      "sha256": "e1581751e706cfed7060ebcff9c80c470a39bac333243d7364199cfd7f2042b8",
+      "sizeBytes": 822
+    },
+    {
+      "arch": "any",
+      "kind": "package",
+      "module": "tooling",
+      "path": "dist/_artifacts/openfsn-codegen-kit-0.6.0.tgz",
+      "platform": "any",
+      "sha256": "cb74468ac1d68f823e19fc1ef1ed1d1ac409a31c6b126500573d4c0236505ca3",
+      "sizeBytes": 17931
+    },
+    {
+      "arch": "any",
+      "kind": "package",
+      "module": "atomic",
+      "path": "dist/_artifacts/openfsn-ofsl-atomic-0.6.0.tgz",
+      "platform": "any",
+      "sha256": "3edfdcfc4752a58687a0942acf6f6fed0a39b5db299aa7206bf9c9b7bcbd56da",
+      "sizeBytes": 75841
+    },
+    {
+      "arch": "any",
+      "kind": "package",
+      "module": "atomic",
+      "path": "dist/_artifacts/openfsn-ofsl-atomic-node-0.6.0.tgz",
+      "platform": "any",
+      "sha256": "052f7a60d156d36c92caf8de5931c64b313014f80d2c6356a6c0601002d81af3",
+      "sizeBytes": 235237
+    },
+    {
+      "arch": "any",
+      "kind": "package",
+      "module": "binary",
+      "path": "dist/_artifacts/openfsn-ofsl-binary-0.6.0.tgz",
+      "platform": "any",
+      "sha256": "4cb0f1f5c8aea17c8dd1c3a55a25966662bf6904c6b1e78b2fcd34700bb88e20",
+      "sizeBytes": 76758
+    },
+    {
+      "arch": "any",
+      "kind": "package",
+      "module": "binary",
+      "path": "dist/_artifacts/openfsn-ofsl-binary-node-0.6.0.tgz",
+      "platform": "any",
+      "sha256": "8d4b533d5bf11db87fbaf97fc901032f2b4be09d4d6e36259c02d8d73ade9ad5",
+      "sizeBytes": 190799
+    },
+    {
+      "arch": "any",
+      "kind": "package",
+      "module": "collections",
+      "path": "dist/_artifacts/openfsn-ofsl-collections-0.6.0.tgz",
+      "platform": "any",
+      "sha256": "9df2ecbd16bc21bbdf42e2ecd427778d943c8b694de2ae42b4ba1f10eb04c879",
+      "sizeBytes": 214760
+    },
+    {
+      "arch": "any",
+      "kind": "package",
+      "module": "collections",
+      "path": "dist/_artifacts/openfsn-ofsl-collections-node-0.6.0.tgz",
+      "platform": "any",
+      "sha256": "681f121219307520745a878ec2106089e4e27e66211c3572d1d1bd9a41161e48",
+      "sizeBytes": 563580
+    },
+    {
+      "arch": "any",
+      "kind": "package",
+      "module": "tooling",
+      "path": "dist/_artifacts/openfsn-ofsl-consumer-kit-0.6.0.tgz",
+      "platform": "any",
+      "sha256": "3789b69855e7e3656f04c5f2412e1787da0e8a0c9374050de5d1f757640bb0e1",
+      "sizeBytes": 8972
+    },
+    {
+      "arch": "any",
+      "kind": "package",
+      "module": "deterministic_random",
+      "path": "dist/_artifacts/openfsn-ofsl-deterministic_random-0.6.0.tgz",
+      "platform": "any",
+      "sha256": "c8923a42fa584c5e430c0dccbad647986036f054b71048e9453fba2c119eeb5e",
+      "sizeBytes": 81968
+    },
+    {
+      "arch": "any",
+      "kind": "package",
+      "module": "deterministic_random",
+      "path": "dist/_artifacts/openfsn-ofsl-deterministic_random-node-0.6.0.tgz",
+      "platform": "any",
+      "sha256": "f200ab0b8b4dd36e59fc7673246ab997c876eb38f0eed09afd6ef094f5811746",
+      "sizeBytes": 218619
+    },
+    {
+      "arch": "any",
+      "kind": "package",
+      "module": "math",
+      "path": "dist/_artifacts/openfsn-ofsl-math-0.6.0.tgz",
+      "platform": "any",
+      "sha256": "8e9293115c1e208bd0d21b700ea55b848a0487005d76bce607d2f53a88ed3861",
+      "sizeBytes": 73071
+    },
+    {
+      "arch": "any",
+      "kind": "package",
+      "module": "math",
+      "path": "dist/_artifacts/openfsn-ofsl-math-node-0.6.0.tgz",
+      "platform": "any",
+      "sha256": "ff1e3a6c7dcc5f4d72c6e1882cecee8cc7a872ca434316ed63b6bd65e90a069a",
+      "sizeBytes": 173627
+    },
+    {
+      "arch": "any",
+      "kind": "package",
+      "module": "memory",
+      "path": "dist/_artifacts/openfsn-ofsl-memory-0.6.0.tgz",
+      "platform": "any",
+      "sha256": "f8e647c5c3f371cf8bb7d7b8e8b7281900e117ffe277b7ea7157e31a621ffb37",
+      "sizeBytes": 105219
+    },
+    {
+      "arch": "any",
+      "kind": "package",
+      "module": "memory",
+      "path": "dist/_artifacts/openfsn-ofsl-memory-node-0.6.0.tgz",
+      "platform": "any",
+      "sha256": "57fd3872004b6d11653b5c62b53b39cfee9b6683731fe57ba69287423569390c",
+      "sizeBytes": 326908
+    },
+    {
+      "arch": "any",
+      "kind": "package",
+      "module": "numeric",
+      "path": "dist/_artifacts/openfsn-ofsl-numeric-0.6.0.tgz",
+      "platform": "any",
+      "sha256": "506acb3398773842479a583931ef47ba48dfb3095047691a60d1dcd81fb6c167",
+      "sizeBytes": 163664
+    },
+    {
+      "arch": "any",
+      "kind": "package",
+      "module": "numeric",
+      "path": "dist/_artifacts/openfsn-ofsl-numeric-node-0.6.0.tgz",
+      "platform": "any",
+      "sha256": "389871b507f0ef7649378ed3f1c6b37061ffaebef40459ce87da30439b1fdd9e",
+      "sizeBytes": 302062
+    },
+    {
+      "arch": "any",
+      "kind": "package",
+      "module": "runtime",
+      "path": "dist/_artifacts/openfsn-ofsl-runtime-0.6.0.tgz",
+      "platform": "any",
+      "sha256": "1a3be8941844150c9b95d994fa0dc8af6b251e327fd826b2f91fb263b0991f8f",
+      "sizeBytes": 14337
+    },
+    {
+      "arch": "any",
+      "kind": "package",
+      "module": "synchronization",
+      "path": "dist/_artifacts/openfsn-ofsl-synchronization-0.6.0.tgz",
+      "platform": "any",
+      "sha256": "0e38e1449b8e3ab679b93756fed84fbc1fe4e12cf965099541d44197ab6c7f5a",
+      "sizeBytes": 86523
+    },
+    {
+      "arch": "any",
+      "kind": "package",
+      "module": "synchronization",
+      "path": "dist/_artifacts/openfsn-ofsl-synchronization-node-0.6.0.tgz",
+      "platform": "any",
+      "sha256": "978e99f6cda0b29057364b1938d81eb55beaa8ca20a24a7490de5316166e945a",
+      "sizeBytes": 422753
+    },
+    {
+      "arch": "any",
+      "kind": "package",
+      "module": "time",
+      "path": "dist/_artifacts/openfsn-ofsl-time-0.6.0.tgz",
+      "platform": "any",
+      "sha256": "4401ccb0065e2b383400ab004acf21e98969646214cb765211b9d6d575c68dee",
+      "sizeBytes": 80250
+    },
+    {
+      "arch": "any",
+      "kind": "package",
+      "module": "time",
+      "path": "dist/_artifacts/openfsn-ofsl-time-node-0.6.0.tgz",
+      "platform": "any",
+      "sha256": "0cdad7ed4c594f688d1182a485246b2cdb04e5a7ec7659d60b2e7befd748fba6",
+      "sizeBytes": 207984
+    },
+    {
+      "arch": "any",
+      "kind": "package",
+      "module": "foundation",
+      "path": "dist/_artifacts/openfsn-ofstd-0.6.0.tgz",
+      "platform": "any",
+      "sha256": "71395e06d187e3841e21fb1d04fcca9c6259ec210db38c3dcd0a4e3c41f18e06",
+      "sizeBytes": 3390827
+    },
+    {
+      "arch": "x64",
+      "kind": "node",
+      "module": "atomic",
+      "path": "dist/node/atomic/prebuilds/linux-x64/ofsl_atomic.node",
+      "platform": "linux",
+      "sha256": "928fdf6172b69a237873d9f6d5aacc0fe8ab0c95cd5c5e01a3fa11898eb4a74e",
+      "sizeBytes": 461656
+    },
+    {
+      "arch": "x64",
+      "kind": "node",
+      "module": "atomic",
+      "path": "dist/node/atomic/prebuilds/win32-x64/ofsl_atomic.node",
+      "platform": "win32",
+      "sha256": "0ea781fdd9b673930667c66e8c04836dd2c1965cdfe51ab65a3e7445cf3bdd2f",
+      "sizeBytes": 203264
+    },
+    {
+      "arch": "x64",
+      "kind": "node",
+      "module": "binary",
+      "path": "dist/node/binary/prebuilds/linux-x64/ofsl_binary.node",
+      "platform": "linux",
+      "sha256": "feb4c76f8f1bc356fac7ae068b85fd0c048da647e4e3ef303b4e559f04561be0",
+      "sizeBytes": 317528
+    },
+    {
+      "arch": "x64",
+      "kind": "node",
+      "module": "binary",
+      "path": "dist/node/binary/prebuilds/win32-x64/ofsl_binary.node",
+      "platform": "win32",
+      "sha256": "51ec6b207aafdfa91d7724e9abfc90065cae18266b805c7b77089b915ad27eb3",
+      "sizeBytes": 181248
+    },
+    {
+      "arch": "x64",
+      "kind": "node",
+      "module": "collections",
+      "path": "dist/node/collections/prebuilds/linux-x64/ofsl_collections.node",
+      "platform": "linux",
+      "sha256": "525b66feb64710f5da665ce3f5ceeec9d733aae42d722ddea38c4375015aecce",
+      "sizeBytes": 1282048
+    },
+    {
+      "arch": "x64",
+      "kind": "node",
+      "module": "collections",
+      "path": "dist/node/collections/prebuilds/win32-x64/ofsl_collections.node",
+      "platform": "win32",
+      "sha256": "e33390d399ca9f441e111441ec2d3fe91272cb19428c479fb5701173a861e207",
+      "sizeBytes": 540160
+    },
+    {
+      "arch": "x64",
+      "kind": "node",
+      "module": "deterministic_random",
+      "path": "dist/node/deterministic_random/prebuilds/linux-x64/ofsl_deterministic_random.node",
+      "platform": "linux",
+      "sha256": "1ac5ed3dc6237976cd3d46e1c26b83088c903029b366f7a6af321f1876372fa8",
+      "sizeBytes": 440232
+    },
+    {
+      "arch": "x64",
+      "kind": "node",
+      "module": "deterministic_random",
+      "path": "dist/node/deterministic_random/prebuilds/win32-x64/ofsl_deterministic_random.node",
+      "platform": "win32",
+      "sha256": "052b6e0ea7e2ac7f5ceea82c632140076df155b043b1dc2dd2bf2a66b969122c",
+      "sizeBytes": 187904
+    },
+    {
+      "arch": "x64",
+      "kind": "node",
+      "module": "foundation",
+      "path": "dist/node/foundation/prebuilds/linux-x64/ofsl_foundation.node",
+      "platform": "linux",
+      "sha256": "a9543ab8afbacbae5ea694bb4a4427475eec8d1802e3ee97df94dc9f0cc88b83",
+      "sizeBytes": 27264
+    },
+    {
+      "arch": "x64",
+      "kind": "node",
+      "module": "foundation",
+      "path": "dist/node/foundation/prebuilds/win32-x64/ofsl_foundation.node",
+      "platform": "win32",
+      "sha256": "4b05f4aea9376336437f6a5c05b6a424e0dd515e02bc5f782332fb3e4e42b9b8",
+      "sizeBytes": 109056
+    },
+    {
+      "arch": "x64",
+      "kind": "node",
+      "module": "math",
+      "path": "dist/node/math/prebuilds/linux-x64/ofsl_math.node",
+      "platform": "linux",
+      "sha256": "07316729d5cf0d0712dc36995dd527bb01675792719a4eeee1a6d86b999300c6",
+      "sizeBytes": 281776
+    },
+    {
+      "arch": "x64",
+      "kind": "node",
+      "module": "math",
+      "path": "dist/node/math/prebuilds/win32-x64/ofsl_math.node",
+      "platform": "win32",
+      "sha256": "2426bcd133011c5972cccc1142e82bbece85d0d82b063d88cb264442280620b6",
+      "sizeBytes": 169472
+    },
+    {
+      "arch": "x64",
+      "kind": "node",
+      "module": "memory",
+      "path": "dist/node/memory/prebuilds/linux-x64/ofsl_memory.node",
+      "platform": "linux",
+      "sha256": "7c428d722ca071f02c4eb2e4654eaf1b55a280d223fadb4389a5c6a75a88d297",
+      "sizeBytes": 653200
+    },
+    {
+      "arch": "x64",
+      "kind": "node",
+      "module": "memory",
+      "path": "dist/node/memory/prebuilds/win32-x64/ofsl_memory.node",
+      "platform": "win32",
+      "sha256": "80dabdf7ae3afc6d895779dd68f8cd92bf3bb40fbe4b713f0d91262d84815433",
+      "sizeBytes": 285184
+    },
+    {
+      "arch": "x64",
+      "kind": "node",
+      "module": "numeric",
+      "path": "dist/node/numeric/prebuilds/linux-x64/ofsl_numeric.node",
+      "platform": "linux",
+      "sha256": "7ab048933e74c168f8ed87c26b0c8779ca5ead59535eed50ef0be711ed078fe3",
+      "sizeBytes": 383040
+    },
+    {
+      "arch": "x64",
+      "kind": "node",
+      "module": "numeric",
+      "path": "dist/node/numeric/prebuilds/win32-x64/ofsl_numeric.node",
+      "platform": "win32",
+      "sha256": "5bae57827bceffa473c1ec6fe6ed606c887e357f8cfe6b39e97fc7a196ad02a7",
+      "sizeBytes": 363008
+    },
+    {
+      "arch": "x64",
+      "kind": "node",
+      "module": "synchronization",
+      "path": "dist/node/synchronization/prebuilds/linux-x64/ofsl_synchronization.node",
+      "platform": "linux",
+      "sha256": "b56deb01cafe93355206564f08f65da34718140819468a76397e6b99ffabd46f",
+      "sizeBytes": 1183368
+    },
+    {
+      "arch": "x64",
+      "kind": "node",
+      "module": "synchronization",
+      "path": "dist/node/synchronization/prebuilds/win32-x64/ofsl_synchronization.node",
+      "platform": "win32",
+      "sha256": "7fa09c8bdbd46f2fa89429cab54fe1b160a538df95856e64404df8c55c82c6fe",
+      "sizeBytes": 354304
+    },
+    {
+      "arch": "x64",
+      "kind": "node",
+      "module": "time",
+      "path": "dist/node/time/prebuilds/linux-x64/ofsl_time.node",
+      "platform": "linux",
+      "sha256": "dd8430535aad7f87e4314684dbfdff94cbc9f40150479411d36dc1ccd0782edb",
+      "sizeBytes": 351520
+    },
+    {
+      "arch": "x64",
+      "kind": "node",
+      "module": "time",
+      "path": "dist/node/time/prebuilds/win32-x64/ofsl_time.node",
+      "platform": "win32",
+      "sha256": "29910c24a5f2eb2b31ff6d430c5c095a8a3946d0339916c14b96e4a8af9b9518",
+      "sizeBytes": 200704
+    },
+    {
+      "arch": "any",
+      "kind": "sdk",
+      "module": "foundation",
+      "path": "dist/sdk/consumer/consumer-manifest.json",
+      "platform": "any",
+      "sha256": "32b1132720d96723489fc96abc7d4c8bbc27ce3295459657c90f5ca8cf8247fe",
+      "sizeBytes": 38409
+    },
+    {
+      "arch": "any",
+      "kind": "sdk",
+      "module": "foundation",
+      "path": "dist/sdk/consumer/native-assets.json",
+      "platform": "native",
+      "sha256": "bc15e9392997bcd6ff2da813fede867f943066cc4e3c55f2c2c9b4026fb85475",
+      "sizeBytes": 5893
+    },
+    {
+      "arch": "any",
+      "kind": "sdk",
+      "module": "foundation",
+      "path": "dist/sdk/manifest.json",
+      "platform": "any",
+      "sha256": "919686f35b85fa2ee650b71b7c844591105480364c406468ff7c4920046f0ada",
+      "sizeBytes": 16035
+    },
+    {
+      "arch": "wasm32",
+      "kind": "wasm",
+      "module": "atomic",
+      "path": "dist/wasm/atomic/atomic.wasm",
+      "platform": "web",
+      "sha256": "03a1a68b481760778eb924b32174f614ad2a18252e05cb6d837a05644a4b8497",
+      "sizeBytes": 149283
+    },
+    {
+      "arch": "wasm32",
+      "kind": "wasm",
+      "module": "binary",
+      "path": "dist/wasm/binary/binary.wasm",
+      "platform": "web",
+      "sha256": "e2885ba1236a714d69f72ee22e1400a33abd0f168f3141d20442476f2ab35887",
+      "sizeBytes": 153137
+    },
+    {
+      "arch": "wasm32",
+      "kind": "wasm",
+      "module": "collections",
+      "path": "dist/wasm/collections/collections.wasm",
+      "platform": "web",
+      "sha256": "e83475308b64e21ae3d4b3a9ac5acdade70705ff03773d42498f8358bce48de5",
+      "sizeBytes": 606548
+    },
+    {
+      "arch": "wasm32",
+      "kind": "wasm",
+      "module": "deterministic_random",
+      "path": "dist/wasm/deterministic_random/deterministic_random.wasm",
+      "platform": "web",
+      "sha256": "3e30ec97f45bd7048671ddce3282e02cd285c0815012a00bcdaef1fba7f9c9b1",
+      "sizeBytes": 177730
+    },
+    {
+      "arch": "wasm32",
+      "kind": "wasm",
+      "module": "foundation",
+      "path": "dist/wasm/foundation/foundation.js",
+      "platform": "web",
+      "sha256": "458b0c265e290541c460e03a70b37ad3eb1ee5867a36f3f9036bc5f5e53a3825",
+      "sizeBytes": 69353
+    },
+    {
+      "arch": "wasm32",
+      "kind": "wasm",
+      "module": "foundation",
+      "path": "dist/wasm/foundation/foundation.wasm",
+      "platform": "web",
+      "sha256": "b5f16a03c79263b6d7ec3a682c794db25f7a856748aa869e35604c248e0dacf5",
+      "sizeBytes": 116803
+    },
+    {
+      "arch": "wasm32",
+      "kind": "wasm",
+      "module": "math",
+      "path": "dist/wasm/math/math.wasm",
+      "platform": "web",
+      "sha256": "d0f000ba60c3b5cee3946302fc7a9e998e1f7fa5f0258ab56e7d2a5cd175656d",
+      "sizeBytes": 145449
+    },
+    {
+      "arch": "wasm32",
+      "kind": "wasm",
+      "module": "memory",
+      "path": "dist/wasm/memory/memory.wasm",
+      "platform": "web",
+      "sha256": "26b412f1eae5bbcf2ed89c90d931d79cb7747897e866e73eb9eee4fef42382f3",
+      "sizeBytes": 249852
+    },
+    {
+      "arch": "wasm32",
+      "kind": "wasm",
+      "module": "numeric",
+      "path": "dist/wasm/numeric/numeric.wasm",
+      "platform": "web",
+      "sha256": "a3605c6628c8a70f59c83425e417076aa53dd5d90c25a3f0a520a6d215c535ac",
+      "sizeBytes": 349502
+    },
+    {
+      "arch": "wasm32",
+      "kind": "wasm",
+      "module": "synchronization",
+      "path": "dist/wasm/synchronization/synchronization.wasm",
+      "platform": "web",
+      "sha256": "23cbcd0000873846d8bf2675c5f4b04120d4ffb2770a130dceb1494333f6233e",
+      "sizeBytes": 179398
+    },
+    {
+      "arch": "wasm32",
+      "kind": "wasm",
+      "module": "time",
+      "path": "dist/wasm/time/time.wasm",
+      "platform": "web",
+      "sha256": "a7ad5c8b100911b70e467ed5e4b2a9ae231efb6e7f873144ef283f0cb1eed8e3",
+      "sizeBytes": 156898
+    }
+  ],
+  "gitCommit": "008b7c832a13c2784f4024d780f48eba68a7c489",
+  "sbom": [],
+  "toolVersions": {
+    "node": "22.14.0",
+    "npm": "10.9.2"
+  },
+  "version": "0.6.0"
+}

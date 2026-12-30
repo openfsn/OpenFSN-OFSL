@@ -1,0 +1,100 @@
+[
+  {
+    "id": "archive-create-memory-tar-header-prefix",
+    "method": "createMemory",
+    "input": {
+      "args": {
+        "entries": [
+          {
+            "path": "hello.txt",
+            "dataBase64": "SGVsbG8=",
+            "modifiedUnixSec": { "$ofslI64": "1700000000" },
+            "isDirectory": false
+          }
+        ],
+        "format": 2,
+        "level": 0
+      }
+    },
+    "expect": { "bytes": { "prefix": "68656c6c6f2e74787400" } },
+    "tags": ["core", "archive", "tar"]
+  },
+  {
+    "id": "archive-create-memory-zip-local-header-magic",
+    "method": "createMemory",
+    "input": {
+      "args": {
+        "entries": [
+          {
+            "path": "a.txt",
+            "dataBase64": "QQ==",
+            "modifiedUnixSec": { "$ofslI64": "1700000000" },
+            "isDirectory": false
+          }
+        ],
+        "format": 1,
+        "level": 1
+      }
+    },
+    "expect": { "bytes": { "prefix": "504b0304" } },
+    "tags": ["core", "archive", "zip"]
+  },
+  {
+    "id": "archive-create-memory-traversal-rejected",
+    "method": "createMemory",
+    "input": {
+      "args": {
+        "entries": [
+          {
+            "path": "../evil.txt",
+            "dataBase64": "QQ==",
+            "modifiedUnixSec": { "$ofslI64": "1700000000" },
+            "isDirectory": false
+          }
+        ],
+        "format": 2,
+        "level": 0
+      }
+    },
+    "expect": { "error": { "code": -48002, "name": "OFSN_ARCHIVE_ERR_UNSAFE_PATH" } },
+    "tags": ["core", "archive", "security", "error"]
+  },
+  {
+    "id": "archive-create-memory-unsupported-format",
+    "method": "createMemory",
+    "input": {
+      "args": {
+        "entries": [
+          {
+            "path": "a.txt",
+            "dataBase64": "QQ==",
+            "modifiedUnixSec": { "$ofslI64": "1700000000" },
+            "isDirectory": false
+          }
+        ],
+        "format": 99,
+        "level": 0
+      }
+    },
+    "expect": { "error": { "code": -48004, "name": "OFSN_ARCHIVE_ERR_UNSUPPORTED_FORMAT" } },
+    "tags": ["core", "archive", "error"]
+  },
+  {
+    "id": "archive-list-memory-corrupt-zip-rejected",
+    "method": "listMemory",
+    "input": {
+      "args": {
+        "archiveBytes": { "$ofslBytesHex": "deadbeef" },
+        "format": 1,
+        "limits": {
+          "maxEntryBytes": { "$ofslU64": "1048576" },
+          "maxTotalBytes": { "$ofslU64": "4194304" },
+          "maxEntries": 100,
+          "maxInflationRatio": 100
+        }
+      }
+    },
+    "expect": { "error": { "code": -48001, "name": "OFSN_ARCHIVE_ERR_INVALID_ARCHIVE" } },
+    "tags": ["core", "archive", "error"]
+  }
+]

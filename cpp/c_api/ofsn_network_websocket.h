@@ -1,0 +1,116 @@
+/* 由 OFSL Generator 自动生成的 network_websocket 模块 C API 公开头；请勿手改，改契约请走 .ofsl.ts → IR → IDL。 */
+/* Generated C API header for network_websocket. */
+#ifndef OFSN_NETWORK_WEBSOCKET_H
+#define OFSN_NETWORK_WEBSOCKET_H
+
+#include "ofsn_runtime.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+
+typedef struct ofsn_websocket_connection ofsn_websocket_connection_t;
+
+
+typedef int32_t ofsn_network_websocket_network_provider_mode_wire_t;
+#define OFSN_NETWORK_WEBSOCKET_NETWORK_PROVIDER_MODE_WIRE_AUTO (1)
+#define OFSN_NETWORK_WEBSOCKET_NETWORK_PROVIDER_MODE_WIRE_NATIVE (2)
+#define OFSN_NETWORK_WEBSOCKET_NETWORK_PROVIDER_MODE_WIRE_BROWSER (3)
+#define OFSN_NETWORK_WEBSOCKET_NETWORK_PROVIDER_MODE_WIRE_HOST_BRIDGE (4)
+#define OFSN_NETWORK_WEBSOCKET_NETWORK_PROVIDER_MODE_WIRE_DIRECT (5)
+#define OFSN_NETWORK_WEBSOCKET_NETWORK_PROVIDER_MODE_WIRE_WEBTRANSPORT_GATEWAY (6)
+#define OFSN_NETWORK_WEBSOCKET_NETWORK_PROVIDER_MODE_WIRE_WEBSOCKET_GATEWAY (7)
+
+
+typedef int32_t ofsn_network_websocket_network_transport_semantics_wire_t;
+#define OFSN_NETWORK_WEBSOCKET_NETWORK_TRANSPORT_SEMANTICS_WIRE_NATIVE (1)
+#define OFSN_NETWORK_WEBSOCKET_NETWORK_TRANSPORT_SEMANTICS_WIRE_REMOTE_STREAM (2)
+#define OFSN_NETWORK_WEBSOCKET_NETWORK_TRANSPORT_SEMANTICS_WIRE_REMOTE_DATAGRAM (3)
+#define OFSN_NETWORK_WEBSOCKET_NETWORK_TRANSPORT_SEMANTICS_WIRE_RELIABLE_TUNNEL (4)
+
+
+typedef int32_t ofsn_network_websocket_web_socket_connection_state_t;
+#define OFSN_NETWORK_WEBSOCKET_WEB_SOCKET_CONNECTION_STATE_OPEN (1)
+#define OFSN_NETWORK_WEBSOCKET_WEB_SOCKET_CONNECTION_STATE_CLOSING (2)
+#define OFSN_NETWORK_WEBSOCKET_WEB_SOCKET_CONNECTION_STATE_CLOSED (3)
+#define OFSN_NETWORK_WEBSOCKET_WEB_SOCKET_CONNECTION_STATE_DISPOSED (4)
+#define OFSN_NETWORK_WEBSOCKET_WEB_SOCKET_CONNECTION_STATE_FAILED (5)
+
+
+
+typedef int32_t ofsn_network_websocket_network_message_wire_kind_t;
+#define OFSN_NETWORK_WEBSOCKET_NETWORK_MESSAGE_WIRE_TEXT (1)
+#define OFSN_NETWORK_WEBSOCKET_NETWORK_MESSAGE_WIRE_BINARY (2)
+typedef struct ofsn_network_websocket_network_message_wire_wire {
+  ofsn_network_websocket_network_message_wire_kind_t kind;
+  const uint8_t* payload;
+  uint64_t payload_len;
+} ofsn_network_websocket_network_message_wire_wire_t;
+
+
+#define OFSN_NETWORK_WEBSOCKET_ERR_INVALID_ARG (-3001)
+
+#define OFSN_NETWORK_WEBSOCKET_ERR_NOT_INITIALIZED (-3002)
+
+#define OFSN_NETWORK_WEBSOCKET_ERR_NOT_SUPPORTED (-3003)
+
+#define OFSN_NETWORK_WEBSOCKET_ERR_RESOURCE_EXHAUSTED (-3004)
+
+#define OFSN_NETWORK_WEBSOCKET_ERR_BUSY (-3005)
+
+#define OFSN_NETWORK_WEBSOCKET_ERR_TIMEOUT (-3006)
+
+#define OFSN_NETWORK_WEBSOCKET_ERR_PERMISSION_DENIED (-3007)
+
+#define OFSN_NETWORK_WEBSOCKET_ERR_INTERNAL (-3008)
+
+
+
+ofsn_status_t ofsn_websocket_connection_info(const ofsn_context_t* context, ofsn_websocket_connection_t* connection, uint8_t* out_buf, uint64_t out_cap, uint64_t* out_len);
+
+ofsn_status_t ofsn_websocket_connection_destroy(ofsn_websocket_connection_t* connection);
+
+
+typedef struct ofsn_websocket_connect_operation_t ofsn_websocket_connect_operation_t;
+typedef enum ofsn_network_websocket_operation_state_t {
+  OFSN_NETWORK_WEBSOCKET_OPERATION_PENDING = 0,
+  OFSN_NETWORK_WEBSOCKET_OPERATION_READY = 1,
+  OFSN_NETWORK_WEBSOCKET_OPERATION_FAILED = 2,
+  OFSN_NETWORK_WEBSOCKET_OPERATION_CANCELLED = 3,
+  OFSN_NETWORK_WEBSOCKET_OPERATION_CONSUMED = 4,
+} ofsn_network_websocket_operation_state_t;
+ofsn_status_t ofsn_websocket_connect(const ofsn_context_t* context, const char* url, uint64_t url_len, const uint8_t* options, uint64_t options_len, ofsn_websocket_connect_operation_t** out_operation);
+ofsn_status_t ofsn_websocket_connect_operation_poll(ofsn_websocket_connect_operation_t* operation, ofsn_network_websocket_operation_state_t* out_state);
+ofsn_status_t ofsn_websocket_connect_operation_take_connection(ofsn_websocket_connect_operation_t* operation, ofsn_websocket_connection_t** out_resource);
+ofsn_status_t ofsn_websocket_connect_operation_cancel(ofsn_websocket_connect_operation_t* operation);
+ofsn_status_t ofsn_websocket_connect_operation_destroy(ofsn_websocket_connect_operation_t* operation);
+
+typedef struct ofsn_websocket_connection_read_operation_t ofsn_websocket_connection_read_operation_t;
+ofsn_status_t ofsn_websocket_connection_read(const ofsn_context_t* context, ofsn_websocket_connection_t* connection, const uint8_t* options, uint64_t options_len, ofsn_websocket_connection_read_operation_t** out_operation);
+ofsn_status_t ofsn_websocket_connection_read_operation_poll(ofsn_websocket_connection_read_operation_t* operation, ofsn_network_websocket_operation_state_t* out_state);
+ofsn_status_t ofsn_websocket_connection_read_operation_take_frame_info_json(ofsn_websocket_connection_read_operation_t* operation, uint8_t* output, uint64_t output_capacity, uint64_t* output_length);
+ofsn_status_t ofsn_websocket_connection_read_operation_take_payload_bytes(ofsn_websocket_connection_read_operation_t* operation, uint8_t* output, uint64_t output_capacity, uint64_t* output_length);
+ofsn_status_t ofsn_websocket_connection_read_operation_cancel(ofsn_websocket_connection_read_operation_t* operation);
+ofsn_status_t ofsn_websocket_connection_read_operation_destroy(ofsn_websocket_connection_read_operation_t* operation);
+
+typedef struct ofsn_websocket_connection_write_operation_t ofsn_websocket_connection_write_operation_t;
+ofsn_status_t ofsn_websocket_connection_write(const ofsn_context_t* context, ofsn_websocket_connection_t* connection, const uint8_t* message_info_json, uint64_t message_info_json_len, const uint8_t* payload, uint64_t payload_len, const uint8_t* options, uint64_t options_len, ofsn_websocket_connection_write_operation_t** out_operation);
+ofsn_status_t ofsn_websocket_connection_write_operation_poll(ofsn_websocket_connection_write_operation_t* operation, ofsn_network_websocket_operation_state_t* out_state);
+ofsn_status_t ofsn_websocket_connection_write_operation_take(ofsn_websocket_connection_write_operation_t* operation);
+ofsn_status_t ofsn_websocket_connection_write_operation_cancel(ofsn_websocket_connection_write_operation_t* operation);
+ofsn_status_t ofsn_websocket_connection_write_operation_destroy(ofsn_websocket_connection_write_operation_t* operation);
+
+typedef struct ofsn_websocket_connection_close_operation_t ofsn_websocket_connection_close_operation_t;
+ofsn_status_t ofsn_websocket_connection_close(const ofsn_context_t* context, ofsn_websocket_connection_t* connection, const uint8_t* code, uint64_t code_len, const uint8_t* reason, uint64_t reason_len, ofsn_websocket_connection_close_operation_t** out_operation);
+ofsn_status_t ofsn_websocket_connection_close_operation_poll(ofsn_websocket_connection_close_operation_t* operation, ofsn_network_websocket_operation_state_t* out_state);
+ofsn_status_t ofsn_websocket_connection_close_operation_take(ofsn_websocket_connection_close_operation_t* operation);
+ofsn_status_t ofsn_websocket_connection_close_operation_cancel(ofsn_websocket_connection_close_operation_t* operation);
+ofsn_status_t ofsn_websocket_connection_close_operation_destroy(ofsn_websocket_connection_close_operation_t* operation);
+
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* OFSN_NETWORK_WEBSOCKET_H */

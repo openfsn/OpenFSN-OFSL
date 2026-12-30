@@ -1,0 +1,658 @@
+{
+  "version": "ofsl.security-matrix.v1",
+  "releaseVersion": "2.25.1",
+  "sourceSpec": "docs/_cross-module/spec/0004-ofsl-security-threat-matrix-and-fix-catalog.md",
+  "secItems": [
+    {
+      "id": "SEC-01",
+      "version": "v2.20",
+      "title": "SQL/DDL 注入防护与 Authorizer 限额",
+      "modules": ["database"],
+      "tests": [
+        "tests/database/native/cpp_main.cpp",
+        "tests/database/databasePoolSchemaBatch.test.mjs",
+        "tests/fuzz/check-security-fuzz.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "SEC-02",
+      "version": "v2.20",
+      "title": "命令/环境变量注入防护（白名单与 argv 转义）",
+      "modules": ["process"],
+      "tests": [
+        "tests/process/processControlledWindows.test.mjs",
+        "tests/process/processControlledPosix.test.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64"]
+    },
+    {
+      "id": "SEC-03",
+      "version": "v2.22",
+      "title": "归档安全防护（Zip-Slip/Local-CD 篡改/炸弹/symlink 与保留名拒止）",
+      "modules": ["archive"],
+      "tests": [
+        "tests/archive/native/archive_stream_native_suite.cpp",
+        "tests/archive/archiveNativeAndStreamAcceptance.test.mjs",
+        "tests/archive/stdlibAndArchiveWasmParity.test.mjs",
+        "tests/fuzz/check-security-fuzz.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "SEC-04",
+      "version": "v2.25",
+      "title": "CRLF/ANSI/日志与指标导出脱敏、format_csv 公式转义/CRLF/孤立代理、DNS Rebinding/BlockList/3xx 与 CIDR SSRF 防护",
+      "modules": ["network_http", "network_server", "network_tls", "network_cidr", "logger", "debug", "text_codec", "format_csv", "observability"],
+      "tests": [
+        "tests/logger/loggerV2CoreBinding.test.mjs",
+        "tests/network_http/native/cpp_main.cpp",
+        "tests/ipc/native/system_primitives_native_suite.cpp",
+        "tests/ipc/systemPrimitivesAndSandboxAcceptance.test.mjs",
+        "tests/archive/stdlibAndArchiveWasmParity.test.mjs",
+        "tests/observability/observabilityMetricsStacktraceW3c.test.mjs",
+        "tests/observability/native/observability_native_suite.cpp",
+        "tests/fuzz/check-security-fuzz.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "SEC-05",
+      "version": "v2.24",
+      "title": "HTTP MIME/CRLF/multipart 有界解析、TLS STARTTLS 截断防护与 app_connectivity 网络状态脱敏",
+      "modules": ["network_http", "network_tls", "app_connectivity"],
+      "tests": [
+        "tests/ipc/native/system_primitives_native_suite.cpp",
+        "tests/ipc/systemPrimitivesAndSandboxAcceptance.test.mjs",
+        "tests/archive/stdlibAndArchiveWasmParity.test.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "SEC-06",
+      "version": "v2.20",
+      "title": "HTTP 请求走私（CL+TE/重复 CL/畸形 chunk）",
+      "modules": ["network_http", "network_server"],
+      "tests": [
+        "tests/network_http/native/cpp_main.cpp",
+        "tests/network_server/native/cpp_main.cpp",
+        "tests/fuzz/check-security-fuzz.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "SEC-07",
+      "version": "v2.20",
+      "title": "WebSocket CSWSH Origin 校验与 0 字节分片上限",
+      "modules": ["network_websocket", "network_server"],
+      "tests": [
+        "tests/network_websocket/native/cpp_main.cpp",
+        "tests/network_server/native/cpp_main.cpp",
+        "tests/runtime/browser-network-websocket.test.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "SEC-08",
+      "version": "v2.20",
+      "title": "Cookie PSL 多级公共后缀校验与 HttpOnly 过滤",
+      "modules": ["network_http"],
+      "tests": [
+        "tests/network_http/native/cpp_main.cpp",
+        "tests/runtime/browser-network-http.test.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "SEC-09",
+      "version": "v2.24",
+      "title": "XML 零 DTD/XXE/深度 64 限额、HTML/剪贴板富文本词法白名单幂等防 mXSS 与 app_deeplink 协议净化",
+      "modules": ["format_xml", "format_html", "text_utils", "app_deeplink"],
+      "tests": [
+        "tests/fuzz/check-security-fuzz.mjs",
+        "tests/fuzz/security_fuzz_driver.cpp",
+        "tests/fuzz/security_fuzz_app_targets.hpp"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "SEC-10",
+      "version": "v2.20",
+      "title": "JSON 重复键/深度/字节限额跨端一致性",
+      "modules": ["collections", "json", "foundation"],
+      "tests": [
+        "tests/runtime/canonicalJson.test.mjs",
+        "tests/runtime/batchFCanonicalJsonV2.test.mjs",
+        "tests/fuzz/check-security-fuzz.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "SEC-11",
+      "version": "v2.23",
+      "title": "Unicode 过长 UTF-8/BiDi/混合脚本审计与 NFKC 先归一再鉴权",
+      "modules": ["intl", "uri", "memory_buffer", "filesystem_io"],
+      "tests": [
+        "tests/fuzz/check-security-fuzz.mjs",
+        "tests/fuzz/security_fuzz_driver.cpp",
+        "tests/filesystem_io/filesystemIoWindows.test.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "SEC-12",
+      "version": "v2.20",
+      "title": "JS 原型污染（__proto__/constructor/prototype）防护",
+      "modules": ["foundation", "json"],
+      "tests": [
+        "tests/runtime/canonicalJson.test.mjs",
+        "tests/runtime/browser-network-server.test.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "SEC-13",
+      "version": "v2.23",
+      "title": "目录遍历、format_xml/format_toml_ini 64 层深限与符号链接拒跟防护",
+      "modules": ["archive", "filesystem_meta", "filesystem_glob", "format_xml", "format_toml_ini"],
+      "tests": [
+        "tests/archive/native/archive_stream_native_suite.cpp",
+        "tests/archive/archiveNativeAndStreamAcceptance.test.mjs",
+        "tests/ipc/native/system_primitives_native_suite.cpp",
+        "tests/ipc/systemPrimitivesAndSandboxAcceptance.test.mjs",
+        "tests/fuzz/check-security-fuzz.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "SEC-14",
+      "version": "v2.23",
+      "title": "压缩与归档炸弹（20 MiB/64M/256M/10000/100:1、zstd 窗口与 compression_xz_bzip2 流膨胀比）",
+      "modules": ["compression", "compression_xz_bzip2", "archive"],
+      "tests": [
+        "tests/compression/native/cpp_main.cpp",
+        "tests/archive/native/archive_stream_native_suite.cpp",
+        "tests/archive/archiveNativeAndStreamAcceptance.test.mjs",
+        "tests/fuzz/check-security-fuzz.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "SEC-15",
+      "version": "v2.25",
+      "title": "算法复杂度与高基数 DoS 防护（线性正则/Decimal/BitSet 67108865/formatTemplate/diffLines/Glob ** 线性/KDF 硬顶/observability 标签基数 <=1024）",
+      "modules": ["regexp", "numeric", "collections", "text_utils", "filesystem_glob", "crypto_primitives", "crypto_asymmetric", "observability"],
+      "tests": [
+        "tests/regexp/regexpOracleAndBudget.test.mjs",
+        "tests/crypto/native/cpp_core_suite.cpp",
+        "tests/ofstd/native/ofstd_crypto_jose_native_suite.cpp",
+        "tests/ofstd/ofstdCoreDeltaAndCryptoJose.test.mjs",
+        "tests/ipc/systemPrimitivesAndSandboxAcceptance.test.mjs",
+        "tests/observability/observabilityMetricsStacktraceW3c.test.mjs",
+        "tests/observability/native/observability_native_suite.cpp",
+        "tests/fuzz/check-security-fuzz.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "SEC-16",
+      "version": "v2.20",
+      "title": "慢速与 HTTP/2/QUIC 协议洪泛防护",
+      "modules": ["network_server", "network_quic"],
+      "tests": [
+        "tests/network_server/native/cpp_main.cpp",
+        "tests/network_quic/native/resource_sdk_smoke.cpp",
+        "tests/fuzz/check-security-fuzz.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "SEC-17",
+      "version": "v2.25",
+      "title": "句柄、连接与内存缓存耗尽防护（cacheMaxEntries<=10000 / cacheMaxBytes<=64MiB / handlesPerInstanceMax 超限返 OFSN_ERR_RESOURCE_EXHAUSTED）",
+      "modules": ["foundation", "network_server", "cache"],
+      "tests": [
+        "tests/cache/cacheTenantIsolationAndConcurrency.test.mjs",
+        "tests/cache/native/cache_tenant_concurrency_suite.cpp",
+        "tests/runtime/l0HandleStress.test.mjs",
+        "tests/network_server/native/cpp_main.cpp"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "SEC-18",
+      "version": "v2.24",
+      "title": "原生解析器内存安全（ASan+UBSan 与双轨 21 解析器 Fuzz 含 clipboard_html/deeplink）",
+      "modules": ["json", "uri", "regexp", "compression", "network_http", "network_quic", "crypto_x509", "database", "hardware", "device_identity", "archive", "text_utils", "format_xml", "format_html", "format_toml_ini", "format_cbor", "format_msgpack", "intl", "app_deeplink"],
+      "tests": [
+        "tests/fuzz/check-security-fuzz.mjs",
+        "tests/fuzz/security_fuzz_app_targets.hpp",
+        "scripts/release/sanitizer-cpp.mjs",
+        "tests/runtime/native/sanitizer_core_suite.cpp"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "SEC-19",
+      "version": "v2.25",
+      "title": "32 位整数溢出回绕防护（Native checked_mul_size 与真实 WASM32 ofsn_calloc 拦截 0x40000001*4 与 0x10000*0x10000；media_image 像素子项移出核心仓 N/A）",
+      "modules": ["foundation", "collections", "observability"],
+      "tests": [
+        "tests/observability/observabilityMetricsStacktraceW3c.test.mjs",
+        "tests/observability/native/observability_native_suite.cpp",
+        "tests/cache/cacheObservabilityWasmParity.test.mjs",
+        "tests/runtime/batchDRuntimeFoundation.test.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "SEC-20",
+      "version": "v2.20",
+      "title": "UAF / Double-Free 生命周期与 Lease 防护",
+      "modules": ["foundation", "execution", "database", "filesystem_io"],
+      "tests": [
+        "tests/runtime/resourceOwnerTeardown.test.mjs",
+        "tests/execution/checkSanitizer.mjs",
+        "tests/filesystem/syncFilesystem.test.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "SEC-21",
+      "version": "v2.20",
+      "title": "L0 分层代际句柄防地址复用 ABA",
+      "modules": ["foundation", "collections", "filesystem_io", "network_http"],
+      "tests": [
+        "tests/runtime/resourceOwnerTeardown.test.mjs",
+        "tests/collections/checkRuntimeMatrix.mjs",
+        "tests/id_snowflake/idSnowflakeCore.test.mjs",
+        "tests/runtime/native/l0_handle_stress_test.cpp",
+        "tests/runtime/l0HandleStress.test.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "SEC-22",
+      "version": "v2.20",
+      "title": "跨 ABI 边界结构体未初始化填充字节清零",
+      "modules": ["foundation", "binary", "memory_buffer"],
+      "tests": [
+        "tests/runtime/batchDRuntimeFoundation.test.mjs",
+        "tests/executable-contracts/check-executable-contracts.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "SEC-23",
+      "version": "v2.20",
+      "title": "WASM 线性内存越界与 memoryArena fail-closed",
+      "modules": ["foundation", "memory_buffer"],
+      "tests": [
+        "tests/runtime/check-ofsl-runtime.mjs",
+        "tests/runtime/wasmLoadDiagnostics.test.mjs"
+      ],
+      "platforms": ["web"]
+    },
+    {
+      "id": "SEC-24",
+      "version": "v2.20",
+      "title": "TLS 明文退化 Fail-Open 阻断（默认 verify-full）",
+      "modules": ["database", "network_http", "network_tcp", "network_quic"],
+      "tests": [
+        "tests/database/native/mariadb_g4_probe.cpp",
+        "tests/network_http/native/cpp_main.cpp"
+      ],
+      "platforms": ["windows-x64", "linux-x64"]
+    },
+    {
+      "id": "SEC-25",
+      "version": "v2.20",
+      "title": "X.509 叶子用途 usage/hostname 与吊销校验",
+      "modules": ["crypto_x509"],
+      "tests": [
+        "tests/crypto_x509/native/crypto_x509_suite.hpp",
+        "tests/crypto/cryptoExpansionRoundtrip.test.mjs",
+        "tests/fuzz/check-security-fuzz.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "SEC-26",
+      "version": "v2.20",
+      "title": "常时间比对、PKCS1v15 防护与 OTP/JOSE 禁 alg:none/jku/x5u 及显式算法白名单映射",
+      "modules": ["crypto_primitives", "crypto_asymmetric", "crypto_symmetric", "crypto_otp", "crypto_jose"],
+      "tests": [
+        "tests/crypto/native/cpp_core_suite.cpp",
+        "tests/crypto/cryptoActiveVectorContract.test.mjs",
+        "tests/ofstd/native/ofstd_crypto_jose_native_suite.cpp",
+        "tests/ofstd/ofstdCoreDeltaAndCryptoJose.test.mjs",
+        "tests/archive/stdlibAndArchiveWasmParity.test.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "SEC-27",
+      "version": "v2.20",
+      "title": "CSPRNG/Nonce 重用防护与 KDF 硬顶（2M）",
+      "modules": ["crypto_primitives", "crypto_symmetric", "crypto_stream", "deterministic_random"],
+      "tests": [
+        "tests/crypto/native/crypto_expansion_native_suite.cpp",
+        "tests/crypto/cryptoExpansionRoundtrip.test.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "SEC-32",
+      "version": "v2.20",
+      "title": "DLL/共享库劫持防护（CMake 硬化/DELAYLOAD/SONAME/DT_RUNPATH）",
+      "modules": ["foundation", "database", "secret_store", "app_shell"],
+      "tests": [
+        "tests/build/network-native-build-wiring.test.mjs",
+        "tests/platform/platformAppCapabilitiesSecurity.test.mjs",
+        "tests/database/mariadbDelayLoadGuard.test.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64"]
+    },
+    {
+      "id": "SEC-33",
+      "version": "v2.20",
+      "title": "临时目录 Protected DACL / 0700 与 FD O_CLOEXEC 防泄露",
+      "modules": ["filesystem_io", "process"],
+      "tests": [
+        "tests/filesystem_io/filesystemIoWindows.test.mjs",
+        "tests/filesystem_io/filesystemIoPosix.test.mjs",
+        "tests/process/processControlledPosix.test.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64"]
+    },
+    {
+      "id": "SEC-34",
+      "version": "v2.20",
+      "title": "异步信号安全（SignalWatch 自管道/原子量与恢复）",
+      "modules": ["platform", "execution"],
+      "tests": [
+        "tests/platform/platformSignalsRuntimePower.test.mjs",
+        "tests/platform/platformSignalsRuntimePowerPosix.test.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64"]
+    },
+    {
+      "id": "SEC-28",
+      "version": "v2.25",
+      "title": "硬件信息、外设只读枚举、硬件私钥、生物识别、应用平台能力与 cache 租户隔离权限边界（attributes.requires 声明与静默复验）",
+      "modules": ["hardware", "hardware_attestation", "device_identity", "hardware_peripherals", "hardware_keystore", "device_biometrics", "app_permissions", "app_lifecycle", "app_deeplink", "app_connectivity", "platform", "cache"],
+      "tests": [
+        "tests/hardware/native/hardware_plan0049_authority_suite.cpp",
+        "tests/hardware/hardwareNativeAcceptance.test.mjs",
+        "tests/hardware/hardwarePrivacyAndWebContract.test.mjs",
+        "tests/hardware/hardwareWasmParity.test.mjs",
+        "tests/hardware/hardwareAttestationAndIsolation.test.mjs",
+        "tests/hardware/hardwarePeripheralsAndBattery.test.mjs",
+        "tests/platform/platformEnvironmentClosure.test.mjs",
+        "tests/cache/cacheTenantIsolationAndConcurrency.test.mjs",
+        "tests/cache/native/cache_tenant_concurrency_suite.cpp"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "SEC-29",
+      "version": "v2.24",
+      "title": "生物识别原子绑定硬件私钥签验与 app_deeplink 危险 Scheme 白名单拒止",
+      "modules": ["device_biometrics", "hardware_keystore", "app_deeplink", "app_shell"],
+      "tests": [
+        "tests/fuzz/check-security-fuzz.mjs",
+        "tests/fuzz/security_fuzz_app_targets.hpp",
+        "tests/platform/platformAppCapabilitiesSecurity.test.mjs",
+        "tests/hardware/hardwareAttestationAndIsolation.test.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "SEC-35",
+      "version": "v2.25",
+      "title": "硬件原始序列号、外设枚举、硬件私钥与 cache 驱逐值内存 secure_zero 清零及 observability 堆栈隐藏 ASLR 指针地址",
+      "modules": ["hardware", "device_identity", "hardware_peripherals", "hardware_keystore", "device_biometrics", "cache", "observability"],
+      "tests": [
+        "tests/hardware/native/hardware_identity_native_suite.cpp",
+        "tests/hardware/hardwareNativeAcceptance.test.mjs",
+        "tests/hardware/hardwarePrivacyAndWebContract.test.mjs",
+        "tests/hardware/hardwareWasmParity.test.mjs",
+        "tests/hardware/hardwarePeripheralsAndBattery.test.mjs",
+        "tests/cache/cacheTenantIsolationAndConcurrency.test.mjs",
+        "tests/cache/native/cache_tenant_concurrency_suite.cpp",
+        "tests/observability/observabilityMetricsStacktraceW3c.test.mjs",
+        "tests/observability/native/observability_native_suite.cpp"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "SEC-36",
+      "version": "v2.23",
+      "title": "设备伪造与 Hook 防护（HW-L0~L4 硬件证明三项防伪锚点、Root CA 锚定、不可导出校验、防中继代签与热更新 CRL）",
+      "modules": ["hardware", "hardware_attestation", "device_identity"],
+      "tests": [
+        "tests/hardware/native/hardware_identity_native_suite.cpp",
+        "tests/hardware/hardwareNativeAcceptance.test.mjs",
+        "tests/hardware/hardwareWasmParity.test.mjs",
+        "tests/hardware/hardwareAttestationAndIsolation.test.mjs",
+        "tests/device_identity/verifyAttestationSecurityClosure.test.mjs",
+        "tests/fuzz/check-security-fuzz.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "SEC-30",
+      "version": "v2.22",
+      "title": "只读 Mmap 限额防护（<=256M/常规文件/SIGBUS）与终端输出转义清理（禁 OSC 52/8 + secure_zero）",
+      "modules": ["filesystem_mmap", "terminal"],
+      "tests": [
+        "tests/ipc/native/system_primitives_native_suite.cpp",
+        "tests/ipc/systemPrimitivesAndSandboxAcceptance.test.mjs",
+        "tests/archive/stdlibAndArchiveWasmParity.test.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "SEC-31",
+      "version": "v2.24",
+      "title": "本地 IPC 隔离硬化（FIRST_PIPE_INSTANCE/UDS 0600/PID/UID/Shm）、OPFS 沙箱边界与应用生命周期权限拒止",
+      "modules": ["ipc", "app_lifecycle", "app_permissions", "app_connectivity", "database"],
+      "tests": [
+        "tests/ipc/native/system_primitives_native_suite.cpp",
+        "tests/ipc/systemPrimitivesAndSandboxAcceptance.test.mjs",
+        "tests/database/databasePoolSchemaBatch.test.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    }
+  ],
+  "fixItems": [
+    {
+      "id": "FIX-01",
+      "version": "v2.20",
+      "title": "SSRF 默认安全分档（MiniApp 恒拦/TCP/QUIC/DSL 对齐）",
+      "modules": ["network_http", "network_websocket", "network_tcp", "network_quic"],
+      "tests": [
+        "tests/network_http/native/cpp_main.cpp",
+        "tests/network_tcp/native/cpp_main.cpp"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "FIX-02",
+      "version": "v2.20",
+      "title": "MariaDB TLS 默认 verify-full 禁静默明文退化",
+      "modules": ["database"],
+      "tests": [
+        "tests/database/native/mariadb_g4_probe.cpp"
+      ],
+      "platforms": ["windows-x64", "linux-x64"]
+    },
+    {
+      "id": "FIX-03",
+      "version": "v2.20",
+      "title": "KDF（PBKDF2/Argon2id/scrypt）统一硬顶与错误码对齐",
+      "modules": ["crypto_primitives", "crypto_symmetric", "storage"],
+      "tests": [
+        "tests/crypto/native/cpp_core_suite.cpp",
+        "tests/storage/native/storage_core_test.cpp"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "FIX-04",
+      "version": "v2.20",
+      "title": "RuntimeAllocator 四件套/指针页表与 regexp 配额对齐",
+      "modules": ["foundation", "regexp"],
+      "tests": [
+        "tests/runtime/batchDRuntimeFoundation.test.mjs",
+        "tests/regexp/regexpOracleAndBudget.test.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "FIX-05",
+      "version": "v2.20",
+      "title": "WebSocket Origin/分片上限与 HTTP/3 默认 Retry",
+      "modules": ["network_websocket", "network_server", "network_quic"],
+      "tests": [
+        "tests/network_server/native/cpp_main.cpp",
+        "tests/network_quic/native/resource_sdk_smoke.cpp"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "FIX-06",
+      "version": "v2.20",
+      "title": "10 模块 ABA / 7 tombstone / pre-lock / 游标排空清零",
+      "modules": ["foundation", "execution_timer", "filesystem_io", "filesystem_lock", "filesystem_acl", "database", "regexp", "config", "network_tcp", "network_http", "network_server", "network_udp", "network_websocket", "network_quic", "language", "atomic", "memory_buffer", "deterministic_random", "id_snowflake", "storage", "execution", "synchronization"],
+      "tests": [
+        "tests/runtime/resourceOwnerTeardown.test.mjs",
+        "tests/execution/checkRuntime.mjs",
+        "tests/id_snowflake/idSnowflakeCore.test.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "FIX-07",
+      "version": "v2.20",
+      "title": "X.509 usage/吊销与 PKCS1v15 decrypt_or_random 修复",
+      "modules": ["crypto_x509", "crypto_asymmetric"],
+      "tests": [
+        "tests/crypto_x509/native/crypto_x509_suite.hpp",
+        "tests/crypto/native/cpp_core_suite.cpp"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "FIX-08",
+      "version": "v2.20",
+      "title": "Windows 保留名拦截与 mkdtemp Protected DACL",
+      "modules": ["filesystem_io", "filesystem_meta"],
+      "tests": [
+        "tests/filesystem_io/filesystemIoWindows.test.mjs",
+        "tests/filesystem/syncFilesystem.test.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64"]
+    },
+    {
+      "id": "FIX-09",
+      "version": "v2.20",
+      "title": "Server 头数/HTTP2 RST/CONTINUATION 限流与 backlog 夹紧",
+      "modules": ["network_server"],
+      "tests": [
+        "tests/network_server/native/cpp_main.cpp"
+      ],
+      "platforms": ["windows-x64", "linux-x64"]
+    },
+    {
+      "id": "FIX-10",
+      "version": "v2.20",
+      "title": "SQLite LIKE/parenDepth/sqlIdentMaxLen=64 与 MariaDB 对齐",
+      "modules": ["database"],
+      "tests": [
+        "tests/database/native/cpp_main.cpp",
+        "tests/fuzz/check-security-fuzz.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "FIX-11",
+      "version": "v2.20",
+      "title": "process_core 环境变量白名单与 appendQuoted 回归",
+      "modules": ["process"],
+      "tests": [
+        "tests/process/processControlledWindows.test.mjs",
+        "tests/process/processControlledPosix.test.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64"]
+    },
+    {
+      "id": "FIX-12",
+      "version": "v2.20",
+      "title": "容器分层句柄与 compression 膨胀比 / zstd 24|27 限额",
+      "modules": ["collections", "collections_concurrent", "compression", "compression_xz_bzip2", "crypto_stream"],
+      "tests": [
+        "tests/collections/checkRuntimeMatrix.mjs",
+        "tests/compression/native/cpp_main.cpp",
+        "tests/fuzz/check-security-fuzz.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "FIX-13",
+      "version": "v2.20",
+      "title": "crypto/PQC 密钥 secure_zero 清零与 logger/debug 脱敏",
+      "modules": ["crypto_asymmetric", "crypto_symmetric", "crypto_pqc", "logger", "debug"],
+      "tests": [
+        "tests/crypto/native/cpp_core_suite.cpp",
+        "tests/logger/loggerV2CoreBinding.test.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "FIX-14",
+      "version": "v2.20",
+      "title": "13 处 JS 裸 JSON.parse 迁至严格迭代解析器",
+      "modules": ["foundation", "network_http", "network_websocket", "network_server", "filesystem_io", "database", "platform"],
+      "tests": [
+        "tests/runtime/canonicalJson.test.mjs",
+        "tests/runtime/diagnosticBus.test.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "FIX-15",
+      "version": "v2.20",
+      "title": "Cookie 多级公共后缀规则表与 list() 过滤 httpOnly",
+      "modules": ["network_http"],
+      "tests": [
+        "tests/network_http/native/cpp_main.cpp"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    },
+    {
+      "id": "FIX-16",
+      "version": "v2.20",
+      "title": "CMake 编译器硬化旗标、DELAYLOAD 与 DT_RUNPATH/SONAME",
+      "modules": ["foundation", "database", "secret_store", "app_shell"],
+      "tests": [
+        "tests/build/network-native-build-wiring.test.mjs",
+        "tests/platform/platformAppCapabilitiesSecurity.test.mjs",
+        "tests/database/mariadbDelayLoadGuard.test.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64"]
+    },
+    {
+      "id": "FIX-17",
+      "version": "v2.20",
+      "title": "三端 filesystem 64 MiB 单次上限与 memoryArena fail-closed",
+      "modules": ["filesystem_io", "foundation"],
+      "tests": [
+        "tests/filesystem_io/filesystemIoWindows.test.mjs",
+        "tests/filesystem_io/filesystemIoPosix.test.mjs",
+        "tests/runtime/wasmLoadDiagnostics.test.mjs"
+      ],
+      "platforms": ["windows-x64", "linux-x64", "web"]
+    }
+  ]
+}

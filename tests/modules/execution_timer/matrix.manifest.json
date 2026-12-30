@@ -1,0 +1,20 @@
+{
+  "module": "execution_timer",
+  "idl": "ofsl/idl/execution_timer/execution_timer.json",
+  "sdkSurface": "ExecutionTimer",
+  "tier1": [
+    "wasm",
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "execution_timer"
+  ],
+  "sequential": false,
+  "stateful": true,
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs"
+  },
+  "vectorCoverage": "stateful"
+}

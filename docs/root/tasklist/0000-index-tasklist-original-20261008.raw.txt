@@ -1,0 +1,216 @@
+---
+id: ofsl-root-index-tasklist
+type: doc.tasklist
+protocol: aiep@1.0
+template: TaskListV1
+status: active
+module: root
+version: "1.79"
+datetime: "2026-10-03T07:08:13+08:00"
+---
+
+# title [OFSL 根任务索引]
+> 要求：用一句话概括本任务队列覆盖的项目或范围。H1 左段固定为 title，方括号内填写简短、可读的本地化标题。
+
+## parent [父级文档]
+> 要求：声明本文档的上级受管文档，写单行 Markdown 链接指向父文档；路径示例请用代码样式（例如 `../plan/0001-example.md`），避免把示例当作真实链接。本类文档一律非根，不得写「无」。
+
+[docs/README.md](../../README.md)
+
+## overview [说明]
+> 要求：概述本文档的目的、背景、目标读者、范围与边界。
+
+### purpose [目的]
+> 要求：说明本文档为何存在，需要解决、记录或约束什么问题。
+
+本文档是 `OpenFSN-OFSL` 根级共享任务索引，用于满足治理入口要求并承接跨切片任务，避免根级任务入口缺失导致审计门禁无法运行。
+
+### background [背景]
+> 要求：说明文档产生的上下文、触发条件或已有事实基础。
+
+本索引在 Restricted TS Core 最小切片验收阶段补齐。详细历史任务已经存在于 `docs/collaboration/Task-Queue.md`，本文只登记根级索引任务和跨仓后续任务。
+
+### targetAudience [目标读者]
+> 要求：说明谁应该阅读本文档，以及读者需要从文档中获得什么信息。
+
+目标读者是 OFSL 维护者、AI 协作代理和 AIAudit 审计流程。读者应从本文获取根级任务入口和本轮后续任务。
+
+### scopeBoundary [范围与边界]
+> 要求：说明本文档覆盖什么、不覆盖什么，以及需要遵守的边界。
+
+本文只覆盖根级任务索引与当前最小切片后续项；不替代 `docs/collaboration/Task-Queue.md` 的完整历史任务队列。优先级词表：P0 紧急、P1 重要、P2 一般。状态词表：todo 待办、doing 进行中、done 已完成。
+
+## tasks [任务队列]
+> 要求：每个任务一个三级标题，格式 ### task-NNN [标题]，NNN 为三位数字序号，从 001 起递增，不复用已删除的序号。条目正文用无序列表写：优先级（用说明节声明的词表）、状态（用说明节声明的词表）、关联项（可选，引用进度表工作项的 id）、验收（写可验证的完成判据）。本节须始终保留至少一条合法格式任务。已完成的任务可移出至同模板的归档文档（原文档名加 -archive-1 这类后缀）。 任务子项中的可执行步骤用 GFM 复选框 `- [ ]` 单列，完成后改为 `- [x]`；不改变 `### task-NNN` 标题格式。
+
+### task-018 [filesystem 依赖影响与跨模块回归]
+
+- 优先级：P1
+- 状态：todo
+- 关联项：ofsc-filesystem-impact
+- 计划：[Plan0005](../../_cross-module/plan/0005-filesystem-original-chain-cross-platform-plan.md) 的 `policy/pre-abi-green-readonly` 与 `feature/cross-platform`；本项是 task-017 的横向验收工作包，不另建能力真源。
+- 验收：`ABI_GREEN` 前只做只读影响判定；冻结 canonical artifact/contract 且 Plan0005 获准启动后，才为每条实际依赖补对应回归并追踪共享组件影响。必需未知项或关联缺陷未闭合时禁止交付 GO。
+- [x] Gate 0 前只读盘点直接调用、组合调用和公共 Runtime / Generator / SDK 依赖，标记 active / staged / frozen 与版本宿主范围，不恢复冻结 target。
+- [ ] `ABI_GREEN`、冻结输入与 Plan0005 启动授权均具备后，才补可信失败反例、修唯一源码，完成反向依赖集成与真实消费者回归并绑定 source/artifact/receipt。
+- 备注：不凭模块名称认定 storage/logger 依赖 filesystem；不把 context 与资源生命周期独立误报为 BUG，不承诺全库零 BUG。
+### task-017 [OFSC 6.3 所需 OFSL 同步 SDK 交付]
+
+- 优先级：P1
+- 状态：todo
+- 关联项：ofsc-6-3-sync-delivery
+- 计划：[Plan0005](../../_cross-module/plan/0005-filesystem-original-chain-cross-platform-plan.md)。
+- 验收：先由 [Plan0006](../../_cross-module/plan/0006-canonical-context-c-abi-cutover-plan.md) 完成 G-1/G0、10 项 V1 经现有主链迁 V2、单一 Generator 切换和真实 ABI 验收，正式签发 `ABI_GREEN` 并冻结 canonical artifact/contract；此前 task-017 只允许只读合同核对、保护 suite/回归基线和不改产品的准备。[RFC-0027](../../rfc/RFC-0027-filesystem-original-chain-resource-contract.md) 与 [Decision0002](../../_cross-module/decision/0002-ofsc-consumes-canonical-filesystem-contract.md) 其余治理条件独立闭合后，再由维护者授权 Plan0005 A1，并只沿冻结 ABI→Core→Native/WASM→canonical materialize 链实施。filesystem 功能、安全、平台与 OFSC runtime 分别闭合；one-shot SHA 无 auth，streaming 是独立可选 crypto 工作包。
+- [x] 识别并否决 adapter 文件/SHA 状态机、standalone provider package、同名 manifest 方言和第二交付链；旧 Plan0004/Decision0001 已 superseded。
+- [ ] `ABI_GREEN` 与 canonical artifact/contract 冻结后，才为 Plan0005 建立 filesystem/SHA 产品 RED，并验证 loader/pack seam；task-017 不修改共享 Compiler、Generator、registry、IDL/IR 或生成物。任何启动门或治理必需项未解均保持 NO-GO。
+- 备注：RFC-0025 在 RFC-0027 接受前仍为 accepted 历史状态，不能直接降级；RFC-0026 仍是生产安全门。当前任务状态为 todo，OFSL/OFSC 产品代码均未获实施授权。
+### task-016 [frozen v1 兼容生成器与 CallbackScope 收口]
+
+- 优先级：P0
+- 状态：done
+- 备注：因 RFC-0029 / Plan0041 的 direct major cutover 而退役关闭；此状态不表示 Plan0040 的 frozen 兼容资产验收通过。
+- 关联项：ofsl-frozen-generator-compatibility
+- 验收：本项只保留 Plan0040 原历史工作范围；其待办不再是当前可执行入口，现行范围以 RFC-0029 / Plan0041 为准。当前 Generator active target 仅 `ts`、`cpp_sdk`，C ABI / Native / WASM always-emit；Node/Java/PHP/Python target 与兼容入口已退役。禁止把 `--include-frozen` 当作现行命令，或恢复 frozen 资产、alias、shim、fallback。
+- [x] Plan0040 的历史计划与验收记录保留，不授权当前恢复旧 target。
+- [x] RFC-0029 / Plan0041 已完成退役；后续只按当前 exact set 门禁。
+### task-015 [language统一翻译与词典回调]
+
+- 计划：[Plan0002](../../language/plan/0002-language-v2-unified-translation-plan.md)。
+- 当前：G0-D 已由 accepted RFC-0024 与冻结规范闭合；G0-T 已完成通用 `json_value`、canonical JSON、deferred callback 的 Compiler/Generator/Native/TS runtime focused 实现与快速门禁，但真实 WASM required lane 因本机缺少 Emscripten 保持 blocked。
+- 顺序：先解除 G0-T 的真实 WASM 阻塞并完成 Native/WASM 同向量证明；随后 v2.0.0 统一两入口/规则/内存/外部回调及候选/消费者验收；仅在 v2.0.0 验收闭合后进入 v2.1.0 加载保存与恢复。
+- 验收：当前 deferred 40/40、JSON 10/10、runtime 35/35、`ci:tooling` 19 阶段与 `ci:fast` 16 阶段通过，三项终审 P1 已修复且独立复核 P0/P1 为 0；最新 full `npm run ci` 在 `test:crypto-wasm` 缺少 `Emscripten.cmake` 时退出 1。G0-T、language 产品、共同 manifest、包与 source-free 消费者均不得标完成。
+### task-014 [ID Snowflake64 与通用接入链验针]
+
+- 优先级：P1
+- 状态：doing
+- 关联项：id-snowflake-intake-validation
+- 验收：按 `docs/id/plan/0001-id-snowflake-and-module-intake-validation-plan.md` 分别记录模块、链路、简单度与 formal release；当前 Native/C++ 已通过，required WASM/profile/TS-WASM 因缺 Emscripten 保持 blocked/null。
+- [x] 真实核心维护者已接受 RFC-0023，并按主计划冻结 v2 projection、Commons 兼容映射、显式时间、状态生命周期和精确向量。
+- [ ] 按主计划 G1—G5 完成模块、通用链、交付消费者与 scorecard 验收；缺失或 blocked receipt 不得视为通过。
+
+### task-013 [platform系统API封装与编译链复用验收]
+
+- 优先级：P1
+- 状态：doing
+- 关联项：platform-v2-native-api
+- 验收：以`docs/platform/plan/0001-platform-v2-native-api-implementation-plan.md`与两份Spec为准，P001—P025逐项关闭契约、权限、错误、真实宿主和隔离消费者矩阵。缺环境为blocked，不能用文档或交叉编译替代运行。
+- [x] 建立附加实施计划与API/验收明细，更新原总览入口。
+- [ ] G0有界核对已形成事实材料但未获维护者批准：2.1.0仅为本地候选，P005 max/max+1预算与G0冲突保持blocked；Web异步桥、移动宿主与required矩阵保持未关闭。
+- [ ] G1—G4契约、Core/PAL、双轨与敏感授权实现；当前P001/P002/P005/P006/P025形成局部候选链，P005 Windows C++、Chromium/WebKit通过且WASM CPU显式-5；其余20项和真实required宿主未完成。
+- [ ] G5真实宿主、同源package与公开consumer证据闭合；P005 8行同一候选聚合为3 pass/5 blocked，Firefox及Linux/macOS/Android/iOS保持blocked；最新P005 focused 27 pass/0 fail/1环境条件skip，`ci:tooling` 19/19、`ci:fast` 16/16与full CI 28/28阶段通过，但不得替代G0、required矩阵全通过、最终audit或release，发布另行授权。
+### task-012 [OFSTD v2 TypeScript 与 C++ 消费者示例]
+- 优先级：P1
+- 状态：doing
+- 关联项：ofstd-v2-console-executable-example
+- 验收：按Plan0037从live registry、package/consumer manifest与公开SDK回读11 units/API；TypeScript同一suite覆盖CLI与真实Web/WASM，C++只用public headers和预编译lib/dll生成Windows控制台EXE；两边相同case id与稳定observation通过parity。focused/audit通过后最高只签双消费者示例GREEN，不得上升为全部API、全平台、final candidate或release结论。
+- [x] 独立提交受管Plan0037 baseline，执行Batch A live API回读与可信RED。
+- [x] 完成TypeScript suite、CLI与真实Web/WASM的11-unit公共SDK消费示例。
+- [x] 完成只用public headers/lib/dll的11个C++ package示例、CMake、独立Windows EXE与真实运行。
+- [x] 完成11包case/parity与真实浏览器Web/WASM验证；Foundation错误路径差异、aggregate新tgz重打分别登记为OPEN/blocked。
+- [x] 完成AIAudit、独立验收、最终readback、secret/diff检查与按主题本地提交。
+- [ ] 修正`ci:tooling`的90秒阶段预算或慢项后补齐匹配范围CI；当前不得标repository gate GREEN。
+
+### task-011 [OFSL v2 Vault可复用库驱动实战验收]
+- 优先级：P0
+- 状态：todo
+- 关联项：ofsl-v2-vault-realworld-acceptance
+- 验收：严格执行Plan0039 v1.2；先实跑public Provider与重启vertical slice并尽早锁定真实消费者，能力非`READY_PACKAGE`按`BLOCKED_*`停止，消费者`UNBOUND`时最多签`PACKAGE_GREEN`。Vault业务必须只有`packages/vault`一个源码所有者；同一pack产物经fresh install进入reference CLI和至少一个获授权真实产品，G0-G4全部通过后才可签`REUSABLE_REALWORLD_GREEN`。第二宿主、性能、规模与24小时soak只增加`HARDENED_GREEN`，不等于生产备份、商业分发或正式release。
+- [ ] Batch A锁定capability、候选、公开API、首个真实消费者与可信RED。
+- [ ] Batch B完成Vault package、最小重启闭环、pack与fresh install。
+- [ ] Batch C-D完成reference CLI、真实产品接入及关键安全/故障闭环。
+- [ ] Batch E-F按需完成强化项，并单owner回读G0-G4/H1与最终判定。
+
+### task-010 [OFSL v2 Breaking Public Surface]
+- 优先级：P0
+- 状态：doing
+- 关联项：ofsl-v2-breaking-public-surface
+- 验收：RFC-0020 accepted且major/verb ledger冻结；OFSTD 7/181/52/11与crypto 68、filesystem 11方法+11数据、logger 1方法+2新增value全部进入机器逐声明矩阵且无`unmapped/ambiguous/manual`；全部active DSL一次freeze并由同一source/IDL/run先生成C ABI、后生成SDK skeleton取得`CONTRACT_GREEN`；再依次取得`OFSTD_GREEN`与`MODULES_GREEN`，完成`CUTOVER_READY→CUTOVER_APPLIED`后，唯一clean post-cutover candidate通过全量生成、跨语言、Native/WASM、consumer、quality、package与release门禁取得`FINAL_GREEN`。
+- [x] 维护者接受RFC-0020、major `2.0.0`与决策包；active SSOT、27份proof及统一audit已闭合。
+- [x] 建立Spec0003公共API评审模板并接受Time/Random标杆；仅为文档authority，机器target rows与实现未变。
+- [x] 按完整批次冻结Time/Random与其余OFSTD target rows，351/351机器清单已进入同一候选。
+- [x] Plan0037受保护Generator修复已按新run完成contract r1→r2，65/11/1运行绑定、anchor235与15-case唯一graph同源。
+- [x] Plan0036已在同一新run重签`OFSTD_GREEN/r3`；178-path、11 units/158 methods/112 vectors及22ms未变输入完整readback闭合。
+- [x] Plan0003已签发`MODULES_GREEN/r4`；三profile矩阵、aggregate/profile closure/deletion allowlist及22064ms性能证据闭合。
+- [x] Plan0038已完成breaking cutover并签发`CUTOVER_APPLIED`；唯一clean candidate `ofsl-v2-d3f9c01446cebb7b`完成full/profile/package/release readback并签发`FINAL_GREEN`，本地最终主线验收通过。
+- [ ] 恢复并归档历史failed candidate原始manifest；当前仅保留Plan中的candidate ID/digest记录，`reports/migrations/v2/candidates/**`不存在且Git对象有界恢复无结果，禁止重建或伪造。该项不撤销当前`FINAL_GREEN`，但阻塞task-010整体治理状态改为done。
+
+### task-009 [Plan0034 SDK artifact coexistence]
+- 优先级：P0
+- 状态：done
+- 关联项：sdk-artifact-coexistence-active-target-build
+- 验收：Plan0034 当时的验收记录为 selected-profile owned-path 清理、四 profile 制品共存及不启动 Node/PHP/Java/Python；当时记录的 RFC-0019 frozen 资产未删除只描述该历史验收时点。当前 frozen SDK target/兼容入口已由 RFC-0029 / Plan0041 退役；现行 active target 为 `ts`、`cpp_sdk`，C ABI / Native / WASM always-emit。历史记录不得授权恢复 retired 资产或入口。本任务不关闭 Plan0033 required receipts 或 V1.0.0 technical GO。
+- [x] scoped clean、增量 materialize、active target 公开入口与 artifact readback 已落地。
+- [x] 四 profile Windows Native/WASM/TS/NPM 构建、84 项 focused、`ci:tooling` 和严格 offline install 已通过。
+- [x] Plan0033 仍缺 required 平台 receipts；V1 technical GO 保持 NO-GO。
+### task-008 [Plan0033 formal evidence closure]
+- 优先级：P0
+- 状态：doing
+- 关联项：ofsl-0-1-0-stability
+- 验收：Plan0033 是正式 release SSOT，本任务只追踪且正文未改。回归账本、v0.8 S/F 缺项与本轮事件的 claim ceiling 见[进度索引](../progress/0000-index-progress.md)。当前 1.0.0 source `S`、archive `F`、manifest、receipts 与 baseline 未闭合，V1 technical GO = NO-GO；Linux ARM64、macOS x64、macOS ARM64 本轮不执行。
+### task-007 [OFSC Native 编译后续接入]
+- 优先级：P1
+- 状态：todo
+- 关联项：reusable-ts-native-tooling
+- 验收：OFSC plan 0003 在 OFSC 仓库通过正式 `@openfsn/codegen-kit/restricted-ts` package export 消费 0014 MVP，落地 Native Profile、Business IR、C++ backend 与 runtime smoke；OFSL 不新增 OFSC action/state、Business IR、semantic lowering、ABI/内存语义或 runtime helper。
+
+### task-006 [OFSL 0.1.0 release closure]
+- 优先级：P0
+- 状态：doing
+- 关联项：ofsl-0-1-0-stability
+- 验收：未发布 `0.1.0` compatibility baseline 与 OFSC development unblock 已完成；继续闭合 0017 Native/六 target runtime matrix、完整 SDK pack/materialize/consumer/repro、跨平台 required gates、artifact manifest 与 audit report，全部真实通过前不得标记正式 release。
+
+### task-005 [storage / language / logger Node Native 资产闭合]
+- 优先级：P0
+- 状态：done
+- 关联项：node-native-prebuild-delivery
+- 验收：storage / language / logger 已通过 Windows 本地 `test:node-native-delivery`、`test:matrix -- storage|language|logger`、`npm run ci`、`npm run build:node:all`、`npm run pack:sdk`、默认 `npm run materialize:sdk`、fresh-install、离线导出与外部 `D:\OpenFSN-OFSL-SmokeTest` acceptance；未实测平台保持 release blocked。
+
+### task-004 [Commons 严格 OFSL 所需 crypto 五项能力]
+- 优先级：P0
+- 状态：doing
+- 关联项：crypto-commons-required-capability-gap
+- 验收：Keccak-256、Argon2id、Ed25519、X25519 已以 add-only DSL 进入单一 Botan Core，并通过 Native / WASM / Node Native / crypto matrix 450/450、`npm run ci`、`npm run pack:sdk`、fresh-install 与外部离线 consumer acceptance；ML-KEM-768 与 BIP32 / BIP39 未经 ownership / RFC 裁定不得实现。
+
+### task-003 [network V2 分版本并行交付、统一 Provider 与 Web Gateway]
+- 优先级：P1
+- 状态：doing
+- 关联项：network-unified-sdk-provider
+- 后续入口：[0010 模块闭环与公共运行时修复方案](../../network/plan/0010-network-production-capability-expansion-plan.md)；2.8.0 A/C、RFC-0022 HTTPS/WSS、Firefox自定义CA、Linux x64 Native/WASM、Linux ARM64 clean-source交叉编译/链接及clean-source完整family candidate均已完成。macOS转外部平台后续；正式release未授权。
+- [x] 修复共享 runtime、HTTP keep-alive、权限职责，并补齐本机真实流式传输、连接复用、关闭通知和资源归零回归；其他required平台继续取证。
+- [x] 完成受管 secret-ref resolver、公开SDK本地HTTPS/WSS、原生可信正负例及Firefox自定义CA真实访问；证书验证未关闭，ref未解释为路径。
+- [ ] 对齐必要 HTTP 契约并完成四包跨项目消费验证，形成目标平台、资源回收/竞态与源码绑定证据；成熟且低工作量的客户端 HTTP2/基础压缩可纳入；高工作量保留后续，实验性不接入，本地 HTTPS Server 必做，静态文件托管按既有必需承诺和消费需求决定，未完成项保留限制，不改写历史 receipt。
+- [x] 按`0010` v2.4完成runner与Server stop生命周期修复、审计源码拆分及Windows owner读取保守处理后统一门禁：Windows focused 42/42、拆分后JS 40/40、锁并发额外两轮各9/9、Native 11/11与27-stage full CI run-13退出0；Chromium/WebKit当前各34/34；18文件overlay的Linux x64树完成POSIX trace、七模块Native、WebSocket/Server权威及Server 20/20重复。Firefox basic当前blocked，历史失败和制品保持原字节。
+- [x] 裁定Firefox沙箱SWGL阻塞为受限GUI环境问题：同一Firefox非沙箱HTTP/WS基线6秒退出0，自定义CA HTTPS/WSS 21秒退出0；不得把沙箱超时记为TLS失败。
+- [x] RFC-0022 HTTPS Server/WSS与冻结正负例已闭合；Linux WASM已通过，macOS按维护者批准移为外部平台后续。
+- [x] 使用WSL既有AArch64交叉工具链完成clean-source Linux ARM64编译/链接，并由clean HEAD签发限定范围candidate；回执保持`candidate:false`/`consumer-execution-only`，未声称ARM64运行或正式release。
+- 验收：`2.6.0`保留七能力、四包、消费者和跨平台历史边界；`2.7.0`按`0008`复用公开API并以libuv/libcurl/CivetWeb替换Native自实现。维护者收窄的Provider-only范围要求依赖hash/license/SBOM、public API compat、真实Provider identity、source/symbol inventory、Windows/Linux x86、Chromium/Firefox/WebKit、控制台与浏览器示例及clean`S_provider→F_provider`；该范围已达`NETWORK_NATIVE_PROVIDER_GREEN`与`NETWORK_FAMILY_X86_GREEN`。静态网站须另走only-add兼容门，ARM64/macOS、正式Family release与push仍服从上位门禁。
+
+### task-002 [Restricted TS Core 消费方证明]
+- 优先级：P2
+- 状态：doing
+- 关联项：restricted-ts-core
+- 验收：OFSL 已证明 fresh installed `@openfsn/codegen-kit/restricted-ts` 可输出 `restricted-ts-canonical-ast-v1` 且不依赖 sibling 源码；OFSUI / OFSC 后续仍须在各自仓库用 fixture 调用该 package export，并证明 UI IR / 控制层语义不进入 OFSL SDK、C API、Native / WASM 或 consumer manifest。
+
+### task-001 [Restricted TS Core 最小切片]
+- 优先级：P1
+- 状态：done
+- 关联项：restricted-ts-core
+- 验收：`@openfsn/codegen-kit` 暴露领域中立 Restricted TS Core API；0014 MVP 已补齐 canonical AST projection、type/effect facts、schema allowlist、确定性序列化和 semantic leakage fail-fast；包级测试、pack、fresh/offline install smoke、`ci` 与 `audit` 通过后收口。
+
+### task-019 [canonical Context C ABI 单接口切换]
+
+- 优先级：P0
+- 状态：done
+- 关联项：canonical-context-c-abi
+- 计划：[RFC-0028](../../rfc/RFC-0028-canonical-context-c-abi-single-symbol.md) 已 accepted；[Plan0006](../../_cross-module/plan/0006-canonical-context-c-abi-cutover-plan.md) 的 canonical Context C ABI 切换已完成；[Report0003](../../_cross-module/report/0003-canonical-context-permission-compatibility-inventory.md) 保留为只读事实清单。
+- 验收：Plan0006 完成 production V2 编译入口、共享 Generator、caller、119 项 exact-set（109 项 V2 + 10 项 V1 经现有 DSL→IR/VerifyIRPass→IDL→Generator 主链迁移）与 ABI 回归，并于 2026-09-29 签发 `ABI_GREEN`。本项只关闭 canonical ABI 范围，不代表 D4、SECURITY、OFSC、跨平台或 Plan0033 的正式 release GO；后续跨模块只按 task-018 / Plan0005 的启动条件执行。
+- [x] G-1/A0 clean HEAD 保护 suite 19/19、22/22、1/1 闭合，owner/auth 与无兼容单符号规则冻结。
+- [x] Plan0006 canonical RED、实现、单次生成与 119 项 exact-set ABI 验收完成；旧 pending 描述由 Plan0006 当前验收记录取代。
+
+### task-020 [Plan0042 v2公开命名规则与资源生命周期]
+
+- 优先级：P1
+- 状态：todo
+- 关联项：ofsl-v2-breaking-public-surface
+- 计划：[Plan0042 v0.6](../../_tooling/plan/0042-v2-public-naming-freeze-optimization-plan.md)；[接手日志](../log/0002-plan0042-public-naming-rule-validation-handoff.md)。
+- 当前：首批只闭合现有23条VIR实现映射与fixture，补VIR-003/016/020、贯通v2 profile、逐条正反例及准确诊断；不改DSL/API/VERSION/Core/产品名/候选证据。`feature/compiler-generator`保持pending；G0/G1和命名/交付仍待后续gate。根日志索引已恢复；待受管文档诊断与主代理复核；`DOCUMENT_READY`。
+- [ ] 按Plan0042 v0.6推进规则/fixture切片并记录真实测试结果；仅此切片验收后再推进G0/G1及后续交付，不预报命名冻结或release GO。

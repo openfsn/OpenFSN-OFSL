@@ -1,0 +1,53 @@
+<%#
+OFSL-FILE: generator/templates/foundation/abi.h.ejs
+TEMPLATE_VERSION: 1.0.0
+OUTPUT_PATH: cpp/runtime/ofsn_abi.h
+READS_FIELDS:
+- contract.kind
+- contract.globalSymbols
+- contract.capabilities
+%>
+// @aiep ofsl-ofstd-v0-1-0-foundation-ssot-plan#feature/abi-capability
+// @aiep ofsl-ofstd-v0-1-0-foundation-ssot-plan#feature/generator-sdk-extension
+// 由 Foundation DSL/IDL descriptor 与仓库统一版本生成；请勿手改。
+#ifndef OFSN_ABI_H
+#define OFSN_ABI_H
+
+#include <stdint.h>
+#include "ofsn_status.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef uint64_t ofsn_version_t;
+typedef uint32_t ofsn_capability_t;
+
+#define OFSN_VERSION_ENCODE(major, minor, patch) \
+  ((((uint64_t)(major) & UINT64_C(0xffff)) << 48) | \
+   (((uint64_t)(minor) & UINT64_C(0xffff)) << 32) | \
+   ((uint64_t)(patch) & UINT64_C(0xffffffff)))
+
+#define OFSN_ABI_VERSION_MAJOR 1
+#define OFSN_ABI_VERSION_MINOR 0
+#define OFSN_ABI_VERSION_PATCH 0
+#define OFSN_ABI_VERSION OFSN_VERSION_ENCODE(OFSN_ABI_VERSION_MAJOR, OFSN_ABI_VERSION_MINOR, OFSN_ABI_VERSION_PATCH)
+
+#define OFSN_OFSTD_VERSION_MAJOR <%= repoVersionMajor %>
+#define OFSN_OFSTD_VERSION_MINOR <%= repoVersionMinor %>
+#define OFSN_OFSTD_VERSION_PATCH <%= repoVersionPatch %>
+#define OFSN_OFSTD_VERSION OFSN_VERSION_ENCODE(OFSN_OFSTD_VERSION_MAJOR, OFSN_OFSTD_VERSION_MINOR, OFSN_OFSTD_VERSION_PATCH)
+
+<% for (const capability of foundationCapabilities) { %>
+#define OFSN_CAPABILITY_<%= capability.name %> UINT32_C(<%= capability.id %>)
+<% } %>
+
+<% for (const symbol of foundationAbiSymbols) { %>
+<%= symbol.cDeclaration %>;
+<% } %>
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* OFSN_ABI_H */

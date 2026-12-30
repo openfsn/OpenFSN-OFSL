@@ -1,0 +1,482 @@
+{
+  "candidateManifest": {
+    "manifestDigest": "38958df61dc8ca4a23362ca2f14c70993e96a5f9b3751425fe7addbe36c177b0",
+    "manifestRevision": 1,
+    "path": "reports/migrations/v2/candidate-manifest.json"
+  },
+  "coverage": {
+    "activeTargets": [
+      "cpp_sdk",
+      "ts"
+    ],
+    "aggregateArtifactDigest": "a4de0bd1541efedc09682bc9abd512e1d14bd05324aee72fa0134fb6fdb12d7e",
+    "aggregateIdlDigest": "c8e519f8f3a65db15d243539ad40061d670651d9578af0a1592713ff4b7230b3",
+    "aggregateSourceDigest": "1cb8ac9986ce65ba23aaacef27da29ce86cb669ff1644a55b3415f03da02b9fe",
+    "artifactIndexDigest": "2069aac881f46caf4164a77ef92662e68d2532d293b413355fee835c4cbebbfe",
+    "caseAllocationAggregateDigest": "5043d934cd21c9e1150d0c528f9521490bfd89ec9830352412355adb65c92475",
+    "caseAllocationDigest": "5043d934cd21c9e1150d0c528f9521490bfd89ec9830352412355adb65c92475",
+    "caseAllocationGraphDigest": "b8e10f021be52d1e3ec78d38fb3ede9b66afb211d12691121c8b4f136a7c5bf0",
+    "caseAllocationIndexDigest": "58ca2f13bb3d7cea65758322cda67bb1e83b16107508b64e890d50ee4e05a030",
+    "caseRowCount": 15,
+    "generatedCoreAnchor": {
+      "count": 235,
+      "digest": "f0f632d7f9be90bf5755f3d0d86ed5e2599c8f0a13a0c183b87bd5b57d0caa60",
+      "units": [
+        "atomic",
+        "binary",
+        "collections",
+        "crypto",
+        "deterministic_random",
+        "execution",
+        "filesystem",
+        "logger",
+        "math",
+        "memory",
+        "numeric",
+        "synchronization",
+        "time"
+      ]
+    },
+    "generationRunId": "34ac2218aeb4581a22c4aad3246e4c2eee28ac8fea4d47a07d6ef0f50d5a965c",
+    "observationIndexDigest": "c62884adb9f8066e79c83c2e5f085c97e78598c3a6b594799f05d56ea65cf12c",
+    "oldSurfaceNegativeDigest": "5dd913884492d4d4b56933ebf8888bf6abf09c71ac0ece1745967fa333e83c0e",
+    "oldSurfaceNegativeExpectedCount": 26,
+    "readbackDigest": "7ecb49832a3bd612e7369d33b85c6d1ce9dc40714b9cf2c4cdd7ef939f4d18de",
+    "readbackIndexDigest": "94f65d4d91f9e650f34bbfc856f609cea157fc5ca16769d308173b36713c7933",
+    "requiredUnitCount": 14,
+    "sourceTreeDigest": "1b1e2816913c95d2941480728d0eec65ba8561394b3ba538c4312a847fea1a85",
+    "targetDecisionIndexDigest": "76023a9ff81a4531c22cee41066a335b1300127a2027c4a329a7c4fab1f8e095",
+    "targetRowCount": 351
+  },
+  "coverageDigest": "b178dfd0f4d0adb6ef3097520747f8415b46f3c044ab3fe4fa5316262e3e3aa1",
+  "migrationRunId": "0c9ed595d5527d636db8bfda9361b26b7c655e03d6d86b4a97dd1739ab633106",
+  "previousManifestDigest": "38958df61dc8ca4a23362ca2f14c70993e96a5f9b3751425fe7addbe36c177b0",
+  "previousManifestSnapshot": {
+    "activeTargets": [
+      "cpp_sdk",
+      "ts"
+    ],
+    "aggregateArtifactDigest": "a4de0bd1541efedc09682bc9abd512e1d14bd05324aee72fa0134fb6fdb12d7e",
+    "aggregateIdlDigest": "c8e519f8f3a65db15d243539ad40061d670651d9578af0a1592713ff4b7230b3",
+    "aggregateSourceDigest": "1cb8ac9986ce65ba23aaacef27da29ce86cb669ff1644a55b3415f03da02b9fe",
+    "baseSourceCommit": "4991bc1ad00ed0b2b2293e7290b93d8f310a6689",
+    "cabiDigestMap": {
+      "atomic": "99fda86c819ad89e25bfacb6a2055b75a675c29b7329db29d1a03f290c687a30",
+      "binary": "772d0b45c423f85efffb56e4344ac1e91a1192ba6f4cbafb8af73af9600ae52a",
+      "collections": "15c5d13c745f8d647af730bc63728b83e1a4d06951a207f97b95b1a6a9603e21",
+      "crypto": "58bef07c47ae372a0303f74a551e609579d6572eb12296b131073cba63590b08",
+      "deterministic_random": "87313d67e25fc42dcabee3f95f0c999f27de951f5fcb9379b076a6c9fe41edc9",
+      "execution": "4f8cfa66faf11c3003076c2258eef1d83c33a1989bfaa7dc5f94739ad7d5cd13",
+      "filesystem": "7c1c71cfba137fedf5a43aa390d780c3063f1a82746e6b80c069577e4238cd8c",
+      "foundation": "a52d4c723ba04686a678c6f4c107cf616bccb4a500cb028cba503b260b5d4b7f",
+      "logger": "d38132ebda2cd116ff9dba79be3f7568c6141321c68c88c7e70b5d367a7dc6dc",
+      "math": "dcf9da19cd5b4931f0773c491807bb653fca35b98ab5b1f56d6afbb2a26c2d55",
+      "memory": "4c36b436a5e8ff7e555ca045ffcc252f7bed1813fc2a3afeb8be293d09ff53a5",
+      "numeric": "156e94ba9956625e4800d0540c676433f7c51a8eaa8a4ba17c96e7846b2cace2",
+      "synchronization": "5f069363bb2d92b6e3b4f1609d13402737236aa40f0f3ae9d6003b1d54cd572b",
+      "time": "b41bae8ddc765bcd56140ef114eb72290ca25aad405d30d351e0a1bbbc3ffe59"
+    },
+    "candidateId": null,
+    "candidateInputs": null,
+    "caseAllocation": {
+      "aggregateDigest": "5043d934cd21c9e1150d0c528f9521490bfd89ec9830352412355adb65c92475",
+      "caseAllocationDigest": "5043d934cd21c9e1150d0c528f9521490bfd89ec9830352412355adb65c92475",
+      "caseAllocationGraphDigest": "b8e10f021be52d1e3ec78d38fb3ede9b66afb211d12691121c8b4f136a7c5bf0",
+      "caseRowCount": 15,
+      "indexDigest": "58ca2f13bb3d7cea65758322cda67bb1e83b16107508b64e890d50ee4e05a030",
+      "path": "reports/migrations/v2/case-allocation.json"
+    },
+    "currentInventory": {
+      "indexDigest": "4efa813cbed69952e97fb0913adb8e88ebe2ca773e8287bff6ecce1681432792",
+      "path": "tests/migration/v2/current-inventory.json",
+      "rowCount": 351,
+      "rowsDigest": "e8452dd3871e7755cd1ee71de99a17d9ff80bdfffe02990683425138b4f73b05"
+    },
+    "cutoverDigest": null,
+    "dirtyState": {
+      "boundToCommit": false,
+      "sourceCommit": null
+    },
+    "frozenTargets": [
+      "java",
+      "node",
+      "php",
+      "python"
+    ],
+    "generationRunId": "34ac2218aeb4581a22c4aad3246e4c2eee28ac8fea4d47a07d6ef0f50d5a965c",
+    "generatorArtifacts": {
+      "expectedCount": 26,
+      "indexDigest": "2069aac881f46caf4164a77ef92662e68d2532d293b413355fee835c4cbebbfe",
+      "oldSurfaceNegativeDigest": "5dd913884492d4d4b56933ebf8888bf6abf09c71ac0ece1745967fa333e83c0e",
+      "path": "reports/migrations/v2/generator-artifacts.json"
+    },
+    "generatorDigestMap": {
+      "packages/ofsl-runtime/src/canonicalJson.js": "e095b4ac265c5bd9c459f5eb04f8ea7d8cf31598ee44bf1df814704e25ddd601",
+      "scripts/generator/generate-from-idl.mjs": "d90ca2e6f256f105aae410ad8c21368090e69c58fcb2a3b7946bea28288d3154",
+      "scripts/generator/lib/artifact-checker.mjs": "cc68e2ca1fed9c70f5e33cf5487e7f9ecc47d49634fae264d0b65ddbb94c3c46",
+      "scripts/generator/lib/c-abi-glue-sharding.mjs": "ac76848c2532dbaf24522522123d50d0a572d77f86dacf0e61768f579f56a0bd",
+      "scripts/generator/lib/emit-context-c-abi-body.mjs": "c69cdf69906d4be7390e65d4a66c351b7a23457db3df968ec612fc704b6cc660",
+      "scripts/generator/lib/emit-context-callback-types.mjs": "4b5316f35f96514d942ff58f4264cd252630dbe9d3572ba0f9fc370d67e1e5bd",
+      "scripts/generator/lib/emit-context-cpp-canonical-json.mjs": "9fb7bd02c3726fdbd74b95ae0061869a71297e21c3b5736b8825741bb9003715",
+      "scripts/generator/lib/emit-context-format.mjs": "0010b13d88173261a65ccee5d18ca15e61af3dc00b3bd037b21087b29d549ed4",
+      "scripts/generator/lib/emit-context-matrix.mjs": "8e4ce0f3c13de44793dac024256c2a3d509077af57b9d72e651227f594f07ed0",
+      "scripts/generator/lib/emit-context-native-exports.mjs": "e595acba4d0a21bde0171a85954c7c14cc2e952ae4bc6700431d976bc3174a2e",
+      "scripts/generator/lib/emit-context-node-addon-runtime.mjs": "832baced1f30f1f469340e6854c97f4a537ae1f69f466d5c7c57ffbd47967b09",
+      "scripts/generator/lib/emit-context-node-addon-value-lowering.mjs": "fdb32e2db18c14c644e07da66cccbc962fec278a3e99851550ec90ed68481fe1",
+      "scripts/generator/lib/emit-context-node-addon.mjs": "fa0ce2fb251a638bee65f3e780031be57603ad595415fe92b7eeb60ce90ac366",
+      "scripts/generator/lib/emit-context-resource-lifecycle.mjs": "cd266fa7f333fbee4f35b3dc194f13f719113db20e14110df3f1317b360095ff",
+      "scripts/generator/lib/emit-context-sdk-callback-methods.mjs": "bbaf8a2e881c9bc750a29f5e021eee740b6c33fcb42d66b438c28b4cd75309ef",
+      "scripts/generator/lib/emit-context-sdk-host-methods.mjs": "d1a64414c01f044ca2ea3ab112a4865809edfff9bc20f0fd10d9d8e52bec0e78",
+      "scripts/generator/lib/emit-context-sdk-input-marshal.mjs": "3160112b45d96feaee2eb27d87061b32493d459d5e09269db4ca2529eece0dd9",
+      "scripts/generator/lib/emit-context-sdk-java-jni.mjs": "14e591c8dca203edcd94d193cb57e8341086ee6a13af0f730be0dd0dc1d578d3",
+      "scripts/generator/lib/emit-context-sdk-methods.mjs": "0facf5ef81c864737cd8d5e01d53f30b92368786900a5bb2d6606b3d9ca29e7e",
+      "scripts/generator/lib/emit-context-sdk-model.mjs": "f8ea560724f68f7c707e527671ed7ad3415614b56bdbda45321722d7ea73fff3",
+      "scripts/generator/lib/emit-context-sdk-php-scalar.mjs": "1cd5dd6f52a4478526a804668cf11b6ee68f61a863f18e2ee7457023bc4464bd",
+      "scripts/generator/lib/emit-context-sdk-preamble.mjs": "54c02afaf29479a63e174c36233cdc8959adc329484e623ee8e80237d2d47b14",
+      "scripts/generator/lib/emit-context-sdk-python-scalar.mjs": "8f945e7fd7a799dc9286cc684d0adbb88176d536a147e4447f61e288789b8bbb",
+      "scripts/generator/lib/emit-context-sdk-support-code.mjs": "8d096787fece7117925e141c65057df986eb7a4f0c4f5ee9855f8b283d079e8e",
+      "scripts/generator/lib/emit-context-sdk-v2-methods.mjs": "8c84d51cc4bd811f6e79ad86f7cb1353b5f3ba13dbcf356a32cf29313d22372b",
+      "scripts/generator/lib/emit-context-sdk-wasm-scalar.mjs": "18a06b2cb8e5d60af22582b8173a1d56bf18228b1f24aa6ff248419306bdedb3",
+      "scripts/generator/lib/emit-context-thread-safety.mjs": "a9df7f5c39a25d79815ab032c1a2dcac5161d83393ef85d12167c53e1cab3cb9",
+      "scripts/generator/lib/emit-context-v2-pending.mjs": "5fdcad682d9ffbbee960710c3ff127404369b647929f083411f8cdf5a744d568",
+      "scripts/generator/lib/emit-context-v2-projection.mjs": "d13fea3afaab285c76a134feaf8a32c8653d14cca4e82c15fa539b70135aa528",
+      "scripts/generator/lib/emit-context.mjs": "4386124f26f4a790cb9bf4bd30fc47139a4dce2f10b7887322857d14cddcf1e1",
+      "scripts/generator/lib/expand-templates.mjs": "44a1c0fa90c855be6bd9171a67b64ff7311e0803b1e84a784edf2455ce3ab1b0",
+      "scripts/generator/lib/fixture-readback.mjs": "7f09eda35d9fc444cd6ffc914ae37e3e9a68c45ad792169fa6c6381d5f504e5c",
+      "scripts/generator/lib/foundation-status-errors.mjs": "1ea5072583e5b9b0e49df9dc7755226ebc682f0f3a6ba20d96a9a1a06105079c",
+      "scripts/generator/lib/generation-observation.mjs": "37a8de564b34445182ab4b5b389f101e589e28690ddd5b0a59f1549ea72fd0dc",
+      "scripts/generator/lib/load-idl.mjs": "3a35e12f26ececa76261e8c75b7f3d7e456d291a490e46598eeff0c1b7beef79",
+      "scripts/generator/lib/logical-type-model.mjs": "a4e8e15b2fa200c4a060a07024eed0303921d7a084359c5b58b25349c353d1ec",
+      "scripts/generator/lib/plan-artifacts.mjs": "67f04b8d462c8fd9b9dc3d183ebbd46aaddb50f688ccc69f19a3af6e8816053f",
+      "scripts/generator/lib/primitive-type-projection.mjs": "b344b726083ce8853bc9dd98b60fabe0033898bb29253c0c064df8588740325e",
+      "scripts/generator/lib/template-renderer.mjs": "eaef9cafb4c7b231399dcbfa472e61cc6b8ee18c5a4ed81ac1686943b60ee8fc",
+      "scripts/generator/lib/ts-sdk-sharding.mjs": "d16b14436119deb46ec4c1834cb805bc4260b067d659ebc861c1f6dc5abbf1d5",
+      "scripts/generator/load-sdk-targets.mjs": "3dd0b86fc5058a0636c65e198189cee0272060e75afbb22956d83e9205010dd9"
+    },
+    "idlDigestMap": {
+      "atomic": "2415b5a1595abb6dd3bffd09b06e612960f3e6a23b0f81c8b0ee921650b67c1e",
+      "binary": "bdd80894b6de62ef6f6cba6c98206b3b84337b39a31b7a6711c8aa4c4d0284f8",
+      "collections": "432f489d6074250016ef6ee3ad1de996197c6605f6e21ce8f830940f2bd124ce",
+      "crypto": "a1679f24d7d50bdc45a85edf6c3cad2315b3d062f30e486d9d33abbb1282b0b6",
+      "deterministic_random": "5c8d91ed1d564fd45af1f0d908c59564cd96991b68b9ae4378676ac130bb90fe",
+      "execution": "90ef9c1c0a3ffdc004f75d4b3efa5ec3235447977347cee7843673f86e3afb5f",
+      "filesystem": "6ce0375864df5250a135bb20fff5ef6341f8db860d93e8b053fcb1cd5d76464d",
+      "foundation": "ece27a2a0ae7e78358c627a5eccd734130a9fbc6b9e9310d9c386e13e4d6ebb4",
+      "logger": "e05f6a604117c33da94dbe6a8d001eac080914843fd2464f658495876e119ab8",
+      "math": "a9ae6449197b7bb77f226f87a2de2545c8af34b166b99d95a31e6b57d55b6609",
+      "memory": "2c5206c8621f6436dac2a688eb949e8dcc0c44fb9b692db3d78a28744fad5021",
+      "numeric": "ebe19b855a4977ffa3bce650547cba5d69d5f1d5fbb0b10fb4dd1b9c48506d27",
+      "synchronization": "3cad54621c19c67cfb28fc2ffe7ad511da4a7cb58030043bb9b846e047b828d0",
+      "time": "795a4a42a0ba6e441c9fcb635e6e7a256fdd7fc392db1ed0f8424298de146a01"
+    },
+    "manifestDigest": "38958df61dc8ca4a23362ca2f14c70993e96a5f9b3751425fe7addbe36c177b0",
+    "manifestRevision": 1,
+    "migrationRunId": "0c9ed595d5527d636db8bfda9361b26b7c655e03d6d86b4a97dd1739ab633106",
+    "parentCandidateId": null,
+    "parentManifestDigest": "e6177d1c3320b84de3bee344f1d8f06ecee9a5ab4550720364f26f6296994bbb",
+    "previousManifestDigest": null,
+    "receiptCoverageDigestMap": {
+      "caseAllocation": "5043d934cd21c9e1150d0c528f9521490bfd89ec9830352412355adb65c92475",
+      "contract": null,
+      "cutover": null,
+      "final": null,
+      "modules": null,
+      "ofstd": null
+    },
+    "receipts": {
+      "contractReceipt": null,
+      "cutoverReadyReceipt": null,
+      "cutoverReceipt": null,
+      "finalReceipt": null,
+      "moduleReceipt": null,
+      "ofstdReceipt": null
+    },
+    "releaseVersion": "2.0.0",
+    "requiredProfiles": [
+      {
+        "contractUnits": [
+          "crypto"
+        ],
+        "digest": "e79f14a34b93f2944941b6246d876218059a41127b646eae90d9a61c7d4c71d6",
+        "profile": "crypto",
+        "result": "pending-core",
+        "reuse": false,
+        "stage": "idl-frozen"
+      },
+      {
+        "contractUnits": [
+          "filesystem"
+        ],
+        "digest": "28ccf100211c26f1f391b339eb02c9e427ece95085f64a66d39f62b814017148",
+        "profile": "filesystem",
+        "result": "pending-core",
+        "reuse": false,
+        "stage": "idl-frozen"
+      },
+      {
+        "contractUnits": [
+          "logger"
+        ],
+        "digest": "925c6be9f6721fff18f8d8dd7dba7fff0359be6523768f0afed98c21ed35b623",
+        "profile": "logger",
+        "result": "pending-core",
+        "reuse": false,
+        "stage": "idl-frozen"
+      },
+      {
+        "contractUnits": [
+          "atomic",
+          "binary",
+          "collections",
+          "deterministic_random",
+          "execution",
+          "foundation",
+          "math",
+          "memory",
+          "numeric",
+          "synchronization",
+          "time"
+        ],
+        "digest": "8706b58a89a37f10f3b3adf63fb348f67b88863fe80d614b9116456de306f0ed",
+        "profile": "ofstd",
+        "result": "pending-core",
+        "reuse": false,
+        "stage": "idl-frozen"
+      }
+    ],
+    "schemaVersion": "ofsl-v2-migration-candidate-manifest-1",
+    "sdkDigestMap": {
+      "atomic": "48de23a2e3cb1028120baf1ee9582db911d0e54ddef591cf4dc0d5b7cb2fdb6b",
+      "binary": "1fdd644e499493206709cf412b5609071638d65eecfd5fa6e2785772b7a82058",
+      "collections": "abc3c488b1132e0b38f16839b926ead2d3be8f13da41aea0aaff60879274d7f1",
+      "crypto": "d14cab0c0b5ac5d28d16f9265e87fbba858d7e3fa6265149b2e1775bdf21a222",
+      "deterministic_random": "953887e3534177d5fe56a66096d58e4324e1fed510ac117887e619e8471d6727",
+      "execution": "9f893a5d4439ced99511a45e30be0c8a4825e1514c4b5fe1faa67e2261c3e8d1",
+      "filesystem": "5c57fd433289450363f2c791ae4465ea44b091620507c0c4c363ceff1d244a5a",
+      "foundation": "50d1fd5b05567fe25e430a22c8b2b4b516eb4ab43581308b5d70ce605db7027a",
+      "logger": "c3902b0eea118bad0d930627158e813dee5f44900f5180eb28c0c0d0358ffa2e",
+      "math": "25177e4c70be1edd9f91ec5f81e0e75c9994e85f7c8cf835575403b3190f91ff",
+      "memory": "89218be1ffbc049583c73f19d3920af9dfe784e09b70ab0c765e5c8da73f6750",
+      "numeric": "95bc442186f5fd45ad2d397e89c46601494f4c75ac36b9fc7b19dfc14ba94262",
+      "synchronization": "a1826e956abdcfe25c11b8d8f2cbd0bb158292467417322818ffabb7fa85b41b",
+      "time": "b7b467196d824c98fc69562979b1b6b7f56444d35fe5ef952c41dfe1367851fc"
+    },
+    "semanticCoreEvidence": null,
+    "sourceCommit": null,
+    "sourceDigestMap": {
+      "atomic": "3fe3b7d7c80e7172c170a14d2148d0746352e7c985159549b2187822d6834a04",
+      "binary": "d8f7cd1de82f6d513fdde69e084a9ec10616a0e7179ca4523899562e9084d6c1",
+      "collections": "8777597d993eaf922f5c63839a8af330856028d41b6c3597d094a616f634c702",
+      "crypto": "232248cbc40fc7d4e98b6cc0cbe1710b520ca521ac21ddbfe9a6113ab39d8a67",
+      "deterministic_random": "2dc49f64afbf1481a5beb5a1a84edd54e5ff9873e3695a0aaa5b7f7617581437",
+      "execution": "f6967959e9ce458d1f30fb489ed4371638331af544158abe5fec0b6ccd6d29f3",
+      "filesystem": "6181daf0868bcbd75a1f5b06d5517b5e696af785c70deaab5fd6195ea08e4791",
+      "foundation": "2545ca403912d79cbfc6e2802f42c93e178826bc381c63e8373d0b7daf75057d",
+      "logger": "aadc72d801e6f487b7276b56c7adb7ecd5fb7db1d5318853f425ef6885bc6737",
+      "math": "5c6bdd7bb9643d1a29103c4b61bdccc663e222ae3c5315cbddeebe451b48b529",
+      "memory": "da1fae23072bab7f3c95dbd827693f1a9248ea41e0bf6f0f0f7cee1ef72a1c62",
+      "numeric": "3b1e5466821a4de09917bc0b582cf8eefd7ed6fc4324ce3ccf4ffd3dfa4161d1",
+      "synchronization": "7aadcd82d4c66b274247a73e3eca936b99f8ddb28d448ef9ca21bae335f2e74b",
+      "time": "08f099918a863f2a88efd3b59c76bd8b24452f0116a6bf8963b0775c32290973"
+    },
+    "sourceTreeDigest": "1b1e2816913c95d2941480728d0eec65ba8561394b3ba538c4312a847fea1a85",
+    "status": "contract-candidate-pending-core",
+    "targetDecisions": {
+      "aggregateDigest": "d6242e4bf24adc23f9dc74d9cebb447162ef1cc1cb3aa9006a5113b1bcfee348",
+      "indexDigest": "76023a9ff81a4531c22cee41066a335b1300127a2027c4a329a7c4fab1f8e095",
+      "path": "tests/migration/v2/target-decisions.json",
+      "rowCount": 351
+    },
+    "targetReadback": {
+      "generatedCoreAnchor": {
+        "count": 235,
+        "digest": "f0f632d7f9be90bf5755f3d0d86ed5e2599c8f0a13a0c183b87bd5b57d0caa60",
+        "units": [
+          "atomic",
+          "binary",
+          "collections",
+          "crypto",
+          "deterministic_random",
+          "execution",
+          "filesystem",
+          "logger",
+          "math",
+          "memory",
+          "numeric",
+          "synchronization",
+          "time"
+        ]
+      },
+      "indexDigest": "94f65d4d91f9e650f34bbfc856f609cea157fc5ca16769d308173b36713c7933",
+      "path": "reports/migrations/v2/target-readback.json",
+      "readbackDigest": "7ecb49832a3bd612e7369d33b85c6d1ce9dc40714b9cf2c4cdd7ef939f4d18de"
+    },
+    "templateDigestMap": {
+      "generator/templates/c_api/header.ejs": "589da5b8bcb4e68502152919f72e09aa5fd991aef1f0bae08b4ab38b3f60af6a",
+      "generator/templates/c_api/native-exports.def.ejs": "7b2f6710464067537e1e4ab2e10d8c7a039775d2cee2ee9be002ec783d3ed48f",
+      "generator/templates/cpp_core/c_api_glue.ejs": "23b60ffc673f4fbf5bab3a5016a14768ae7e3e0775cc29f7af2bc26c54026824",
+      "generator/templates/cpp_core/impl.skeleton.ejs": "313e15ad8f7d07500c8568e5942abe5722adc3ab798346cc8352a4059e09ee7d",
+      "generator/templates/cpp_sdk/dto.hpp.ejs": "5602c6d132f20176f4a10b051a06be46fd5d603d7dae133036c2099db34dd407",
+      "generator/templates/cpp_sdk/sdk.cpp.ejs": "605e80b204b17bd7643d4929f6cd888a69ca1350a3911c5356b9e4f354699807",
+      "generator/templates/cpp_sdk/sdk.hpp.ejs": "7bbbc37fa0eb19e8c9d1e0918f44c07075b7422ee818528bf54b6717d4c5dbc4",
+      "generator/templates/foundation/Foundation.hpp.ejs": "1f15f38d0f79e27de942dd617145980f8d0b23acce72b60c9f0ea92e34082c6a",
+      "generator/templates/foundation/Foundation.ts.ejs": "539927397ee1ee449014d9cca9de36813dddfb4f360aa57cf1a3e6b7ad7a822e",
+      "generator/templates/foundation/abi.h.ejs": "6a529d9069144b3aaa25f2f7886b3820441ebf05ba30ab694f6c361cb1274f03",
+      "generator/templates/foundation/alloc.h.ejs": "059c79d5d1f365c5599ddc1e6fc96baec9d59866ee558d52b1ee9fb091191829",
+      "generator/templates/foundation/capabilities.inc.ejs": "4ca2e4f46866d969772387ca6779ed107914f5ed041b72947a4428c9eac22a58",
+      "generator/templates/foundation/package.json.ejs": "b7b05cfc963c87cbc74b32b3446bfd93ae65888effc89d25c4439ba9a73b1550",
+      "generator/templates/foundation/random.h.ejs": "d2f3badd2a554cba19f6eaf9a76fe0a873f3a340a160f34ddb47d286f7b35077",
+      "generator/templates/foundation/status.h.ejs": "8f45f236ea05d053e527efd5ac0e476806abaa04f9396426f584ccf1d7e5d47b",
+      "generator/templates/foundation/status_all_errors.inc.ejs": "9e315184e49b7244b64bf37a8cf847cce489346321d0a8c678c91b4207c22066",
+      "generator/templates/foundation/status_global_errors.inc.ejs": "480bbdb9fc1e70ebede39046236f5c63be290bbfb81b89ccd9390065b1974072",
+      "generator/templates/foundation/tsconfig.json.ejs": "02ddf57ae5cd165c92982233badd3b36940593ed312dac1ec0f98c97dadd796f",
+      "generator/templates/foundation/wasm-exports.cmake.ejs": "7298b55c79914752de3efbca4931495f239613131e19f040a471665a47e0dd4f",
+      "generator/templates/runtime/status_module_errors.inc.ejs": "4906db8d06dc220059d08661718443e6eb91c76b328555b7f019910766382d64",
+      "generator/templates/ts_sdk/dto.ejs": "a3ba9a9530346e5fed4491d5ab0a7fcf057beb550342a7d0464230dec34acded",
+      "generator/templates/ts_sdk/package.json.ejs": "df191141f0ffd28627afa4acf19e95df644aa9ad47ce624bfe87e0dad697d189",
+      "generator/templates/ts_sdk/sdk-owner.ejs": "f1391612778f20dca91cdd279803445b46270604820f2c7ce6b7fa2307b61e04",
+      "generator/templates/ts_sdk/sdk.ejs": "f486131a0d567a5fe7f0df4110fb6f1ed5cd49c3742b216a2c71615f13e1d0df",
+      "generator/templates/ts_sdk/tsconfig.json.ejs": "b21e46e218c121733aeb5abb2712769b237a5784eb83ca7a035ba4f5e6cfebe0",
+      "generator/templates/wasm/exports.cmake.ejs": "b65185f78c98954d89267636f2c77491428bf84618c127b09ee1f4bebfe380a1"
+    },
+    "toolchainVersions": {
+      "node": "v22.14.0"
+    },
+    "wasmDigestMap": {
+      "atomic": "8e7327dc02bf7b669d8e086bc9dd0be7361060f9dbfc06c211c4b9657acfbe41",
+      "binary": "c634d7eb52c93f3007082b078a446d6752f4487a580184e7f6a816b0f6930ad9",
+      "collections": "af0bf2a906655d68c7802d23b926378f55f14813103844b7e1f65ec0c8dded7a",
+      "crypto": "071677e36a933074bcdd4e11a4ad2bc10fec924a75f8d205590ae19d9204615b",
+      "deterministic_random": "dceebe3c9019829939843cbccf3979986bf97145db9481840003584df101c323",
+      "execution": "2141b3c21dfee9d7771d39c415f91ea3aa5d05647599244c889ee6debcaa10cf",
+      "filesystem": "716e8d8e11d377206f4e7642661ff2a8dae17355760656f5105509fec2785353",
+      "foundation": "7988c2a45f275f6e4c6f2795b9590bc88e6b3e764fe3c40f9b0d14f50056036a",
+      "logger": "6b3a205c2a0fcec30c041194a7d5b5be32665dc090a38be496218b588d321217",
+      "math": "e32954d53556bd755bef9882cd974215718e009f13b323c4f2f2fbf3d980a021",
+      "memory": "7106fb5771b69895bb2917a858406a8bc46c0d0c571ff87f740cfefb600f32f0",
+      "numeric": "5e9482abeb604724eced72e0fc5d1fdf5acf4f47f5739494c0216ea84211f903",
+      "synchronization": "b4aabed8cba6ea980a22e90e220c8022b1e603e19317c230d7139016ea6343c1",
+      "time": "bc737d595d40a1b4bcd9a4bc0c6950273f601825866b9317cf4d2620e3b5e835"
+    }
+  },
+  "projectionCompileEvidence": {
+    "artifactIndexDigest": "2069aac881f46caf4164a77ef92662e68d2532d293b413355fee835c4cbebbfe",
+    "observationIndexDigest": "c62884adb9f8066e79c83c2e5f085c97e78598c3a6b594799f05d56ea65cf12c",
+    "sourceTreeDigest": "1b1e2816913c95d2941480728d0eec65ba8561394b3ba538c4312a847fea1a85",
+    "status": "source-idl-cabi-sdk-wasm-readback-bound"
+  },
+  "receiptDigest": "8fcd4261306e24af2781fe2ef9f334a60eb46ed9b01d38dcbcbdebca1e0ba308",
+  "receiptName": "CONTRACT_GREEN",
+  "schemaVersion": "ofsl-v2-contract-receipt-2",
+  "semanticCoreEvidence": null,
+  "status": "contract-green",
+  "testEvidence": {
+    "ciAcceptance": {
+      "path": "docs/ci/OFSL-CI-MVP.md",
+      "recordDigest": "376d6979d13047826129909fe889850afb0b016a6ec83aa4821d7f924b571829",
+      "timestamp": "2026-08-27T18:52:53+08:00"
+    },
+    "ciProof": {
+      "afterHash": "sha256:18829aea3057d39519e44b8a828c03db19211fc8e19ed181c947824a36681353",
+      "opId": "docop_1787834442162_f0db078c_docs-ci-OFSL-CI-MVP-md_refresh-proof",
+      "path": ".openfsn/aiaudit/doc-ops/docop_1787834442162_f0db078c_docs-ci-OFSL-CI-MVP-md_refresh-proof.json"
+    },
+    "planAcceptance": {
+      "path": "docs/_tooling/plan/0037-ofsl-v2-common-contract-foundation-plan.md",
+      "recordDigest": "09fe97b9244065cc670e35d7239f05955ef71540fb085f22c1acc7a7aeaa5cb3",
+      "timestamp": "2026-08-27T19:10:25+08:00"
+    },
+    "recordDigest": "1bdbe41c65e42305d4debba933f58dce766ce05804d22e5caf8a328f65a644af",
+    "records": [
+      {
+        "command": {
+          "argv": [
+            "node",
+            "--test",
+            "tests/migration/v2/contractReceiptHandoff.test.mjs"
+          ]
+        },
+        "count": 23,
+        "exitCode": 0,
+        "id": "contractReceiptHandoff",
+        "parts": 23,
+        "sourceDigest": "34c5891e2f68e93fc362c0952a02b2752011b211393a63ea512d4f62afcff20a",
+        "status": "pass",
+        "tests": [
+          {
+            "path": "tests/migration/v2/contractReceiptHandoff.test.mjs",
+            "sha256": "e8d3a1e9ababcb12187e19060d50ee2b9e6f85f7002724be8d97dfa3a37e96d6"
+          }
+        ],
+        "timestamp": "2026-08-27T19:10:25+08:00"
+      },
+      {
+        "command": {
+          "argv": [
+            "node",
+            "--test",
+            "tests/migration/v2/batchA.test.mjs"
+          ]
+        },
+        "count": 351,
+        "exitCode": 0,
+        "id": "batchA",
+        "parts": 20,
+        "sourceDigest": "fbb68a02fe8706a3429d1ddd656fd8a21442e4890010d4d4858c53d264e85f88",
+        "status": "pass",
+        "tests": [
+          {
+            "path": "tests/migration/v2/batchA.test.mjs",
+            "sha256": "210f9ea4cc99b6b1a89501d9dc6dfb88e0571991fca48eb388e4740d2e354ef8"
+          }
+        ],
+        "timestamp": "2026-08-27T19:10:25+08:00"
+      },
+      {
+        "command": {
+          "argv": [
+            "npm",
+            "run",
+            "ci:fast"
+          ]
+        },
+        "count": 16,
+        "exitCode": 0,
+        "id": "ciFast",
+        "parts": 16,
+        "sourceDigest": "f8bb472af2a596ad0fbfa3068d5bfb49da1de8ec7d01545cbfe9851c5e8a14d6",
+        "status": "pass",
+        "tests": [
+          {
+            "path": "tests/migration/v2/batchFCandidateMaterialization.test.mjs",
+            "sha256": "bbf6f3c262613537636ebd3859fec6c0db18fe8a38bc7cf721d8babfd5e7a392"
+          }
+        ],
+        "timestamp": "2026-08-27T18:52:53+08:00"
+      },
+      {
+        "command": {
+          "argv": [
+            "node",
+            "--test",
+            "tests/migration/v2/ofstdCaseAllocation.test.mjs"
+          ]
+        },
+        "count": 4,
+        "exitCode": 0,
+        "id": "ofstdCaseGraph",
+        "parts": 3,
+        "sourceDigest": "fcd1ff403c0c3c1f1db3f40a1a876a00e64334241c6c178b718fd2d96eaf0a46",
+        "status": "pass",
+        "tests": [
+          {
+            "path": "tests/migration/v2/ofstdCaseAllocation.test.mjs",
+            "sha256": "b3d4b8a4b4250edccb00d722c874c7eb9968f700ca19f9f3485dcd2753f3e09f"
+          }
+        ],
+        "timestamp": "2026-08-27T19:10:25+08:00"
+      }
+    ],
+    "schemaVersion": "ofsl-v2-contract-test-evidence-2"
+  }
+}

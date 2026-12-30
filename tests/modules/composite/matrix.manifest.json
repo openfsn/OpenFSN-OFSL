@@ -1,0 +1,17 @@
+{
+  "module": "composite",
+  "idl": "ofsl/idl/composite/composite.json",
+  "tier1": [
+    "wasm",
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "typed"
+  ],
+  "vectorCoverage": "not_applicable",
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs"
+  }
+}

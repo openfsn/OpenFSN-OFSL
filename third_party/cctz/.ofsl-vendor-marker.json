@@ -1,0 +1,102 @@
+{
+  "schema": "ofsl.third-party.vendor-marker@1",
+  "id": "google-cctz-2.5",
+  "url": "https://github.com/google/cctz/archive/d2f2abda066d74c6e110b6be959d50bfb365917a.tar.gz",
+  "upstreamRepo": "https://github.com/google/cctz",
+  "upstreamTag": "v2.5",
+  "upstreamCommit": "d2f2abda066d74c6e110b6be959d50bfb365917a",
+  "license": "Apache-2.0",
+  "sha256": "9cd8876491789958f8cb522ffbb11191a5a08adc1820261c32c0b9d4448573d4",
+  "destDir": "third_party/cctz",
+  "fetchedAt": "2026-12-14T14:47:41.083Z",
+  "files": {
+    "LICENSE.txt": {
+      "bytes": 11361,
+      "sha256": "c79a7fea0e3cac04cd43f20e7b648e5a0ff8fa5344e644b0ee09ca1162b62747"
+    },
+    "include/cctz/civil_time.h": {
+      "bytes": 13363,
+      "sha256": "743e6a3953c4c595a4224f447b7429f045730c239e7e688c44d50e9d57302223"
+    },
+    "include/cctz/civil_time_detail.h": {
+      "bytes": 20959,
+      "sha256": "35ed763d9a74a8c1b5c8cebbe651a130ed024b9c8bdf109eaaf07bb83e4cb46f"
+    },
+    "include/cctz/time_zone.h": {
+      "bytes": 19352,
+      "sha256": "7b089771c85cc3d252f00a62bb09050dbff271f7c2b8f82dfc78d1951998aa67"
+    },
+    "include/cctz/zone_info_source.h": {
+      "bytes": 3341,
+      "sha256": "5631d27cf10d73315f20377045a10dbb96f5355a01704ac3cd0b8d46d976ddc0"
+    },
+    "src/civil_time_detail.cc": {
+      "bytes": 2794,
+      "sha256": "3e8bbee8a47362a85e9870f4d0ef27295fb3702e8f17be9a1738c2c7a3c4ccf9"
+    },
+    "src/time_zone_fixed.cc": {
+      "bytes": 4249,
+      "sha256": "04df9f39fb900aa4e4924e6cc9a1076cda1ad60cfc3eb9950640f9a82c0e5724"
+    },
+    "src/time_zone_fixed.h": {
+      "bytes": 1838,
+      "sha256": "479ecbfb6c998eeb2f2f127ea91858a85a11eff4044a0b17858c125d68c87dde"
+    },
+    "src/time_zone_format.cc": {
+      "bytes": 32133,
+      "sha256": "b8bf9b7131e3f12793105a55e4b62f55cb90891199b505ea9bb99f283b084f4d"
+    },
+    "src/time_zone_if.cc": {
+      "bytes": 1439,
+      "sha256": "5f1301726879792d3ae7eb46bb24efe2c65b615a82852f3e19239b46356b4d51"
+    },
+    "src/time_zone_if.h": {
+      "bytes": 2638,
+      "sha256": "cf5c498d3692b4a8044d846314c5d3215a68801a0296a5f005645501ec888735"
+    },
+    "src/time_zone_impl.cc": {
+      "bytes": 3527,
+      "sha256": "c094591f2b6405061d69b9e0975ebfd983457a4eabcec0d19861db3e26dde594"
+    },
+    "src/time_zone_impl.h": {
+      "bytes": 3141,
+      "sha256": "2b11dfe888fddc54551776a2b849499c282d4ec79d57ea5695e97417dd1dbf06"
+    },
+    "src/time_zone_info.cc": {
+      "bytes": 41534,
+      "sha256": "e7cd35f54225f8710a25cbc24bcfe80a31d7e2d6154c300362d8dc5ca2df6b04"
+    },
+    "src/time_zone_info.h": {
+      "bytes": 4831,
+      "sha256": "601f7a754ab194e59f88ed303963c2028297e225a39ab109337facccfeebe714"
+    },
+    "src/time_zone_libc.cc": {
+      "bytes": 10748,
+      "sha256": "4ee4ee55d6a8535775ea55237fcc77d5fb61fa20f9f02f7ef34fc1932ca107d3"
+    },
+    "src/time_zone_libc.h": {
+      "bytes": 1847,
+      "sha256": "42b544f5211dd3789619519cccbcb562529061f104874a652f15717b4bdad9af"
+    },
+    "src/time_zone_lookup.cc": {
+      "bytes": 9871,
+      "sha256": "0a7f30e12155d0b1b179b963d2f77058d546f488eab492edb8d9a4b912be9474"
+    },
+    "src/time_zone_posix.cc": {
+      "bytes": 4631,
+      "sha256": "e2e5362f6415b8ca821e8dc83e8ed7d10de18192e611720762cac6f7aa45e189"
+    },
+    "src/time_zone_posix.h": {
+      "bytes": 3801,
+      "sha256": "0ac98d2619b3f486b3df611a9984acb72c8ea46aed287984e0693d47bd361b7a"
+    },
+    "src/tzfile.h": {
+      "bytes": 4148,
+      "sha256": "571974d08112ee81c1d54202d14d06930305961c65e3b567599e75e4c0faeef0"
+    },
+    "src/zone_info_source.cc": {
+      "bytes": 4095,
+      "sha256": "5c24f50ab0968b56ca3a2eabd6972a652a94d8ad0cce9beb5feb906fbf508049"
+    }
+  }
+}

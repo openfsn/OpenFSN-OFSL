@@ -1,0 +1,436 @@
+[
+  {
+    "id": "posix-normalize-empty",
+    "method": "posixPathNormalize",
+    "input": { "args": { "path": "" } },
+    "expect": { "value": "." }
+  },
+  {
+    "id": "posix-normalize-dot-slash",
+    "method": "posixPathNormalize",
+    "input": { "args": { "path": "./" } },
+    "expect": { "value": "./" }
+  },
+  {
+    "id": "posix-normalize-root-collapse",
+    "method": "posixPathNormalize",
+    "input": { "args": { "path": "///a//b/../c/" } },
+    "expect": { "value": "/a/c/" }
+  },
+  {
+    "id": "posix-normalize-above-root-clamped",
+    "method": "posixPathNormalize",
+    "input": { "args": { "path": "/a/b/../../.." } },
+    "expect": { "value": "/" }
+  },
+  {
+    "id": "posix-normalize-relative-above-root",
+    "method": "posixPathNormalize",
+    "input": { "args": { "path": "a/b/../../.." } },
+    "expect": { "value": ".." }
+  },
+  {
+    "id": "posix-join-empty-list",
+    "method": "posixPathJoin",
+    "input": { "args": { "paths": [] } },
+    "expect": { "value": "." }
+  },
+  {
+    "id": "posix-join-mixed-segments",
+    "method": "posixPathJoin",
+    "input": { "args": { "paths": ["/a", "b", "..", "c/"] } },
+    "expect": { "value": "/a/c/" }
+  },
+  {
+    "id": "posix-dirname-double-leading-slash",
+    "method": "posixPathDirname",
+    "input": { "args": { "path": "//a" } },
+    "expect": { "value": "//" }
+  },
+  {
+    "id": "posix-dirname-trailing-slash",
+    "method": "posixPathDirname",
+    "input": { "args": { "path": "/a/b/" } },
+    "expect": { "value": "/a" }
+  },
+  {
+    "id": "posix-basename-no-suffix",
+    "method": "posixPathBasename",
+    "input": { "args": { "path": "/a/b.txt/", "suffix": null } },
+    "expect": { "value": "b.txt" }
+  },
+  {
+    "id": "posix-basename-strip-suffix",
+    "method": "posixPathBasename",
+    "input": { "args": { "path": "/a/b.txt/", "suffix": ".txt" } },
+    "expect": { "value": "b" }
+  },
+  {
+    "id": "posix-basename-suffix-equals-segment",
+    "method": "posixPathBasename",
+    "input": { "args": { "path": "/.txt", "suffix": ".txt" } },
+    "expect": { "value": ".txt" }
+  },
+  {
+    "id": "posix-extname-cases",
+    "method": "posixPathExtname",
+    "input": { "args": { "path": "/dir/.hidden.tar.gz/" } },
+    "expect": { "value": ".gz" }
+  },
+  {
+    "id": "posix-extname-dotfile",
+    "method": "posixPathExtname",
+    "input": { "args": { "path": "/.gitignore" } },
+    "expect": { "value": "" }
+  },
+  {
+    "id": "posix-is-absolute-true",
+    "method": "posixPathIsAbsolute",
+    "input": { "args": { "path": "/a/b" } },
+    "expect": { "value": true }
+  },
+  {
+    "id": "posix-is-absolute-false",
+    "method": "posixPathIsAbsolute",
+    "input": { "args": { "path": "a/b" } },
+    "expect": { "value": false }
+  },
+  {
+    "id": "posix-relative-siblings",
+    "method": "posixPathRelative",
+    "input": { "args": { "from": "/a/b/c", "to": "/a/d/e" } },
+    "expect": { "value": "../../d/e" }
+  },
+  {
+    "id": "posix-relative-same",
+    "method": "posixPathRelative",
+    "input": { "args": { "from": "/a/b/", "to": "/a/b" } },
+    "expect": { "value": "" }
+  },
+  {
+    "id": "posix-relative-rejects-relative-input",
+    "method": "posixPathRelative",
+    "input": { "args": { "from": "a/b", "to": "/c" } },
+    "expect": { "error": { "code": -21003, "name": "OFSN_URI_ERR_RELATIVE_PATH_NOT_ALLOWED" } }
+  },
+  {
+    "id": "posix-relative-rejects-nul",
+    "method": "posixPathRelative",
+    "input": { "args": { "from": "/a\u0000b", "to": "/c" } },
+    "expect": { "error": { "code": -21001, "name": "OFSN_URI_ERR_INVALID_PATH" } }
+  },
+  {
+    "id": "posix-parse-format-roundtrip",
+    "steps": [
+      {
+        "id": "parse",
+        "method": "posixPathParse",
+        "input": { "args": { "path": "/home/user/dir/file.txt" } },
+        "expect": {
+          "json": {
+            "root": "/",
+            "dir": "/home/user/dir",
+            "base": "file.txt",
+            "ext": ".txt",
+            "name": "file"
+          }
+        },
+        "saveAs": "parsed"
+      },
+      {
+        "id": "format",
+        "method": "posixPathFormat",
+        "input": { "args": { "parsed": { "$ref": "parsed" } } },
+        "expect": { "value": "/home/user/dir/file.txt" }
+      }
+    ]
+  },
+  {
+    "id": "posix-format-precedence",
+    "method": "posixPathFormat",
+    "input": {
+      "args": {
+        "parsed": {
+          "root": "/ignored",
+          "dir": "/a/b",
+          "base": "",
+          "ext": ".md",
+          "name": "doc"
+        }
+      }
+    },
+    "expect": { "value": "/a/b/doc.md" }
+  },
+  {
+    "id": "posix-to-file-uri-root",
+    "method": "posixPathToFileUri",
+    "input": { "args": { "path": "/" } },
+    "expect": { "value": "file:///" }
+  },
+  {
+    "id": "posix-to-file-uri-encodes-special-and-backslash",
+    "method": "posixPathToFileUri",
+    "input": { "args": { "path": "/a b/中?x#y%z\\w" } },
+    "expect": { "value": "file:///a%20b/%E4%B8%AD%3Fx%23y%25z%5Cw" }
+  },
+  {
+    "id": "posix-to-file-uri-rejects-relative",
+    "method": "posixPathToFileUri",
+    "input": { "args": { "path": "relative/file.txt" } },
+    "expect": { "error": { "code": -21003, "name": "OFSN_URI_ERR_RELATIVE_PATH_NOT_ALLOWED" } }
+  },
+  {
+    "id": "posix-to-file-uri-rejects-nul",
+    "method": "posixPathToFileUri",
+    "input": { "args": { "path": "/a\u0000b" } },
+    "expect": { "error": { "code": -21001, "name": "OFSN_URI_ERR_INVALID_PATH" } }
+  },
+  {
+    "id": "posix-from-file-uri-localhost-and-encoded-backslash",
+    "method": "posixPathFromFileUri",
+    "input": { "args": { "uri": "FILE://LOCALHOST/a%20b/%E4%B8%AD%3Fx%23y%25z%5Cw" } },
+    "expect": { "value": "/a b/中?x#y%z\\w" }
+  },
+  {
+    "id": "posix-from-file-uri-rejects-non-local-host",
+    "method": "posixPathFromFileUri",
+    "input": { "args": { "uri": "file://remote-host/a/b" } },
+    "expect": { "error": { "code": -21002, "name": "OFSN_URI_ERR_INVALID_FILE_URI" } }
+  },
+  {
+    "id": "posix-from-file-uri-rejects-encoded-nul",
+    "method": "posixPathFromFileUri",
+    "input": { "args": { "uri": "file:///a%00b" } },
+    "expect": { "error": { "code": -21002, "name": "OFSN_URI_ERR_INVALID_FILE_URI" } }
+  },
+  {
+    "id": "posix-from-file-uri-rejects-encoded-slash",
+    "method": "posixPathFromFileUri",
+    "input": { "args": { "uri": "file:///a%2Fb" } },
+    "expect": { "error": { "code": -21002, "name": "OFSN_URI_ERR_INVALID_FILE_URI" } }
+  },
+  {
+    "id": "win32-normalize-mixed-slashes-and-drive",
+    "method": "win32PathNormalize",
+    "input": { "args": { "path": "c:/a//b/../d/" } },
+    "expect": { "value": "c:\\a\\d\\" }
+  },
+  {
+    "id": "win32-normalize-drive-relative",
+    "method": "win32PathNormalize",
+    "input": { "args": { "path": "C:" } },
+    "expect": { "value": "C:." }
+  },
+  {
+    "id": "win32-normalize-unc",
+    "method": "win32PathNormalize",
+    "input": { "args": { "path": "//server/share/a/../b" } },
+    "expect": { "value": "\\\\server\\share\\b" }
+  },
+  {
+    "id": "win32-join-drive-and-unc",
+    "method": "win32PathJoin",
+    "input": { "args": { "paths": ["C:", "foo", "bar\\.."] } },
+    "expect": { "value": "C:\\foo" }
+  },
+  {
+    "id": "win32-join-prevents-accidental-unc",
+    "method": "win32PathJoin",
+    "input": { "args": { "paths": ["/", "/a", "b"] } },
+    "expect": { "value": "\\a\\b" }
+  },
+  {
+    "id": "win32-dirname-drive-relative",
+    "method": "win32PathDirname",
+    "input": { "args": { "path": "C:foo" } },
+    "expect": { "value": "C:" }
+  },
+  {
+    "id": "win32-dirname-unc-child",
+    "method": "win32PathDirname",
+    "input": { "args": { "path": "\\\\server\\share\\a" } },
+    "expect": { "value": "\\\\server\\share\\" }
+  },
+  {
+    "id": "win32-basename-strip-suffix",
+    "method": "win32PathBasename",
+    "input": { "args": { "path": "C:\\dir\\note.md\\", "suffix": ".md" } },
+    "expect": { "value": "note" }
+  },
+  {
+    "id": "win32-extname-drive-dotfile",
+    "method": "win32PathExtname",
+    "input": { "args": { "path": "C:.env" } },
+    "expect": { "value": "" }
+  },
+  {
+    "id": "win32-is-absolute-drive",
+    "method": "win32PathIsAbsolute",
+    "input": { "args": { "path": "C:\\foo" } },
+    "expect": { "value": true }
+  },
+  {
+    "id": "win32-is-absolute-drive-relative-false",
+    "method": "win32PathIsAbsolute",
+    "input": { "args": { "path": "C:foo" } },
+    "expect": { "value": false }
+  },
+  {
+    "id": "win32-is-absolute-unc-true",
+    "method": "win32PathIsAbsolute",
+    "input": { "args": { "path": "\\\\server\\share\\dir" } },
+    "expect": { "value": true }
+  },
+  {
+    "id": "win32-relative-case-insensitive-drive-and-segments",
+    "method": "win32PathRelative",
+    "input": { "args": { "from": "c:\\Foo\\a", "to": "C:\\foo\\Bar" } },
+    "expect": { "value": "..\\Bar" }
+  },
+  {
+    "id": "win32-relative-cross-drive",
+    "method": "win32PathRelative",
+    "input": { "args": { "from": "C:\\a", "to": "D:\\b" } },
+    "expect": { "value": "D:\\b" }
+  },
+  {
+    "id": "win32-relative-rejects-drive-relative",
+    "method": "win32PathRelative",
+    "input": { "args": { "from": "C:a", "to": "C:\\b" } },
+    "expect": { "error": { "code": -21003, "name": "OFSN_URI_ERR_RELATIVE_PATH_NOT_ALLOWED" } }
+  },
+  {
+    "id": "win32-parse-format-unc-roundtrip",
+    "steps": [
+      {
+        "id": "parse",
+        "method": "win32PathParse",
+        "input": { "args": { "path": "\\\\server\\share\\dir\\app.exe" } },
+        "expect": {
+          "json": {
+            "root": "\\\\server\\share\\",
+            "dir": "\\\\server\\share\\dir",
+            "base": "app.exe",
+            "ext": ".exe",
+            "name": "app"
+          }
+        },
+        "saveAs": "parsed"
+      },
+      {
+        "id": "format",
+        "method": "win32PathFormat",
+        "input": { "args": { "parsed": { "$ref": "parsed" } } },
+        "expect": { "value": "\\\\server\\share\\dir\\app.exe" }
+      }
+    ]
+  },
+  {
+    "id": "win32-to-file-uri-drive-roundtrip",
+    "steps": [
+      {
+        "id": "to-uri",
+        "method": "win32PathToFileUri",
+        "input": { "args": { "path": "C:\\a b\\中?x#y%z\\file.txt" } },
+        "expect": { "value": "file:///C:/a%20b/%E4%B8%AD%3Fx%23y%25z/file.txt" },
+        "saveAs": "uri"
+      },
+      {
+        "id": "from-uri",
+        "method": "win32PathFromFileUri",
+        "input": { "args": { "uri": { "$ref": "uri" } } },
+        "expect": { "value": "C:\\a b\\中?x#y%z\\file.txt" }
+      }
+    ]
+  },
+  {
+    "id": "win32-to-file-uri-unc-roundtrip",
+    "steps": [
+      {
+        "id": "to-uri",
+        "method": "win32PathToFileUri",
+        "input": { "args": { "path": "\\\\SERVER\\share\\a\\..\\b\\f.txt" } },
+        "expect": { "value": "file://server/share/b/f.txt" },
+        "saveAs": "uri"
+      },
+      {
+        "id": "from-uri",
+        "method": "win32PathFromFileUri",
+        "input": { "args": { "uri": { "$ref": "uri" } } },
+        "expect": { "value": "\\\\server\\share\\b\\f.txt" }
+      }
+    ]
+  },
+  {
+    "id": "win32-to-file-uri-rejects-relative",
+    "method": "win32PathToFileUri",
+    "input": { "args": { "path": "C:foo\\bar" } },
+    "expect": { "error": { "code": -21003, "name": "OFSN_URI_ERR_RELATIVE_PATH_NOT_ALLOWED" } }
+  },
+  {
+    "id": "win32-to-file-uri-rejects-invalid-drive",
+    "method": "win32PathToFileUri",
+    "input": { "args": { "path": "1:\\foo" } },
+    "expect": { "error": { "code": -21001, "name": "OFSN_URI_ERR_INVALID_PATH" } }
+  },
+  {
+    "id": "win32-to-file-uri-rejects-nul",
+    "method": "win32PathToFileUri",
+    "input": { "args": { "path": "C:\\a\u0000b" } },
+    "expect": { "error": { "code": -21001, "name": "OFSN_URI_ERR_INVALID_PATH" } }
+  },
+  {
+    "id": "win32-from-file-uri-rejects-encoded-backslash-upper",
+    "method": "win32PathFromFileUri",
+    "input": { "args": { "uri": "file:///C:/a%5Cb" } },
+    "expect": { "error": { "code": -21002, "name": "OFSN_URI_ERR_INVALID_FILE_URI" } }
+  },
+  {
+    "id": "win32-from-file-uri-rejects-encoded-backslash-lower",
+    "method": "win32PathFromFileUri",
+    "input": { "args": { "uri": "file:///C:/a%5cb" } },
+    "expect": { "error": { "code": -21002, "name": "OFSN_URI_ERR_INVALID_FILE_URI" } }
+  },
+  {
+    "id": "win32-from-file-uri-rejects-missing-drive-colon",
+    "method": "win32PathFromFileUri",
+    "input": { "args": { "uri": "file:///C/foo" } },
+    "expect": { "error": { "code": -21002, "name": "OFSN_URI_ERR_INVALID_FILE_URI" } }
+  },
+  {
+    "id": "win32-from-file-uri-rejects-invalid-drive-digit",
+    "method": "win32PathFromFileUri",
+    "input": { "args": { "uri": "file:///1:/foo" } },
+    "expect": { "error": { "code": -21002, "name": "OFSN_URI_ERR_INVALID_FILE_URI" } }
+  },
+  {
+    "id": "win32-from-file-uri-rejects-encoded-nul",
+    "method": "win32PathFromFileUri",
+    "input": { "args": { "uri": "file:///C:/a%00b" } },
+    "expect": { "error": { "code": -21002, "name": "OFSN_URI_ERR_INVALID_FILE_URI" } }
+  },
+  {
+    "id": "win32-from-file-uri-rejects-unc-without-share",
+    "method": "win32PathFromFileUri",
+    "input": { "args": { "uri": "file://server/" } },
+    "expect": { "error": { "code": -21002, "name": "OFSN_URI_ERR_INVALID_FILE_URI" } }
+  },
+  {
+    "id": "win32-to-file-uri-rejects-unc-host-space",
+    "method": "win32PathToFileUri",
+    "input": { "args": { "path": "\\\\bad server\\share\\a" } },
+    "expect": { "error": { "code": -21001, "name": "OFSN_URI_ERR_INVALID_PATH" } }
+  },
+  {
+    "id": "win32-to-file-uri-rejects-unc-host-hash",
+    "method": "win32PathToFileUri",
+    "input": { "args": { "path": "\\\\bad#server\\share\\a" } },
+    "expect": { "error": { "code": -21001, "name": "OFSN_URI_ERR_INVALID_PATH" } }
+  },
+  {
+    "id": "win32-from-file-uri-rejects-userinfo-at",
+    "method": "win32PathFromFileUri",
+    "input": { "args": { "uri": "file://user@host/share/a" } },
+    "expect": { "error": { "code": -21002, "name": "OFSN_URI_ERR_INVALID_FILE_URI" } }
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "ofsl-network-example@1",
+  "package": "@openfsn/ofsl-network",
+  "unit": "network_udp",
+  "version": "2.6.0",
+  "caseIds": ["NET-UDP-BIND-001", "NET-UDP-PERMISSION-DENIED-001"],
+  "target": "ofsl_network_udp_example",
+  "typescript": "case.ts",
+  "cpp": "cpp/main.cpp",
+  "cmake": "cpp/CMakeLists.txt",
+  "requiredArtifacts": ["@openfsn/ofsl-network tgz", "network_udp.wasm", "OpenFSNOFSLNetwork CMake package", "ofsl_network_static"]
+}

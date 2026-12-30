@@ -1,0 +1,245 @@
+{
+  "modules": {
+    "network_capability": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "family": "network",
+      "idl": "ofsl/idl/network_capability/network_capability.json",
+      "sdkSurface": "Network",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "identity": {
+        "kind": "contract_unit",
+        "name": "network_capability",
+        "sharedTarget": "ofsl_network_capability",
+        "staticTarget": "ofsl_network_capability_static"
+      },
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["network-capability", "permission"],
+        "vectorCoverage": "not_applicable"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs"
+      }
+    },
+    "network_dns": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "family": "network",
+      "idl": "ofsl/idl/network_dns/network_dns.json",
+      "sdkSurface": "DNS",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "identity": {
+        "kind": "contract_unit",
+        "name": "network_dns",
+        "sharedTarget": "ofsl_network_dns",
+        "staticTarget": "ofsl_network_dns_static"
+      },
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["network-dns"],
+        "vectorCoverage": "not_applicable"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs"
+      }
+    },
+    "network_tcp": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "family": "network",
+      "idl": "ofsl/idl/network_tcp/network_tcp.json",
+      "sdkSurface": "TCP",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "identity": {
+        "kind": "contract_unit",
+        "name": "network_tcp",
+        "sharedTarget": "ofsl_network_tcp",
+        "staticTarget": "ofsl_network_tcp_static"
+      },
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["network-tcp"],
+        "vectorCoverage": "not_applicable"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs"
+      }
+    },
+    "network_udp": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "family": "network",
+      "idl": "ofsl/idl/network_udp/network_udp.json",
+      "sdkSurface": "UDP",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "identity": {
+        "kind": "contract_unit",
+        "name": "network_udp",
+        "sharedTarget": "ofsl_network_udp",
+        "staticTarget": "ofsl_network_udp_static"
+      },
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["network-udp"],
+        "vectorCoverage": "not_applicable"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs"
+      }
+    },
+    "network_http": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "family": "network",
+      "idl": "ofsl/idl/network_http/network_http.json",
+      "sdkSurface": "HTTP",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "identity": {
+        "kind": "contract_unit",
+        "name": "network_http",
+        "sharedTarget": "ofsl_network_http",
+        "staticTarget": "ofsl_network_http_static"
+      },
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["network-http"],
+        "vectorCoverage": "not_applicable"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs"
+      }
+    },
+    "network_websocket": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "family": "network",
+      "idl": "ofsl/idl/network_websocket/network_websocket.json",
+      "sdkSurface": "WebSocket",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "identity": {
+        "kind": "contract_unit",
+        "name": "network_websocket",
+        "sharedTarget": "ofsl_network_websocket",
+        "staticTarget": "ofsl_network_websocket_static"
+      },
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["network-websocket"],
+        "vectorCoverage": "not_applicable"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs"
+      }
+    },
+    "network_server": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "family": "network",
+      "idl": "ofsl/idl/network_server/network_server.json",
+      "sdkSurface": "Server",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "identity": {
+        "kind": "contract_unit",
+        "name": "network_server",
+        "sharedTarget": "ofsl_network_server",
+        "staticTarget": "ofsl_network_server_static"
+      },
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["network-server"],
+        "vectorCoverage": "not_applicable"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs"
+      }
+    },
+    "network_quic": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "family": "network",
+      "idl": "ofsl/idl/network_quic/network_quic.json",
+      "sdkSurface": "QUIC",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "identity": {
+        "kind": "contract_unit",
+        "name": "network_quic",
+        "sharedTarget": "ofsl_network_quic",
+        "staticTarget": "ofsl_network_quic_static"
+      },
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["network-quic"],
+        "vectorCoverage": "not_applicable"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs"
+      }
+    },
+    "network_cidr": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "family": "network",
+      "idl": "ofsl/idl/network_cidr/network_cidr.json",
+      "sdkSurface": "CIDR",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "identity": {
+        "kind": "contract_unit",
+        "name": "network_cidr",
+        "sharedTarget": "ofsl_network_cidr",
+        "staticTarget": "ofsl_network_cidr_static"
+      },
+      "matrix": {
+        "tier1": ["wasm", "cpp"],
+        "tier2": [],
+        "suites": ["network-cidr"],
+        "vectorCoverage": "complete"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs",
+        "familyProvider": "none"
+      }
+    },
+    "network_tls": {
+      "contractKind": "module",
+      "coreBinding": "generated_core_anchor",
+      "family": "network",
+      "idl": "ofsl/idl/network_tls/network_tls.json",
+      "sdkSurface": "TLS",
+      "sdkTargets": ["ts", "cpp_sdk"],
+      "identity": {
+        "kind": "contract_unit",
+        "name": "network_tls",
+        "sharedTarget": "ofsl_network_tls",
+        "staticTarget": "ofsl_network_tls_static"
+      },
+      "matrix": {
+        "tier1": ["cpp"],
+        "tier2": [],
+        "suites": ["network-tls"],
+        "vectorCoverage": "not_applicable"
+      },
+      "build": {
+        "wasm": "scripts/wasm/build-module-wasm.mjs",
+        "native": "scripts/native/build-module-native.mjs"
+      }
+    }
+  }
+}

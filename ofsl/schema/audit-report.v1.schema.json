@@ -1,0 +1,252 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfsn.org/schemas/ofsl/audit-report/v1.0.0/schema.json",
+  "title": "OFSL Release Audit Report v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "status", "blockingItems", "gates", "baselines", "artifacts"],
+  "properties": {
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][A-Za-z0-9_.-]+)?$"
+    },
+    "status": {
+      "enum": ["passed", "failed"]
+    },
+    "blockingItems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "severity", "message"],
+        "properties": {
+          "code": {
+            "enum": [
+              "SCHEMA_INVALID",
+              "COMPILER_CHECK_FAILED",
+              "GENERATOR_CHECK_FAILED",
+              "ABI_BREAKING_CHANGE",
+              "ABI_BASELINE_INCOMPLETE",
+              "ABI_INPUT_INCOMPLETE",
+              "ABI_VERSION_EXPECTED_INVALID",
+              "ABI_VERSION_EXPECTED_MISSING",
+              "IDL_BREAKING_CHANGE",
+              "RFC_REQUIRED",
+              "ARTIFACT_MISSING",
+              "TEST_MATRIX_FAILED",
+              "COVERAGE_BELOW_THRESHOLD",
+              "ENVIRONMENT_BLOCKED"
+            ]
+          },
+          "severity": {
+            "enum": ["ERROR", "WARN", "INFO"]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "file": {
+            "type": "string"
+          },
+          "rule": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "gates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "status", "receipt"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": ["passed", "failed", "blocked", "skipped", "not_delivered"]
+          },
+          "summary": {
+            "type": "string"
+          },
+          "receipt": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["version", "commit", "worktreeStatus", "artifactManifestDigest", "configurationDigest"],
+            "if": { "required": ["sourceLayout"] },
+            "then": { "required": ["underlyingReceiptReferences"] },
+            "else": { "not": { "required": ["underlyingReceiptReferences"] } },
+            "properties": {
+              "version": {
+                "type": "string",
+                "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][A-Za-z0-9_.-]+)?$"
+              },
+              "commit": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{40}$"
+              },
+              "worktreeStatus": {
+                "type": "string"
+              },
+              "artifactManifestDigest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "configurationDigest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "receiptType": {
+                "const": "formal-gate-receipt"
+              },
+              "gateName": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "const": "GO"
+              },
+              "command": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["argv", "path"],
+                "properties": {
+                  "argv": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+                  "path": { "type": "string", "minLength": 1 }
+                }
+              },
+              "exitCode": { "const": 0 },
+              "stdoutDigest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+              "structuredResultDigest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+              "ciExecution": { "$ref": "#/$defs/ciExecution" },
+              "sourceLayout": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["mode", "candidateId", "sourceOutputRoot"],
+                "properties": {
+                  "mode": { "const": "release" },
+                  "candidateId": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$" },
+                  "sourceOutputRoot": { "type": "string", "pattern": "^(?:\\.|(?![A-Za-z]:)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^/\\\\]+(?:/[^/\\\\]+)*)$" }
+                }
+              },
+              "underlyingReceiptReferences": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["path", "sha256", "sizeBytes"],
+                  "properties": {
+                    "path": { "type": "string", "pattern": "^(?!.*(?:^|/)\\.{1,2}(?:/|$))[^/\\\\:]+(?:/[^/\\\\:]+)*$" },
+                    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+                    "sizeBytes": { "type": "integer", "minimum": 0 }
+                  }
+                }
+              },
+              "sourceBinding": { "type": "object" },
+              "sourceBindingDigest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+              "evidenceDigest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+              "releaseBinding": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["anchorPath", "anchorDigest", "sessionId", "sourceTree"],
+                "properties": {
+                  "anchorPath": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "anchorDigest": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "sessionId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "sourceTree": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "baselines": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["againstVersion", "idl", "abi"],
+      "properties": {
+        "againstVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "idl": {
+          "type": "string"
+        },
+        "abi": {
+          "type": "string"
+        }
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["manifest"],
+      "properties": {
+        "manifest": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "names": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "ciExecution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reference", "requiredStages", "executedStages", "verifiedReusedStages", "cases", "notExecuted", "optionalSkippedStages", "executionBinding", "executionMetadataComplete", "executionComplete", "executionIncompleteReasons", "reuseMetadataComplete", "reuseIncompleteStages", "partial", "partialOutputStages"],
+      "properties": {
+        "reference": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["path", "sha256"],
+          "properties": {
+            "path": { "type": "string", "minLength": 1 },
+            "sha256": { "$ref": "#/$defs/digest" }
+          }
+        },
+        "requiredStages": { "$ref": "#/$defs/names" },
+        "executedStages": { "$ref": "#/$defs/names" },
+        "verifiedReusedStages": { "$ref": "#/$defs/names" },
+        "cases": { "$ref": "#/$defs/names" },
+        "notExecuted": { "$ref": "#/$defs/names" },
+        "optionalSkippedStages": { "$ref": "#/$defs/names" },
+        "executionBinding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["sourceRoot", "outputRoot", "candidateId", "mode"],
+          "properties": {
+            "sourceRoot": { "type": "string", "minLength": 1 },
+            "outputRoot": { "type": "string", "minLength": 1 },
+            "candidateId": { "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "null" }] },
+            "mode": { "enum": ["development", "release"] }
+          }
+        },
+        "executionMetadataComplete": { "type": "boolean" },
+        "executionComplete": { "type": "boolean" },
+        "executionIncompleteReasons": { "$ref": "#/$defs/names" },
+        "reuseMetadataComplete": { "type": "boolean" },
+        "reuseIncompleteStages": { "$ref": "#/$defs/names" },
+        "partial": { "type": "boolean" },
+        "partialOutputStages": { "$ref": "#/$defs/names" }
+      }
+    }
+  }
+}

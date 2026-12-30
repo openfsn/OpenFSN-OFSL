@@ -1,0 +1,83 @@
+{
+  "name": "@openfsn/codegen-kit",
+  "version": "0.9.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "OpenFSN 通用代码生成基础设施工具包。",
+  "openfsn": {
+    "kind": "tooling",
+    "owner": "ofsl",
+    "visibility": "internal",
+    "modules": [
+      "_tooling"
+    ],
+    "supportedHosts": [
+      "node",
+      "cli",
+      "build"
+    ],
+    "dependencyTier": "minimal",
+    "dependencyNotes": "runtime dependency `typescript` 用于受限 TypeScript AST 解析与校验；替代方案是等待共享 compiler core 完成后再收敛，因此当前标记为 minimal。",
+    "officialMaintainer": "OpenFSN OFSL Maintainers",
+    "summary": "OpenFSN 通用代码生成基础设施工具包"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./schema": {
+      "types": "./dist/schema/index.d.ts",
+      "import": "./dist/schema/index.js"
+    },
+    "./registry": {
+      "types": "./dist/registry/index.d.ts",
+      "import": "./dist/registry/index.js"
+    },
+    "./template": {
+      "types": "./dist/template/index.d.ts",
+      "import": "./dist/template/index.js"
+    },
+    "./artifact": {
+      "types": "./dist/artifact/index.d.ts",
+      "import": "./dist/artifact/index.js"
+    },
+    "./ci": {
+      "types": "./dist/ci/index.d.ts",
+      "import": "./dist/ci/index.js"
+    },
+    "./process": {
+      "types": "./dist/process/index.d.ts",
+      "import": "./dist/process/index.js"
+    },
+    "./smoke": {
+      "types": "./dist/smoke/index.d.ts",
+      "import": "./dist/smoke/index.js"
+    },
+    "./restricted-ts": {
+      "types": "./dist/restricted-ts/index.d.ts",
+      "import": "./dist/restricted-ts/index.js"
+    }
+  },
+  "bin": {
+    "openfsn-codegen": "./bin/openfsn-codegen.js"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "typescript": "^5.8.3"
+  },
+  "bundleDependencies": [
+    "typescript"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "bin",
+    "dist",
+    "README.md"
+  ]
+}

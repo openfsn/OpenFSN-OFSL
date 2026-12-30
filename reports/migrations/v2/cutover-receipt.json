@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "ofsl-v2-cutover-applied-receipt-1",
+  "receiptName": "CUTOVER_APPLIED",
+  "status": "cutover-applied",
+  "migrationRunId": "0c9ed595d5527d636db8bfda9361b26b7c655e03d6d86b4a97dd1739ab633106",
+  "releaseVersion": "2.0.0",
+  "candidateManifest": {
+    "path": "reports/migrations/v2/candidate-manifest.json",
+    "manifestDigest": "b9799c937da6eaa8f740800f9946a1408f85a281e15ca46bec387fe7e440139d",
+    "manifestRevision": 4
+  },
+  "previousManifestDigest": "b9799c937da6eaa8f740800f9946a1408f85a281e15ca46bec387fe7e440139d",
+  "cutoverReadyReceiptDigest": "6ab9eb30ecc5e1d79ef19b8819a17ceb3d06af65a551cba6dc9e3a6b1c3253d8",
+  "oldSurfaceNegativeDigest": "5dd913884492d4d4b56933ebf8888bf6abf09c71ac0ece1745967fa333e83c0e",
+  "oldSurfaceNegativeExpectedCount": 26,
+  "postCutoverSourceTreeDigest": "c222986368da92d1e1bd6ceebe3deda4def7e1f1783129e33751d255728498f0",
+  "cutoverDigest": "d3f9c01446cebb7bdf2f2c033225171b8d9e69f5f800269e99670721caa11dab",
+  "sourceCommit": "34f5e35fa276bb7adffa6db08d68131aea32f768",
+  "toolchain": {
+    "arch": "x64",
+    "emscripten": "6.0.1",
+    "node": "v22.14.0",
+    "platform": "win32",
+    "typescript": "5.9.3"
+  },
+  "candidateId": "ofsl-v2-d3f9c01446cebb7b",
+  "requiredProfiles": [
+    "crypto",
+    "filesystem",
+    "logger",
+    "ofstd"
+  ],
+  "coverage": {
+    "migrationRunId": "0c9ed595d5527d636db8bfda9361b26b7c655e03d6d86b4a97dd1739ab633106",
+    "candidateId": "ofsl-v2-d3f9c01446cebb7b",
+    "version": "2.0.0",
+    "sourceCommit": "34f5e35fa276bb7adffa6db08d68131aea32f768",
+    "postCutoverSourceTreeDigest": "c222986368da92d1e1bd6ceebe3deda4def7e1f1783129e33751d255728498f0",
+    "cutoverDigest": "d3f9c01446cebb7bdf2f2c033225171b8d9e69f5f800269e99670721caa11dab",
+    "toolchain": {
+      "arch": "x64",
+      "emscripten": "6.0.1",
+      "node": "v22.14.0",
+      "platform": "win32",
+      "typescript": "5.9.3"
+    },
+    "requiredProfiles": [
+      "crypto",
+      "filesystem",
+      "logger",
+      "ofstd"
+    ],
+    "caseAllocationCoverageDigest": "5043d934cd21c9e1150d0c528f9521490bfd89ec9830352412355adb65c92475",
+    "oldSurfaceNegativeDigest": "5dd913884492d4d4b56933ebf8888bf6abf09c71ac0ece1745967fa333e83c0e",
+    "oldSurfaceNegativeExpectedCount": 26
+  },
+  "coverageDigest": "5103735823982199bef9105c26426148f6205b3f4ac7e86ebc7506b6a9653eca",
+  "receiptDigest": "23795bc6c2fd53698edb8c7f19495d365b7d2b1612588851cee09c1757ca08f3"
+}

@@ -1,0 +1,25 @@
+{
+  "sequential": true,
+  "stateful": true,
+  "module": "database",
+  "idl": "ofsl/idl/database/database.json",
+  "tier1": [
+    "wasm",
+    "cpp"
+  ],
+  "tier2": [],
+  "suites": [
+    "smoke",
+    "permission",
+    "resource",
+    "transaction",
+    "find-readback-budget",
+    "query-and-filter"
+  ],
+  "vectorCoverage": "stateful",
+  "build": {
+    "wasm": "scripts/wasm/build-module-wasm.mjs",
+    "native": "scripts/native/build-module-native.mjs"
+  },
+  "sdkSurface": "Database"
+}

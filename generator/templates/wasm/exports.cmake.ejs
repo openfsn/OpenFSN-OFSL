@@ -1,0 +1,18 @@
+<%#
+OFSL-FILE: generator/templates/wasm/exports.cmake.ejs
+TEMPLATE_VERSION: 1.0.0
+OUTPUT_PATH: dist/wasm/<module>/exports.cmake
+READS_FIELDS:
+- module
+- contract.globalSymbols
+- services.*.lifecycle
+- services.*.functions
+%>
+<%# 渲染逻辑：产出与 Native 共用 export surface 的 WASM 导出符号清单。 %>
+# 由 OFSL Generator 自动生成的 <%= idl.module %> 模块 WASM 导出清单；请勿手改，由 Emscripten 链接时按 -sEXPORTED_FUNCTIONS 使用。
+# Generated WASM exports for <%= idl.module %>.
+set(OFSL_<%= moduleName.toUpperCase() %>_WASM_EXPORTS
+<% for (const symbol of nativeExportSurface.symbols) { %>
+    "_<%= symbol %>"
+<% } %>
+)

@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfsn.org/schemas/ofsl/package-metadata/v1.0.0/schema.json",
+  "title": "OpenFSN Package Metadata v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "owner",
+    "visibility",
+    "modules",
+    "supportedHosts",
+    "dependencyTier",
+    "officialMaintainer",
+    "summary"
+  ],
+  "if": {
+    "properties": {
+      "dependencyTier": {
+        "enum": ["minimal", "reviewed"]
+      }
+    },
+    "required": ["dependencyTier"]
+  },
+  "then": {
+    "required": ["dependencyNotes"]
+  },
+  "properties": {
+    "kind": {
+      "enum": ["runtime", "sdk", "tooling", "extension"]
+    },
+    "owner": {
+      "const": "ofsl"
+    },
+    "visibility": {
+      "enum": ["internal", "public", "official", "community"]
+    },
+    "dependencyTier": {
+      "enum": ["zero", "minimal", "reviewed"]
+    },
+    "officialMaintainer": {
+      "type": "string",
+      "minLength": 1
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "modules": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^_?[a-z][a-z0-9_]*$"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "supportedHosts": {
+      "type": "array",
+      "items": {
+        "enum": ["browser", "node", "wasm", "native", "cpp", "php", "java", "python", "cli", "build"]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "dependencyNotes": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

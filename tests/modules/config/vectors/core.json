@@ -1,0 +1,119 @@
+[
+  {
+    "id": "config-ordered-sources-and-strict-queries",
+    "tags": ["core", "stateful", "sources", "queries"],
+    "steps": [
+      {"id":"create","method":"create","input":{"args":{}},"expect":{"json":{"$type":"object"}},"saveAs":"config"},
+      {"id":"replace-sources","method":"replace","input":{"args":{"config":{"$ref":"config"},"request":{"sources":[{"name":"primary","data":{"utf8":"{\"nested\":{\"enabled\":false,\"zero\":0,\"nullable\":null,\"label\":\"high\"},\"nullFallback\":null,\"items\":[{\"flag\":true}],\"emptyObject\":{},\"emptyArray\":[],\"pointer/a\":{\"~key\":9}}"}},{"name":"base","data":{"utf8":"{\"nested\":{\"enabled\":true,\"zero\":42,\"nullable\":\"fallback\",\"label\":\"base\",\"onlyBase\":\"fallback\"},\"nullFallback\":\"fallback\",\"items\":[{\"flag\":false}],\"emptyObject\":{\"fallback\":true},\"emptyArray\":[1],\"pointer/a\":{\"~key\":8}}"}}]}}},"expect":{"null":true}},
+      {"id":"first-source-value","method":"find","input":{"args":{"config":{"$ref":"config"},"path":"nested.enabled"}},"expect":{"json":{"found":true,"value":false,"source":"primary"}}},
+      {"id":"missing-in-first-falls-through","method":"find","input":{"args":{"config":{"$ref":"config"},"path":"nested.onlyBase"}},"expect":{"json":{"found":true,"value":"fallback","source":"base"}}},
+      {"id":"explicit-null-blocks-fallback","method":"find","input":{"args":{"config":{"$ref":"config"},"path":"nullFallback"}},"expect":{"json":{"found":true,"value":null,"source":"primary"}}},
+      {"id":"empty-object-blocks-fallback","method":"find","input":{"args":{"config":{"$ref":"config"},"path":"emptyObject"}},"expect":{"json":{"found":true,"value":{},"source":"primary"}}},
+      {"id":"empty-array-blocks-fallback","method":"find","input":{"args":{"config":{"$ref":"config"},"path":"emptyArray"}},"expect":{"json":{"found":true,"value":[],"source":"primary"}}},
+      {"id":"no-deep-merge","method":"get","input":{"args":{"config":{"$ref":"config"},"path":"nested"}},"expect":{"json":{"enabled":false,"label":"high","nullable":null,"zero":0}}},
+      {"id":"strict-string","method":"getString","input":{"args":{"config":{"$ref":"config"},"path":"nested.label"}},"expect":{"json":{"$type":"string","$regex":"^high$"}}},
+      {"id":"strict-boolean-false","method":"getBoolean","input":{"args":{"config":{"$ref":"config"},"path":"nested.enabled"}},"expect":{"value":false}},
+      {"id":"strict-number-zero","method":"getNumber","input":{"args":{"config":{"$ref":"config"},"path":"nested.zero"}},"expect":{"value":0}},
+      {"id":"dot-array-index","method":"getBoolean","input":{"args":{"config":{"$ref":"config"},"path":"items.0.flag"}},"expect":{"value":true}},
+      {"id":"pointer-unescapes-slash-and-tilde","method":"getPointer","input":{"args":{"config":{"$ref":"config"},"pointer":"/pointer~1a/~0key"}},"expect":{"value":9}},
+      {"id":"pointer-array-index","method":"findPointer","input":{"args":{"config":{"$ref":"config"},"pointer":"/items/0/flag"}},"expect":{"json":{"found":true,"value":true,"source":"primary"}}},
+      {"id":"strict-type-mismatch","method":"getString","input":{"args":{"config":{"$ref":"config"},"path":"nested.zero"}},"expect":{"error":{"code":-20002,"name":"OFSN_CONFIG_ERR_TYPE_MISMATCH"}}},
+      {"id":"strict-boolean-type-mismatch","method":"getBoolean","input":{"args":{"config":{"$ref":"config"},"path":"nested.zero"}},"expect":{"error":{"code":-20002,"name":"OFSN_CONFIG_ERR_TYPE_MISMATCH"}}},
+      {"id":"strict-number-type-mismatch","method":"getNumber","input":{"args":{"config":{"$ref":"config"},"path":"nested.label"}},"expect":{"error":{"code":-20002,"name":"OFSN_CONFIG_ERR_TYPE_MISMATCH"}}},
+      {"id":"missing-get-is-error","method":"get","input":{"args":{"config":{"$ref":"config"},"path":"nested.absent"}},"expect":{"error":{"code":-20001,"name":"OFSN_CONFIG_ERR_KEY_NOT_FOUND"}}},
+      {"id":"missing-pointer-get-is-error","method":"getPointer","input":{"args":{"config":{"$ref":"config"},"pointer":"/nested/absent"}},"expect":{"error":{"code":-20001,"name":"OFSN_CONFIG_ERR_KEY_NOT_FOUND"}}},
+      {"id":"empty-dot-segment-rejected","method":"has","input":{"args":{"config":{"$ref":"config"},"path":"nested..enabled"}},"expect":{"error":{"code":-2,"name":"OFSN_ERR_INVALID_ARG"}}},
+      {"id":"noncanonical-array-pointer-rejected","method":"getPointer","input":{"args":{"config":{"$ref":"config"},"pointer":"/items/00/flag"}},"expect":{"error":{"code":-2,"name":"OFSN_ERR_INVALID_ARG"}}},
+      {"id":"dispose","method":"dispose","input":{"args":{"config":{"$ref":"config"}}},"expect":{"null":true}}
+    ]
+  },
+  {
+    "id": "config-empty-snapshot-and-root-path",
+    "tags": ["core", "stateful", "empty", "path"],
+    "steps": [
+      {"id":"create","method":"create","input":{"args":{}},"expect":{"json":{"$type":"object"}},"saveAs":"config"},
+      {"id":"replace-empty-sources","method":"replace","input":{"args":{"config":{"$ref":"config"},"request":{"sources":[]}}},"expect":{"null":true}},
+      {"id":"empty-path-is-root-but-no-source","method":"find","input":{"args":{"config":{"$ref":"config"},"path":""}},"expect":{"json":{"found":false,"value":null,"source":""}}},
+      {"id":"missing-find","method":"find","input":{"args":{"config":{"$ref":"config"},"path":"missing"}},"expect":{"json":{"found":false,"value":null,"source":""}}},
+      {"id":"missing-get","method":"get","input":{"args":{"config":{"$ref":"config"},"path":"missing"}},"expect":{"error":{"code":-20001,"name":"OFSN_CONFIG_ERR_KEY_NOT_FOUND"}}},
+      {"id":"invalid-pointer-escape","method":"findPointer","input":{"args":{"config":{"$ref":"config"},"pointer":"/bad~2escape"}},"expect":{"error":{"code":-2,"name":"OFSN_ERR_INVALID_ARG"}}},
+      {"id":"replace-root-object","method":"replace","input":{"args":{"config":{"$ref":"config"},"request":{"sources":[{"name":"root","data":{"utf8":"{\"ready\":true}"}}]}}},"expect":{"null":true}},
+      {"id":"empty-path-reads-root","method":"get","input":{"args":{"config":{"$ref":"config"},"path":""}},"expect":{"json":{"ready":true}}},
+      {"id":"empty-json-pointer-reads-root","method":"getPointer","input":{"args":{"config":{"$ref":"config"},"pointer":""}},"expect":{"json":{"ready":true}}},
+      {"id":"dispose","method":"dispose","input":{"args":{"config":{"$ref":"config"}}},"expect":{"null":true}}
+    ]
+  },
+  {
+    "id": "config-invalid-replacement-preserves-snapshot",
+    "tags": ["core", "stateful", "atomic", "validation"],
+    "steps": [
+      {"id":"create","method":"create","input":{"args":{}},"expect":{"json":{"$type":"object"}},"saveAs":"config"},
+      {"id":"install-snapshot","method":"replace","input":{"args":{"config":{"$ref":"config"},"request":{"sources":[{"name":"retained","data":{"utf8":"{\"value\":\"old\"}"}}]}}},"expect":{"null":true}},
+      {"id":"nonobject-root-rejected","method":"replace","input":{"args":{"config":{"$ref":"config"},"request":{"sources":[{"name":"bad-root","data":{"utf8":"[]"}}]}}},"expect":{"error":{"code":-2,"name":"OFSN_ERR_INVALID_ARG"}}},
+      {"id":"snapshot-survives-root-error","method":"getString","input":{"args":{"config":{"$ref":"config"},"path":"value"}},"expect":{"json":{"$type":"string","$regex":"^old$"}}},
+      {"id":"malformed-json-rejected","method":"replace","input":{"args":{"config":{"$ref":"config"},"request":{"sources":[{"name":"bad-json","data":{"utf8":"{\"secret\":\"never-log\""}}]}}},"expect":{"error":{"code":-2,"name":"OFSN_ERR_INVALID_ARG"}}},
+      {"id":"snapshot-survives-syntax-error","method":"getString","input":{"args":{"config":{"$ref":"config"},"path":"value"}},"expect":{"json":{"$type":"string","$regex":"^old$"}}},
+      {"id":"duplicate-source-name-rejected","method":"replace","input":{"args":{"config":{"$ref":"config"},"request":{"sources":[{"name":"dup","data":{"utf8":"{}"}},{"name":"dup","data":{"utf8":"{}"}}]}}},"expect":{"error":{"code":-2,"name":"OFSN_ERR_INVALID_ARG"}}},
+      {"id":"snapshot-survives-source-contract-error","method":"getString","input":{"args":{"config":{"$ref":"config"},"path":"value"}},"expect":{"json":{"$type":"string","$regex":"^old$"}}},
+      {"id":"empty-source-name-rejected","method":"replace","input":{"args":{"config":{"$ref":"config"},"request":{"sources":[{"name":"","data":{"utf8":"{}"}}]}}},"expect":{"error":{"code":-2,"name":"OFSN_ERR_INVALID_ARG"}}},
+      {"id":"snapshot-survives-empty-name-error","method":"getString","input":{"args":{"config":{"$ref":"config"},"path":"value"}},"expect":{"json":{"$type":"string","$regex":"^old$"}}},
+      {"id":"dispose","method":"dispose","input":{"args":{"config":{"$ref":"config"}}},"expect":{"null":true}}
+    ]
+  },
+  {
+    "id": "config-budget-boundaries",
+    "tags": ["core", "stateful", "budget", "atomic"],
+    "steps": [
+      {"id":"create","method":"create","input":{"args":{}},"expect":{"json":{"$type":"object"}},"saveAs":"config"},
+      {"id":"source-limit-baseline","method":"replace","input":{"args":{"config":{"$ref":"config"},"request":{"sources":[{"name":"retained","data":{"utf8":"{\"value\":\"small\"}"}}]}}},"expect":{"null":true}},
+      {"id":"source-one-mib-plus-one-rejected","method":"replace","fixture":{"kind":"payload-sources","sourceBytes":1048577,"sourceNames":["oversize"]},"input":{"args":{"config":{"$ref":"config"},"request":{"sources":[]}}},"expect":{"error":{"code":-6,"name":"OFSN_ERR_RESOURCE_EXHAUSTED"}}},
+      {"id":"single-source-failure-is-atomic","method":"getString","input":{"args":{"config":{"$ref":"config"},"path":"value"}},"expect":{"json":{"$type":"string","$regex":"^small$"}}},
+      {"id":"source-exactly-one-mib-accepted","method":"replace","fixture":{"kind":"payload-sources","sourceBytes":1048576,"sourceNames":["source0"]},"input":{"args":{"config":{"$ref":"config"},"request":{"sources":[]}}},"expect":{"null":true}},
+      {"id":"exact-source-present","method":"has","input":{"args":{"config":{"$ref":"config"},"path":"payload"}},"expect":{"value":true}},
+      {"id":"thirty-two-sources-accepted","method":"replace","fixture":{"kind":"empty-objects","sourceCount":32},"input":{"args":{"config":{"$ref":"config"},"request":{"sources":[]}}},"expect":{"null":true}},
+      {"id":"thirty-third-source-rejected","method":"replace","fixture":{"kind":"empty-objects","sourceCount":33},"input":{"args":{"config":{"$ref":"config"},"request":{"sources":[]}}},"expect":{"error":{"code":-2,"name":"OFSN_ERR_INVALID_ARG"}}},
+      {"id":"thirty-two-source-snapshot-retained","method":"has","input":{"args":{"config":{"$ref":"config"},"path":""}},"expect":{"value":true}},
+      {"id":"aggregate-exactly-four-mib-accepted","method":"replace","fixture":{"kind":"payload-sources","sourceBytes":1048576,"sourceNames":["source0","source1","source2","source3"]},"input":{"args":{"config":{"$ref":"config"},"request":{"sources":[]}}},"expect":{"null":true}},
+      {"id":"fourth-source-present","method":"has","input":{"args":{"config":{"$ref":"config"},"path":"payload"}},"expect":{"value":true}},
+      {"id":"aggregate-limit-baseline","method":"replace","input":{"args":{"config":{"$ref":"config"},"request":{"sources":[{"name":"retained","data":{"utf8":"{\"value\":\"aggregate\"}"}}]}}},"expect":{"null":true}},
+      {"id":"aggregate-four-mib-plus-two-rejected","method":"replace","fixture":{"kind":"aggregate-overflow","sourceBytes":1048576,"sourceNames":["source0","source1","source2","source3"],"extraSourceName":"extra"},"input":{"args":{"config":{"$ref":"config"},"request":{"sources":[]}}},"expect":{"error":{"code":-6,"name":"OFSN_ERR_RESOURCE_EXHAUSTED"}}},
+      {"id":"aggregate-failure-is-atomic","method":"getString","input":{"args":{"config":{"$ref":"config"},"path":"value"}},"expect":{"json":{"$type":"string","$regex":"^aggregate$"}}},
+      {"id":"total-nodes-exactly-32768-accepted","method":"replace","fixture":{"kind":"node-sources","nodesEach":16384,"sourceNames":["n0","n1"]},"input":{"args":{"config":{"$ref":"config"},"request":{"sources":[]}}},"expect":{"null":true}},
+      {"id":"node-limit-last-valid-item","method":"has","input":{"args":{"config":{"$ref":"config"},"path":"items.16381"}},"expect":{"value":true}},
+      {"id":"total-nodes-32769-rejected","method":"replace","fixture":{"kind":"node-sources","nodesEach":16384,"sourceNames":["n0","n1"],"extraSourceName":"n2"},"input":{"args":{"config":{"$ref":"config"},"request":{"sources":[]}}},"expect":{"error":{"code":-6,"name":"OFSN_ERR_RESOURCE_EXHAUSTED"}}},
+      {"id":"node-failure-is-atomic","method":"has","input":{"args":{"config":{"$ref":"config"},"path":"items.16381"}},"expect":{"value":true}},
+      {"id":"source-name-128-utf8-bytes-accepted","method":"replace","fixture":{"kind":"source-name-bytes","nameBytes":128},"input":{"args":{"config":{"$ref":"config"},"request":{"sources":[]}}},"expect":{"null":true}},
+      {"id":"source-name-128-visible","method":"find","input":{"args":{"config":{"$ref":"config"},"path":""}},"expect":{"json":{"found":true,"value":{},"source":{"$regex":"^x{128}$"}}}},
+      {"id":"source-name-129-bytes-rejected","method":"replace","fixture":{"kind":"source-name-bytes","nameBytes":129},"input":{"args":{"config":{"$ref":"config"},"request":{"sources":[]}}},"expect":{"error":{"code":-2,"name":"OFSN_ERR_INVALID_ARG"}}},
+      {"id":"source-name-error-is-atomic","method":"find","input":{"args":{"config":{"$ref":"config"},"path":""}},"expect":{"json":{"found":true,"value":{},"source":{"$regex":"^x{128}$"}}}},
+      {"id":"multibyte-source-name-126-bytes-accepted","method":"replace","fixture":{"kind":"source-name-bytes","encoding":"three-byte","codePoints":42},"input":{"args":{"config":{"$ref":"config"},"request":{"sources":[]}}},"expect":{"null":true}},
+      {"id":"multibyte-source-name-byte-count","method":"find","input":{"args":{"config":{"$ref":"config"},"path":""}},"expect":{"json":{"found":true,"value":{},"source":{"$regex":"^汉{42}$"}}}},
+      {"id":"multibyte-source-name-129-bytes-rejected","method":"replace","fixture":{"kind":"source-name-bytes","encoding":"three-byte","codePoints":43},"input":{"args":{"config":{"$ref":"config"},"request":{"sources":[]}}},"expect":{"error":{"code":-2,"name":"OFSN_ERR_INVALID_ARG"}}},
+      {"id":"multibyte-name-error-is-atomic","method":"find","input":{"args":{"config":{"$ref":"config"},"path":""}},"expect":{"json":{"found":true,"value":{},"source":{"$regex":"^汉{42}$"}}}},
+      {"id":"depth-32-accepted","method":"replace","fixture":{"kind":"depth-source","containerDepth":32},"input":{"args":{"config":{"$ref":"config"},"request":{"sources":[]}}},"expect":{"null":true}},
+      {"id":"dot-path-depth-32","method":"has","fixture":{"kind":"dot-path-depth","segments":32},"input":{"args":{"config":{"$ref":"config"},"path":""}},"expect":{"value":true}},
+      {"id":"find-maximum-depth-root","method":"find","input":{"args":{"config":{"$ref":"config"},"path":""}},"expect":{"json":{"found":true,"source":"depth-source","value":{"$type":"object"}}}},
+      {"id":"depth-33-exhausts-budget","method":"replace","fixture":{"kind":"depth-source","containerDepth":33},"input":{"args":{"config":{"$ref":"config"},"request":{"sources":[]}}},"expect":{"error":{"code":-6,"name":"OFSN_ERR_RESOURCE_EXHAUSTED"}}},
+      {"id":"depth-error-is-atomic","method":"has","fixture":{"kind":"dot-path-depth","segments":32},"input":{"args":{"config":{"$ref":"config"},"path":""}},"expect":{"value":true}},
+      {"id":"path-4096-bytes-accepted","method":"replace","fixture":{"kind":"path-source","pathBytes":4096},"input":{"args":{"config":{"$ref":"config"},"request":{"sources":[]}}},"expect":{"null":true}},
+      {"id":"path-4096-query","method":"has","fixture":{"kind":"path","pathBytes":4096},"input":{"args":{"config":{"$ref":"config"},"path":""}},"expect":{"value":true}},
+      {"id":"path-4097-bytes-rejected","method":"has","fixture":{"kind":"path","pathBytes":4097},"input":{"args":{"config":{"$ref":"config"},"path":""}},"expect":{"error":{"code":-2,"name":"OFSN_ERR_INVALID_ARG"}}},
+      {"id":"path-length-error-keeps-snapshot","method":"has","fixture":{"kind":"path","pathBytes":4096},"input":{"args":{"config":{"$ref":"config"},"path":""}},"expect":{"value":true}},
+      {"id":"dispose","method":"dispose","input":{"args":{"config":{"$ref":"config"}}},"expect":{"null":true}}
+    ]
+  }
+  ,{
+    "id": "config-raw-string-boundaries",
+    "tags": ["core", "strings", "encoding", "boundary"],
+    "steps": [
+      {"id":"create","method":"create","input":{"args":{}},"expect":{"json":{"$type":"object"}},"saveAs":"config"},
+      {"id":"replace-string-snapshot","method":"replace","input":{"args":{"config":{"$ref":"config"},"request":{"sources":[{"name":"strings","data":{"utf8":"{\"empty\":\"\",\"quoted\":\"\\\"double\\\"\",\"backslash\":\"folder\\\\file\",\"control\":\"line\\n\\t\\u0001end\",\"nonAscii\":\"配置 café 🧭\"}"}}]}}},"expect":{"null":true}},
+      {"id":"empty-string-is-empty","method":"getString","input":{"args":{"config":{"$ref":"config"},"path":"empty"}},"expect":{"json":{"$type":"string","$regex":"^$"}}},
+      {"id":"quoted-string-is-unquoted","method":"getString","input":{"args":{"config":{"$ref":"config"},"path":"quoted"}},"expect":{"json":{"$type":"string","$regex":"^\"double\"$"}}},
+      {"id":"backslash-string-is-raw","method":"getString","input":{"args":{"config":{"$ref":"config"},"path":"backslash"}},"expect":{"json":{"$type":"string","$regex":"^folder\\\\file$"}}},
+      {"id":"control-string-is-decoded","method":"getString","input":{"args":{"config":{"$ref":"config"},"path":"control"}},"expect":{"json":{"$type":"string","$regex":"^line\\n\\t\\u0001end$"}}},
+      {"id":"non-ascii-string-is-utf8","method":"getString","input":{"args":{"config":{"$ref":"config"},"path":"nonAscii"}},"expect":{"json":{"$type":"string","$regex":"^配置 café 🧭$"}}},
+      {"id":"dispose","method":"dispose","input":{"args":{"config":{"$ref":"config"}}},"expect":{"null":true}}
+    ]
+  }
+]

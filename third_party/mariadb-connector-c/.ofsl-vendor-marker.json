@@ -1,0 +1,21 @@
+{
+  "schema": "ofsl.third-party.vendor-marker@1",
+  "id": "mariadb-connector-c",
+  "version": "3.4.11",
+  "sourceUrl": "https://github.com/mariadb-corporation/mariadb-connector-c/archive/refs/tags/v3.4.11.tar.gz",
+  "sourceSha256": "7cdb35c571dd0c187f806f569285829d31b4aba4feb93957a034b0b1e887e276",
+  "licenseSpdx": "LGPL-2.1-or-later",
+  "noticeFile": "COPYING.LIB",
+  "cmakeTarget": "libmariadb",
+  "staticLink": false,
+  "destDir": "third_party/mariadb-connector-c",
+  "excludedUpstreamPaths": [
+    "unittest/libmariadb/certs/cacert.pem",
+    "unittest/libmariadb/certs/server-cert.pem",
+    "unittest/libmariadb/certs/server-key.pem"
+  ],
+  "excludedReason": "Upstream unit-test PEM fixtures removed to satisfy repository zero-private-key policy; unused when WITH_UNIT_TESTS=OFF.",
+  "patchPath": null,
+  "patchSha256": null,
+  "fetchedAt": "2026-11-26T17:17:00+08:00"
+}

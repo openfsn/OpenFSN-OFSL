@@ -1,0 +1,20 @@
+{
+  "version": "ofsl.security.fuzz.v1",
+  "parser": "deeplink",
+  "maxInputBytes": 65536,
+  "syntheticOversizeBytes": 65536,
+  "seed": "2026122602",
+  "iterationBudget": 24,
+  "corpus": [
+    "corpus/valid_https_link.txt",
+    "corpus/valid_custom_myapp.txt",
+    "corpus/forbidden_javascript.txt",
+    "corpus/forbidden_ms_msdt.txt",
+    "corpus/forbidden_file_local.txt",
+    "corpus/forbidden_data_html.txt",
+    "corpus/credentials_userinfo.txt",
+    "corpus/encoded_crlf_injection.txt",
+    "corpus/percent_obfuscated_scheme.txt",
+    "corpus/mixed_case_ctrl_chars.txt"
+  ]
+}

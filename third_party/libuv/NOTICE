@@ -1,0 +1,6 @@
+OFSL 受管第三方源码：libuv 1.49.2
+
+上游归档：https://dist.libuv.org/dist/v1.49.2/libuv-v1.49.2.tar.gz
+归档 SHA-256：8c10706bd2cf129045c42b94799a92df9aaa75d05f07e99cf083507239bae5a8
+许可证：MIT；完整文本见 LICENSE。
+补丁：无（patchSha256 为 null）。

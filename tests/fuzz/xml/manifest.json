@@ -1,0 +1,18 @@
+{
+  "version": "ofsl.security.fuzz.v1",
+  "parser": "xml",
+  "maxInputBytes": 16777216,
+  "syntheticOversizeBytes": 16777216,
+  "seed": "2026122502",
+  "iterationBudget": 24,
+  "corpus": [
+    "corpus/billion_laughs_dtd.xml",
+    "corpus/comment_double_hyphen.xml",
+    "corpus/custom_entity_ref.xml",
+    "corpus/depth_65_overflow.xml",
+    "corpus/mismatched_tags.xml",
+    "corpus/valid_basic.xml",
+    "corpus/xinclude_attack.xml",
+    "corpus/xxe_external_entity.xml"
+  ]
+}

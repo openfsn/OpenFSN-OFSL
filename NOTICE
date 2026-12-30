@@ -1,0 +1,57 @@
+OpenFSN Standard Library (OFSL)
+Copyright 2025-2026 OpenFSN
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+This product includes software developed by OpenFSN (https://openfsn.org).
+
+================================================================================
+Upstream Apache-2.0 NOTICE Attributions (Apache License 2.0, Section 4(d))
+================================================================================
+
+1. AWS-LC (third_party/aws-lc, v1.73.0, Apache-2.0 AND ISC)
+   From third_party/aws-lc/NOTICE:
+   AWS-LC
+   Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+
+   From third_party/aws-lc/third_party/s2n-bignum/s2n-bignum-imported/NOTICE:
+   Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+
+   BoringSSL portions: Copyright (c) 2014-2026 Google Inc. and contributors.
+   OpenSSL portions: Copyright (c) 1998-2011 The OpenSSL Project. All rights reserved.
+
+2. Lexbor encoding subset (third_party/lexbor-encoding, v3.0.1, Apache-2.0)
+   Copyright (C) Alexander Borisov and Lexbor contributors.
+
+3. Google CCTZ (third_party/cctz, v2.5, Apache-2.0)
+   Copyright 2016 Google Inc. All Rights Reserved.
+
+================================================================================
+License Boundary & Compliance Declarations
+================================================================================
+
+1. MariaDB Connector/C (third_party/mariadb-connector-c, v3.4.11, LGPL-2.1-or-later)
+   OFSL integrates MariaDB Connector/C strictly as an independent dynamic shared
+   library (`libmariadb`) for trusted Native builds only, never statically linked
+   into OFSL Core or SDK binaries. Users retain full rights under LGPL-2.1-or-later
+   to inspect, modify, relink, or replace `libmariadb` with a compatible version;
+   corresponding unmodified upstream source is provided in
+   `third_party/mariadb-connector-c/`.
+
+2. XZ Utils / liblzma (third_party/xz, v5.6.3, 0BSD subset)
+   The repository retains the unmodified upstream `third_party/xz` source tree
+   for source-parity auditability. However, the OFSL build system
+   (`cmake/ofsl-lzma.cmake`) compiles and links exclusively the `0BSD`-licensed
+   `liblzma` library subset (`third_party/xz/COPYING.0BSD`), and explicitly
+   excludes all upstream GPL/LGPL CLI tools, scripts, and auxiliary components
+   from compilation and distribution.
+
+3. Jitter Entropy RNG inside AWS-LC (third_party/aws-lc/third_party/jitterentropy)
+   The bundled Jitter Entropy library is dual-licensed under 3-Clause BSD and
+   GPL-2.0. Following AWS-LC's election (`third_party/aws-lc/LICENSE`), OFSL
+   uses and distributes it strictly under the 3-Clause BSD License and NOT under
+   the GNU General Public License.
+
+4. Complete Third-Party Inventory
+   For the complete inventory and license texts of all 21 production vendored
+   third-party components (plus notes on external non-linked test binaries),
+   please refer to `THIRD_PARTY_NOTICES` in the repository root.

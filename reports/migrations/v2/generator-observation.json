@@ -1,0 +1,516 @@
+{
+  "aggregateDigest": "77637a92e36730fcfa29e5114c92e8aaac9137338d6755b33c91d9de5a7ee5b7",
+  "generationRunId": "fe1a2d57e66cf9b259275dac4e0b252470ebe99d9011e9111175cdc53d8d803c",
+  "generatorDigestMap": {
+    "packages/ofsl-runtime/src/canonicalJson.js": "e095b4ac265c5bd9c459f5eb04f8ea7d8cf31598ee44bf1df814704e25ddd601",
+    "scripts/generator/generate-from-idl.mjs": "d90ca2e6f256f105aae410ad8c21368090e69c58fcb2a3b7946bea28288d3154",
+    "scripts/generator/lib/artifact-checker.mjs": "cc68e2ca1fed9c70f5e33cf5487e7f9ecc47d49634fae264d0b65ddbb94c3c46",
+    "scripts/generator/lib/c-abi-glue-sharding.mjs": "ac76848c2532dbaf24522522123d50d0a572d77f86dacf0e61768f579f56a0bd",
+    "scripts/generator/lib/emit-context-c-abi-body.mjs": "c69cdf69906d4be7390e65d4a66c351b7a23457db3df968ec612fc704b6cc660",
+    "scripts/generator/lib/emit-context-callback-types.mjs": "4b5316f35f96514d942ff58f4264cd252630dbe9d3572ba0f9fc370d67e1e5bd",
+    "scripts/generator/lib/emit-context-cpp-canonical-json.mjs": "9fb7bd02c3726fdbd74b95ae0061869a71297e21c3b5736b8825741bb9003715",
+    "scripts/generator/lib/emit-context-format.mjs": "0010b13d88173261a65ccee5d18ca15e61af3dc00b3bd037b21087b29d549ed4",
+    "scripts/generator/lib/emit-context-matrix.mjs": "8e4ce0f3c13de44793dac024256c2a3d509077af57b9d72e651227f594f07ed0",
+    "scripts/generator/lib/emit-context-native-exports.mjs": "e595acba4d0a21bde0171a85954c7c14cc2e952ae4bc6700431d976bc3174a2e",
+    "scripts/generator/lib/emit-context-node-addon-runtime.mjs": "832baced1f30f1f469340e6854c97f4a537ae1f69f466d5c7c57ffbd47967b09",
+    "scripts/generator/lib/emit-context-node-addon-value-lowering.mjs": "fdb32e2db18c14c644e07da66cccbc962fec278a3e99851550ec90ed68481fe1",
+    "scripts/generator/lib/emit-context-node-addon.mjs": "fa0ce2fb251a638bee65f3e780031be57603ad595415fe92b7eeb60ce90ac366",
+    "scripts/generator/lib/emit-context-resource-lifecycle.mjs": "cd266fa7f333fbee4f35b3dc194f13f719113db20e14110df3f1317b360095ff",
+    "scripts/generator/lib/emit-context-sdk-callback-methods.mjs": "bbaf8a2e881c9bc750a29f5e021eee740b6c33fcb42d66b438c28b4cd75309ef",
+    "scripts/generator/lib/emit-context-sdk-host-methods.mjs": "d1a64414c01f044ca2ea3ab112a4865809edfff9bc20f0fd10d9d8e52bec0e78",
+    "scripts/generator/lib/emit-context-sdk-input-marshal.mjs": "3160112b45d96feaee2eb27d87061b32493d459d5e09269db4ca2529eece0dd9",
+    "scripts/generator/lib/emit-context-sdk-java-jni.mjs": "14e591c8dca203edcd94d193cb57e8341086ee6a13af0f730be0dd0dc1d578d3",
+    "scripts/generator/lib/emit-context-sdk-methods.mjs": "0facf5ef81c864737cd8d5e01d53f30b92368786900a5bb2d6606b3d9ca29e7e",
+    "scripts/generator/lib/emit-context-sdk-model.mjs": "f8ea560724f68f7c707e527671ed7ad3415614b56bdbda45321722d7ea73fff3",
+    "scripts/generator/lib/emit-context-sdk-php-scalar.mjs": "1cd5dd6f52a4478526a804668cf11b6ee68f61a863f18e2ee7457023bc4464bd",
+    "scripts/generator/lib/emit-context-sdk-preamble.mjs": "54c02afaf29479a63e174c36233cdc8959adc329484e623ee8e80237d2d47b14",
+    "scripts/generator/lib/emit-context-sdk-python-scalar.mjs": "8f945e7fd7a799dc9286cc684d0adbb88176d536a147e4447f61e288789b8bbb",
+    "scripts/generator/lib/emit-context-sdk-support-code.mjs": "8d096787fece7117925e141c65057df986eb7a4f0c4f5ee9855f8b283d079e8e",
+    "scripts/generator/lib/emit-context-sdk-v2-methods.mjs": "703fd80ae2d85f5c68496b1c26c07341fa9b7a2817a290aa6de20ef7758bdb2a",
+    "scripts/generator/lib/emit-context-sdk-wasm-scalar.mjs": "18a06b2cb8e5d60af22582b8173a1d56bf18228b1f24aa6ff248419306bdedb3",
+    "scripts/generator/lib/emit-context-thread-safety.mjs": "a9df7f5c39a25d79815ab032c1a2dcac5161d83393ef85d12167c53e1cab3cb9",
+    "scripts/generator/lib/emit-context-v2-pending.mjs": "5fdcad682d9ffbbee960710c3ff127404369b647929f083411f8cdf5a744d568",
+    "scripts/generator/lib/emit-context-v2-projection.mjs": "d13fea3afaab285c76a134feaf8a32c8653d14cca4e82c15fa539b70135aa528",
+    "scripts/generator/lib/emit-context.mjs": "4386124f26f4a790cb9bf4bd30fc47139a4dce2f10b7887322857d14cddcf1e1",
+    "scripts/generator/lib/expand-templates.mjs": "44a1c0fa90c855be6bd9171a67b64ff7311e0803b1e84a784edf2455ce3ab1b0",
+    "scripts/generator/lib/fixture-readback.mjs": "7f09eda35d9fc444cd6ffc914ae37e3e9a68c45ad792169fa6c6381d5f504e5c",
+    "scripts/generator/lib/foundation-status-errors.mjs": "1ea5072583e5b9b0e49df9dc7755226ebc682f0f3a6ba20d96a9a1a06105079c",
+    "scripts/generator/lib/generation-observation.mjs": "37a8de564b34445182ab4b5b389f101e589e28690ddd5b0a59f1549ea72fd0dc",
+    "scripts/generator/lib/load-idl.mjs": "3a35e12f26ececa76261e8c75b7f3d7e456d291a490e46598eeff0c1b7beef79",
+    "scripts/generator/lib/logical-type-model.mjs": "a4e8e15b2fa200c4a060a07024eed0303921d7a084359c5b58b25349c353d1ec",
+    "scripts/generator/lib/plan-artifacts.mjs": "67f04b8d462c8fd9b9dc3d183ebbd46aaddb50f688ccc69f19a3af6e8816053f",
+    "scripts/generator/lib/primitive-type-projection.mjs": "b344b726083ce8853bc9dd98b60fabe0033898bb29253c0c064df8588740325e",
+    "scripts/generator/lib/template-renderer.mjs": "eaef9cafb4c7b231399dcbfa472e61cc6b8ee18c5a4ed81ac1686943b60ee8fc",
+    "scripts/generator/lib/ts-sdk-sharding.mjs": "d16b14436119deb46ec4c1834cb805bc4260b067d659ebc861c1f6dc5abbf1d5",
+    "scripts/generator/load-sdk-targets.mjs": "3dd0b86fc5058a0636c65e198189cee0272060e75afbb22956d83e9205010dd9"
+  },
+  "indexDigest": "06f9865f7c2e2e93146683ebbd54fdd9996ca71531adde17d23dcafd365743c4",
+  "modules": [
+    {
+      "aggregateDigest": "22e032e733ff0769770d9ff5ea063551d6c7c967e92f40a4a0487bfd8ff8045a",
+      "cAbiArtifactDigest": "20bf04d13cf4fc77281fd7e38b7b6cb355e6d4d39f5f263d2d6751fea70af687",
+      "idlDigest": "2415b5a1595abb6dd3bffd09b06e612960f3e6a23b0f81c8b0ee921650b67c1e",
+      "module": "atomic",
+      "observationDigest": "d6213535045eccb73474c73c39ba0e1b2f7a205bfc44584df89cae94230a700a",
+      "parts": [
+        {
+          "path": "reports/migrations/v2/generator-observation/atomic/part-000.jsonl",
+          "rowCount": 12,
+          "sha256": "37bdf4fb4f7df4ae0f7b12b3d4ff5e3a8ab5b9ea2279c23098124c3bb60d6abc",
+          "sizeBytes": 13738
+        }
+      ],
+      "rowCount": 12,
+      "templateDigestMap": {
+        "generator/templates/c_api/header.ejs": "589da5b8bcb4e68502152919f72e09aa5fd991aef1f0bae08b4ab38b3f60af6a",
+        "generator/templates/c_api/native-exports.def.ejs": "7b2f6710464067537e1e4ab2e10d8c7a039775d2cee2ee9be002ec783d3ed48f",
+        "generator/templates/cpp_core/c_api_glue.ejs": "23b60ffc673f4fbf5bab3a5016a14768ae7e3e0775cc29f7af2bc26c54026824",
+        "generator/templates/cpp_core/impl.skeleton.ejs": "313e15ad8f7d07500c8568e5942abe5722adc3ab798346cc8352a4059e09ee7d",
+        "generator/templates/cpp_sdk/dto.hpp.ejs": "5602c6d132f20176f4a10b051a06be46fd5d603d7dae133036c2099db34dd407",
+        "generator/templates/cpp_sdk/sdk.cpp.ejs": "605e80b204b17bd7643d4929f6cd888a69ca1350a3911c5356b9e4f354699807",
+        "generator/templates/cpp_sdk/sdk.hpp.ejs": "0742ec830d1fd8c7dcd434ff36c0e05f427d30188393082e6aedf96823efa7d4",
+        "generator/templates/ts_sdk/dto.ejs": "a3ba9a9530346e5fed4491d5ab0a7fcf057beb550342a7d0464230dec34acded",
+        "generator/templates/ts_sdk/package.json.ejs": "df191141f0ffd28627afa4acf19e95df644aa9ad47ce624bfe87e0dad697d189",
+        "generator/templates/ts_sdk/sdk-owner.ejs": "f1391612778f20dca91cdd279803445b46270604820f2c7ce6b7fa2307b61e04",
+        "generator/templates/ts_sdk/sdk.ejs": "f486131a0d567a5fe7f0df4110fb6f1ed5cd49c3742b216a2c71615f13e1d0df",
+        "generator/templates/ts_sdk/tsconfig.json.ejs": "b21e46e218c121733aeb5abb2712769b237a5784eb83ca7a035ba4f5e6cfebe0"
+      }
+    },
+    {
+      "aggregateDigest": "71520fe916ae3698dd05d2ca9dbc0c4d370d899fd3549a7c7faf483f855a4d91",
+      "cAbiArtifactDigest": "00c616cd920194cf5c8081918df6e8d866713fcb33a4f5bc7877f7352f8407f9",
+      "idlDigest": "bdd80894b6de62ef6f6cba6c98206b3b84337b39a31b7a6711c8aa4c4d0284f8",
+      "module": "binary",
+      "observationDigest": "51ead5fd327fc526893c3ce378e1969f831d8669a90bd936fdcd133f4c62b5ae",
+      "parts": [
+        {
+          "path": "reports/migrations/v2/generator-observation/binary/part-000.jsonl",
+          "rowCount": 8,
+          "sha256": "03e20d518ab249b533ba7203b9b5f45b5b9657d9f48980a9a06535d9a2be101a",
+          "sizeBytes": 10961
+        }
+      ],
+      "rowCount": 8,
+      "templateDigestMap": {
+        "generator/templates/c_api/header.ejs": "589da5b8bcb4e68502152919f72e09aa5fd991aef1f0bae08b4ab38b3f60af6a",
+        "generator/templates/c_api/native-exports.def.ejs": "7b2f6710464067537e1e4ab2e10d8c7a039775d2cee2ee9be002ec783d3ed48f",
+        "generator/templates/cpp_core/c_api_glue.ejs": "23b60ffc673f4fbf5bab3a5016a14768ae7e3e0775cc29f7af2bc26c54026824",
+        "generator/templates/cpp_core/impl.skeleton.ejs": "313e15ad8f7d07500c8568e5942abe5722adc3ab798346cc8352a4059e09ee7d",
+        "generator/templates/cpp_sdk/dto.hpp.ejs": "5602c6d132f20176f4a10b051a06be46fd5d603d7dae133036c2099db34dd407",
+        "generator/templates/cpp_sdk/sdk.cpp.ejs": "605e80b204b17bd7643d4929f6cd888a69ca1350a3911c5356b9e4f354699807",
+        "generator/templates/cpp_sdk/sdk.hpp.ejs": "0742ec830d1fd8c7dcd434ff36c0e05f427d30188393082e6aedf96823efa7d4",
+        "generator/templates/ts_sdk/dto.ejs": "a3ba9a9530346e5fed4491d5ab0a7fcf057beb550342a7d0464230dec34acded",
+        "generator/templates/ts_sdk/package.json.ejs": "df191141f0ffd28627afa4acf19e95df644aa9ad47ce624bfe87e0dad697d189",
+        "generator/templates/ts_sdk/sdk-owner.ejs": "f1391612778f20dca91cdd279803445b46270604820f2c7ce6b7fa2307b61e04",
+        "generator/templates/ts_sdk/sdk.ejs": "f486131a0d567a5fe7f0df4110fb6f1ed5cd49c3742b216a2c71615f13e1d0df",
+        "generator/templates/ts_sdk/tsconfig.json.ejs": "b21e46e218c121733aeb5abb2712769b237a5784eb83ca7a035ba4f5e6cfebe0"
+      }
+    },
+    {
+      "aggregateDigest": "50971ac7093cc14c53cd0d28cf838f0a7e357b6a4e3fc40a4a30d98c7c43fc0d",
+      "cAbiArtifactDigest": "a4c90ff7bed6394f011144b6a7177c32a2219ae0d62212cdb23f079f6a8e2c60",
+      "idlDigest": "432f489d6074250016ef6ee3ad1de996197c6605f6e21ce8f830940f2bd124ce",
+      "module": "collections",
+      "observationDigest": "7a0bdfc5e89fd2413910557296038099a6e59f42011f9ecb0e9286d3296f2226",
+      "parts": [
+        {
+          "path": "reports/migrations/v2/generator-observation/collections/part-000.jsonl",
+          "rowCount": 39,
+          "sha256": "c2ccf4c62c86f64f00f11b2bf8d36d6b1f820399faae062227a8a0caf79e1642",
+          "sizeBytes": 39579
+        },
+        {
+          "path": "reports/migrations/v2/generator-observation/collections/part-001.jsonl",
+          "rowCount": 13,
+          "sha256": "c3df988c32185fe5ce5511496ea8ca42e6d0609426dc3ef4289dfcb0387fd06d",
+          "sizeBytes": 11758
+        }
+      ],
+      "rowCount": 52,
+      "templateDigestMap": {
+        "generator/templates/c_api/header.ejs": "589da5b8bcb4e68502152919f72e09aa5fd991aef1f0bae08b4ab38b3f60af6a",
+        "generator/templates/c_api/native-exports.def.ejs": "7b2f6710464067537e1e4ab2e10d8c7a039775d2cee2ee9be002ec783d3ed48f",
+        "generator/templates/cpp_core/c_api_glue.ejs": "23b60ffc673f4fbf5bab3a5016a14768ae7e3e0775cc29f7af2bc26c54026824",
+        "generator/templates/cpp_core/impl.skeleton.ejs": "313e15ad8f7d07500c8568e5942abe5722adc3ab798346cc8352a4059e09ee7d",
+        "generator/templates/cpp_sdk/dto.hpp.ejs": "5602c6d132f20176f4a10b051a06be46fd5d603d7dae133036c2099db34dd407",
+        "generator/templates/cpp_sdk/sdk.cpp.ejs": "605e80b204b17bd7643d4929f6cd888a69ca1350a3911c5356b9e4f354699807",
+        "generator/templates/cpp_sdk/sdk.hpp.ejs": "0742ec830d1fd8c7dcd434ff36c0e05f427d30188393082e6aedf96823efa7d4",
+        "generator/templates/ts_sdk/dto.ejs": "a3ba9a9530346e5fed4491d5ab0a7fcf057beb550342a7d0464230dec34acded",
+        "generator/templates/ts_sdk/package.json.ejs": "df191141f0ffd28627afa4acf19e95df644aa9ad47ce624bfe87e0dad697d189",
+        "generator/templates/ts_sdk/sdk-owner.ejs": "f1391612778f20dca91cdd279803445b46270604820f2c7ce6b7fa2307b61e04",
+        "generator/templates/ts_sdk/sdk.ejs": "f486131a0d567a5fe7f0df4110fb6f1ed5cd49c3742b216a2c71615f13e1d0df",
+        "generator/templates/ts_sdk/tsconfig.json.ejs": "b21e46e218c121733aeb5abb2712769b237a5784eb83ca7a035ba4f5e6cfebe0"
+      }
+    },
+    {
+      "aggregateDigest": "ab5e805ffbee8585297f60e89716696d706e108e5203fbcf5f39aee272b0ec2e",
+      "cAbiArtifactDigest": "e26979dbc90af250a767affa1446bf38e68ee8e98a70889a426ec96e5ec78358",
+      "idlDigest": "a1679f24d7d50bdc45a85edf6c3cad2315b3d062f30e486d9d33abbb1282b0b6",
+      "module": "crypto",
+      "observationDigest": "10852e6572cbd5cc34d6392162eefae02fbcf49da1cc1ad68e1d8dff5d0eb315",
+      "parts": [
+        {
+          "path": "reports/migrations/v2/generator-observation/crypto/part-000.jsonl",
+          "rowCount": 33,
+          "sha256": "1fcb8b4809dadcbab5913104168d2878b9e2f13e734fdba5d8752f5a07d7f7a2",
+          "sizeBytes": 38871
+        },
+        {
+          "path": "reports/migrations/v2/generator-observation/crypto/part-001.jsonl",
+          "rowCount": 35,
+          "sha256": "85a3b9d103ec721607101f5c4ad474dd73440dff03bf723ab417b100bfbca480",
+          "sizeBytes": 39753
+        },
+        {
+          "path": "reports/migrations/v2/generator-observation/crypto/part-002.jsonl",
+          "rowCount": 1,
+          "sha256": "c6fd6f9ea539683c7dc300d00beb5026fab6fcff43d25960e8edf26dea4e316f",
+          "sizeBytes": 1241
+        }
+      ],
+      "rowCount": 69,
+      "templateDigestMap": {
+        "generator/templates/c_api/header.ejs": "589da5b8bcb4e68502152919f72e09aa5fd991aef1f0bae08b4ab38b3f60af6a",
+        "generator/templates/c_api/native-exports.def.ejs": "7b2f6710464067537e1e4ab2e10d8c7a039775d2cee2ee9be002ec783d3ed48f",
+        "generator/templates/cpp_core/c_api_glue.ejs": "23b60ffc673f4fbf5bab3a5016a14768ae7e3e0775cc29f7af2bc26c54026824",
+        "generator/templates/cpp_core/impl.skeleton.ejs": "313e15ad8f7d07500c8568e5942abe5722adc3ab798346cc8352a4059e09ee7d",
+        "generator/templates/cpp_sdk/dto.hpp.ejs": "5602c6d132f20176f4a10b051a06be46fd5d603d7dae133036c2099db34dd407",
+        "generator/templates/cpp_sdk/sdk.cpp.ejs": "605e80b204b17bd7643d4929f6cd888a69ca1350a3911c5356b9e4f354699807",
+        "generator/templates/cpp_sdk/sdk.hpp.ejs": "0742ec830d1fd8c7dcd434ff36c0e05f427d30188393082e6aedf96823efa7d4",
+        "generator/templates/ts_sdk/dto.ejs": "a3ba9a9530346e5fed4491d5ab0a7fcf057beb550342a7d0464230dec34acded",
+        "generator/templates/ts_sdk/package.json.ejs": "df191141f0ffd28627afa4acf19e95df644aa9ad47ce624bfe87e0dad697d189",
+        "generator/templates/ts_sdk/sdk-owner.ejs": "f1391612778f20dca91cdd279803445b46270604820f2c7ce6b7fa2307b61e04",
+        "generator/templates/ts_sdk/sdk.ejs": "f486131a0d567a5fe7f0df4110fb6f1ed5cd49c3742b216a2c71615f13e1d0df",
+        "generator/templates/ts_sdk/tsconfig.json.ejs": "b21e46e218c121733aeb5abb2712769b237a5784eb83ca7a035ba4f5e6cfebe0"
+      }
+    },
+    {
+      "aggregateDigest": "f3fa0677f3a86cbf94e634c799883750ec2db83ab5dc3bc0367df14f9810ab76",
+      "cAbiArtifactDigest": "5d5cf1ebc7e1adc932b697973af68727b0ab6b6506ef5a05b459a2c7951d51f9",
+      "idlDigest": "5c8d91ed1d564fd45af1f0d908c59564cd96991b68b9ae4378676ac130bb90fe",
+      "module": "deterministic_random",
+      "observationDigest": "0780c83b643c6d858ce73ca20570b449615f29d4753fdff126dcf1f48fd5c358",
+      "parts": [
+        {
+          "path": "reports/migrations/v2/generator-observation/deterministic_random/part-000.jsonl",
+          "rowCount": 10,
+          "sha256": "8e9715ab6b9ae902f19f8b551cfc2492aba74778271e9b48d97acea4c2f141cc",
+          "sizeBytes": 11491
+        }
+      ],
+      "rowCount": 10,
+      "templateDigestMap": {
+        "generator/templates/c_api/header.ejs": "589da5b8bcb4e68502152919f72e09aa5fd991aef1f0bae08b4ab38b3f60af6a",
+        "generator/templates/c_api/native-exports.def.ejs": "7b2f6710464067537e1e4ab2e10d8c7a039775d2cee2ee9be002ec783d3ed48f",
+        "generator/templates/cpp_core/c_api_glue.ejs": "23b60ffc673f4fbf5bab3a5016a14768ae7e3e0775cc29f7af2bc26c54026824",
+        "generator/templates/cpp_core/impl.skeleton.ejs": "313e15ad8f7d07500c8568e5942abe5722adc3ab798346cc8352a4059e09ee7d",
+        "generator/templates/cpp_sdk/dto.hpp.ejs": "5602c6d132f20176f4a10b051a06be46fd5d603d7dae133036c2099db34dd407",
+        "generator/templates/cpp_sdk/sdk.cpp.ejs": "605e80b204b17bd7643d4929f6cd888a69ca1350a3911c5356b9e4f354699807",
+        "generator/templates/cpp_sdk/sdk.hpp.ejs": "0742ec830d1fd8c7dcd434ff36c0e05f427d30188393082e6aedf96823efa7d4",
+        "generator/templates/ts_sdk/dto.ejs": "a3ba9a9530346e5fed4491d5ab0a7fcf057beb550342a7d0464230dec34acded",
+        "generator/templates/ts_sdk/package.json.ejs": "df191141f0ffd28627afa4acf19e95df644aa9ad47ce624bfe87e0dad697d189",
+        "generator/templates/ts_sdk/sdk-owner.ejs": "f1391612778f20dca91cdd279803445b46270604820f2c7ce6b7fa2307b61e04",
+        "generator/templates/ts_sdk/sdk.ejs": "f486131a0d567a5fe7f0df4110fb6f1ed5cd49c3742b216a2c71615f13e1d0df",
+        "generator/templates/ts_sdk/tsconfig.json.ejs": "b21e46e218c121733aeb5abb2712769b237a5784eb83ca7a035ba4f5e6cfebe0"
+      }
+    },
+    {
+      "aggregateDigest": "aeb68a5ebea7aa146202b3ac67af0811a99f9651b9664876371ac560a206ed4a",
+      "cAbiArtifactDigest": "b15da9ffeed9647b93b684827168db64e9f811ca36bff57be6f75e0866fa6651",
+      "idlDigest": "90ef9c1c0a3ffdc004f75d4b3efa5ec3235447977347cee7843673f86e3afb5f",
+      "module": "execution",
+      "observationDigest": "3a895e3751abbccda038285ee9e2c4825392d17ed6c9e450740b0542aab4d43c",
+      "parts": [
+        {
+          "path": "reports/migrations/v2/generator-observation/execution/part-000.jsonl",
+          "rowCount": 31,
+          "sha256": "0205ce2097a398671cf22773ed5dcc5ed5a5ca528de2a561d242527307dc6f8a",
+          "sizeBytes": 39380
+        },
+        {
+          "path": "reports/migrations/v2/generator-observation/execution/part-001.jsonl",
+          "rowCount": 18,
+          "sha256": "2fd568b5f251374745956151339110d4e8296039e0fbef5fc49769f4366911a4",
+          "sizeBytes": 14976
+        }
+      ],
+      "rowCount": 49,
+      "templateDigestMap": {
+        "generator/templates/c_api/header.ejs": "589da5b8bcb4e68502152919f72e09aa5fd991aef1f0bae08b4ab38b3f60af6a",
+        "generator/templates/c_api/native-exports.def.ejs": "7b2f6710464067537e1e4ab2e10d8c7a039775d2cee2ee9be002ec783d3ed48f",
+        "generator/templates/cpp_core/c_api_glue.ejs": "23b60ffc673f4fbf5bab3a5016a14768ae7e3e0775cc29f7af2bc26c54026824",
+        "generator/templates/cpp_core/impl.skeleton.ejs": "313e15ad8f7d07500c8568e5942abe5722adc3ab798346cc8352a4059e09ee7d",
+        "generator/templates/cpp_sdk/dto.hpp.ejs": "5602c6d132f20176f4a10b051a06be46fd5d603d7dae133036c2099db34dd407",
+        "generator/templates/cpp_sdk/sdk.cpp.ejs": "605e80b204b17bd7643d4929f6cd888a69ca1350a3911c5356b9e4f354699807",
+        "generator/templates/cpp_sdk/sdk.hpp.ejs": "0742ec830d1fd8c7dcd434ff36c0e05f427d30188393082e6aedf96823efa7d4",
+        "generator/templates/ts_sdk/dto.ejs": "a3ba9a9530346e5fed4491d5ab0a7fcf057beb550342a7d0464230dec34acded",
+        "generator/templates/ts_sdk/package.json.ejs": "df191141f0ffd28627afa4acf19e95df644aa9ad47ce624bfe87e0dad697d189",
+        "generator/templates/ts_sdk/sdk-owner.ejs": "f1391612778f20dca91cdd279803445b46270604820f2c7ce6b7fa2307b61e04",
+        "generator/templates/ts_sdk/sdk.ejs": "f486131a0d567a5fe7f0df4110fb6f1ed5cd49c3742b216a2c71615f13e1d0df",
+        "generator/templates/ts_sdk/tsconfig.json.ejs": "b21e46e218c121733aeb5abb2712769b237a5784eb83ca7a035ba4f5e6cfebe0"
+      }
+    },
+    {
+      "aggregateDigest": "d3809938b03d1c8e06164357389dff99bdfeaaf7e351a0deab54a9ac94622355",
+      "cAbiArtifactDigest": "ed461fdf33f37a24bab361d143254a460668573690c17c82626dd8c17097aa1e",
+      "idlDigest": "6ce0375864df5250a135bb20fff5ef6341f8db860d93e8b053fcb1cd5d76464d",
+      "module": "filesystem",
+      "observationDigest": "e4ace5d0fe2a5d4ac3f1a558779600b111c24ec1f2411b80e39ca9cb01546396",
+      "parts": [
+        {
+          "path": "reports/migrations/v2/generator-observation/filesystem/part-000.jsonl",
+          "rowCount": 23,
+          "sha256": "b86b380aa16e85fc0e8b01980cd54fc3c8881c2198c85fccb8d82952909cc475",
+          "sizeBytes": 21639
+        }
+      ],
+      "rowCount": 23,
+      "templateDigestMap": {
+        "generator/templates/c_api/header.ejs": "589da5b8bcb4e68502152919f72e09aa5fd991aef1f0bae08b4ab38b3f60af6a",
+        "generator/templates/c_api/native-exports.def.ejs": "7b2f6710464067537e1e4ab2e10d8c7a039775d2cee2ee9be002ec783d3ed48f",
+        "generator/templates/cpp_core/c_api_glue.ejs": "23b60ffc673f4fbf5bab3a5016a14768ae7e3e0775cc29f7af2bc26c54026824",
+        "generator/templates/cpp_core/impl.skeleton.ejs": "313e15ad8f7d07500c8568e5942abe5722adc3ab798346cc8352a4059e09ee7d",
+        "generator/templates/cpp_sdk/dto.hpp.ejs": "5602c6d132f20176f4a10b051a06be46fd5d603d7dae133036c2099db34dd407",
+        "generator/templates/cpp_sdk/sdk.cpp.ejs": "605e80b204b17bd7643d4929f6cd888a69ca1350a3911c5356b9e4f354699807",
+        "generator/templates/cpp_sdk/sdk.hpp.ejs": "0742ec830d1fd8c7dcd434ff36c0e05f427d30188393082e6aedf96823efa7d4",
+        "generator/templates/ts_sdk/dto.ejs": "a3ba9a9530346e5fed4491d5ab0a7fcf057beb550342a7d0464230dec34acded",
+        "generator/templates/ts_sdk/package.json.ejs": "df191141f0ffd28627afa4acf19e95df644aa9ad47ce624bfe87e0dad697d189",
+        "generator/templates/ts_sdk/sdk-owner.ejs": "f1391612778f20dca91cdd279803445b46270604820f2c7ce6b7fa2307b61e04",
+        "generator/templates/ts_sdk/sdk.ejs": "f486131a0d567a5fe7f0df4110fb6f1ed5cd49c3742b216a2c71615f13e1d0df",
+        "generator/templates/ts_sdk/tsconfig.json.ejs": "b21e46e218c121733aeb5abb2712769b237a5784eb83ca7a035ba4f5e6cfebe0"
+      }
+    },
+    {
+      "aggregateDigest": "7434a5bcd35ab2513f9e69fa0ed2a624d4d141a6044926a8e49027b003b09ed0",
+      "cAbiArtifactDigest": "55d403d5e84ef37c5c61bbab81d8342fa1d0a791fa5f46586ad1a37dd77d570e",
+      "idlDigest": "ece27a2a0ae7e78358c627a5eccd734130a9fbc6b9e9310d9c386e13e4d6ebb4",
+      "module": "foundation",
+      "observationDigest": "efe1e52a1b518b32a09272616658fd364c2017752c66686320d4a39fc4f47c5f",
+      "parts": [
+        {
+          "path": "reports/migrations/v2/generator-observation/foundation/part-000.jsonl",
+          "rowCount": 8,
+          "sha256": "c1445bacd28870ceb1a873ba9a951613732c2a1a3272d25c8a49e4927db5edaa",
+          "sizeBytes": 6739
+        }
+      ],
+      "rowCount": 8,
+      "templateDigestMap": {
+        "generator/templates/c_api/native-exports.def.ejs": "7b2f6710464067537e1e4ab2e10d8c7a039775d2cee2ee9be002ec783d3ed48f",
+        "generator/templates/cpp_core/c_api_glue.ejs": "23b60ffc673f4fbf5bab3a5016a14768ae7e3e0775cc29f7af2bc26c54026824",
+        "generator/templates/cpp_core/impl.skeleton.ejs": "313e15ad8f7d07500c8568e5942abe5722adc3ab798346cc8352a4059e09ee7d",
+        "generator/templates/cpp_sdk/dto.hpp.ejs": "5602c6d132f20176f4a10b051a06be46fd5d603d7dae133036c2099db34dd407",
+        "generator/templates/cpp_sdk/sdk.cpp.ejs": "605e80b204b17bd7643d4929f6cd888a69ca1350a3911c5356b9e4f354699807",
+        "generator/templates/cpp_sdk/sdk.hpp.ejs": "0742ec830d1fd8c7dcd434ff36c0e05f427d30188393082e6aedf96823efa7d4",
+        "generator/templates/ts_sdk/dto.ejs": "a3ba9a9530346e5fed4491d5ab0a7fcf057beb550342a7d0464230dec34acded",
+        "generator/templates/ts_sdk/package.json.ejs": "df191141f0ffd28627afa4acf19e95df644aa9ad47ce624bfe87e0dad697d189",
+        "generator/templates/ts_sdk/sdk-owner.ejs": "f1391612778f20dca91cdd279803445b46270604820f2c7ce6b7fa2307b61e04",
+        "generator/templates/ts_sdk/sdk.ejs": "f486131a0d567a5fe7f0df4110fb6f1ed5cd49c3742b216a2c71615f13e1d0df",
+        "generator/templates/ts_sdk/tsconfig.json.ejs": "b21e46e218c121733aeb5abb2712769b237a5784eb83ca7a035ba4f5e6cfebe0"
+      }
+    },
+    {
+      "aggregateDigest": "270385c1511355e83dc9a8b2eecb61f67b5824b4bbb99a95ce4fd2e0933911d1",
+      "cAbiArtifactDigest": "7face3a986e6a2a898075a6f96a191c39dfab9c5ac008e047f1d29502105b814",
+      "idlDigest": "e05f6a604117c33da94dbe6a8d001eac080914843fd2464f658495876e119ab8",
+      "module": "logger",
+      "observationDigest": "156b384f467567afe7016c3683b9374f7aa46babf2227879430e3104e84d339d",
+      "parts": [
+        {
+          "path": "reports/migrations/v2/generator-observation/logger/part-000.jsonl",
+          "rowCount": 4,
+          "sha256": "766de425eb9dec7de0810c0e01115a00f5bee0b72688bc3804018b4c628eef1f",
+          "sizeBytes": 2962
+        }
+      ],
+      "rowCount": 4,
+      "templateDigestMap": {
+        "generator/templates/c_api/header.ejs": "589da5b8bcb4e68502152919f72e09aa5fd991aef1f0bae08b4ab38b3f60af6a",
+        "generator/templates/c_api/native-exports.def.ejs": "7b2f6710464067537e1e4ab2e10d8c7a039775d2cee2ee9be002ec783d3ed48f",
+        "generator/templates/cpp_core/c_api_glue.ejs": "23b60ffc673f4fbf5bab3a5016a14768ae7e3e0775cc29f7af2bc26c54026824",
+        "generator/templates/cpp_core/impl.skeleton.ejs": "313e15ad8f7d07500c8568e5942abe5722adc3ab798346cc8352a4059e09ee7d",
+        "generator/templates/cpp_sdk/dto.hpp.ejs": "5602c6d132f20176f4a10b051a06be46fd5d603d7dae133036c2099db34dd407",
+        "generator/templates/cpp_sdk/sdk.cpp.ejs": "605e80b204b17bd7643d4929f6cd888a69ca1350a3911c5356b9e4f354699807",
+        "generator/templates/cpp_sdk/sdk.hpp.ejs": "0742ec830d1fd8c7dcd434ff36c0e05f427d30188393082e6aedf96823efa7d4",
+        "generator/templates/ts_sdk/dto.ejs": "a3ba9a9530346e5fed4491d5ab0a7fcf057beb550342a7d0464230dec34acded",
+        "generator/templates/ts_sdk/package.json.ejs": "df191141f0ffd28627afa4acf19e95df644aa9ad47ce624bfe87e0dad697d189",
+        "generator/templates/ts_sdk/sdk-owner.ejs": "f1391612778f20dca91cdd279803445b46270604820f2c7ce6b7fa2307b61e04",
+        "generator/templates/ts_sdk/sdk.ejs": "f486131a0d567a5fe7f0df4110fb6f1ed5cd49c3742b216a2c71615f13e1d0df",
+        "generator/templates/ts_sdk/tsconfig.json.ejs": "b21e46e218c121733aeb5abb2712769b237a5784eb83ca7a035ba4f5e6cfebe0"
+      }
+    },
+    {
+      "aggregateDigest": "8c411d0f9b3a00a8363004bfd18fec76ce8e3f924439ce8be61f69d7677af949",
+      "cAbiArtifactDigest": "e5074b256cb87b59a29f2c02b0d8b5b5a45da68d630606eb896f354c802e99a0",
+      "idlDigest": "a9ae6449197b7bb77f226f87a2de2545c8af34b166b99d95a31e6b57d55b6609",
+      "module": "math",
+      "observationDigest": "7cca6053771fde67c5ad8540a6db90c97a8b71ab57e78ccce102e4d987ece037",
+      "parts": [
+        {
+          "path": "reports/migrations/v2/generator-observation/math/part-000.jsonl",
+          "rowCount": 4,
+          "sha256": "d04f8fbe79b9499ef8eb1ded6054903d570b45d1dd00317f2fc7c34f77740c37",
+          "sizeBytes": 3376
+        }
+      ],
+      "rowCount": 4,
+      "templateDigestMap": {
+        "generator/templates/c_api/header.ejs": "589da5b8bcb4e68502152919f72e09aa5fd991aef1f0bae08b4ab38b3f60af6a",
+        "generator/templates/c_api/native-exports.def.ejs": "7b2f6710464067537e1e4ab2e10d8c7a039775d2cee2ee9be002ec783d3ed48f",
+        "generator/templates/cpp_core/c_api_glue.ejs": "23b60ffc673f4fbf5bab3a5016a14768ae7e3e0775cc29f7af2bc26c54026824",
+        "generator/templates/cpp_core/impl.skeleton.ejs": "313e15ad8f7d07500c8568e5942abe5722adc3ab798346cc8352a4059e09ee7d",
+        "generator/templates/cpp_sdk/dto.hpp.ejs": "5602c6d132f20176f4a10b051a06be46fd5d603d7dae133036c2099db34dd407",
+        "generator/templates/cpp_sdk/sdk.cpp.ejs": "605e80b204b17bd7643d4929f6cd888a69ca1350a3911c5356b9e4f354699807",
+        "generator/templates/cpp_sdk/sdk.hpp.ejs": "0742ec830d1fd8c7dcd434ff36c0e05f427d30188393082e6aedf96823efa7d4",
+        "generator/templates/ts_sdk/dto.ejs": "a3ba9a9530346e5fed4491d5ab0a7fcf057beb550342a7d0464230dec34acded",
+        "generator/templates/ts_sdk/package.json.ejs": "df191141f0ffd28627afa4acf19e95df644aa9ad47ce624bfe87e0dad697d189",
+        "generator/templates/ts_sdk/sdk-owner.ejs": "f1391612778f20dca91cdd279803445b46270604820f2c7ce6b7fa2307b61e04",
+        "generator/templates/ts_sdk/sdk.ejs": "f486131a0d567a5fe7f0df4110fb6f1ed5cd49c3742b216a2c71615f13e1d0df",
+        "generator/templates/ts_sdk/tsconfig.json.ejs": "b21e46e218c121733aeb5abb2712769b237a5784eb83ca7a035ba4f5e6cfebe0"
+      }
+    },
+    {
+      "aggregateDigest": "b2ac1ceed481093c3e6e950f282527e57a9b061e40cfd2fbd5f51396bc725cfa",
+      "cAbiArtifactDigest": "dc75f7db69600c39b1be0e00d9e3baceedd47a3af6e9895e0274655b280911a1",
+      "idlDigest": "2c5206c8621f6436dac2a688eb949e8dcc0c44fb9b692db3d78a28744fad5021",
+      "module": "memory",
+      "observationDigest": "71d2bfbdbaa9f1f7ad33ed18ea4adc53d501debc1c49dc7d82fc82cbf747da76",
+      "parts": [
+        {
+          "path": "reports/migrations/v2/generator-observation/memory/part-000.jsonl",
+          "rowCount": 33,
+          "sha256": "9bad7cc530ac1b1769d6f1f1de0b9d5872f0420272c24dd7c701a963789125b1",
+          "sizeBytes": 38518
+        }
+      ],
+      "rowCount": 33,
+      "templateDigestMap": {
+        "generator/templates/c_api/header.ejs": "589da5b8bcb4e68502152919f72e09aa5fd991aef1f0bae08b4ab38b3f60af6a",
+        "generator/templates/c_api/native-exports.def.ejs": "7b2f6710464067537e1e4ab2e10d8c7a039775d2cee2ee9be002ec783d3ed48f",
+        "generator/templates/cpp_core/c_api_glue.ejs": "23b60ffc673f4fbf5bab3a5016a14768ae7e3e0775cc29f7af2bc26c54026824",
+        "generator/templates/cpp_core/impl.skeleton.ejs": "313e15ad8f7d07500c8568e5942abe5722adc3ab798346cc8352a4059e09ee7d",
+        "generator/templates/cpp_sdk/dto.hpp.ejs": "5602c6d132f20176f4a10b051a06be46fd5d603d7dae133036c2099db34dd407",
+        "generator/templates/cpp_sdk/sdk.cpp.ejs": "605e80b204b17bd7643d4929f6cd888a69ca1350a3911c5356b9e4f354699807",
+        "generator/templates/cpp_sdk/sdk.hpp.ejs": "0742ec830d1fd8c7dcd434ff36c0e05f427d30188393082e6aedf96823efa7d4",
+        "generator/templates/ts_sdk/dto.ejs": "a3ba9a9530346e5fed4491d5ab0a7fcf057beb550342a7d0464230dec34acded",
+        "generator/templates/ts_sdk/package.json.ejs": "df191141f0ffd28627afa4acf19e95df644aa9ad47ce624bfe87e0dad697d189",
+        "generator/templates/ts_sdk/sdk-owner.ejs": "f1391612778f20dca91cdd279803445b46270604820f2c7ce6b7fa2307b61e04",
+        "generator/templates/ts_sdk/sdk.ejs": "f486131a0d567a5fe7f0df4110fb6f1ed5cd49c3742b216a2c71615f13e1d0df",
+        "generator/templates/ts_sdk/tsconfig.json.ejs": "b21e46e218c121733aeb5abb2712769b237a5784eb83ca7a035ba4f5e6cfebe0"
+      }
+    },
+    {
+      "aggregateDigest": "5f28af0663061ea45d56ebb4bb9724d7de75ea205db8c3f3f387a7c127d4ca29",
+      "cAbiArtifactDigest": "f7519f4708c26536e8a4711bb764e7f0350acbb1847cecfdf4fb1c28bf67312b",
+      "idlDigest": "ebe19b855a4977ffa3bce650547cba5d69d5f1d5fbb0b10fb4dd1b9c48506d27",
+      "module": "numeric",
+      "observationDigest": "62ea73f831c826cdbefb0a69583809f00af90317efb46afe5e2692ae4ab59239",
+      "parts": [
+        {
+          "path": "reports/migrations/v2/generator-observation/numeric/part-000.jsonl",
+          "rowCount": 11,
+          "sha256": "fe71878adc090548707a8d718b8d6640c4ee5a9b7c16fc72fdc7f5233c47f492",
+          "sizeBytes": 13997
+        }
+      ],
+      "rowCount": 11,
+      "templateDigestMap": {
+        "generator/templates/c_api/header.ejs": "589da5b8bcb4e68502152919f72e09aa5fd991aef1f0bae08b4ab38b3f60af6a",
+        "generator/templates/c_api/native-exports.def.ejs": "7b2f6710464067537e1e4ab2e10d8c7a039775d2cee2ee9be002ec783d3ed48f",
+        "generator/templates/cpp_core/c_api_glue.ejs": "23b60ffc673f4fbf5bab3a5016a14768ae7e3e0775cc29f7af2bc26c54026824",
+        "generator/templates/cpp_core/impl.skeleton.ejs": "313e15ad8f7d07500c8568e5942abe5722adc3ab798346cc8352a4059e09ee7d",
+        "generator/templates/cpp_sdk/dto.hpp.ejs": "5602c6d132f20176f4a10b051a06be46fd5d603d7dae133036c2099db34dd407",
+        "generator/templates/cpp_sdk/sdk.cpp.ejs": "605e80b204b17bd7643d4929f6cd888a69ca1350a3911c5356b9e4f354699807",
+        "generator/templates/cpp_sdk/sdk.hpp.ejs": "0742ec830d1fd8c7dcd434ff36c0e05f427d30188393082e6aedf96823efa7d4",
+        "generator/templates/ts_sdk/dto.ejs": "a3ba9a9530346e5fed4491d5ab0a7fcf057beb550342a7d0464230dec34acded",
+        "generator/templates/ts_sdk/package.json.ejs": "df191141f0ffd28627afa4acf19e95df644aa9ad47ce624bfe87e0dad697d189",
+        "generator/templates/ts_sdk/sdk-owner.ejs": "f1391612778f20dca91cdd279803445b46270604820f2c7ce6b7fa2307b61e04",
+        "generator/templates/ts_sdk/sdk.ejs": "f486131a0d567a5fe7f0df4110fb6f1ed5cd49c3742b216a2c71615f13e1d0df",
+        "generator/templates/ts_sdk/tsconfig.json.ejs": "b21e46e218c121733aeb5abb2712769b237a5784eb83ca7a035ba4f5e6cfebe0"
+      }
+    },
+    {
+      "aggregateDigest": "66af544c99d5c296ae250827ac8a5121b238c5b275f9e4226afb57d03b03c9b7",
+      "cAbiArtifactDigest": "3e4c7b34a97352200d57b48f45484b1d5796d3abeadf984e957d8fe4dbdda980",
+      "idlDigest": "3cad54621c19c67cfb28fc2ffe7ad511da4a7cb58030043bb9b846e047b828d0",
+      "module": "synchronization",
+      "observationDigest": "703f158489ea97dcce39435015ae222fff5d4480cb877f076e4f1e516d20b141",
+      "parts": [
+        {
+          "path": "reports/migrations/v2/generator-observation/synchronization/part-000.jsonl",
+          "rowCount": 31,
+          "sha256": "45bdc89488e4766bde092cf43a0a748b4884dc11fabd67fbe7124c0740076fbd",
+          "sizeBytes": 39171
+        },
+        {
+          "path": "reports/migrations/v2/generator-observation/synchronization/part-001.jsonl",
+          "rowCount": 19,
+          "sha256": "8168109ff8f13f81288d37af536684f0a242639a15d55432778e3faf8a313695",
+          "sizeBytes": 18576
+        }
+      ],
+      "rowCount": 50,
+      "templateDigestMap": {
+        "generator/templates/c_api/header.ejs": "589da5b8bcb4e68502152919f72e09aa5fd991aef1f0bae08b4ab38b3f60af6a",
+        "generator/templates/c_api/native-exports.def.ejs": "7b2f6710464067537e1e4ab2e10d8c7a039775d2cee2ee9be002ec783d3ed48f",
+        "generator/templates/cpp_core/c_api_glue.ejs": "23b60ffc673f4fbf5bab3a5016a14768ae7e3e0775cc29f7af2bc26c54026824",
+        "generator/templates/cpp_core/impl.skeleton.ejs": "313e15ad8f7d07500c8568e5942abe5722adc3ab798346cc8352a4059e09ee7d",
+        "generator/templates/cpp_sdk/dto.hpp.ejs": "5602c6d132f20176f4a10b051a06be46fd5d603d7dae133036c2099db34dd407",
+        "generator/templates/cpp_sdk/sdk.cpp.ejs": "605e80b204b17bd7643d4929f6cd888a69ca1350a3911c5356b9e4f354699807",
+        "generator/templates/cpp_sdk/sdk.hpp.ejs": "0742ec830d1fd8c7dcd434ff36c0e05f427d30188393082e6aedf96823efa7d4",
+        "generator/templates/ts_sdk/dto.ejs": "a3ba9a9530346e5fed4491d5ab0a7fcf057beb550342a7d0464230dec34acded",
+        "generator/templates/ts_sdk/package.json.ejs": "df191141f0ffd28627afa4acf19e95df644aa9ad47ce624bfe87e0dad697d189",
+        "generator/templates/ts_sdk/sdk-owner.ejs": "f1391612778f20dca91cdd279803445b46270604820f2c7ce6b7fa2307b61e04",
+        "generator/templates/ts_sdk/sdk.ejs": "f486131a0d567a5fe7f0df4110fb6f1ed5cd49c3742b216a2c71615f13e1d0df",
+        "generator/templates/ts_sdk/tsconfig.json.ejs": "b21e46e218c121733aeb5abb2712769b237a5784eb83ca7a035ba4f5e6cfebe0"
+      }
+    },
+    {
+      "aggregateDigest": "5c9eedbd63368da903cb46406011e8c92b17ca6f8852d2f4452f3f8652c69716",
+      "cAbiArtifactDigest": "a2b06f389846de3e061d9ea90f26e49fea4a69bd7de0ae57ad0d1cdfb15c72c8",
+      "idlDigest": "795a4a42a0ba6e441c9fcb635e6e7a256fdd7fc392db1ed0f8424298de146a01",
+      "module": "time",
+      "observationDigest": "7ad7cfdddb4067f20c807e628732c4cc050fd1e5d46c708292a87f8b145ddb89",
+      "parts": [
+        {
+          "path": "reports/migrations/v2/generator-observation/time/part-000.jsonl",
+          "rowCount": 18,
+          "sha256": "fa8e7fa31c42b6183aa4261df941014d668ce4582b3c9e43f6fccc42c4bc2a1a",
+          "sizeBytes": 18188
+        }
+      ],
+      "rowCount": 18,
+      "templateDigestMap": {
+        "generator/templates/c_api/header.ejs": "589da5b8bcb4e68502152919f72e09aa5fd991aef1f0bae08b4ab38b3f60af6a",
+        "generator/templates/c_api/native-exports.def.ejs": "7b2f6710464067537e1e4ab2e10d8c7a039775d2cee2ee9be002ec783d3ed48f",
+        "generator/templates/cpp_core/c_api_glue.ejs": "23b60ffc673f4fbf5bab3a5016a14768ae7e3e0775cc29f7af2bc26c54026824",
+        "generator/templates/cpp_core/impl.skeleton.ejs": "313e15ad8f7d07500c8568e5942abe5722adc3ab798346cc8352a4059e09ee7d",
+        "generator/templates/cpp_sdk/dto.hpp.ejs": "5602c6d132f20176f4a10b051a06be46fd5d603d7dae133036c2099db34dd407",
+        "generator/templates/cpp_sdk/sdk.cpp.ejs": "605e80b204b17bd7643d4929f6cd888a69ca1350a3911c5356b9e4f354699807",
+        "generator/templates/cpp_sdk/sdk.hpp.ejs": "0742ec830d1fd8c7dcd434ff36c0e05f427d30188393082e6aedf96823efa7d4",
+        "generator/templates/ts_sdk/dto.ejs": "a3ba9a9530346e5fed4491d5ab0a7fcf057beb550342a7d0464230dec34acded",
+        "generator/templates/ts_sdk/package.json.ejs": "df191141f0ffd28627afa4acf19e95df644aa9ad47ce624bfe87e0dad697d189",
+        "generator/templates/ts_sdk/sdk-owner.ejs": "f1391612778f20dca91cdd279803445b46270604820f2c7ce6b7fa2307b61e04",
+        "generator/templates/ts_sdk/sdk.ejs": "f486131a0d567a5fe7f0df4110fb6f1ed5cd49c3742b216a2c71615f13e1d0df",
+        "generator/templates/ts_sdk/tsconfig.json.ejs": "b21e46e218c121733aeb5abb2712769b237a5784eb83ca7a035ba4f5e6cfebe0"
+      }
+    }
+  ],
+  "rowCount": 351,
+  "schemaVersion": "ofsl-v2-generator-observation-index-2",
+  "scope": "source-idl-and-rendered-c-abi-only",
+  "templateDigestMap": {
+    "generator/templates/c_api/header.ejs": "589da5b8bcb4e68502152919f72e09aa5fd991aef1f0bae08b4ab38b3f60af6a",
+    "generator/templates/c_api/native-exports.def.ejs": "7b2f6710464067537e1e4ab2e10d8c7a039775d2cee2ee9be002ec783d3ed48f",
+    "generator/templates/cpp_core/c_api_glue.ejs": "23b60ffc673f4fbf5bab3a5016a14768ae7e3e0775cc29f7af2bc26c54026824",
+    "generator/templates/cpp_core/impl.skeleton.ejs": "313e15ad8f7d07500c8568e5942abe5722adc3ab798346cc8352a4059e09ee7d",
+    "generator/templates/cpp_sdk/dto.hpp.ejs": "5602c6d132f20176f4a10b051a06be46fd5d603d7dae133036c2099db34dd407",
+    "generator/templates/cpp_sdk/sdk.cpp.ejs": "605e80b204b17bd7643d4929f6cd888a69ca1350a3911c5356b9e4f354699807",
+    "generator/templates/cpp_sdk/sdk.hpp.ejs": "0742ec830d1fd8c7dcd434ff36c0e05f427d30188393082e6aedf96823efa7d4",
+    "generator/templates/ts_sdk/dto.ejs": "a3ba9a9530346e5fed4491d5ab0a7fcf057beb550342a7d0464230dec34acded",
+    "generator/templates/ts_sdk/package.json.ejs": "df191141f0ffd28627afa4acf19e95df644aa9ad47ce624bfe87e0dad697d189",
+    "generator/templates/ts_sdk/sdk-owner.ejs": "f1391612778f20dca91cdd279803445b46270604820f2c7ce6b7fa2307b61e04",
+    "generator/templates/ts_sdk/sdk.ejs": "f486131a0d567a5fe7f0df4110fb6f1ed5cd49c3742b216a2c71615f13e1d0df",
+    "generator/templates/ts_sdk/tsconfig.json.ejs": "b21e46e218c121733aeb5abb2712769b237a5784eb83ca7a035ba4f5e6cfebe0"
+  }
+}

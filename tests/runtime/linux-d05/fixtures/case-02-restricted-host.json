@@ -1,0 +1,466 @@
+{
+  "schemaVersion": "1",
+  "targetId": "linux-x64",
+  "limits": {},
+  "roots": [
+    {
+      "rootId": "root",
+      "resourceDomain": "database",
+      "uriRoot": "datafile://database",
+      "nativePath": "/opt/ofsl-d05-baseline/case-02-restricted/data"
+    }
+  ],
+  "initialization": {
+    "mode": "new_volatile_epoch"
+  },
+  "databaseMappings": [
+    {
+      "logicalDatabaseId": "matrix",
+      "resourceDomain": "database",
+      "rootId": "root",
+      "uri": "datafile://database/acceptance.sqlite",
+      "accessMode": "READ_WRITE",
+      "backend": "sqlite",
+      "schemaVersion": "1",
+      "catalog": {
+        "entities": [
+          {
+            "id": "composite_key_records",
+            "tableId": "composite_key_records",
+            "fields": [
+              {
+                "id": "id",
+                "columnId": "id",
+                "tag": "INT64",
+                "nullable": "0",
+                "generated": "0",
+                "readOnly": "0"
+              },
+              {
+                "id": "scope",
+                "columnId": "scope",
+                "tag": "TEXT",
+                "nullable": "0",
+                "generated": "0",
+                "readOnly": "0"
+              },
+              {
+                "id": "value",
+                "columnId": "value",
+                "tag": "TEXT",
+                "nullable": "0",
+                "generated": "0",
+                "readOnly": "0"
+              }
+            ],
+            "primaryKey": [
+              "scope",
+              "id"
+            ],
+            "relations": []
+          },
+          {
+            "id": "float_key_records",
+            "tableId": "float_key_records",
+            "fields": [
+              {
+                "id": "id",
+                "columnId": "id",
+                "tag": "FLOAT64",
+                "nullable": "0",
+                "generated": "0",
+                "readOnly": "0"
+              },
+              {
+                "id": "value",
+                "columnId": "value",
+                "tag": "INT64",
+                "nullable": "0",
+                "generated": "0",
+                "readOnly": "0"
+              }
+            ],
+            "primaryKey": [
+              "id"
+            ],
+            "relations": []
+          },
+          {
+            "id": "float_records",
+            "tableId": "float_records",
+            "fields": [
+              {
+                "id": "id",
+                "columnId": "id",
+                "tag": "INT64",
+                "nullable": "0",
+                "generated": "0",
+                "readOnly": "0"
+              },
+              {
+                "id": "value",
+                "columnId": "value",
+                "tag": "FLOAT64",
+                "nullable": "0",
+                "generated": "0",
+                "readOnly": "0"
+              }
+            ],
+            "primaryKey": [
+              "id"
+            ],
+            "relations": []
+          },
+          {
+            "id": "records",
+            "tableId": "records",
+            "fields": [
+              {
+                "id": "id",
+                "columnId": "id",
+                "tag": "INT64",
+                "nullable": "0",
+                "generated": "0",
+                "readOnly": "0"
+              },
+              {
+                "id": "value",
+                "columnId": "value",
+                "tag": "INT64",
+                "nullable": "0",
+                "generated": "0",
+                "readOnly": "0"
+              }
+            ],
+            "primaryKey": [
+              "id"
+            ],
+            "relations": []
+          },
+          {
+            "id": "text_records",
+            "tableId": "text_records",
+            "fields": [
+              {
+                "id": "id",
+                "columnId": "id",
+                "tag": "TEXT",
+                "nullable": "0",
+                "generated": "0",
+                "readOnly": "0"
+              },
+              {
+                "id": "value",
+                "columnId": "value",
+                "tag": "TEXT",
+                "nullable": "0",
+                "generated": "0",
+                "readOnly": "0"
+              }
+            ],
+            "primaryKey": [
+              "id"
+            ],
+            "relations": []
+          },
+          {
+            "id": "typed_value_records",
+            "tableId": "typed_value_records",
+            "fields": [
+              {
+                "id": "binary_key",
+                "columnId": "binary_key",
+                "tag": "BYTES",
+                "nullable": "0",
+                "generated": "0",
+                "readOnly": "0"
+              },
+              {
+                "id": "date_key",
+                "columnId": "date_key",
+                "tag": "DATE",
+                "nullable": "0",
+                "generated": "0",
+                "readOnly": "0"
+              },
+              {
+                "id": "decimal_text",
+                "columnId": "decimal_text",
+                "tag": "DECIMAL_TEXT",
+                "nullable": "0",
+                "generated": "0",
+                "readOnly": "0"
+              },
+              {
+                "id": "utc_datetime",
+                "columnId": "utc_datetime",
+                "tag": "UTC_DATETIME",
+                "nullable": "0",
+                "generated": "0",
+                "readOnly": "0"
+              },
+              {
+                "id": "payload",
+                "columnId": "payload",
+                "tag": "BYTES",
+                "nullable": "1",
+                "generated": "0",
+                "readOnly": "0"
+              }
+            ],
+            "primaryKey": [
+              "binary_key",
+              "date_key"
+            ],
+            "relations": []
+          },
+          {
+            "id": "uint64_records",
+            "tableId": "uint64_records",
+            "fields": [
+              {
+                "id": "id",
+                "columnId": "id",
+                "tag": "UINT64",
+                "nullable": "0",
+                "generated": "0",
+                "readOnly": "0"
+              },
+              {
+                "id": "value",
+                "columnId": "value",
+                "tag": "UINT64",
+                "nullable": "0",
+                "generated": "0",
+                "readOnly": "0"
+              }
+            ],
+            "primaryKey": [
+              "id"
+            ],
+            "relations": []
+          }
+        ],
+        "tables": [
+          {
+            "id": "composite_key_records",
+            "physicalName": "composite_key_records",
+            "kind": "TABLE",
+            "columns": [
+              {
+                "id": "id",
+                "physicalName": "id",
+                "tag": "INT64",
+                "nullable": "0",
+                "generated": "0"
+              },
+              {
+                "id": "scope",
+                "physicalName": "scope",
+                "tag": "TEXT",
+                "nullable": "0",
+                "generated": "0"
+              },
+              {
+                "id": "value",
+                "physicalName": "value",
+                "tag": "TEXT",
+                "nullable": "0",
+                "generated": "0"
+              }
+            ],
+            "primaryKey": [
+              "scope",
+              "id"
+            ],
+            "foreignKeys": [],
+            "indexes": []
+          },
+          {
+            "id": "float_key_records",
+            "physicalName": "float_key_records",
+            "kind": "TABLE",
+            "columns": [
+              {
+                "id": "id",
+                "physicalName": "id",
+                "tag": "FLOAT64",
+                "nullable": "0",
+                "generated": "0"
+              },
+              {
+                "id": "value",
+                "physicalName": "value",
+                "tag": "INT64",
+                "nullable": "0",
+                "generated": "0"
+              }
+            ],
+            "primaryKey": [
+              "id"
+            ],
+            "foreignKeys": [],
+            "indexes": []
+          },
+          {
+            "id": "float_records",
+            "physicalName": "float_records",
+            "kind": "TABLE",
+            "columns": [
+              {
+                "id": "id",
+                "physicalName": "id",
+                "tag": "INT64",
+                "nullable": "0",
+                "generated": "0"
+              },
+              {
+                "id": "value",
+                "physicalName": "value",
+                "tag": "FLOAT64",
+                "nullable": "0",
+                "generated": "0"
+              }
+            ],
+            "primaryKey": [
+              "id"
+            ],
+            "foreignKeys": [],
+            "indexes": []
+          },
+          {
+            "id": "records",
+            "physicalName": "records",
+            "kind": "TABLE",
+            "columns": [
+              {
+                "id": "id",
+                "physicalName": "id",
+                "tag": "INT64",
+                "nullable": "0",
+                "generated": "0"
+              },
+              {
+                "id": "value",
+                "physicalName": "value",
+                "tag": "INT64",
+                "nullable": "0",
+                "generated": "0"
+              }
+            ],
+            "primaryKey": [
+              "id"
+            ],
+            "foreignKeys": [],
+            "indexes": []
+          },
+          {
+            "id": "text_records",
+            "physicalName": "text_records",
+            "kind": "TABLE",
+            "columns": [
+              {
+                "id": "id",
+                "physicalName": "id",
+                "tag": "TEXT",
+                "nullable": "0",
+                "generated": "0"
+              },
+              {
+                "id": "value",
+                "physicalName": "value",
+                "tag": "TEXT",
+                "nullable": "0",
+                "generated": "0"
+              }
+            ],
+            "primaryKey": [
+              "id"
+            ],
+            "foreignKeys": [],
+            "indexes": []
+          },
+          {
+            "id": "typed_value_records",
+            "physicalName": "typed_value_records",
+            "kind": "TABLE",
+            "columns": [
+              {
+                "id": "binary_key",
+                "physicalName": "binary_key",
+                "tag": "BYTES",
+                "nullable": "0",
+                "generated": "0"
+              },
+              {
+                "id": "date_key",
+                "physicalName": "date_key",
+                "tag": "DATE",
+                "nullable": "0",
+                "generated": "0"
+              },
+              {
+                "id": "decimal_text",
+                "physicalName": "decimal_text",
+                "tag": "DECIMAL_TEXT",
+                "nullable": "0",
+                "generated": "0"
+              },
+              {
+                "id": "utc_datetime",
+                "physicalName": "utc_datetime",
+                "tag": "UTC_DATETIME",
+                "nullable": "0",
+                "generated": "0"
+              },
+              {
+                "id": "payload",
+                "physicalName": "payload",
+                "tag": "BYTES",
+                "nullable": "1",
+                "generated": "0"
+              }
+            ],
+            "primaryKey": [
+              "binary_key",
+              "date_key"
+            ],
+            "foreignKeys": [],
+            "indexes": []
+          },
+          {
+            "id": "uint64_records",
+            "physicalName": "uint64_records",
+            "kind": "TABLE",
+            "columns": [
+              {
+                "id": "id",
+                "physicalName": "id",
+                "tag": "UINT64",
+                "nullable": "0",
+                "generated": "0"
+              },
+              {
+                "id": "value",
+                "physicalName": "value",
+                "tag": "UINT64",
+                "nullable": "0",
+                "generated": "0"
+              }
+            ],
+            "primaryKey": [
+              "id"
+            ],
+            "foreignKeys": [],
+            "indexes": []
+          }
+        ],
+        "statements": [],
+        "migrations": [],
+        "sequences": [],
+        "routines": [],
+        "blobs": []
+      }
+    }
+  ]
+}

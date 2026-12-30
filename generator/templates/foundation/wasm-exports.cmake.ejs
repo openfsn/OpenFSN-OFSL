@@ -1,0 +1,14 @@
+<%#
+OFSL-FILE: generator/templates/foundation/wasm-exports.cmake.ejs
+TEMPLATE_VERSION: 1.0.0
+OUTPUT_PATH: dist/wasm/foundation/exports.cmake
+READS_FIELDS:
+- contract.kind
+- contract.globalSymbols
+%>
+# 由 Foundation descriptor 生成；仅导出受管 ofsn_*，不暴露 Emscripten malloc/free 或 Context。
+set(OFSL_FOUNDATION_WASM_EXPORTS
+<% for (const symbol of foundationSymbols) { %>
+    "_<%= symbol.cName %>"
+<% } %>
+)

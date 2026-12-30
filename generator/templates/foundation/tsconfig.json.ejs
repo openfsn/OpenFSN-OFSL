@@ -1,0 +1,21 @@
+<%#
+OFSL-FILE: generator/templates/foundation/tsconfig.json.ejs
+TEMPLATE_VERSION: 1.0.0
+OUTPUT_PATH: dist/ts/foundation/tsconfig.json
+READS_FIELDS:
+- contract.kind
+%>
+<%# Foundation TS 构建配置只编译生成门面，仅启用 ES2022 与 ESNext.Disposable（严禁 DOM）及空 types。 %>
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "ESNext.Disposable"],
+    "module": "ES2022",
+    "moduleResolution": "Bundler",
+    "declaration": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "types": []
+  },
+  "include": ["Foundation.ts"]
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "capability": "optional-value",
+  "migratedOwners": [],
+  "residualOwners": {
+    "M-Collections": {
+      "migratable": false,
+      "reason": "deque/map/list 查询的空结果由 Collections Core 的缺失语义拥有，OFSTD 没有独立 Optional public API"
+    },
+    "M-Composite": {
+      "migratable": false,
+      "reason": "profile 可选值是 Composite Core 的业务字段语义，不能创建第二套 Value 或 Option 真源"
+    },
+    "M-Execution": {
+      "migratable": false,
+      "reason": "工作结果缺失是执行器生命周期与任务状态语义，不能从 Core 提取为通用 Optional"
+    },
+    "M-Filesystem": {
+      "migratable": false,
+      "reason": "路径与 JSON 字段的空值/缺失由 filesystem provider 语义拥有，不能由 OFSTD 推断"
+    }
+  }
+}

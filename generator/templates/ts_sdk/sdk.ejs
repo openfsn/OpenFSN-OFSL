@@ -1,0 +1,15 @@
+<%#
+OFSL-FILE: generator/templates/ts_sdk/sdk.ejs
+TEMPLATE_VERSION: 1.0.0
+OUTPUT_PATH: dist/ts/<module>/<SdkSurface>.ts
+READS_FIELDS:
+- module
+- namespace
+- types.*
+- errors.values
+- services.*.functions
+%>
+<%# TypeScript SDK 入口只重导出 V2 owner；WHY：单一路径保证所有公开调用都经过 context descriptor 与 owner 生命周期校验。 %>
+// 由 OFSL Generator 自动生成的 <%= idl.namespace %> v2 TypeScript SDK 入口；请勿手改。
+<% for (const part of tsSdkOwnerParts) { %>export { <%= part.className %><% if (part.typeKind === 'union') { %>, encode<%= part.className %>Transport, decode<%= part.className %>Transport<% } %><% for (const result of part.resultModels) { %>, type <%= result.name %><% } %> } from '<%= part.moduleSpecifier %>';
+<% } %>

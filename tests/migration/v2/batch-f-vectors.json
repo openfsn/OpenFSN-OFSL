@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "ofsl-v2-batch-f-vectors-1",
+  "targets": ["c_abi", "cpp_sdk", "ts_wasm"],
+  "randomSequence": {
+    "algorithm": "MT19937_64_V1",
+    "seed": "5489",
+    "firstValue": "14514284786278117030",
+    "notCryptographic": true
+  },
+  "secureRandom": {
+    "publicMethod": "fill",
+    "notCryptographic": false
+  }
+}

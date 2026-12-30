@@ -1,0 +1,39 @@
+{
+  "name": "@openfsn/ofsl-generator",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "OFSL Generator 核心契约、SDK 目标注册表展开、模板契约校验与 O2 dispose 分派模型",
+  "license": "Apache-2.0",
+  "openfsn": {
+    "kind": "tooling",
+    "owner": "ofsl",
+    "visibility": "public",
+    "modules": [
+      "_tooling"
+    ],
+    "supportedHosts": [
+      "node",
+      "cli",
+      "build"
+    ],
+    "dependencyTier": "zero",
+    "officialMaintainer": "OpenFSN OFSL Maintainers",
+    "summary": "OFSL 代码生成器契约包：提供 SdkTargetRegistry、TemplateContract、TsSdkRuntimeArtifactPlan 与 V2DisposeKind 解析"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  }
+}

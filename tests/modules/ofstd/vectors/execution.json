@@ -1,0 +1,45 @@
+[
+  {
+    "id": "cancellation-token-lifecycle-roundtrip",
+    "tags": ["execution", "cancellation-token", "stateful"],
+    "steps": [
+      {
+        "id": "create-token",
+        "method": "cancellationTokenCreate",
+        "input": { "args": {} },
+        "saveAs": "tok",
+        "expect": { "json": { "$type": "object" } }
+      },
+      {
+        "id": "check-initial-false",
+        "method": "cancellationTokenIsRequested",
+        "input": { "args": { "token": { "$ref": "tok" } } },
+        "expect": { "value": false }
+      },
+      {
+        "id": "request-cancellation",
+        "method": "cancellationTokenRequest",
+        "input": { "args": { "token": { "$ref": "tok" } } },
+        "expect": { "null": true }
+      },
+      {
+        "id": "check-requested-true",
+        "method": "cancellationTokenIsRequested",
+        "input": { "args": { "token": { "$ref": "tok" } } },
+        "expect": { "value": true }
+      },
+      {
+        "id": "destroy-token",
+        "method": "cancellationTokenDestroy",
+        "input": { "args": { "token": { "$ref": "tok" } } },
+        "expect": { "null": true }
+      },
+      {
+        "id": "check-destroyed-rejected",
+        "method": "cancellationTokenIsRequested",
+        "input": { "args": { "token": { "$ref": "tok" } } },
+        "expect": { "error": { "code": -4, "name": "OFSN_ERR_NOT_INITIALIZED", "module": "execution" } }
+      }
+    ]
+  }
+]

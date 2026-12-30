@@ -1,0 +1,43 @@
+{
+  "name": "@openfsn/ofsl-matrix-kit",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "OFSL 矩阵测试契约模型、目标过滤、确定性向量解码断言及 ofsl-log-kit 诊断摘要工具包",
+  "license": "Apache-2.0",
+  "openfsn": {
+    "kind": "tooling",
+    "owner": "ofsl",
+    "visibility": "public",
+    "modules": [
+      "_tooling"
+    ],
+    "supportedHosts": [
+      "node",
+      "cli",
+      "build"
+    ],
+    "dependencyTier": "minimal",
+    "dependencyNotes": "runtime dependency `@openfsn/ofsl-log-kit` 用于构造 DiagnosticBundle 并复用 <= 8 KB 诊断摘要格式化，遵循 Layer C -> Layer A 无环边界。",
+    "officialMaintainer": "OpenFSN OFSL Maintainers",
+    "summary": "OFSL 矩阵测试包：提供 MatrixManifest、MatrixCaseResult、TargetMatrixSpec、向量编解码断言及 log-kit 摘要接口"
+  },
+  "dependencies": {
+    "@openfsn/ofsl-log-kit": "^1.0.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  }
+}
