@@ -109,7 +109,7 @@ export function loadNativeLibraryPlan({ rootDir, moduleNames, ...options } = {})
   return { packagePlan, libraries, moduleNames: expanded, generatedInputModules, cmakeArguments };
 }
 
-function resolveNativeGeneratedInputModules(libraries, packages) {
+export function resolveNativeGeneratedInputModules(libraries, packages) {
   const requested = new Set(libraries.flatMap((library) => library.units));
   const generated = new Set();
   // 只补齐真实生成路径对应的契约单元；Core-only 依赖不增加 SDK 生成或构建 target。

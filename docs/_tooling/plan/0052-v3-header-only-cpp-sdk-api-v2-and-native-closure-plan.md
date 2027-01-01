@@ -5,8 +5,8 @@ template: PlanV1
 type: doc.plan
 status: active
 module: _tooling
-version: "1.2.0"
-datetime: "2027-01-01T12:30:00+08:00"
+version: "1.3.0"
+datetime: "2027-01-02T02:02:00+08:00"
 ---
 
 # title [OFSL v3.0.0 零异常零 STL Header-Only C++ SDK、API Catalog v2 与 59 原生包纯 C ABI 闭环实施方案]
@@ -88,6 +88,7 @@ OFSL Generator、CMake 原生构建与打包链路开发者、`@openfsn/package-
 - 严格按「先 Windows 编译与测试全绿 → 再 Linux 与 Web 三端全量构建与完整 `npm run ci`」顺序推进。
 - 产出 `dist/{windows-x64,linux-x64,web}/3.0.0/` 正式固定槽、完整 SHA-256 读回、`audit_report` 与 `artifact_manifest` 收据；经全新未参与实施的独立只读终审官签发 `VERDICT: PASS` 后，输出 OFSC 消费 `3.0.0` 与 API v2 的简明对接说明。
 
+- 全端 Unified CMake 单树构建提速与正式打包解耦（`CMakeLists.txt`、`cmake/ofsl-module.cmake`、`scripts/native/build-module-native.mjs`、`scripts/wasm/build-module-wasm.mjs`、`scripts/sdk/{build-sdk,component-delivery,component-package-build,component-package-utils}.mjs`、`tests/build/{unifiedSingleTreeDelivery,nativeGeneratorPlan}.test.mjs`）：Native 将纯 `shared` 单元合并单树并启用 `--delivery-only`/`--skip-generate`/`OFSL_NATIVE_DELIVERY_SHARED_ONLY=ON`（含超长命令行 `-C ofsl-native-plan-cache.cmake` 预加载与防越权校验），对 `uri`/`regexp`/`process` 含静态闭包的物理库维持打包前最小独立构建以杜绝 `native-runtime.json` 跨构建碰撞与权限目录膨胀；Web 保持默认非 pthread 单树与 `filesystem_io --filesystem-opfs` 独立 `-pthread` 变体严格隔离，并以 `build-sdk --modules` 与 `packagedSignatures`（`profile`/`units`/`support` 严格一致性校验）实现单轮生成与同槽无重复打包。
 ## implementationPlan [实施方案]
 > 要求：描述实现路径，按步骤或里程碑组织。每步应可独立验证。 每个可执行步骤用 GFM 复选框 `- [ ]` 单列，完成后改为 `- [x]`。
 
@@ -112,6 +113,7 @@ OFSL Generator、CMake 原生构建与打包链路开发者、`@openfsn/package-
 
 ### step5TriPlatformSeal [阶段 5：三端全量验证、`3.0.0` 封版与独立终审]
 - [x] 完成初轮 Win/Linux WSL（59 包 `-fno-exceptions`）与 Web（61 包纯净三槽）`dev-3.0.0` 验收、OFSC 消费说明 `0002` 输出及终审 P0-1/P0-2/P1-1/P2-1/P2-2/P2-5 源码与文档修复落盘。
+- [x] 完成全端 Unified CMake 单树构建提速与正式交付打包解耦（含 `--delivery-only`/`--skip-generate`/`OFSL_NATIVE_DELIVERY_SHARED_ONLY`、`uri`/`regexp`/`process` 精确权限目录零膨胀与 `packagedSignatures` 冲突防线）及单测/Windows 双子集回归实测。
 - [ ] 完成 P1-2 三端 `dev-3.0.0` 统一刷新落盘与全量复验、独立只读终审复核（`VERDICT: PASS`）、本地提交与 `dist/{windows-x64,linux-x64,web}/3.0.0/` 正式固定槽封印及 SHA-256 读回。
 ## timeline [里程碑]
 > 要求：以表格列出关键里程碑：阶段 | 目标 | 预计时间 | 交付物。
@@ -163,7 +165,7 @@ OFSL Generator、CMake 原生构建与打包链路开发者、`@openfsn/package-
 ### stage [阶段]
 > 要求：说明文档或事项当前所处阶段。
 
-active（1.2.0：5 项 feature/* 统一保持 partial；Batch 1–4 代码实现及终审 P0-1/P0-2/P1-1/P2-1/P2-2/P2-5 修复已落盘，正待 P1-2 三端 dev-3.0.0 刷新落盘、全量复验与独立终审复核 PASS 后执行本地提交与 dist/*/3.0.0 正式封印）
+active（1.3.0：5 项 feature/* 统一保持 partial；Batch 1–4 代码实现、终审 P0–P2 修复与全端 Unified CMake 单树构建提速改造及 Windows 双子集回归均已落盘，正待 P1-2 三端 dev-3.0.0 刷新落盘、全量复验与独立终审复核 PASS 后执行本地提交与 dist/*/3.0.0 正式封印）
 
 ### currentGoal [当前目标]
 > 要求：说明当前阶段正在达成的目标。
@@ -173,11 +175,12 @@ active（1.2.0：5 项 feature/* 统一保持 partial；Batch 1–4 代码实现
 ### progressSummary [进度摘要]
 > 要求：概述已完成、进行中和待处理的关键状态。
 
-5 项 feature/* 统一处于 partial（未交付终审封版，禁止宣称 done）：Batch 1–4 核心实现（package-config@2.0.0 与 API v2、ofsn_cpp_sdk_base.hpp/ofsn_cpp_json.hpp Header-Only 零 STL 零异常 SDK、59 原生包纯 C ABI 1.0.0 与 7 网络包闭包、3.0.0 升版与测试迁移）及独立终审指出的 P0-1（CallbackOwner 失败路径防双重释放）、P0-2（async out_operation prototype 与 operationSymbols Schema/生成器/硬门禁对齐及 0002 示例同步）、P1-1（runTwoPhase 空载荷探测修复）、P2-1（0002 OFSLOfstd CMake 示例修正）、P2-2（foundation ofsn_status_* 精确指向 include/ofsn_status.h）、P2-5（RFC-0064/Plan0052 状态对齐）修复均已落盘并同步至 0002-ofsc-v3-c-abi-consumer-guide.md 与 RFC-0064（2.25.1 及历史冻结槽只读未改）。当前仓内 windows-x64/dev-3.0.0 与 web/dev-3.0.0 仍为 2026-12-31 构建、linux-x64/dev-3.0.0 尚待物化；尚待 P1-2 三端 dev-3.0.0 按最新修复统一刷新落盘、全量复验、独立终审复核 PASS、本地提交与 dist/*/3.0.0/ 正式封印。
+5 项 feature/* 统一处于 partial（未交付终审封版，禁止宣称 done）：Batch 1–4 核心实现、独立终审指出的 P0–P2 修复，以及本次全端 Unified CMake 单树构建提速与正式交付打包解耦改造（含 --delivery-only/--skip-generate、OFSL_NATIVE_DELIVERY_SHARED_ONLY=ON、uri/regexp/process 独立静态防碰撞、collections→memory_buffer 与 binaryUnit 闭包、packagedSignatures 冲突防线及 Windows 五域双子集回归实测）均已落盘并同步（2.25.1 与 3.0.0 历史槽及 third_party 零修改）。尚待 P1-2 三端 dev-3.0.0 按最新修复统一刷新落盘、全量复验、独立终审复核 PASS、本地提交与 dist/*/3.0.0/ 正式封印。
 
 ## versionHistory [版本记录]
 > 要求：按时间倒序记录版本号、日期（YYYY-MM-DD）和变更摘要。
 
+- 1.3.0 | 2027-01-02 | 补充全端 Unified CMake 单树构建提速与正式打包解耦（`--delivery-only`、`--skip-generate`、`OFSL_NATIVE_DELIVERY_SHARED_ONLY`、`packagedSignatures` 校验与静态库精确目录防膨胀）实现范围、单元测试及 Windows 五域跨子集回归实测记录。
 - 1.2.0 | 2027-01-01 | 对齐 `currentStatus` 与五项 `featureList`（统一保持 `partial`），明确区分 Batch 1–4 代码实现及终审 P0-1/P0-2/P1-1/P2-1/P2-2/P2-5 修复与待执行的 P1-2 三端 `dev-3.0.0` 统一刷新落盘、全量复验、独立终审复核 PASS、本地提交及 `dist/*/3.0.0` 正式封印；在 `acceptanceRecords` 补充 P0/P1/P2 专项修复与复验追踪条目。
 - 1.1.0 | 2026-12-31 | 补齐五项 `feature/*` 的 `owner=OFSL-engineer` 可执行映射，同步 Batch 1–4 完成状态与 Win/Linux/Web `dev-3.0.0` 全绿实测证据，`feature/v3-tri-platform-release-seal` 保持 `partial` 待终审与 `3.0.0` 封印，新增 OFSC 消费说明 `0002-ofsc-v3-c-abi-consumer-guide.md`。
 - 1.0.0 | 2026-12-30 | 依据 `RFC-0064` 正式立项（`status: active`），定义 `feature/package-api-v2`、`feature/header-only-zero-stl-cpp-sdk`、`feature/native-c-abi-packaging-closure`、`feature/version-3-0-0-and-test-migration`、`feature/v3-tri-platform-release-seal` 五批次写集、约束与验收路径。

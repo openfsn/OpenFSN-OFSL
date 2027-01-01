@@ -221,8 +221,9 @@ function(ofsl_collect_module_family_sources module_name out_var)
     endif()
     if(OFSL_ENABLE_NETWORK_NATIVE_PROVIDER_MIGRATION
         AND "${_module_family}" STREQUAL "network"
+        AND NOT "${module_name}" STREQUAL "network_capability"
         AND (TARGET ofsl_network_native_runtime OR OFSL_NATIVE_FACTS_MODE))
-        # WHY：Native PAL 只在共享 runtime 编译一次；每个 unit 继续编入会把 libuv/curl 状态重新复制进 DLL。
+        # WHY：Native PAL 只在共享 runtime 编译一次；每个 unit 继续编入会把 libuv/curl 状态重新复制进 DLL（network_capability 无共享运行时，须自包含 network_provider.cpp）。
         set(${out_var} "" PARENT_SCOPE)
         return()
     endif()
@@ -305,7 +306,7 @@ function(ofsl_collect_network_native_provider_targets module_name out_var)
     else()
         message(FATAL_ERROR "OFSL Native Network Provider does not support unit: ${module_name}")
     endif()
-    if("${module_name}" STREQUAL "network_cidr")
+    if("${module_name}" STREQUAL "network_capability" OR "${module_name}" STREQUAL "network_cidr")
         set(${out_var} "" PARENT_SCOPE)
         return()
     endif()

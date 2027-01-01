@@ -92,8 +92,8 @@ function main() {
 function assertSupportedBuildArgs(args) {
   for (let index = 0; index < args.length; index += 1) {
     const arg = args[index];
-    if (arg === '--all-modules' || arg.startsWith('--module=')) continue;
-    if (arg === '--module') {
+    if (arg === '--all-modules' || arg.startsWith('--module=') || arg.startsWith('--modules=')) continue;
+    if (arg === '--module' || arg === '--modules') {
       index += 1;
       continue;
     }
@@ -107,13 +107,37 @@ function assertSupportedBuildArgs(args) {
 }
 
 export function resolveSdkBuildModuleNames(args = process.argv.slice(2), failures = []) {
-  if (args.includes('--all-modules')) return listModuleNames();
+  const hasAllModules = args.includes('--all-modules');
+  const hasSingleModule = args.some((arg) => arg === '--module' || arg.startsWith('--module='));
+  const modulesArgIndex = args.findIndex((arg) => arg === '--modules' || arg.startsWith('--modules='));
+  const hasMultipleModules = modulesArgIndex !== -1;
+  if ((hasAllModules ? 1 : 0) + (hasSingleModule ? 1 : 0) + (hasMultipleModules ? 1 : 0) > 1) {
+    throw new Error('--module、--modules 与 --all-modules 不能同时使用');
+  }
+  if (hasAllModules) return listModuleNames();
   const registry = loadModulesRegistry();
-  const known = new Set([
-    ...Object.keys(registry.modules ?? {}),
-    ...Object.keys(registry.sdkCompositions ?? {}),
-  ]);
-  const hasExplicitSelection = args.some((arg) => arg === '--module' || arg.startsWith('--module=') || known.has(arg));
+  const compositions = registry.sdkCompositions ?? {};
+  const modules = registry.modules ?? {};
+  if (hasMultipleModules) {
+    const arg = args[modulesArgIndex];
+    const raw = arg === '--modules' ? args[modulesArgIndex + 1] : arg.slice('--modules='.length);
+    if (!raw || raw.startsWith('--')) throw new Error('--modules 需要逗号分隔的模块名');
+    if (args.some((entry, idx) => idx !== modulesArgIndex && (entry === '--modules' || entry.startsWith('--modules=')))) {
+      throw new Error('--modules 只能指定一次');
+    }
+    const items = raw.split(',').filter(Boolean);
+    if (items.length === 0) throw new Error('--modules 需要至少一个模块名');
+    // 单进程批量模式支持逗号分隔模块或组合，并保留单一 TypeScript 标准库 AST 复用批次。
+    const resolved = [];
+    for (const item of items) {
+      if (compositions[item]) resolved.push(...compositions[item].contractUnits);
+      else if (modules[item]) resolved.push(item);
+      else throw new Error(`unknown module for SDK packaging: ${item}`);
+    }
+    return [...new Set(resolved)];
+  }
+  const known = new Set([...Object.keys(modules), ...Object.keys(compositions)]);
+  const hasExplicitSelection = hasSingleModule || args.some((arg) => known.has(arg));
   return hasExplicitSelection ? parseModuleFilter(args) : listActiveModuleNames(failures);
 }
 

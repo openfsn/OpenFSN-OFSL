@@ -23,7 +23,7 @@ import {
   resolveNativeCmakeToolchain,
   resolvePosixCmakeBuildIdentity,
 } from './native-cmake-toolchain.mjs';
-import { resolveNativeArtifactTarget } from './native-artifact-specs.mjs';
+import { requiresSharedNetworkRuntime, resolveNativeArtifactTarget } from './native-artifact-specs.mjs';
 import { resolveNativeTools } from './resolve-native-tools.mjs';
 import { loadNativeLibraryPlan } from './native-library-plan.mjs';
 import { nativeStaticLinkMetadataName, readNativeStaticLinkClosure } from './native-static-link-closure.mjs';
@@ -44,7 +44,7 @@ export function main({
   runNodeStep = runNode,
   runStep = runBuildStep,
 } = {}) {
-  let { moduleNames } = parseBuildOptions(args);
+  let { moduleNames, deliveryOnly, skipGenerate } = parseBuildOptions(args);
   const layout = resolveOfslOutputLayoutBinding({
     sourceRoot: root,
     args,
@@ -138,6 +138,7 @@ export function main({
       mode: layout.paths.mode,
       candidateId: layout.paths.candidateId,
       outputTarget: layout.paths.outputTarget,
+      skipGenerate,
     })) {
       runNodeStep(generatorArgs);
     }
@@ -152,6 +153,8 @@ export function main({
       sdkSurfaces: profiles.map((profile) => profile.sdkSurface),
       cmakeArguments: [...buildPlan.cmakeArguments, ...libraryPlan.cmakeArguments],
       enableNetworkNativeProviderMigration,
+      deliveryOnly,
+      libraries: libraryPlan.libraries,
       generatedRoot: layout.paths.generated,
       librariesRoot: nativeOutputRoots.build,
       nativeConfiguration,
@@ -177,7 +180,13 @@ export function main({
         libraries: libraryPlan.libraries,
         nativeBuildDir, nativeOutputRoot: nativeOutputRoots.build, sourceRoot: root,
         configuration: nativeConfiguration.configuration,
-        requestedTargets: planNativeBuildTargets({ moduleNames, libraries: libraryPlan.libraries, enableNetworkNativeProviderMigration, generatedRoot: layout.paths.generated }),
+        requestedTargets: planNativeBuildTargets({
+          moduleNames,
+          libraries: libraryPlan.libraries,
+          enableNetworkNativeProviderMigration,
+          generatedRoot: layout.paths.generated,
+          deliveryOnly,
+        }),
       });
       for (const artifact of plannedArtifacts) {
         assertNativeArtifactParents(artifact.path, outputBaseRoot);
@@ -202,6 +211,7 @@ export function main({
       executionEnvironment: nativeEnvironment,
       enableNetworkNativeProviderMigration,
       generatedRoot: layout.paths.generated,
+      deliveryOnly,
     }, runStep);
   });
   timing.run('materialize', () => {
@@ -210,7 +220,13 @@ export function main({
         libraries: libraryPlan.libraries,
         nativeBuildDir, sourceRoot: root, configuration: nativeConfiguration.configuration,
         nativeOutputRoot: nativeOutputRoots.build,
-        requestedTargets: planNativeBuildTargets({ moduleNames, libraries: libraryPlan.libraries, enableNetworkNativeProviderMigration, generatedRoot: layout.paths.generated }),
+        requestedTargets: planNativeBuildTargets({
+          moduleNames,
+          libraries: libraryPlan.libraries,
+          enableNetworkNativeProviderMigration,
+          generatedRoot: layout.paths.generated,
+          deliveryOnly,
+        }),
       });
       materializeNativeCmakeArtifacts({ artifacts, nativeOutputRoots });
     }
@@ -229,7 +245,10 @@ export function planNativeGeneratorSteps({
   mode = null,
   candidateId = null,
   outputTarget = null,
+  skipGenerate = false,
 }) {
+  // 统一预构建已完成 IDL 生成与检查时跳过重复子进程，单模块默认路径保持不变。
+  if (skipGenerate) return [];
   const generatorModules = [...new Set([...sdkDependencyModules, ...generatedInputModules, ...moduleNames])];
   const layoutArgs = outputBaseRoot === null ? [] : [
     '--out-dir', outputBaseRoot,
@@ -253,7 +272,12 @@ export function planNativeGeneratorSteps({
 
 function parseBuildOptions(argv) {
   const valueOptions = new Set(['--module', '--modules', '--output-root', '--mode', '--candidate-id', '--output-target']);
-  const flagOptions = new Set(['--force', '--enable-network-native-provider-migration']);
+  const flagOptions = new Set([
+    '--force',
+    '--enable-network-native-provider-migration',
+    '--delivery-only',
+    '--skip-generate',
+  ]);
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index];
     if (flagOptions.has(argument)) continue;
@@ -301,10 +325,12 @@ function parseBuildOptions(argv) {
     outputBaseRoot,
     mode: layoutOptions.get('--mode'),
     candidateId: layoutOptions.get('--candidate-id'),
+    deliveryOnly: argv.includes('--delivery-only'),
+    skipGenerate: argv.includes('--skip-generate'),
   };
 }
 
-function configureNative({
+export function configureNative({
   cmakeTools,
   nativeTools,
   nativeBuildDir,
@@ -312,6 +338,8 @@ function configureNative({
   sdkSurfaces,
   cmakeArguments,
   enableNetworkNativeProviderMigration,
+  deliveryOnly = false,
+  libraries = [],
   generatedRoot,
   librariesRoot,
   nativeConfiguration,
@@ -338,7 +366,8 @@ function configureNative({
     throw new Error('Native CMake cache 与 generator 身份不一致，拒绝覆盖');
   }
 
-  const args = [
+  const deliverySharedOnly = deliveryOnly && libraries.length > 0 && libraries.every((library) => library.linkage === 'shared');
+  const rawArgs = [
     '-S', root,
     '-B', nativeBuildDir,
     `-DOFSL_MODULE=${moduleNames[0]}`,
@@ -347,6 +376,7 @@ function configureNative({
     '-DOFSL_TARGET_WASM=OFF',
     '-DOFSL_ENABLE_BOTAN=ON',
     `-DOFSL_ENABLE_NETWORK_NATIVE_PROVIDER_MIGRATION=${enableNetworkNativeProviderMigration ? 'ON' : 'OFF'}`,
+    `-DOFSL_NATIVE_DELIVERY_SHARED_ONLY=${deliverySharedOnly ? 'ON' : 'OFF'}`,
     `-DOFSL_GENERATED_OUTPUT_ROOT=${generatedRoot}`,
     `-DOFSL_NATIVE_OUTPUT_ROOT=${librariesRoot}`,
     `-DOFSL_OUTPUT_BASE_ROOT=${outputBaseRoot}`,
@@ -367,6 +397,7 @@ function configureNative({
   if (existingModule !== null && existingModule !== moduleCacheKey) {
     throw new Error('Native CMake cache 与模块身份不一致，拒绝覆盖');
   }
+  const args = compactNativeLibraryCacheArgs(rawArgs, nativeBuildDir);
   if (nativeConfiguration) {
     const queryDirectory = resolve(nativeBuildDir, '.cmake/api/v1/query');
     mkdirSync(queryDirectory, { recursive: true });
@@ -396,6 +427,28 @@ function configureNative({
 
   runStep(cmake, args, nativeTools, generator, 'configure native CMake graph', executionEnvironment);
   return generator;
+}
+
+export function compactNativeLibraryCacheArgs(args, nativeBuildDir) {
+  if (process.platform !== 'win32') return args;
+  // Windows CreateProcess 命令行上限约 32 KiB；单树全量配置改由初始缓存注入库计划参数。
+  if (args.reduce((sum, item) => sum + item.length + 3, 0) <= 24000) return args;
+  const cacheLines = ['# OFSL Native 单树库计划初始缓存'];
+  const compactArgs = [];
+  for (const item of args) {
+    const match = /^-D(OFSL_NATIVE_(?:LIBRARY_IDS|UNIT_|[a-z0-9_]+_(?:UNITS|LINKAGE|shared_TARGET|static_TARGET|CONSUMER_TARGETS|STATIC_CONSUMER_TARGETS))[A-Za-z0-9_]*)=(.*)$/u.exec(item);
+    if (!match) {
+      compactArgs.push(item);
+      continue;
+    }
+    const escaped = match[2].replaceAll('\\', '\\\\').replaceAll('"', '\\"').replaceAll('$', '\\$');
+    cacheLines.push(`set(${match[1]} "${escaped}" CACHE STRING "OFSL Native library plan arg" FORCE)`);
+  }
+  if (cacheLines.length === 1) return args;
+  const preloadPath = resolve(nativeBuildDir, 'ofsl-native-plan-cache.cmake');
+  mkdirSync(nativeBuildDir, { recursive: true });
+  writeFileSync(preloadPath, `${cacheLines.join('\n')}\n`, 'utf8');
+  return [compactArgs[0], compactArgs[1], compactArgs[2], compactArgs[3], '-C', preloadPath, ...compactArgs.slice(4)];
 }
 
 function resolveNativeDemoMain(moduleName) {
@@ -442,11 +495,18 @@ export function buildNativeTargets({
   rebuildSharedNativeOutputs,
   enableNetworkNativeProviderMigration = false,
   generatedRoot = resolve(root, 'dist'),
+  deliveryOnly = false,
   environment = process.env,
   executionEnvironment,
 }, runStep = runBuildStep) {
   const { cmake } = cmakeTools;
-  const targets = planNativeBuildTargets({ moduleNames, libraries, generatedRoot, enableNetworkNativeProviderMigration });
+  const targets = planNativeBuildTargets({
+    moduleNames,
+    libraries,
+    generatedRoot,
+    enableNetworkNativeProviderMigration,
+    deliveryOnly,
+  });
   const args = [
     '--build', nativeBuildDir,
     '--target',
@@ -470,8 +530,21 @@ export function buildNativeTargets({
   runStep(cmake, args, nativeTools, generator, 'build native CMake targets', executionEnvironment);
 }
 
-export function planNativeBuildTargets({ moduleNames, libraries, generatedRoot = resolve(root, 'dist'), enableNetworkNativeProviderMigration = false }) {
+export function planNativeBuildTargets({
+  moduleNames,
+  libraries,
+  generatedRoot = resolve(root, 'dist'),
+  enableNetworkNativeProviderMigration = false,
+  deliveryOnly = false,
+}) {
   const targets = libraries ? libraries.flatMap((library) => Object.values(library.targets)) : moduleNames.map((unit) => `ofsl_${unit}_shared`);
+  if (deliveryOnly) {
+    // 交付仅构建库目标及按需共享 Network 运行时，剥离测试与示例可执行文件。
+    if (enableNetworkNativeProviderMigration && moduleNames.some((unit) => requiresSharedNetworkRuntime(unit))) {
+      targets.push('ofsl_network_native_runtime');
+    }
+    return [...new Set(targets)];
+  }
   for (const moduleName of moduleNames) {
     if (resolveNativeCppTestMain(moduleName, generatedRoot, libraries) !== null) targets.push(`ofsl_${moduleName}_cpp_test`);
     if (resolveNativeTypedTestMain(moduleName) !== null) targets.push(`ofsl_${moduleName}_typed_test`);

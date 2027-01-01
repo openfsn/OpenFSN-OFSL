@@ -4,8 +4,19 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, 
 import { basename, dirname, relative, resolve } from 'node:path';
 import { assertCandidateWritable, ensureOrdinaryCandidateOwner } from '../build/candidate-dirty-state.mjs';
 import { assertOwnedDirectoryTree, assertOwnedPath } from '../fs/assert-owned-path.mjs';
-import { listActiveModuleNames, loadModulesRegistry } from '../generator/load-sdk-targets.mjs';
-import { resolveOfslOutputBaseFromOutputRoot, resolveOfslOutputLayout } from '../lib/ofsl-output-layout.mjs';
+import {
+  listActiveModuleNames,
+  loadModulesRegistry,
+} from '../generator/load-sdk-targets.mjs';
+import {
+  createOfslOutputLayoutEnvironment,
+  resolveOfslOutputBaseFromOutputRoot,
+  resolveOfslOutputLayout,
+} from '../lib/ofsl-output-layout.mjs';
+import { loadOfslPackagePlan } from '../lib/ofsl-package-plan-loader.mjs';
+import { resolveNativeArtifactTarget } from '../native/native-artifact-specs.mjs';
+import { loadNativeLibraryPlan } from '../native/native-library-plan.mjs';
+import { moduleListIncludesFilesystemOpfs } from './sdk-packages.mjs';
 import { assertOfslBuildPlatformSelection, currentOfslNativePlatform } from '../lib/ofslBuildPlatforms.mjs';
 import { releaseGitEnvironment } from '../release/lib/release-git-environment.mjs';
 import { runReleaseProcess } from '../release/lib/release-utils.mjs';
@@ -197,12 +208,105 @@ export function assertDatabaseWebValidationSelection({
   return true;
 }
 
+export async function buildUnifiedTrackForSelections({
+  layout,
+  selections,
+  registry = null,
+  packagePlan = null,
+  databaseNativeValidation = false,
+  databaseWebValidation = false,
+  runCommand = null,
+  nativeLibraryPlanFactory = loadNativeLibraryPlan,
+} = {}) {
+  const {
+    collectNativeHeaderDependencyUnits,
+    resolveAdmittedComponentCompositions,
+    resolveTrackGenerationUnits,
+    runNodeCommand,
+    validateComponentSelection,
+  } = await import('./component-package-build.mjs');
+  const executeCommand = runCommand ?? runNodeCommand;
+  const { sourceRoot, outputBaseRoot, mode, candidateId, outputTarget } = layout.paths;
+  const isWeb = outputTarget === 'web';
+  const loadedRegistry = registry ?? loadModulesRegistry({ rootDir: sourceRoot });
+  const loadedPlan = packagePlan ?? loadOfslPackagePlan({ rootDir: sourceRoot, config: layout.config, modulesRegistry: loadedRegistry });
+  const nativeTarget = isWeb ? null : resolveNativeArtifactTarget();
+  const admittedCompositions = resolveAdmittedComponentCompositions({ registry: loadedRegistry, outputTarget, packagePlan: loadedPlan,
+    nativeTarget });
+  const failures = [];
+  const activeUnits = new Set(listActiveModuleNames(failures, { registry: loadedRegistry }));
+  if (failures.length) throw new Error(`组件交付只接受当前 active 单元：${failures.join('；')}`);
+  for (const selection of selections) {
+    validateComponentSelection({
+      layout, moduleNames: selection.moduleNames, compositionName: selection.compositionName ?? null,
+      registry: loadedRegistry, packagePlan: loadedPlan, activeUnits, admittedCompositions,
+      databaseNativeValidation, databaseWebValidation,
+    });
+  }
+  const allModuleNames = [...new Set(selections.flatMap((selection) => selection.moduleNames))];
+  const extraNativeHeaderUnits = isWeb ? [] : collectNativeHeaderDependencyUnits({ moduleNames: allModuleNames, packagePlan: loadedPlan });
+  const trackPlan = resolveTrackGenerationUnits({
+    sourceRoot,
+    config: layout.config,
+    registry: loadedRegistry,
+    packagePlan: loadedPlan,
+    moduleNames: allModuleNames,
+    extraNativeHeaderUnits,
+    isWeb,
+    nativeLibraryPlanFactory,
+  });
+  const common = ['--output-root', outputBaseRoot, '--mode', mode, '--output-target', outputTarget,
+    ...(candidateId ? ['--candidate-id', candidateId] : [])];
+  const environment = createOfslOutputLayoutEnvironment(layout);
+  delete environment.OPENFSN_OFSL_DATABASE_VALIDATION_PURPOSE;
+  if (databaseNativeValidation) environment.OPENFSN_OFSL_DATABASE_VALIDATION_PURPOSE = 'database-native-validation';
+  else if (databaseWebValidation) environment.OPENFSN_OFSL_DATABASE_VALIDATION_PURPOSE = 'database-web-validation';
+
+  const genSelection = trackPlan.generationUnits.length === 1
+    ? ['--module', trackPlan.generationUnits[0]]
+    : ['--modules', trackPlan.generationUnits.join(',')];
+  executeCommand('scripts/generator/generate-from-idl.mjs', [...genSelection, '--out-dir', outputBaseRoot, ...common.slice(2)],
+    { sourceRoot, environment });
+
+  if (isWeb) {
+    executeCommand('scripts/wasm/build-module-wasm.mjs',
+      [allModuleNames.length === 1 ? '--module' : '--modules', allModuleNames.join(','), '--skip-generate', ...common],
+      { sourceRoot, environment });
+    if (moduleListIncludesFilesystemOpfs(allModuleNames, { rootDir: sourceRoot, registry: loadedRegistry })) {
+      // RFC-0049 双产物变体：独立构建 pthread+WasmFS OPFS 变体，绝不污染默认非 pthread 主树。
+      executeCommand('scripts/wasm/build-module-wasm.mjs', ['--module', 'filesystem_io', '--filesystem-opfs', '--skip-generate', ...common],
+        { sourceRoot, environment });
+    }
+    executeCommand('scripts/sdk/build-sdk.mjs',
+      [allModuleNames.length === 1 ? '--module' : '--modules', allModuleNames.join(','), ...common],
+      { sourceRoot, environment });
+    return { registry: loadedRegistry, packagePlan: loadedPlan, activeUnits, admittedCompositions, allModuleNames,
+      generationUnits: trackPlan.generationUnits };
+  }
+
+  // 仅将全部纯 shared 库合入单一 CMake 主树；含静态库闭包的 uri/regexp/process 留待打包循环逐个最小独立构建，
+  // 确保各自 ofsl_runtime.lib 与权限目录零膨胀且跨不同子集无 native-runtime.json 冲突。
+  const sharedUnits = [...new Set(trackPlan.sharedLibraries.flatMap((library) => library.units))];
+  if (sharedUnits.length > 0) {
+    executeCommand('scripts/native/build-module-native.mjs', [
+      sharedUnits.length === 1 ? '--module' : '--modules', sharedUnits.join(','),
+      ...(sharedUnits.some((unit) => unit.startsWith('network_')) ? ['--enable-network-native-provider-migration'] : []),
+      '--delivery-only', '--skip-generate', ...common,
+    ], { sourceRoot, environment });
+  }
+  const staticUnits = [...new Set(trackPlan.staticLibraries.flatMap((library) => library.units))];
+  return { registry: loadedRegistry, packagePlan: loadedPlan, activeUnits, admittedCompositions, allModuleNames,
+    generationUnits: trackPlan.generationUnits, sharedPhysicalUnits: sharedUnits, staticPhysicalUnits: staticUnits };
+}
+
 export async function packComponentDelivery({
   layout,
   selections,
   packOne,
   databaseNativeValidation = false,
   databaseWebValidation = false,
+  runCommand = null,
+  nativeLibraryPlanFactory = loadNativeLibraryPlan,
 }) {
   const { paths } = layout;
   assert.ok(paths.modules && selections.length > 0, '组件打包需要统一目录配置和至少一个 profile');
@@ -236,15 +340,43 @@ export async function packComponentDelivery({
     const stage = makeStagedSlot(task, paths.runRoot);
     makeSlotDirectories(stage, paths.runRoot, [paths.modules, paths.packages, paths.evidence]);
     const packages = new Map();
+    const packagedSignatures = new Map();
     const evidence = relative(paths.runRoot, paths.evidence);
-    const { buildComponentPackages } = await import('./component-package-build.mjs');
+    const { buildComponentPackages, resolveAdmittedComponentCompositions, runNodeCommand } = await import('./component-package-build.mjs');
+    const executeCommand = runCommand ?? runNodeCommand;
+    if (typeof executeCommand !== 'function') throw new TypeError('组件交付 runCommand 必须是函数');
+    const packagePlan = loadOfslPackagePlan({ rootDir: paths.sourceRoot, config: layout.config, modulesRegistry: registry });
+    const useUnifiedPrebuild = selections.length > 1;
+    let sharedContext = null;
+    if (useUnifiedPrebuild) {
+      sharedContext = await buildUnifiedTrackForSelections({
+        layout, selections, registry, packagePlan, databaseNativeValidation, databaseWebValidation,
+        runCommand: executeCommand, nativeLibraryPlanFactory,
+      });
+    } else {
+      const admittedCompositions = resolveAdmittedComponentCompositions({
+        registry, outputTarget: paths.outputTarget,
+        nativeTarget: paths.outputTarget === 'web' ? null : resolveNativeArtifactTarget(),
+        packagePlan,
+      });
+      sharedContext = { registry, packagePlan, admittedCompositions };
+    }
     for (const [index, selection] of selections.entries()) {
       const from = resolve(task, String(index));
       mkdirSync(from);
       const result = await buildComponentPackages({
         layout, moduleNames: selection.moduleNames, compositionName: selection.compositionName, stagingRoot: from, packOne,
         databaseNativeValidation, databaseWebValidation,
+        skipTrackBuild: useUnifiedPrebuild,
+        packagedSignatures: useUnifiedPrebuild ? packagedSignatures : null,
+        registry: sharedContext.registry,
+        packagePlan: sharedContext.packagePlan,
+        activeUnits: sharedContext.activeUnits ?? null,
+        admittedCompositions: sharedContext.admittedCompositions ?? null,
+        runCommand: executeCommand,
+        nativeLibraryPlanFactory,
       });
+      for (const [name, signature] of result.signatures) packagedSignatures.set(name, signature);
       mergeProfile({ from, into: stage, rows: result.packages, packages, evidence, selection: String(index) });
     }
     assert.equal(readSourceCommit(paths.sourceRoot), sourceCommit, '组件打包期间 Source HEAD 发生变化');

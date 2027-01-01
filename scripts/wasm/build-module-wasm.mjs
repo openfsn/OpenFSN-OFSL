@@ -44,7 +44,7 @@ export function main({
     buildDeferredCallbackTestFixture({ args, environment, timing, runStep });
     return;
   }
-  const { moduleNames: requestedModuleNames, force, databaseOpfsValidation, filesystemOpfs } = options;
+  const { moduleNames: requestedModuleNames, force, databaseOpfsValidation, filesystemOpfs, skipGenerate } = options;
   const expandedModuleSet = new Set();
   for (const requestedName of requestedModuleNames) {
     const binaryUnit = resolveModuleBinaryUnit(requestedName);
@@ -113,6 +113,8 @@ export function main({
     }
   };
   const checkGeneratedModuleInputs = () => {
+    // 统一预构建已完成同批生成的场景跳过重复 --check 子进程，单模块默认路径保持校验。
+    if (skipGenerate) return;
     timing.run('check', () => verifyGeneratedModuleInputs({ moduleNames, sdkDependencyModules, layout }, runNodeStep));
   };
   if (mode === 'development') {
@@ -219,6 +221,7 @@ function parseOptions(argv) {
   let force = false;
   let databaseOpfsValidation = false;
   let filesystemOpfs = false;
+  let skipGenerate = false;
   let testFixture = null;
   const layoutOptions = new Map();
   for (let index = 0; index < argv.length; index += 1) {
@@ -244,6 +247,9 @@ function parseOptions(argv) {
     } else if (argv[index] === '--filesystem-opfs') {
       if (filesystemOpfs) throw new Error('--filesystem-opfs 只能指定一次');
       filesystemOpfs = true;
+    } else if (argv[index] === '--skip-generate') {
+      if (skipGenerate) throw new Error('--skip-generate 只能指定一次');
+      skipGenerate = true;
     } else if (argv[index] === '--test-fixture') {
       const value = argv[index + 1];
       if (!value || value.startsWith('--')) throw new Error('--test-fixture 需要固定的测试夹具名称');
@@ -263,8 +269,8 @@ function parseOptions(argv) {
     }
   }
   if (testFixture !== null
-      && (moduleNames !== null || force || databaseOpfsValidation || filesystemOpfs || !layoutOptions.has('--output-root')
-        || layoutOptions.has('--candidate-id'))) {
+      && (moduleNames !== null || force || databaseOpfsValidation || filesystemOpfs || skipGenerate
+        || !layoutOptions.has('--output-root') || layoutOptions.has('--candidate-id'))) {
     throw new Error('--test-fixture deferred-callback 仅允许独立 --output-root development web 构建');
   }
   const outputBaseRoot = resolve(root, layoutOptions.get('--output-root') ?? '.');
@@ -274,6 +280,7 @@ function parseOptions(argv) {
     force,
     databaseOpfsValidation,
     filesystemOpfs,
+    skipGenerate,
     outputBaseRoot,
     mode: layoutOptions.get('--mode'),
     candidateId: layoutOptions.get('--candidate-id'),

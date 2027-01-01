@@ -4,7 +4,19 @@ import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, st
 import { resolve } from 'node:path';
 import test from 'node:test';
 
-import { buildNativeTargets, materializeNativeCmakeArtifacts, planNativeGeneratorSteps, quoteNativeCmdArg, readNativeCmakeArtifacts } from '../../scripts/native/build-module-native.mjs';
+import { resolveCmakeTools } from '../../scripts/cmake/resolve-cmake-tools.mjs';
+import { runReleaseProcess } from '../../scripts/release/lib/release-utils.mjs';
+import { loadModulesRegistry } from '../../scripts/generator/load-sdk-targets.mjs';
+import {
+  buildNativeTargets,
+  compactNativeLibraryCacheArgs,
+  configureNative,
+  materializeNativeCmakeArtifacts,
+  planNativeBuildTargets,
+  planNativeGeneratorSteps,
+  quoteNativeCmdArg,
+  readNativeCmakeArtifacts,
+} from '../../scripts/native/build-module-native.mjs';
 import { createNativeCmakeConfiguration, resolveNativeCmakeToolchain } from '../../scripts/native/native-cmake-toolchain.mjs';
 
 test('Native canonical 拒绝指向不存在目标的文件链接且不创建目标', (t) => {
@@ -373,4 +385,141 @@ test('Native CLI 对未知参数 fail-fast', () => {
   const output = `${result.stdout}\n${result.stderr}`;
   assert.notEqual(result.status, 0, '未知 Native 参数必须 fail-closed');
   assert.match(output, /不支持的 Native build 参数/u, output);
+});
+
+test('Native --delivery-only 与 --skip-generate 精确剥离测试与重复生成目标', () => {
+  const cryptoUnits = loadModulesRegistry().sdkCompositions.crypto.contractUnits;
+  const libraries = [
+    { id: 'crypto', units: cryptoUnits, targets: { shared: 'ofsl_crypto_shared' } },
+    { id: 'uri', units: ['uri'], targets: { shared: 'ofsl_uri_shared', static: 'ofsl_uri_static' } },
+    { id: 'network_http', units: ['network_http'], targets: { shared: 'ofsl_network_http_shared' } },
+    { id: 'network_server', units: ['network_server'], targets: { shared: 'ofsl_network_server_shared' } },
+  ];
+  const moduleNames = [...cryptoUnits, 'uri', 'network_http', 'network_server'];
+  const defaultTargets = planNativeBuildTargets({
+    moduleNames, libraries, enableNetworkNativeProviderMigration: true,
+  });
+  assert.ok(defaultTargets.includes('ofsl_network_http_cpp_test'));
+  assert.ok(defaultTargets.includes('ofsl_uri_typed_test'));
+  assert.ok(defaultTargets.includes('ofsl_crypto_baseline_test'));
+  assert.ok(defaultTargets.includes('network_authorization_c_api'));
+
+  const deliveryTargets = planNativeBuildTargets({
+    moduleNames, libraries, enableNetworkNativeProviderMigration: true, deliveryOnly: true,
+  });
+  assert.deepEqual(deliveryTargets, [
+    'ofsl_crypto_shared',
+    'ofsl_uri_shared',
+    'ofsl_uri_static',
+    'ofsl_network_http_shared',
+    'ofsl_network_server_shared',
+    'ofsl_network_native_runtime',
+  ]);
+  assert.equal(
+    deliveryTargets.some((target) => /_(?:cpp|typed|resource)_test$|_demo$|^(?:network_authorization_c_api|ofsl_crypto_baseline_test)$/u.test(target)),
+    false,
+  );
+
+  // 纯能力/值计算网络单元不应拉入 ofsl_network_native_runtime
+  assert.deepEqual(planNativeBuildTargets({
+    moduleNames: ['network_capability', 'network_cidr'],
+    libraries: [
+      { id: 'network_capability', targets: { shared: 'ofsl_network_capability_shared' } },
+      { id: 'network_cidr', targets: { shared: 'ofsl_network_cidr_shared' } },
+    ],
+    enableNetworkNativeProviderMigration: true,
+    deliveryOnly: true,
+  }), ['ofsl_network_capability_shared', 'ofsl_network_cidr_shared']);
+
+  assert.deepEqual(planNativeGeneratorSteps({
+    moduleNames: ['config', 'uri'],
+    skipGenerate: true,
+  }), []);
+});
+
+test('compactNativeLibraryCacheArgs 在超长单树参数下切为 CMake -C 预加载文件并保持列表语义', (t) => {
+  const shortArgs = ['-S', import.meta.dirname, '-B', 'temp/b', '-DOFSL_MODULE=config', '-DOFSL_NATIVE_LIBRARY_IDS=config'];
+  assert.deepEqual(compactNativeLibraryCacheArgs(shortArgs, resolve(import.meta.dirname, '../../temp/b')), shortArgs);
+
+  const repoRoot = resolve(import.meta.dirname, '../..');
+  const sandbox = mkdtempSync(resolve(repoRoot, 'temp', 'native-preload-cache-'));
+  writeFileSync(resolve(sandbox, 'README.md'), 'CMake -C 预加载测试夹具，结束自动清理。\n');
+  t.after(() => rmSync(sandbox, { recursive: true, force: true }));
+  const longUnits = Array.from({ length: 260 }, (_, index) => `unit_${index}`);
+  const longArgs = [
+    '-S', sandbox,
+    '-B', resolve(sandbox, 'build'),
+    `-DOFSL_NATIVE_LIBRARY_IDS=${longUnits.join(';')}`,
+    '-DOFSL_NATIVE_UNIT_foo-bar=evil',
+    '-DOFSL_NATIVE_config_UNITS$x=evil',
+    ...longUnits.map((unit) => `-DOFSL_NATIVE_${unit}_UNITS=${unit};extra_${unit}`),
+    ...longUnits.map((unit) => `-DOFSL_NATIVE_${unit}_CONSUMER_TARGETS=OFSL::${unit};ofsl_${unit}_shared`),
+    '-DOFSL_TARGET_WASM=OFF',
+  ];
+  const compacted = compactNativeLibraryCacheArgs(longArgs, resolve(sandbox, 'build'));
+  if (process.platform === 'win32') {
+    assert.equal(compacted[4], '-C');
+    const preloadPath = compacted[5];
+    assert.ok(preloadPath.endsWith('ofsl-native-plan-cache.cmake'));
+    assert.ok(existsSync(preloadPath));
+    const preloadSource = readFileSync(preloadPath, 'utf8');
+    assert.equal(preloadSource.includes('foo-bar'), false, '非法连字符变量名不得写入 CMake 预加载文件');
+    assert.equal(preloadSource.includes('UNITS$x'), false, '非法字符变量名不得写入 CMake 预加载文件');
+    assert.equal(compacted.includes('-DOFSL_NATIVE_UNIT_foo-bar=evil'), true);
+    assert.equal(compacted.includes('-DOFSL_NATIVE_config_UNITS$x=evil'), true);
+    assert.equal(compacted.includes('-DOFSL_TARGET_WASM=OFF'), true);
+    assert.equal(compacted.some((item) => /^-(?:DOFSL_NATIVE_LIBRARY_IDS|DOFSL_NATIVE_unit_)/u.test(item)), false);
+
+    mkdirSync(resolve(sandbox, 'src'), { recursive: true });
+    writeFileSync(resolve(sandbox, 'src', 'CMakeLists.txt'), [
+      'cmake_minimum_required(VERSION 3.24)',
+      'project(PreloadTest LANGUAGES NONE)',
+      'list(LENGTH OFSL_NATIVE_LIBRARY_IDS _id_len)',
+      'if(NOT _id_len EQUAL 260)',
+      '  message(FATAL_ERROR "OFSL_NATIVE_LIBRARY_IDS length=${_id_len}")',
+      'endif()',
+      'if(NOT "${OFSL_NATIVE_unit_259_CONSUMER_TARGETS}" STREQUAL "OFSL::unit_259;ofsl_unit_259_shared")',
+      '  message(FATAL_ERROR "unexpected consumer list: ${OFSL_NATIVE_unit_259_CONSUMER_TARGETS}")',
+      'endif()',
+    ].join('\n'));
+    const run = runReleaseProcess(resolveCmakeTools().cmake, [
+      '-S', resolve(sandbox, 'src'),
+      '-B', resolve(sandbox, 'cmake-out'),
+      '-C', preloadPath,
+    ], { cwd: repoRoot });
+    assert.equal(run.status, 0, `${run.stdout}\n${run.stderr}`);
+  }
+});
+
+test('configureNative 在 cache 模块身份冲突时直接拒绝且不落盘预加载文件', (t) => {
+  const repoRoot = resolve(import.meta.dirname, '../..');
+  const sandbox = mkdtempSync(resolve(repoRoot, 'temp', 'native-cache-conflict-'));
+  writeFileSync(resolve(sandbox, 'README.md'), 'CMake cache 拒绝覆盖顺序夹具，结束自动清理。\n');
+  t.after(() => rmSync(sandbox, { recursive: true, force: true }));
+  const nativeBuildDir = resolve(sandbox, 'native-build');
+  mkdirSync(nativeBuildDir, { recursive: true });
+  writeFileSync(resolve(nativeBuildDir, 'CMakeCache.txt'), 'OFSL_MODULE:STRING=other_module\n', 'utf8');
+  const longArgs = Array.from({ length: 260 }, (_, index) => `-DOFSL_NATIVE_unit_${index}_UNITS=unit_${index}`);
+  let invoked = 0;
+  assert.throws(() => configureNative({
+    cmakeTools: { cmake: '__unused__', ninja: null },
+    nativeTools: null,
+    nativeBuildDir,
+    moduleNames: ['config'],
+    sdkSurfaces: ['Config'],
+    cmakeArguments: longArgs,
+    enableNetworkNativeProviderMigration: false,
+    deliveryOnly: true,
+    libraries: [{ id: 'config', linkage: 'shared', units: ['config'] }],
+    generatedRoot: resolve(sandbox, 'gen'),
+    librariesRoot: resolve(sandbox, 'lib'),
+    nativeConfiguration: null,
+    executionEnvironment: {},
+    outputBaseRoot: sandbox,
+    mode: 'development',
+    candidateId: null,
+    outputTarget: process.platform === 'win32' ? 'windows-x64' : 'linux-x64',
+  }, () => { invoked += 1; }), /Native CMake cache 与模块身份不一致，拒绝覆盖/u);
+  assert.equal(invoked, 0);
+  assert.equal(existsSync(resolve(nativeBuildDir, 'ofsl-native-plan-cache.cmake')), false);
 });
