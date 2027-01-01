@@ -395,13 +395,17 @@ function assertMathV2Policy(ir, idl) {
     assert.equal(contract.module, 'math');
     assert.equal(contract.namespace, 'ofsl.math');
     assert.deepEqual(contract.permissionDefinitions, []);
-    assert.deepEqual(Object.keys(contract.types).sort(), ['Operation', 'Type']);
-    assert.deepEqual(Object.keys(contract.services.Math.functions), ['unary']);
+    assert.deepEqual(Object.keys(contract.types).sort(), ['ElementaryBinaryOperation', 'ElementaryUnaryOperation', 'Operation', 'Type']);
+    assert.deepEqual(Object.keys(contract.services.Math.functions).sort(), ['elementaryBinary', 'elementaryUnary', 'unary']);
     assert.equal(contract.services.Math.functions.unary.action, 'move');
-    assert.equal(contract.services.Math.functions.unary.generatedCoreAnchor, 'ofsl::math::unary');
-    assert.equal(contract.services.Math.functions.unary.attributes.thread_safe, true);
-    assert.deepEqual(contract.services.Math.functions.unary.attributes.requires, { all: [] });
-    assert.equal(contract.services.Math.functions.unary.attributes.authorizationRoute, 'legacy_literal');
+    assert.equal(contract.services.Math.functions.elementaryUnary.action, 'add');
+    assert.equal(contract.services.Math.functions.elementaryBinary.action, 'add');
+    for (const [name, fn] of Object.entries(contract.services.Math.functions)) {
+      assert.equal(fn.generatedCoreAnchor, `ofsl::math::${name}`);
+      assert.equal(fn.attributes.thread_safe, true);
+      assert.deepEqual(fn.attributes.requires, { all: [] });
+      assert.equal(fn.attributes.authorizationRoute, 'legacy_literal');
+    }
   }
   assert.equal(ir.irVersion, '2.1');
   assert.equal(ir.since, '2.0.0');
@@ -465,8 +469,9 @@ function assertGeneratorProjection(idl, coreBinding) {
   assert.deepEqual(context.sdkTargetIds, targetIds);
   assertNamedEnumModels(context);
 
-  assert.equal(context.functions.length, 1);
-  const unary = context.functions[0];
+  assert.equal(context.functions.length, 3);
+  const unary = context.functions.find((fn) => fn.name === 'unary');
+  assert.ok(unary, 'Math context 必须包含 unary 方法');
   assert.equal(unary.name, 'unary');
   assert.deepEqual(unary.cAbi.params.map(({ name }) => name), ['operation', 'type', 'valuePayload']);
   assert.deepEqual(unary.cAbi.explicitOutParams.map(({ name }) => name), ['payload']);
@@ -491,24 +496,24 @@ function assertGeneratorProjection(idl, coreBinding) {
     cppReturnType: sdkUnary.sdkSignatureModel.cppReturnType,
   }, {
     tsParamList: 'operation: MathOperation, type: MathType, valuePayload: bigint',
-    cppParamList: '::openfsn::math::MathOperation operation, ::openfsn::math::MathType type, std::uint64_t valuePayload',
+    cppParamList: '::openfsn::math::MathOperation operation, ::openfsn::math::MathType type, uint64_t valuePayload',
     tsReturnType: 'UnaryResult',
-    cppReturnType: 'UnaryResult',
+    cppReturnType: '::openfsn::Result<UnaryResult>',
   });
 
+  const payloadField = {
+    name: 'payload',
+    logicalType: { type: 'uint64' },
+    publicTypes: {
+      ts: 'bigint', cpp_sdk: 'uint64_t',
+    },
+  };
   assert.deepEqual(Object.fromEntries(
     context.resultModelList.map((model) => [model.name, model]),
   ), {
-    UnaryResult: {
-      name: 'UnaryResult',
-      fields: [{
-        name: 'payload',
-        logicalType: { type: 'uint64' },
-        publicTypes: {
-          ts: 'bigint', cpp_sdk: 'std::uint64_t',
-        },
-      }],
-    },
+    UnaryResult: { name: 'UnaryResult', fields: [payloadField] },
+    ElementaryUnaryResult: { name: 'ElementaryUnaryResult', fields: [payloadField] },
+    ElementaryBinaryResult: { name: 'ElementaryBinaryResult', fields: [payloadField] },
   });
 }
 

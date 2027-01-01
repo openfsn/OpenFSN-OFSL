@@ -40,9 +40,8 @@ std::int32_t outstanding_allocations(const void* first, const void* second) {
   return std::max(0, count);
 }
 
-ofsn_status_t validate_call(
-    ofsn_direct_string_matrix_t* ctx, const char* text, std::uint64_t text_len) {
-  if (ctx == nullptr || (text == nullptr && text_len != 0)) return OFSN_ERR_NULL_PTR;
+ofsn_status_t validate_text(const char* text, std::uint64_t text_len) {
+  if (text == nullptr && text_len != 0) return OFSN_ERR_NULL_PTR;
   return OFSN_OK;
 }
 
@@ -75,6 +74,17 @@ OFSL_FIXTURE_EXPORT void* ofsn_alloc(std::uint64_t size) {
     allocations.insert(pointer);
   }
   return pointer;
+}
+
+OFSL_FIXTURE_EXPORT void* ofsn_realloc(void* pointer, std::uint64_t size) {
+  const auto actual_size = static_cast<std::size_t>(std::max<std::uint64_t>(size, 1));
+  void* resized = std::realloc(pointer, actual_size);
+  if (resized != nullptr) {
+    std::lock_guard lock(allocations_mutex);
+    if (pointer != nullptr) allocations.erase(pointer);
+    allocations.insert(resized);
+  }
+  return resized;
 }
 
 OFSL_FIXTURE_EXPORT void ofsn_free(void* pointer) {
@@ -125,25 +135,11 @@ OFSL_FIXTURE_EXPORT ofsn_status_t ofsn_context_has_permission(
   return OFSN_OK;
 }
 
-OFSL_FIXTURE_EXPORT ofsn_status_t ofsn_direct_string_matrix_create(
-    ofsn_direct_string_matrix_t** out_ctx) {
-  if (out_ctx == nullptr) return OFSN_ERR_NULL_PTR;
-  *out_ctx = new (std::nothrow) ofsn_direct_string_matrix{};
-  return *out_ctx == nullptr ? OFSN_ERR_RESOURCE_EXHAUSTED : OFSN_OK;
-}
-
-OFSL_FIXTURE_EXPORT ofsn_status_t ofsn_direct_string_matrix_destroy(
-    ofsn_direct_string_matrix_t* ctx) {
-  delete ctx;
-  return OFSN_OK;
-}
-
-OFSL_FIXTURE_EXPORT ofsn_status_t ofsn_direct_string_matrix_scalar(
-    ofsn_direct_string_matrix_t* ctx,
+OFSL_FIXTURE_EXPORT ofsn_status_t ofsn_direct_string_scalar_read(
     const char* text,
     std::uint64_t text_len,
     std::int32_t* out_value) {
-  const auto status = validate_call(ctx, text, text_len);
+  const auto status = validate_text(text, text_len);
   if (status != OFSN_OK || out_value == nullptr) return status == OFSN_OK ? OFSN_ERR_NULL_PTR : status;
   if (equals(text, text_len, "metrics:calls")) {
     *out_value = call_count.load();
@@ -158,28 +154,26 @@ OFSL_FIXTURE_EXPORT ofsn_status_t ofsn_direct_string_matrix_scalar(
   return OFSN_OK;
 }
 
-OFSL_FIXTURE_EXPORT ofsn_status_t ofsn_direct_string_matrix_string(
-    ofsn_direct_string_matrix_t* ctx,
+OFSL_FIXTURE_EXPORT ofsn_status_t ofsn_direct_string_string_read(
     const char* text,
     std::uint64_t text_len,
     std::uint8_t* out_buf,
     std::uint64_t out_cap,
     std::uint64_t* out_len) {
-  const auto status = validate_call(ctx, text, text_len);
+  const auto status = validate_text(text, text_len);
   if (status != OFSN_OK) return status;
   ++call_count;
   return write_buffer(bytes_of(text, text_len), out_buf, out_cap, out_len);
 }
 
-OFSL_FIXTURE_EXPORT ofsn_status_t ofsn_direct_string_matrix_optional_string(
-    ofsn_direct_string_matrix_t* ctx,
+OFSL_FIXTURE_EXPORT ofsn_status_t ofsn_direct_string_optional_string_read(
     const char* text,
     std::uint64_t text_len,
     std::uint8_t* out_buf,
     std::uint64_t out_cap,
     std::uint64_t* out_len,
     std::int32_t* out_present) {
-  const auto status = validate_call(ctx, text, text_len);
+  const auto status = validate_text(text, text_len);
   if (status != OFSN_OK || out_len == nullptr || out_present == nullptr) {
     return status == OFSN_OK ? OFSN_ERR_NULL_PTR : status;
   }
@@ -197,14 +191,13 @@ OFSL_FIXTURE_EXPORT ofsn_status_t ofsn_direct_string_matrix_optional_string(
   return write_buffer(value, out_buf, out_cap, out_len);
 }
 
-OFSL_FIXTURE_EXPORT ofsn_status_t ofsn_direct_string_matrix_bytes(
-    ofsn_direct_string_matrix_t* ctx,
+OFSL_FIXTURE_EXPORT ofsn_status_t ofsn_direct_string_bytes_read(
     const char* text,
     std::uint64_t text_len,
     std::uint8_t* out_buf,
     std::uint64_t out_cap,
     std::uint64_t* out_len) {
-  const auto status = validate_call(ctx, text, text_len);
+  const auto status = validate_text(text, text_len);
   if (status != OFSN_OK || out_len == nullptr) return status == OFSN_OK ? OFSN_ERR_NULL_PTR : status;
   ++call_count;
   if (equals(text, text_len, "retry")) {
@@ -224,14 +217,13 @@ OFSL_FIXTURE_EXPORT ofsn_status_t ofsn_direct_string_matrix_bytes(
   return write_buffer(bytes_of(text, text_len), out_buf, out_cap, out_len);
 }
 
-OFSL_FIXTURE_EXPORT ofsn_status_t ofsn_direct_string_matrix_json(
-    ofsn_direct_string_matrix_t* ctx,
+OFSL_FIXTURE_EXPORT ofsn_status_t ofsn_direct_string_json_read(
     const char* text,
     std::uint64_t text_len,
     std::uint8_t* out_buf,
     std::uint64_t out_cap,
     std::uint64_t* out_len) {
-  const auto status = validate_call(ctx, text, text_len);
+  const auto status = validate_text(text, text_len);
   if (status != OFSN_OK) return status;
   ++call_count;
   static const std::string json = R"({"displayName":"汉字"})";

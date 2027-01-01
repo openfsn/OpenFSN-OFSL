@@ -17,6 +17,7 @@ import { buildEmitContext } from '../../scripts/generator/lib/emit-context.mjs';
 import { expandTemplates } from '../../scripts/generator/lib/expand-templates.mjs';
 import { renderTemplate } from '../../scripts/generator/lib/template-renderer.mjs';
 import { buildGenerationObservation } from '../../scripts/generator/lib/generation-observation.mjs';
+import { findCompiler, runCompiler } from './deferredCallbackFixtures.mjs';
 
 export function foundationFixture(source = readFileSync('ofsl/dsl/modules/foundation/foundation.ofsl.ts', 'utf8')) {
   const failures = [];
@@ -71,8 +72,11 @@ test('Foundation 显式描述投影为 active TS/C++ 独立类与 named result',
       `${name} 必须以包内 URL 提供可被部署配置覆盖的默认值`);
     assert.doesNotMatch(source, /\bmoduleUrl:\s*new URL/u);
   }
-  assert.match(capability, /struct QueryResult[\s\S]*uint64_t outVersion[\s\S]*int32_t outSupported/);
-  assert.match(capability, /static QueryResult query\(uint32_t capability\)/);
+  assert.match(capability, /struct QueryResult final \{[\s\S]*uint64_t outVersion = 0;[\s\S]*int32_t outSupported = 0;/);
+  assert.match(capability, /static ::openfsn::Result<QueryResult> query\(ofsn_capability_t capability\) noexcept/);
+  const versionHpp = renderTemplate('generator/templates/foundation/Version.hpp.ejs', context, failures);
+  assert.match(versionHpp, /struct GetResult final \{[\s\S]*uint64_t outVersion = 0;/);
+  assert.match(versionHpp, /static ::openfsn::Result<GetResult> get\(\) noexcept/);
   const rows = buildGenerationObservation({ context, artifactPlans: [] }).rows;
   assert.equal(rows.find((row) => row.sourceDeclarationId === 'ofsn_abi_get_version').cSignature,
     'ofsn_status_t ofsn_version_get(ofsn_version_t* out_version)');
@@ -213,9 +217,11 @@ test('生成 TS 实际编译并经唯一 Runtime 验证 scalar out、静态字�
   for (const value of [-2147483649, 2147483648, 0.5]) await assert.rejects(sdk.Status.name(value), RangeError);
 });
 
-test('生成 C++ 头经真实编译器验证 named result 与 Foundation 四字段错误', (t) => {
-  const compiler = process.env.OFSL_FOUNDATION_CXX;
-  if (!compiler) { t.skip('未指定 OFSL_FOUNDATION_CXX；真实 Native 候选验收由主代理统一执行'); return; }
+test('生成 C++ 头在零异常模式下经真实编译器验证 named result 与 Foundation 四字段错误', (t) => {
+  const compiler = process.env.OFSL_FOUNDATION_CXX
+    ? { command: process.env.OFSL_FOUNDATION_CXX, kind: 'clang++' }
+    : findCompiler();
+  if (!compiler) { t.skip('本机无可用 C++ 编译器'); return; }
   const root = resolve('temp/p42-foundation-sdk-20261014');
   mkdirSync(root, { recursive: true });
   const directory = mkdtempSync(resolve(root, 'cpp-'));
@@ -225,42 +231,62 @@ test('生成 C++ 头经真实编译器验证 named result 与 Foundation 四字�
   });
   const context = foundationContext();
   const failures = [];
-  for (const name of ['Foundation', 'SecureRandom', 'Version', 'Capability', 'Status', 'OFSLError']) {
+  for (const name of ['Foundation', 'SecureRandom', 'Version', 'Capability', 'Status']) {
     writeFileSync(resolve(directory, `${name}.hpp`), renderTemplate(`generator/templates/foundation/${name}.hpp.ejs`, context, failures));
   }
   assert.deepEqual(failures, []);
   const source = resolve(directory, 'consumer.cpp');
   writeFileSync(source, `#include "Foundation.hpp"
-#include <cassert>
+#include <stdlib.h>
+#include <string.h>
 #include <type_traits>
+extern "C" void* ofsn_alloc(uint64_t size) { return malloc(static_cast<size_t>(size ? size : 1U)); }
+extern "C" void* ofsn_realloc(void* ptr, uint64_t size) { return realloc(ptr, static_cast<size_t>(size ? size : 1U)); }
+extern "C" void ofsn_free(void* ptr) { free(ptr); }
 extern "C" const char* ofsn_status_message_get(ofsn_status_t) { return "invalid argument"; }
 extern "C" const char* ofsn_status_name_get(ofsn_status_t) { return "OFSN_ERR_INVALID_ARG"; }
 extern "C" ofsn_status_t ofsn_version_get(ofsn_version_t* version) { *version = 99; return OFSN_OK; }
 extern "C" ofsn_status_t ofsn_capability_query(ofsn_capability_t capability, ofsn_version_t* version, int32_t* supported) {
-  *version = 99; *supported = 0; return capability > 12 ? OFSN_ERR_INVALID_ARG : OFSN_OK;
+  *version = 99; *supported = capability == 1 ? 1 : 0; return capability > 12 ? OFSN_ERR_INVALID_ARG : OFSN_OK;
+}
+extern "C" ofsn_status_t ofsn_random_fill(uint8_t* out, uint64_t len) {
+  if (out == nullptr && len > 0) return OFSN_ERR_NULL_PTR;
+  for (uint64_t i = 0; i < len; ++i) out[i] = static_cast<uint8_t>(i + 1U);
+  return OFSN_OK;
 }
 int main() {
   using namespace openfsn::foundation;
-  static_assert(std::is_same_v<decltype(Version::get().outVersion), uint64_t>);
-  static_assert(std::is_same_v<decltype(Capability::query(1).outSupported), int32_t>);
-  assert(Version::get().outVersion == 99);
-  const auto result = Capability::query(2);
-  assert(result.outVersion == 99 && result.outSupported == 0);
-  bool caught = false;
-  try { (void)Capability::query(99); } catch (const OFSLError& error) {
-    caught = true; assert(error.module == "foundation" && error.code == OFSN_ERR_INVALID_ARG);
-    assert(error.name == "OFSN_ERR_INVALID_ARG" && error.message == "invalid argument");
-    assert(std::string(error.what()) == error.message);
-  }
-  assert(caught);
-  assert(Status::name(-2) == "OFSN_ERR_INVALID_ARG");
-  assert(Status::message(-2) == "invalid argument");
+  static_assert(std::is_same_v<decltype(Version::get()), ::openfsn::Result<GetResult>>);
+  static_assert(std::is_same_v<decltype(Version::get().value().outVersion), uint64_t>);
+  static_assert(std::is_same_v<decltype(Capability::query(1)), ::openfsn::Result<QueryResult>>);
+  static_assert(std::is_same_v<decltype(Capability::query(1).value().outSupported), int32_t>);
+  static_assert(noexcept(Version::get()) && noexcept(Capability::query(1)));
+  static_assert(noexcept(Status::name(-2)) && noexcept(Status::message(-2)));
+  const auto ver = Version::get();
+  if (!ver.ok() || ver.value().outVersion != 99U) return 1;
+  const auto cap = Capability::query(2);
+  if (!cap.ok() || cap.value().outVersion != 99U || cap.value().outSupported != 0) return 2;
+  const auto err = Capability::query(99);
+  if (err.ok()) return 3;
+  if (strcmp(err.error().module, "foundation") != 0 || err.error().code != OFSN_ERR_INVALID_ARG) return 4;
+  if (strcmp(err.error().name(), "OFSN_ERR_INVALID_ARG") != 0 || strcmp(err.error().message(), "invalid argument") != 0) return 5;
+  if (!(Status::name(-2) == "OFSN_ERR_INVALID_ARG") || !(Status::message(-2) == "invalid argument")) return 6;
+  uint8_t buf[4]{};
+  const auto rnd = SecureRandom::fill(buf, sizeof(buf));
+  if (!rnd.ok() || buf[0] != 1U || buf[3] != 4U) return 7;
+  const auto badRnd = SecureRandom::fill(nullptr, 4U);
+  if (badRnd.ok() || badRnd.error().code != OFSN_ERR_NULL_PTR) return 8;
+  return 0;
 }
 `);
   const executable = resolve(directory, process.platform === 'win32' ? 'consumer.exe' : 'consumer');
-  const argv = ['-std=c++20', source, '-I', resolve('cpp/runtime'), '-o', executable];
-  const compiled = spawnSync(compiler, argv, { encoding: 'utf8', shell: false });
-  assert.equal(compiled.status, 0, `${compiler} ${argv.join(' ')}\n${compiled.stdout}\n${compiled.stderr}`);
+  const argv = compiler.kind === 'cl'
+    ? ['/nologo', '/std:c++20', '/utf-8', '/EHs-c-', '/D_HAS_EXCEPTIONS=0', '/W4', '/WX',
+      `/I${resolve('cpp/runtime')}`, `/I${directory}`, source, `/Fo:${resolve(directory, 'consumer.obj')}`, `/Fe:${executable}`]
+    : ['-std=c++20', '-fno-exceptions', '-Wall', '-Wextra', '-Werror',
+      '-I', resolve('cpp/runtime'), '-I', directory, source, '-o', executable];
+  const compiled = runCompiler(compiler, argv, directory);
+  assert.equal(compiled.status, 0, `${compiler.command} ${argv.join(' ')}\n${compiled.stdout}\n${compiled.stderr}`);
   const executed = spawnSync(executable, [], { encoding: 'utf8', shell: false });
   assert.equal(executed.status, 0, `${executed.stdout}\n${executed.stderr}`);
 });

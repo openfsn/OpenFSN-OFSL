@@ -22,7 +22,6 @@ import { validateRootScope } from '../../scripts/release/lib/sdk-package-artifac
 import { loadReceiptReferences, validateArtifactManifestReadback } from '../ofstd/release/check-artifact-readback.mjs';
 import { validateCandidateReadbackRoots } from '../ofstd/release/check-sdk-packages.mjs';
 import { buildFreshOfflineCandidateBinding, calculateExternalReceiptEvidence } from '../ofstd/release/fresh-offline-consumers-receipt.mjs';
-import { CPP_SDK_SOURCE_MANIFEST_FORMAT } from '../../scripts/generator/lib/cpp-sdk-sharding.mjs';
 import { repoRoot, sha256OfFile, writeCanonicalJson } from '../../scripts/release/lib/release-utils.mjs';
 import {
   createOfslOutputLayoutEnvironment,
@@ -196,18 +195,18 @@ test('native readback 保留各平台与host同名产物的独立路径和摘要
     const layout = resolveOfslOutputLayout({ sourceRoot, outputBaseRoot: root, mode: 'release', candidateId });
     const platforms = REQUIRED_NATIVE_RUNTIME_PLATFORMS.filter(({ releasePlatform }) => ['win32-x64', 'linux-x64'].includes(releasePlatform));
     const platformSpecs = expectedNativeArtifactSpecs({ units: ['crypto_primitives'], requiredPlatforms: platforms });
-    const sdkSources = platformSpecs.filter(({ path, role }) => role === 'cpp-sdk-source' && path.endsWith('/CryptoPrimitives.cpp'));
+    const sdkHeaders = platformSpecs.filter(({ path, role }) => role === 'cpp-sdk-header' && path.endsWith('/CryptoPrimitives.hpp'));
     const win32Library = platformSpecs.find(({ path, role }) => role === 'shared-library' && path.endsWith('/ofsl_crypto_primitives.dll'));
     const hostLibrary = expectedNativeArtifactSpecs({ units: ['crypto_primitives'], platform: 'win32', arch: 'x64' })
       .find(({ role }) => role === 'shared-library');
-    const specs = [...sdkSources, win32Library, hostLibrary].map(({ path, kind, module, platform, arch }) => ({ path, kind, module, platform, arch }));
-    assert.equal(sdkSources.length, 2);
+    const specs = [...sdkHeaders, win32Library, hostLibrary].map(({ path, kind, module, platform, arch }) => ({ path, kind, module, platform, arch }));
+    assert.equal(sdkHeaders.length, 2);
     assert.ok(win32Library);
     assert.ok(hostLibrary);
 
     const contentByPath = new Map([
-      [sdkSources[0].path, 'win32 sdk source bytes\n'],
-      [sdkSources[1].path, 'linux sdk source bytes\n'],
+      [sdkHeaders[0].path, 'win32 sdk header bytes\n'],
+      [sdkHeaders[1].path, 'linux sdk header bytes\n'],
       [win32Library.path, 'win32 release library bytes\n'],
       [hostLibrary.path, 'host library bytes\n'],
     ]);
@@ -222,7 +221,7 @@ test('native readback 保留各平台与host同名产物的独立路径和摘要
         sizeBytes: Buffer.byteLength(content),
       };
     });
-    const nativeSdkArtifacts = artifacts.filter(({ path }) => path.endsWith('/CryptoPrimitives.cpp'));
+    const nativeSdkArtifacts = artifacts.filter(({ path }) => path.endsWith('/CryptoPrimitives.hpp'));
     assert.equal(new Set(nativeSdkArtifacts.map(({ sha256 }) => sha256)).size, 2);
     assert.equal(new Set(nativeSdkArtifacts.map(({ path }) => resolveOfslLayoutPath(layout, path))).size, 2);
     assert.notEqual(
@@ -516,25 +515,18 @@ test('candidate fresh/offline receipt 从布局映射后的 packages 与 sdk 目
 test('C++ 插桩源与 Botan include 从 candidate generated/build 路径解析', async () => {
   await withFixture('cpp-instrumented-layout', ({ layout }) => {
     const sdkRoot = resolve(layout.paths.generated, 'cpp_sdk', 'crypto_primitives');
-    const sdkSources = ['CryptoPrimitives.cpp', ...Array.from({ length: 47 }, (_, index) => `CryptoPrimitives.part-${String(index).padStart(3, '0')}.cpp`)];
     mkdirSync(sdkRoot, { recursive: true });
-    for (const source of sdkSources) writeFileSync(resolve(sdkRoot, source), 'namespace {}\n', 'utf8');
-    writeJson(resolve(sdkRoot, 'CryptoPrimitives.sources.json'), {
-      format: CPP_SDK_SOURCE_MANIFEST_FORMAT,
-      module: 'crypto_primitives',
-      surface: 'CryptoPrimitives',
-      sources: sdkSources,
-      privateSupport: [],
-    });
+    writeFileSync(resolve(sdkRoot, 'CryptoPrimitives.hpp'), '#pragma once\n', 'utf8');
 
     const generatedCapi = resolve(layout.paths.generated, 'cpp', 'crypto_primitives', 'crypto_primitives_c_api.cpp');
     const sources = buildCppSources('crypto_primitives', 'tests/crypto/native/cpp_core_suite.cpp', { layout });
     assert.equal(sources.includes(generatedCapi), true);
-    assert.equal(sources.some((source) => source.startsWith(`${sdkRoot}${sep}`)), true);
+    assert.equal(sources.some((source) => source.startsWith(`${sdkRoot}${sep}`)), false);
     const backend = resolve(layout.paths.build, 'web-wasm32', layout.paths.version, 'wasm-test', 'third_party', 'botan', 'botan.lib');
     const includeDir = resolve(dirname(backend), 'build', 'include', 'public');
     mkdirSync(includeDir, { recursive: true });
     const includes = buildCppIncludeDirs('crypto_primitives', { layout, cryptoBackendLib: backend });
+    assert.equal(includes.includes(sdkRoot), true);
     assert.equal(includes.includes(includeDir), true);
     assert.equal(includes.some((entry) => entry.replaceAll('\\', '/').includes('build/cmake/')), false);
   });
@@ -547,9 +539,8 @@ test('OFSTD 生成输入无 binding 时按 package config development runRoot �
 
   const fuzzInputs = resolveFuzzCompileInputs(null, {});
   const fuzzCapi = resolve(configuredLayout.paths.generated, 'cpp', 'binary', 'binary_c_api.cpp');
-  const fuzzSdk = resolve(configuredLayout.paths.generated, 'cpp_sdk', 'memory_buffer', 'MemoryBuffer.cpp');
   assert.equal(fuzzInputs.sources.includes(fuzzCapi), true, `fuzz 必须读取配置 runRoot 下的 C API：${fuzzCapi}`);
-  assert.equal(fuzzInputs.sources.includes(fuzzSdk), true, `fuzz 必须读取配置 runRoot 下的 SDK：${fuzzSdk}`);
+  assert.equal(fuzzInputs.sources.some((path) => path.replaceAll('\\', '/').includes('/cpp_sdk/')), false, 'Header-Only C++ SDK 不应再向 fuzz 传入 .cpp');
   assert.equal(fuzzInputs.includeArgs.includes(`-I${resolve(configuredLayout.paths.generated, 'cpp', 'memory_buffer')}`), true);
   assert.equal(fuzzInputs.includeArgs.includes(`-I${resolve(configuredLayout.paths.generated, 'cpp_sdk', 'memory_buffer')}`), true);
   assert.equal(fuzzInputs.sources.some((path) => path.startsWith('dist/')), false);
@@ -557,9 +548,8 @@ test('OFSTD 生成输入无 binding 时按 package config development runRoot �
 
   const sanitizerInputs = resolveOfstdWslSanitizerInputs(null, {});
   const sanitizerCapi = resolve(configuredLayout.paths.generated, 'cpp', 'memory_buffer', 'memory_buffer_c_api.cpp');
-  const sanitizerSdk = resolve(configuredLayout.paths.generated, 'cpp_sdk', 'memory_buffer', 'MemoryBuffer.cpp');
   assert.equal(sanitizerInputs.sources.includes(sanitizerCapi), true, `WSL sanitizer 必须读取配置 runRoot 下的 C API：${sanitizerCapi}`);
-  assert.equal(sanitizerInputs.sources.includes(sanitizerSdk), true, `WSL sanitizer 必须读取配置 runRoot 下的 SDK：${sanitizerSdk}`);
+  assert.equal(sanitizerInputs.sources.some((path) => path.replaceAll('\\', '/').includes('/cpp_sdk/')), false, 'Header-Only C++ SDK 不应再向 WSL sanitizer 传入 .cpp');
   assert.equal(sanitizerInputs.includeArgs.includes(`-I${resolve(configuredLayout.paths.generated, 'cpp', 'memory_buffer')}`), true);
   assert.equal(sanitizerInputs.includeArgs.includes(`-I${resolve(configuredLayout.paths.generated, 'cpp_sdk', 'memory_buffer')}`), true);
   assert.equal(sanitizerInputs.sources.some((path) => path.startsWith('dist/')), false);
@@ -649,21 +639,21 @@ test('OFSTD fuzz 插桩输入与 generated include 从 candidate layout 选择',
   });
 });
 
-test('OFSTD WSL sanitizer 的 MemoryBuffer C API、C++ SDK 与 include 从 candidate layout 选择', async () => {
+test('OFSTD WSL sanitizer 的 MemoryBuffer C API 与 Header-Only include 从 candidate layout 选择', async () => {
   await withFixture('ofstd-wsl-sanitizer-layout', ({ layout }) => {
     const generatedRoot = layout.paths.generated;
     const memoryCapi = resolve(generatedRoot, 'cpp', 'memory_buffer', 'memory_buffer_c_api.cpp');
-    const memorySdk = resolve(generatedRoot, 'cpp_sdk', 'memory_buffer', 'MemoryBuffer.cpp');
+    const memoryHeader = resolve(generatedRoot, 'cpp_sdk', 'memory_buffer', 'MemoryBuffer.hpp');
     mkdirSync(resolve(memoryCapi, '..'), { recursive: true });
-    mkdirSync(resolve(memorySdk, '..'), { recursive: true });
+    mkdirSync(resolve(memoryHeader, '..'), { recursive: true });
     writeFileSync(memoryCapi, 'extern "C" int ofsn_memory_buffer_fixture(void) { return 0; }\n', 'utf8');
-    writeFileSync(memorySdk, 'namespace ofsl { int memoryBufferFixture() { return 0; } }\n', 'utf8');
+    writeFileSync(memoryHeader, '#pragma once\n', 'utf8');
 
     const inputs = resolveOfstdWslSanitizerInputs(layout);
     assert.equal(existsSync(memoryCapi), true);
-    assert.equal(existsSync(memorySdk), true);
+    assert.equal(existsSync(memoryHeader), true);
     assert.equal(inputs.sources.includes(memoryCapi), true, `WSL sanitizer 必须读取候选 C API：${memoryCapi}`);
-    assert.equal(inputs.sources.includes(memorySdk), true, `WSL sanitizer 必须读取候选 C++ SDK：${memorySdk}`);
+    assert.equal(inputs.sources.some((source) => source.replaceAll('\\', '/').includes('/cpp_sdk/')), false, 'Header-Only C++ SDK 不应向 WSL sanitizer 传入 .cpp');
     assert.equal(inputs.includeArgs.includes(`-I${resolve(generatedRoot, 'cpp', 'memory_buffer')}`), true);
     assert.equal(inputs.includeArgs.includes(`-I${resolve(generatedRoot, 'cpp_sdk', 'memory_buffer')}`), true);
     assert.equal(inputs.sources.includes('dist/cpp/memory_buffer/memory_buffer_c_api.cpp'), false);

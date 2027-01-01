@@ -174,7 +174,7 @@ test('C++ owner header 按 namespace 与公开类型名物化真实定义并汇�
     },
     {
       moduleName: 'network_capability', owner: 'network_capability.IPFamily', relativePath: 'owners/IPFamily.hpp',
-      definition: /enum class IPFamily : std::int32_t/,
+      definition: /enum class IPFamily : int32_t/,
     },
   ];
   for (const { moduleName, owner, relativePath, definition } of cases) {
@@ -249,8 +249,8 @@ test('C++ owner 与聚合头可独立编译且闭合资源依赖', (t) => {
     writeFileSync(sourcePath, `#include "${includePath}"\nint main() { return 0; }\n`, 'utf8');
     const includeDirectories = [moduleRoot, resolve(root, 'cpp', 'c_api'), resolve(root, 'cpp', 'runtime')];
     const args = compiler.kind === 'cl'
-      ? ['/nologo', '/utf-8', '/std:c++20', '/Zs', '/W4', '/WX', ...includeDirectories.map((directory) => `/I${directory}`), sourcePath]
-      : ['-std=c++20', '-fsyntax-only', '-Wall', '-Wextra', '-Werror', ...includeDirectories.flatMap((directory) => ['-I', directory]), sourcePath];
+      ? ['/nologo', '/utf-8', '/std:c++20', '/EHs-c-', '/D_HAS_EXCEPTIONS=0', '/Zs', '/W4', '/WX', ...includeDirectories.map((directory) => `/I${directory}`), sourcePath]
+      : ['-std=c++20', '-fno-exceptions', '-fsyntax-only', '-Wall', '-Wextra', '-Werror', ...includeDirectories.flatMap((directory) => ['-I', directory]), sourcePath];
     const result = runCompiler(compiler, args, tempRoot);
     assert.equal(result.status, 0, `${moduleName}.${owner}: ${result.error?.message ?? ''}\n${result.stdout}\n${result.stderr}`);
   }
@@ -511,12 +511,12 @@ test('v2 SDK public-owner signatures keep Random, SecureRandom, and RandomSequen
   const sequence = requireOwner(context, 'deterministic_random.RandomSequence');
   const random = requireOwner(context, 'deterministic_random.Random');
   const expected = [
-    ['RandomSequence', 'create', true, 'std::uint64_t seed, ::openfsn::deterministic_random::DeterministicRandomAlgorithm algorithm', 'seed: bigint, algorithm: DeterministicRandomAlgorithm'],
+    ['RandomSequence', 'create', true, 'uint64_t seed, ::openfsn::deterministic_random::DeterministicRandomAlgorithm algorithm', 'seed: bigint, algorithm: DeterministicRandomAlgorithm'],
     ['RandomSequence', 'next', false, '', ''],
-    ['RandomSequence', 'fillBytes', false, 'std::uint64_t length', 'length: bigint'],
+    ['RandomSequence', 'fillBytes', false, 'uint64_t length', 'length: bigint'],
     ['RandomSequence', 'algorithm', false, '', ''],
     ['RandomSequence', 'dispose', false, '', ''],
-    ['Random', 'derive', true, 'std::uint64_t seed', 'seed: bigint'],
+    ['Random', 'derive', true, 'uint64_t seed', 'seed: bigint'],
   ];
   const byOwner = new Map([
     ['RandomSequence', sequence],
@@ -531,7 +531,7 @@ test('v2 SDK public-owner signatures keep Random, SecureRandom, and RandomSequen
     assert.equal(signature.tsParamList, tsParameters, `${ownerName}.${method}: TypeScript parameters drift`);
   }
   assert.match(cppHeader, /class RandomSequence final/);
-  assert.match(cppSource, /std::uint64_t RandomSequence::next\(\)/);
+  assert.match(cppSource, /inline ::openfsn::Result<uint64_t> RandomSequence::next\(\) noexcept/);
   assert.match(tsSource, /async next\(\): Promise<bigint>/);
   assert.match(tsSource, /static async derive\(seed: bigint\): Promise<bigint>/);
   assertNoPublicEngineProjection('deterministic_random', cppHeader, cppSource, tsSource);

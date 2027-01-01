@@ -65,10 +65,9 @@ test('C++ source-free consumer 只依赖物化 SDK 且覆盖确定性状态流�
   assert.match(source, /1735689600000ULL/u);
   assert.doesNotMatch(source, /Date|chrono|system_clock|ofsl[\\/]dsl|cpp[\\/]core|dist[\\/]/iu);
   assert.match(cmake, /ID_SNOWFLAKE_SDK_ROOT/u);
-  assert.match(cmake, /ofsl_id_snowflake_cpp_sdk_static/u);
   assert.match(cmake, /ofsl_id_snowflake\.lib/u);
   assert.match(cmake, /add_executable\([^)]*main\.cpp/isu);
-  assert.doesNotMatch(cmake, /add_subdirectory|ofsl[\\/]dsl|cpp[\\/]core|dist[\\/]ts|dist[\\/]wasm/iu);
+  assert.doesNotMatch(cmake, /_cpp_sdk_static|add_subdirectory|ofsl[\\/]dsl|cpp[\\/]core|dist[\\/]ts|dist[\\/]wasm/iu);
   const config = createSourceFreeCppConfig({ moduleName: 'id_snowflake', releaseVersion: '2.9.0' });
   assert.equal(config.sdkVariableName, 'ID_SNOWFLAKE_SDK_ROOT');
   assert.deepEqual(config.sourceFiles, [cppSource]);

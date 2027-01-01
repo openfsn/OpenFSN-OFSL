@@ -65,52 +65,27 @@ test('Server frame union 保持多字段/nested union，并投影 metadata + raw
 
   const files = listFiles(generateRoot);
   const cHeader = readGenerated(files, (path) => path.endsWith('ofsn_network_server.h'), 'Server C ABI header');
-  const cppHeader = readGenerated(files, (path) => path.endsWith('Server.hpp'), 'Server C++ SDK header');
+  const cppHeaderPath = findGenerated(files, (path) => path.endsWith('Server.hpp'), 'Server C++ SDK header');
+  const cppHeader = readFileSync(cppHeaderPath, 'utf8');
   const tsFrame = readGenerated(files, (path) => /NetworkServerFrame\.ts$/u.test(path), 'NetworkServerFrame TypeScript owner');
-  const manifestPath = findGenerated(files, (path) => path.endsWith('Server.sources.json'), 'Server C++ SDK source manifest');
-  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
-  assert.equal(manifest.format, 'ofsl.cpp-sdk-sources.v1');
-  assert.equal(manifest.module, 'network_server');
-  assert.equal(manifest.surface, 'Server');
-  assert.ok(manifest.sources.length > 1, 'Server 必须拆为 entry + implementation parts');
-  assert.ok(manifest.privateSupport.length > 1, 'canonical support 必须由 umbrella + fragments 组成');
-  assert.equal(new Set([...manifest.sources, ...manifest.privateSupport]).size,
-    manifest.sources.length + manifest.privateSupport.length, 'manifest 不得重复列出 part');
-  const manifestDirectory = resolve(manifestPath, '..');
-  for (const relativePath of [...manifest.sources, ...manifest.privateSupport, 'Server.sources.json']) {
-    assert.match(relativePath, /^[A-Za-z0-9_.-]+$/u, `manifest 路径必须是同目录 canonical 文件名：${relativePath}`);
-    const absolutePath = resolve(manifestDirectory, relativePath);
-    assert.equal(existsSync(absolutePath), true, `manifest part 缺失：${relativePath}`);
-    assert.ok(readFileSync(absolutePath).byteLength < 40_000, `${relativePath} 必须严格小于40K`);
+  const cppSdkDirectory = resolve(cppHeaderPath, '..');
+  const cppSdkFiles = listFiles(cppSdkDirectory);
+  assert.equal(cppSdkFiles.some((path) => path.endsWith('.sources.json')), false,
+    'v3 Header-Only C++ SDK 不得再产出 .sources.json');
+  assert.equal(cppSdkFiles.some((path) => /\.support(?:\.hpp|\.part-\d+\.inc)$/u.test(path)), false,
+    'v3 Header-Only C++ SDK 不得再产出 .support.hpp/.inc');
+  assert.equal(cppSdkFiles.some((path) => /Server(?:\.part-\d{3})?\.cpp$/u.test(path)), false,
+    'v3 Header-Only C++ SDK 不得再产出 Server.cpp 或 Server.part-*.cpp');
+  const ownerHeaderAndInlFiles = cppSdkFiles.filter((path) => /[\\/]owners[\\/].*\.(?:hpp|inl)$/u.test(path));
+  assert.ok(ownerHeaderAndInlFiles.length > 0, 'Server 必须产出 owners 下的 .hpp/.inl 头分片');
+  for (const filePath of [cppHeaderPath, ...ownerHeaderAndInlFiles]) {
+    assert.ok(readFileSync(filePath).byteLength < 40_000, `${filePath} 必须严格小于40K`);
   }
-  const sourceNames = readdirSync(manifestDirectory, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && /^Server(?:\.part-\d{3})?\.cpp$/u.test(entry.name))
-    .map((entry) => entry.name)
-    .sort();
-  assert.deepEqual(sourceNames, [...manifest.sources].sort(), '目录 source parts 必须与 manifest exact-set 一致');
-  const supportNames = readdirSync(manifestDirectory, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && /^Server\.support(?:\.part-\d{3}\.inc|\.hpp)$/u.test(entry.name))
-    .map((entry) => entry.name)
-    .sort();
-  assert.deepEqual(supportNames, [...manifest.privateSupport].sort(), '目录 private support 必须与 manifest exact-set 一致');
-  const umbrella = readFileSync(resolve(manifestDirectory, 'Server.support.hpp'), 'utf8');
-  const supportText = [umbrella, ...manifest.privateSupport
-    .filter((name) => name.endsWith('.inc'))
-    .map((name) => readFileSync(resolve(manifestDirectory, name), 'utf8'))]
-    .join('\n');
-  for (const name of manifest.privateSupport.filter((entry) => entry.endsWith('.inc'))) {
-    assert.match(umbrella, new RegExp(`#include "${name.replaceAll('.', '\\.') }"`, 'u'));
-  }
-  const implementationText = manifest.sources.slice(1)
-    .map((name) => readFileSync(resolve(manifestDirectory, name), 'utf8'))
-    .join('\n');
-  const generatedCppSdk = manifest.sources
-    .map((name) => readFileSync(resolve(manifestDirectory, name), 'utf8'))
-    .join('\n');
-  assert.match(implementationText, /#include "Server\.support\.hpp"/u);
-  assert.doesNotMatch(implementationText, /CanonicalJsonTypeDescriptor/u, 'owner parts 不得复制完整 canonical codec');
+  const generatedCppSdk = [cppHeader, ...ownerHeaderAndInlFiles.map((path) => readFileSync(path, 'utf8'))].join('\n');
+  assert.doesNotMatch(generatedCppSdk, /\b(?:OFSLError|std::vector|std::string|std::variant)\b|ofstd_canonical_json\.h/u,
+    'v3 Header-Only C++ SDK 不得暴露 STL 容器、OFSLError 或 Core canonical JSON 头');
   const generatedCore = files
-    .filter((path) => /dist[\\/]cpp[\\/]network_server[\\/].*\.cpp$/u.test(path))
+    .filter((path) => /(?:dist|gen)[\\/]cpp[\\/]network_server[\\/].*\.cpp$/u.test(path))
     .map((path) => readFileSync(path, 'utf8'))
     .join('\n');
   const cApiAnchor = readFileSync(cApiAnchorPath, 'utf8');
@@ -127,15 +102,15 @@ test('Server frame union 保持多字段/nested union，并投影 metadata + raw
   assert.doesNotMatch(tsFrame, /Base64|base64/);
   assert.doesNotMatch(tsFrame, /CanonicalJson\(\{[^\n}]*(?:data|text):/u, 'metadata JSON 不得重复携带 raw payload');
 
-  assert.match(cppHeader, /struct NetworkServerFrameTcp\s*\{[\s\S]*std::vector<std::uint8_t> data;[\s\S]*bool end;/s);
-  assert.match(cppHeader, /struct NetworkServerFrameWebsocket\s*\{[\s\S]*::openfsn::network_capability::NetworkMessage message;/s);
-  assert.match(cppHeader, /using NetworkServerFrame = std::variant<NetworkServerFrameTcp, NetworkServerFrameHttpRequest, NetworkServerFrameHttpResponse, NetworkServerFrameWebsocket>;/);
-  assert.match(`${generatedCppSdk}\n${supportText}`, /encodeNetworkServerFrameWire\([\s\S]*decodeNetworkServerFrameWire\(/s);
-  assert.match(supportText, /ofslNetworkServerFrameWireCase0RootDescriptor\([\s\S]*\{"kind", &CanonicalTraits<std::string>::descriptor\(\)\}/s,
+  assert.match(generatedCppSdk, /struct NetworkServerFrameTcp\s*\{[\s\S]*::openfsn::Bytes data\{\};[\s\S]*bool end\{\};/s);
+  assert.match(generatedCppSdk, /struct NetworkServerFrameWebsocket\s*\{[\s\S]*::openfsn::network_capability::NetworkMessage message\{\};/s);
+  assert.match(generatedCppSdk, /using NetworkServerFrame = ::openfsn::Variant<NetworkServerFrameTcp, NetworkServerFrameHttpRequest, NetworkServerFrameHttpResponse, NetworkServerFrameWebsocket>;/);
+  assert.match(generatedCppSdk, /encodeNetworkServerFrameWire\([\s\S]*decodeNetworkServerFrameWire\(/s);
+  assert.match(generatedCppSdk, /writeObjectKey\("kind"/,
     'Server frame discriminator 必须使用 canonical string tag');
-  assert.match(supportText, /encodeCanonicalJsonValue\(CanonicalJsonValue::object\(\{\{"end",[\s\S]*\{"kind", CanonicalJsonValue::string\("tcp"\)\}/s,
+  assert.match(generatedCppSdk, /writeString\("tcp"\)/,
     'Server frame encoder 必须发出 kind=tcp');
-  assert.match(supportText, /canonicalJsonMember\(metadata, "kind"\)\.stringValue == "tcp"/s,
+  assert.match(generatedCppSdk, /ofsl_match_tag_\(ofsl_root_, kTag\d+_\d+, 1U, "tcp"\)/,
     'Server frame decoder 必须读取 string kind=tcp');
   for (const descriptor of ['kFrameTcp', 'kFrameHttpRequest', 'kFrameHttpResponse']) {
     assert.match(cApiAnchor, new RegExp(`encodeCanonicalJsonValue\\([\\s\\S]*, ${descriptor}\\)`),

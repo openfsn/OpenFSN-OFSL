@@ -1,10 +1,10 @@
 # @openfsn/package-config
 
-OpenFSN 产品配置的零运行依赖 ESM 包（Node.js `>=20`）。当前包版本为 `1.0.0`，独立于 OFSL 产品版本。
+OpenFSN 产品配置的零运行依赖 ESM 包（Node.js `>=20`）。当前包版本为 `2.0.0`，独立于 OFSL 产品版本。
 
 ## 安装与首次使用
 
-在消费者项目先把实际交付的归档放入 `vendor`，执行 `npm install --offline --ignore-scripts --save-exact ./vendor/openfsn-package-config-1.0.0.tgz`。已有项目的其他依赖也须具备离线来源；本命令不会下载缺失依赖。只有该包/版本正式发布后，才改用 `npm install --save-exact @openfsn/package-config@1.0.0`，不要把候选版本或产品版本当作已发布证明。
+在消费者项目先把实际交付的归档放入 `vendor`，执行 `npm install --offline --ignore-scripts --save-exact ./vendor/openfsn-package-config-2.0.0.tgz`。已有项目的其他依赖也须具备离线来源；本命令不会下载缺失依赖。只有该包/版本正式发布后，才改用 `npm install --save-exact @openfsn/package-config@2.0.0`，不要把候选版本或产品版本当作已发布证明。
 
 读取顺序：配置示例 → 字段参考 → JavaScript API → API 清单 → 错误诊断。无需从包的 `src` 深层导入；下面 API 的签名、结果和错误说明是消费者查阅面。配置 schema 用于编辑器/校验，SDK 的 `./api` 是符号清单，本工具包的 `./api` 则导出清单读取代码，两者不要混用。
 
@@ -152,16 +152,16 @@ OFSL 生成器在清单旁维护内部 `.base.api.generated.json` 归属文件�
 
 | 清单字段 | 必填 / 含义 |
 |---|---|
-| `schemaVersion` | 必填；当前为 `1`。 |
+| `schemaVersion` | 必填；支持 `1` 或 `2`（默认 schema 为 v2，校验器与加载器双读兼容 v1/v2）。 |
 | `package` | 必填；实际交付包的 `{ name, version }`，各工具与产品保留独立版本。 |
 | `bindings` | 必填非空数组；每项为 `id`、`format`、`entry`，可选 `language`、`runtime`。`entry` 相对包根。 |
-| `symbols` | 必填数组；每项为 `id`、`kind`、`name`、`bindings`，可选 `owner`、`summary`。 |
+| `symbols` | 必填数组；每项为 `id`、`kind`、`name`、`bindings`，可选 `owner`、`summary`、`targetSupport`；v2 支持内联 `cAbi`、`permissions`、`resource`、`error`。 |
 | `symbols[].bindings` | 必填非空数组；每项以 `id` 引用根 binding，`name` 为该语言的公开名称，可选 `declaration` 指向包内声明文件。 |
 | `includes` | 必填数组；每项为 `{ category, file }`，`file` 相对主清单目录。没有分类时使用空数组。 |
 
-分类文件只包含 `{ schemaVersion: 1, symbols: [...] }`，不允许嵌套 `includes`。符号 ID 在全部分类中唯一，binding ID 与引用区分大小写；拒绝未知标准字段、重复引用、越界路径和身份漂移。API 路径使用包内相对路径，声明文件以包根为基准。
+分类文件只包含 `{ schemaVersion: 1 | 2, symbols: [...] }`，且须与根清单 `schemaVersion` 一致，不允许嵌套 `includes`。符号 ID 在全部分类中唯一，binding ID 与引用区分大小写；拒绝未知标准字段、重复引用、越界路径和身份漂移。API 路径使用包内相对路径，声明文件以包根为基准。
 
-`language` 是开放字符串，当前生成面包括 C/C++/TypeScript/JavaScript；WASM 使用 `format: "wasm"`，不作为源码语言。新增语言标识不等于新增生成器或平台支持。TS 专属类型不声明成 JS 运行时值；参数、返回值和类型结构继续引用实际声明文件，不在清单中维护第二套接口定义。
+`language` 是开放字符串，当前生成面包括 C/C++/TypeScript/JavaScript；WASM 使用 `format: "wasm"`，不作为源码语言。新增语言标识不等于新增生成器或平台支持。TS 专属类型不声明成 JS 运行时值；v2 清单可按需内联 C ABI 签名、编解码契约、权限、资源生命周期配对与错误码元数据。
 
 生成的 npm SDK 通过标准 `exports["./api"]` 指向清单。自定义目录的消费者可从已知包根的 `package.json` 读取该 target，去掉 `./` 后作为 `apiPath` 传入；默认路径无需此步骤。这里的 SDK `./api` 是 JSON 清单，本工具包的 `./api` 是读取器代码。原生 SDK 可按交付清单提供的路径显式传入 `apiPath`。
 
@@ -173,10 +173,12 @@ OFSL 生成器在清单旁维护内部 `.base.api.generated.json` 归属文件�
 - [配置读取与校验](src/packageConfig.js)
 - [目录解析](src/packagePaths.js)
 - [配置 schema](schema/openfsn-package.v1.schema.json)
-- [API 清单读取与校验](src/apiCatalog.js)
-- [API 清单 schema](schema/package-api.v1.schema.json)
+- [API 清单读取与校验](src/apiCatalog.ts)
+- [API 清单 v2 扩展校验](src/apiCatalogV2.ts)
+- [API 清单 schema v2](schema/package-api.v2.schema.json)
+- [API 清单 schema v1](schema/package-api.v1.schema.json)
 - [包清单](package.json)
 
-当前 `package.json` 导出根配置 API、`./schema`、API 读取器 `./api` 与 `./api-schema`。根入口不会导入或读取 API 清单。
+当前 `package.json` 导出根配置 API、`./schema`、API 读取器 `./api` 与 `./api-schema`（默认指向 v2，并同时导出 `./api-schema-v1` 与 `./api-schema-v2`）。根入口不会导入或读取 API 清单。
 
 此包由 OFSL 源码仓库维护；消费仓库不直接修改本目录。

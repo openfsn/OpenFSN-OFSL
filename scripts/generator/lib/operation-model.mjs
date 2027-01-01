@@ -4,13 +4,9 @@ import { resolveFamilyUnitCSymbolNamespace } from '../../compiler/lib/v2-public-
 import { buildContextPermissionChecks } from './context-permission-checks.mjs';
 import {
   nullableJsonAnchorCall,
-  nullableJsonCppTakeBody,
-  nullableJsonCppTakeType,
   nullableJsonStateField,
   nullableJsonTakeDefinition,
   nullableJsonTakePrototype,
-  nullableJsonTsTakeBody,
-  nullableJsonTsTakeType,
 } from './operation-nullable-json.mjs';
 import { buildScheduledOperation } from './operation-scheduling.mjs';
 import { buildNativeAsyncOperation, NATIVE_ASYNC_GUARD } from './operation-native-async.mjs';
@@ -447,151 +443,7 @@ export function buildOperationStartPrototype({ model, cAbi } = {}) {
   return `ofsn_status_t ${cAbi.cName}(${params.join(', ')});`;
 }
 
-export function buildOperationSdkProjection({ model, moduleName, cAbi } = {}) {
-  if (!model) return null;
-  const className = `${toPascalCase(model.functionName)}Operation`;
-  const friendOwner = operationFriendOwner(model.publicOwner);
-  const handle = model.handleType;
-  const state = model.stateType;
-  const tsTakeType = tsOperationTakeType(model, cAbi);
-  const cppTakeType = cppOperationTakeType(model, cAbi);
-  const tsWrapperCode = `class ${className} {
-  private destroyed = false;
-  private constructor(private readonly wasm: OfslWasmModule, private readonly operation: OfslHandle) {}
-  static createInternal(wasm: OfslWasmModule, operation: OfslHandle): ${className} {
-    return new ${className}(wasm, operation);
-  }
-  private assertLive(): void {
-    if (this.destroyed || this.operation === null) throw new OFSLError('${moduleName}', -4, 'OFSN_ERR_NOT_INITIALIZED', 'operation is already destroyed');
-  }
-  async poll(): Promise<number> {
-    this.assertLive();
-    const result = await this.wasm.callNoHandle('${model.pollSymbol}', [this.operation], { outputs: [{ name: 'state', kind: 'int32' }] });
-    return Number((result as Record<string, number>).state);
-  }
-  async take(): Promise<${tsTakeType}> {
-    this.assertLive();
-    ${tsOperationTakeBody(model, cAbi)}
-  }
-  async cancel(): Promise<void> {
-    this.assertLive();
-    await this.wasm.callNoHandle('${model.cancelSymbol}', [this.operation], 'void');
-  }
-  async destroy(): Promise<void> {
-    if (this.destroyed) return;
-    await this.wasm.destroyHandle('${model.destroySymbol}', this.operation);
-    this.destroyed = true;
-  }
-}
-`;
-  const cppHeaderCode = `class ${className} final {
-public:
-  ~${className}() noexcept { destroy(); }
-  ${className}(const ${className}&) = delete;
-  ${className}& operator=(const ${className}&) = delete;
-  ${className}(${className}&& other) noexcept : operation_(other.operation_) { other.operation_ = nullptr; }
-  ${className}& operator=(${className}&& other) noexcept { if (this != &other) { destroy(); if (operation_ != nullptr) return *this; operation_ = other.operation_; other.operation_ = nullptr; } return *this; }
-  ${state} poll() const;
-  ${cppTakeType} take() const;
-  void cancel() const;
-  void destroy() noexcept;
-private:
-${friendOwner ? `  friend class ${friendOwner};\n` : ''}  explicit ${className}(${handle}* operation) noexcept : operation_(operation) {}
-  ${handle}* operation_ = nullptr;
-};
-`;
-  const cppSourceCode = `${state} ${className}::poll() const {
-  ${state} state{};
-  const auto status = ${model.pollSymbol}(operation_, &state);
-  if (status != OFSN_OK) throw OFSLError(status);
-  return state;
-}
-${cppTakeType} ${className}::take() const {
-  ${cppOperationTakeBody(model, cAbi)}
-}
-void ${className}::cancel() const {
-  const auto status = ${model.cancelSymbol}(operation_);
-  if (status != OFSN_OK) throw OFSLError(status);
-}
-void ${className}::destroy() noexcept {
-  if (operation_ == nullptr) return;
-  const auto status = ${model.destroySymbol}(operation_);
-  if (status == OFSN_OK) operation_ = nullptr;
-}
-`;
-  return { ...model, className, tsWrapperCode, cppHeaderCode, cppSourceCode };
-}
-
-function operationFriendOwner(publicOwner) {
-  if (typeof publicOwner !== 'string') return null;
-  const owner = publicOwner.split('.').at(-1);
-  return /^[A-Z][A-Za-z0-9]*$/u.test(owner ?? '') ? owner : null;
-}
-
-function tsOperationTakeType(model, cAbi) {
-  if (model.resultKind === 'void') return 'void';
-  if (model.nullableJson) return nullableJsonTsTakeType();
-  if (model.resultKind === 'resource') return 'OfslHandle';
-  if (model.resultKind === 'scalar') {
-    const scalar = scalarModel(cAbi);
-    if (scalar?.scalarDescriptor?.name === 'bool') return 'boolean';
-    if (['int64', 'uint64'].includes(scalar?.scalarDescriptor?.name)) return 'bigint';
-    return 'number';
-  }
-  if (model.resultKind === 'metadata_payload') return '{ infoJson: Uint8Array; payload: Uint8Array }';
-  return 'Uint8Array';
-}
-
-function tsOperationTakeBody(model, cAbi) {
-  if (model.nullableJson) return nullableJsonTsTakeBody(model);
-  if (model.resultKind === 'void') {
-    return `await this.wasm.callNoHandle('${model.takeSymbol}', [this.operation], 'void');`;
-  }
-  if (model.resultKind === 'resource') {
-    return `return this.wasm.callNoHandle('${model.takeSymbol}', [this.operation], { kind: 'resource' }) as Promise<OfslHandle>;`;
-  }
-  if (model.resultKind === 'scalar') {
-    const scalar = scalarModel(cAbi);
-    const kind = scalar?.enumModel ? 'int32' : scalar?.scalarDescriptor?.name ?? 'int32';
-    return `return this.wasm.callNoHandle('${model.takeSymbol}', [this.operation], { kind: '${kind}' }) as Promise<${tsOperationTakeType(model, cAbi)}>;`;
-  }
-  if (model.resultKind === 'metadata_payload') {
-    return `const infoJson = await this.wasm.callBytesVector('${model.takeSymbol}', this.operation, []);\n    const payload = await this.wasm.callBytesVector('${model.payloadTakeSymbol}', this.operation, []);\n    return { infoJson, payload };`;
-  }
-  return `return this.wasm.callBytesVector('${model.takeSymbol}', this.operation, []);`;
-}
-
-function cppOperationTakeType(model, cAbi) {
-  if (model.resultKind === 'void') return 'void';
-  if (model.nullableJson) return nullableJsonCppTakeType();
-  if (model.resultKind === 'resource') return `${model.resourceCType}*`;
-  if (model.resultKind === 'scalar') return scalarStorageType(cAbi);
-  if (model.resultKind === 'metadata_payload') return 'std::pair<std::vector<std::uint8_t>, std::vector<std::uint8_t>>';
-  return 'std::vector<std::uint8_t>';
-}
-
-function cppOperationTakeBody(model, cAbi) {
-  if (model.nullableJson) return nullableJsonCppTakeBody(model);
-  if (model.resultKind === 'void') {
-    return `const auto status = ${model.takeSymbol}(operation_);\n  if (status != OFSN_OK) throw OFSLError(status);`;
-  }
-  if (model.resultKind === 'resource') {
-    return `${model.resourceCType}* resource = nullptr;\n  const auto status = ${model.takeSymbol}(operation_, &resource);\n  if (status != OFSN_OK) throw OFSLError(status);\n  if (resource == nullptr) throw OFSLError(OFSN_ERR_INTERNAL);\n  return resource;`;
-  }
-  if (model.resultKind === 'scalar') {
-    return `${scalarStorageType(cAbi)} value{};\n  const auto status = ${model.takeSymbol}(operation_, &value);\n  if (status != OFSN_OK) throw OFSLError(status);\n  return value;`;
-  }
-  if (model.resultKind === 'metadata_payload') {
-    return `${cppTakeBuffer(model.takeSymbol, 'info_json')}\n  ${cppTakeBuffer(model.payloadTakeSymbol, 'payload')}\n  return {std::move(info_json), std::move(payload)};`;
-  }
-  return `std::uint64_t length = 0;\n  auto status = ${model.takeSymbol}(operation_, nullptr, 0, &length);\n  if (status != OFSN_OK) throw OFSLError(status);\n  std::vector<std::uint8_t> output(static_cast<std::size_t>(length));\n  status = ${model.takeSymbol}(operation_, output.empty() ? nullptr : output.data(), length, &length);\n  if (status != OFSN_OK) throw OFSLError(status);\n  output.resize(static_cast<std::size_t>(length));\n  return output;`;
-}
-
-function scalarModel(cAbi) {
-  return cAbi?.returns?.abiKind === 'scalar'
-    ? cAbi.returns
-    : (cAbi?.explicitOutParams ?? []).find((param) => param.abiKind === 'scalar');
-}
+export { buildOperationSdkProjection } from './operation-sdk-projection.mjs';
 
 function takeSuffixFor(resultKind, { moduleName = null, resourceCType = null } = {}) {
   if (['void', 'none'].includes(resultKind)) return '';
@@ -628,7 +480,7 @@ function scalarStorageType(cAbi) {
   const scalar = cAbi.returns?.abiKind === 'scalar'
     ? cAbi.returns
     : (cAbi.explicitOutParams ?? []).find((param) => param.abiKind === 'scalar');
-  return scalar?.enumModel?.cType ?? scalar?.scalarDescriptor?.cType ?? 'std::int64_t';
+  return scalar?.enumModel?.cType ?? scalar?.scalarDescriptor?.cType ?? 'int64_t';
 }
 
 function uniqueLocalName(base, usedNames) {
@@ -789,14 +641,4 @@ ${nativeLock}  if (operation->destroyed) return OFSN_ERR_NOT_INITIALIZED;
   ${consume ? `operation->state = ${statePrefix}_CONSUMED;` : ''}
   return OFSN_OK;
 }`;
-}
-
-function cppTakeBuffer(symbol, name) {
-  return `std::uint64_t ${name}_length = 0;
-  auto ${name}_status = ${symbol}(operation_, nullptr, 0, &${name}_length);
-  if (${name}_status != OFSN_OK) throw OFSLError(${name}_status);
-  std::vector<std::uint8_t> ${name}(static_cast<std::size_t>(${name}_length));
-  ${name}_status = ${symbol}(operation_, ${name}.empty() ? nullptr : ${name}.data(), ${name}_length, &${name}_length);
-  if (${name}_status != OFSN_OK) throw OFSLError(${name}_status);
-  ${name}.resize(static_cast<std::size_t>(${name}_length));`;
 }

@@ -398,6 +398,31 @@ server::NetworkListenOptions listenOptions(server::NetworkServerProtocolWire pro
   return options;
 }
 
+template <typename T>
+T requireServerSdkOk(openfsn::Result<T>&& res, const char* label) {
+  if (!res.ok()) {
+    throw std::runtime_error(std::string(label) + " 失败 status="
+                             + std::to_string(res.code()) + " (" + res.name() + ")");
+  }
+  if constexpr (!std::is_void_v<T>) return std::move(res.value());
+}
+
+void requireServerSdkOk(const openfsn::Status& status, const char* label) {
+  if (!status.ok()) {
+    throw std::runtime_error(std::string(label) + " 失败 status="
+                             + std::to_string(status.code()) + " (" + status.name() + ")");
+  }
+}
+
+openfsn::network_server::NetworkListener requireServerListenOk(
+    openfsn::network_server::NetworkServerListenResult&& res, const char* label) {
+  if (!res.ok()) {
+    throw std::runtime_error(std::string(label) + " listen 失败 status="
+                             + std::to_string(res.code()) + " (" + res.name() + ")");
+  }
+  return std::move(res.value());
+}
+
 void verifyPublicListenRouteDiagnostics() {
   namespace sdk = openfsn::network_server;
   auto* denied = makeContext("[]");
@@ -410,25 +435,25 @@ void verifyPublicListenRouteDiagnostics() {
   sdk::NetworkListenOptions options{};
   options.protocol = sdk::NetworkServerProtocol::TCP;
   options.endpoint = {{openfsn::network_capability::IPFamily::IPV4,
-                       "127.0.0.1", std::nullopt}, 0};
+                       "127.0.0.1", openfsn::nullopt}, 0};
   const auto expectFailure = [&](ofsn_context_t* context, ofsn_status_t expected,
-                                 std::optional<sdk::NetworkServerPlacement> requested) {
-    try {
-      (void)sdk::Server::listen(sdk::OfslContext(context), options);
-    } catch (const sdk::OFSLError& error) {
-      if (error.code != expected || error.module != "network_server"
-          || error.name != ofsn_status_name_get(expected)
-          || error.message != ofsn_status_message_get(expected)
-          || std::string(error.what()) != error.message) {
-        throw std::runtime_error("公开 listen 改变原错误身份");
-      }
-      if (!error.route || error.route->requestedPlacement != requested
-          || error.route->actualPlacement || error.route->provider || error.route->endpoint) {
-        throw std::runtime_error("公开 listen 失败 route 必须保留请求且实际路由未知");
-      }
-      return;
+                                 openfsn::Optional<sdk::NetworkServerPlacement> requested) {
+    const auto res = sdk::Server::listen(sdk::OfslContext(context), options);
+    if (res.ok()) {
+      throw std::runtime_error("公开 listen 失败向量未拒绝");
     }
-    throw std::runtime_error("公开 listen 失败向量未拒绝");
+    if (res.error().code != expected
+        || std::string_view(res.error().module) != "network_server"
+        || std::string_view(res.name()) != ofsn_status_name_get(expected)
+        || std::string_view(res.message()) != ofsn_status_message_get(expected)) {
+      throw std::runtime_error("公开 listen 改变原错误身份");
+    }
+    if (!res.route.has_value() || !(res.route->requestedPlacement == requested)
+        || res.route->actualPlacement.has_value()
+        || res.route->provider.has_value()
+        || res.route->endpoint.has_value()) {
+      throw std::runtime_error("公开 listen 失败 route 必须保留请求且实际路由未知");
+    }
   };
   expectFailure(denied, OFSN_ERR_PERMISSION_DENIED, sdk::NetworkServerPlacement::AUTO);
   options.placement = sdk::NetworkServerPlacement::GATEWAY;
@@ -438,20 +463,9 @@ void verifyPublicListenRouteDiagnostics() {
   options.provider = openfsn::network_capability::NetworkProviderMode::NATIVE;
   options.endpoint.address.scopeId = 1U;
   expectFailure(allowed, OFSN_ERR_INVALID_ARG, sdk::NetworkServerPlacement::LOCAL);
-  options.endpoint.address.scopeId = std::nullopt;
+  options.endpoint.address.scopeId = openfsn::nullopt;
   options.placement = static_cast<sdk::NetworkServerPlacement>(99);
-  bool rejectedInvalidPlacement = false;
-  try {
-    (void)sdk::Server::listen(sdk::OfslContext(allowed), options);
-  } catch (const std::invalid_argument& error) {
-    if (std::string(error.what()) != "typed enum expected") {
-      throw std::runtime_error("公开 listen 改变非法 enum 的原错误消息");
-    }
-    rejectedInvalidPlacement = true;
-  }
-  if (!rejectedInvalidPlacement) {
-    throw std::runtime_error("公开 listen 非法 enum 向量未拒绝");
-  }
+  expectFailure(allowed, OFSN_ERR_INVALID_ARG, openfsn::nullopt);
 }
 
 }  // namespace

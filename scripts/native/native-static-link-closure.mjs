@@ -30,11 +30,10 @@ export function validateNativeStaticLinkClosure(closure, library) {
   }
   const paths = new Set();
   const names = new Set();
-  // 物化把库扁平化到同一 lib 目录，外部 archive 不得覆盖 Core 或成员薄封装。
+  // 物化把库扁平化到同一 lib 目录，外部 archive 不得覆盖纯 C ABI Core 交付库。
   const reservedNames = new Set([
     ...(library.linkage === 'both' ? [`ofsl_${library.id}.lib`] : []),
     `ofsl_${library.id}_static.lib`, `libofsl_${library.id}_static.a`,
-    ...library.units.flatMap((unit) => [`ofsl_${unit}_cpp_sdk_static.lib`, `libofsl_${unit}_cpp_sdk_static.a`]),
   ].map((name) => name.toLowerCase()));
   for (const archive of closure.archives) {
     if (!/^[A-Za-z_][A-Za-z0-9_.:-]*$/u.test(archive?.target ?? '')

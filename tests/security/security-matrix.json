@@ -1,6 +1,6 @@
 {
   "version": "ofsl.security-matrix.v1",
-  "releaseVersion": "2.25.1",
+  "releaseVersion": "3.0.0",
   "sourceSpec": "docs/_cross-module/spec/0004-ofsl-security-threat-matrix-and-fix-catalog.md",
   "secItems": [
     {

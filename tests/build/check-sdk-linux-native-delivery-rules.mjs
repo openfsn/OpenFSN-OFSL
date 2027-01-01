@@ -10,7 +10,7 @@ const libraries = nativeBinaryArtifactSpecs({
   unit: 'fixture',
   platform: 'linux',
   arch: 'x64',
-  cppSdkMode: 'separate',
+  cppSdkMode: 'header-only',
   linkage: 'both',
 });
 assert.deepEqual(
@@ -39,13 +39,17 @@ assert.deepEqual(
       deliveryDirectory: 'linux-x64',
       role: 'runtime-static-library',
     },
-    {
-      path: 'build/native/fixture/libofsl_fixture_cpp_sdk_static.a',
-      deliveryKind: 'lib',
-      deliveryDirectory: 'linux-x64',
-      role: 'cpp-sdk-static-library',
-    },
   ],
+);
+assert.throws(
+  () => nativeBinaryArtifactSpecs({
+    unit: 'fixture',
+    platform: 'linux',
+    arch: 'x64',
+    cppSdkMode: 'separate',
+    linkage: 'both',
+  }),
+  /已废除/u,
 );
 assert.deepEqual(
   nativeDemoArtifactSpec({

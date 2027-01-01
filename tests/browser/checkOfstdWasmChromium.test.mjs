@@ -35,10 +35,10 @@ test.after(() => {
   rmSync(fixtureRoot, { recursive: true, force: true });
 });
 
-test('browser delivery 从绑定候选 Output 读取生成清单，Source dist 不存在仍完整通过', () => {
+test('browser delivery 从绑定候选 Output 读取生成头闭包，Source dist 不存在仍完整通过', () => {
   const fixture = prepareBrowserDeliveryFixture();
   assert.equal(existsSync(resolve(fixture.sourceRoot, 'dist')), false);
-  assert.equal(existsSync(fixture.numericManifest), true);
+  assert.equal(existsSync(fixture.numericHeader), true);
   const observed = runner.validateBrowserDelivery(fixture.deliveryRoot, fixture.options);
   assert.deepEqual(observed, {
     root: fixture.deliveryRoot, profile: 'ofstd', releaseVersion: '2.0.0',
@@ -80,8 +80,8 @@ test('browser delivery 拒绝错误 Source、candidate、mode 和不完整输出
   const binding = JSON.parse(fixture.options.environment.OPENFSN_OFSL_OUTPUT_LAYOUT);
   for (const [patch, expected] of [
     [{ sourceRoot: fixture.outputRoot }, /SourceRoot.*不一致/u],
-    [{ candidateId: 'other-candidate' }, /source manifest 缺失/u],
-    [{ mode: 'development', candidateId: null }, /source manifest 缺失/u],
+    [{ candidateId: 'other-candidate' }, /ENOENT|头|missing/iu],
+    [{ mode: 'development', candidateId: null }, /ENOENT|头|missing/iu],
     [{ candidateId: null }, /必须包含 candidateId/u],
     [{ mode: 'unknown' }, /mode 无效/u],
   ]) {
@@ -96,10 +96,10 @@ test('browser delivery 拒绝错误 Source、candidate、mode 和不完整输出
   }), /字段必须精确/u);
 });
 
-test('browser delivery 的候选生成清单缺失不得回退 Source 或已物化 SDK', () => {
+test('browser delivery 的候选生成头缺失不得回退 Source 或已物化 SDK', () => {
   const fixture = prepareBrowserDeliveryFixture();
-  rmSync(fixture.numericManifest);
-  assert.throws(() => runner.validateBrowserDelivery(fixture.deliveryRoot, fixture.options), /Numeric\.sources\.json.*缺失/u);
+  rmSync(fixture.numericHeader);
+  assert.throws(() => runner.validateBrowserDelivery(fixture.deliveryRoot, fixture.options), /Numeric\.hpp|依赖缺失|ENOENT/iu);
 });
 
 test('browser delivery 保持完整 files、bytes、hash 与版本回读拒绝', () => {
@@ -352,11 +352,8 @@ function prepareBrowserDeliveryFixture() {
   writeFoundationGeneratedInputs(repositoryRoot, sourceRoot, layout.paths.generated);
   for (const unit of units.filter((name) => name !== 'foundation')) {
     const surface = sourceRegistry.modules[unit].sdkSurface;
-    writeDeliveryFixtureFile(layout.paths.generated, `cpp_sdk/${unit}/${surface}.sources.json`, JSON.stringify({
-      format: 'ofsl.cpp-sdk-sources.v1', module: unit, surface, sources: [`${surface}.cpp`], privateSupport: [],
-    }) + '\n');
-    writeDeliveryFixtureFile(layout.paths.generated, `cpp_sdk/${unit}/${surface}.cpp`, '// 独立生成清单夹具。\n');
     writeDeliveryFixtureFile(layout.paths.generated, `cpp_sdk/${unit}/${surface}.hpp`, '#pragma once\n');
+    writeDeliveryFixtureFile(layout.paths.generated, `cpp_sdk/${unit}/${surface}Types.hpp`, '#pragma once\n');
   }
   const deliveryRoot = resolve(directory, 'delivery');
   const paths = expectedMaterializedPaths({ rootDir: sourceRoot, moduleNames: units, generatedRoot: layout.paths.generated });
@@ -395,7 +392,7 @@ function prepareBrowserDeliveryFixture() {
   }) + '\n');
   return {
     sourceRoot, outputRoot, deliveryRoot,
-    numericManifest: resolve(layout.paths.generated, 'cpp_sdk/numeric/Numeric.sources.json'),
+    numericHeader: resolve(layout.paths.generated, 'cpp_sdk/numeric/Numeric.hpp'),
     options: { rootDir: sourceRoot, environment: createOfslOutputLayoutEnvironment(layout, {}) },
   };
 }

@@ -115,21 +115,8 @@ function writeFixtureInput(input, layout = null) {
     copyFileSync(resolve(repoRoot, input), path);
     return;
   }
-  const manifestMatch = input.match(/^dist\/cpp_sdk\/([^/]+)\/([A-Z][A-Za-z0-9]*)\.sources\.json$/u);
   const tsPackageMatch = input.match(/^dist\/ts\/([^/]+)\/package\.json$/u);
-  const content = manifestMatch
-    ? `${JSON.stringify({
-      format: 'ofsl.cpp-sdk-sources.v1',
-      module: manifestMatch[1],
-      surface: manifestMatch[2],
-      sources: manifestMatch[1] === 'numeric'
-        ? [`${manifestMatch[2]}.cpp`, `${manifestMatch[2]}.part-000.cpp`]
-        : [`${manifestMatch[2]}.cpp`],
-      privateSupport: manifestMatch[1] === 'numeric'
-        ? [`${manifestMatch[2]}.support.hpp`, `${manifestMatch[2]}.support.part-000.inc`]
-        : [],
-    }, null, 2)}\n`
-    : tsPackageMatch
+  const content = tsPackageMatch
       ? `${JSON.stringify({
         name: tsPackageMatch[1] === 'foundation' ? '@openfsn/ofstd' : `@openfsn/ofsl-${tsPackageMatch[1]}`,
         version: '2.0.0',
@@ -281,7 +268,7 @@ test('程序式 fixture materialize 静默且生产 CLI 拒绝缺少配置 API �
   const outputLayout = resolveOfslOutputLayout({ sourceRoot: repoRoot, outputBaseRoot: fixtureRoot });
   for (const input of [
     ...numericInputs.filter((path) => path.startsWith('dist/') || path.startsWith('cpp/c_api/')),
-    ...nativeInputs('numeric', 'separate'),
+    ...nativeInputs('numeric'),
   ]) writeFixtureInput(input, outputLayout);
   writePermissionFixtureInputs({ moduleNames: ['numeric'], fixtureSourceRoot: repoRoot, outputRoot: fixtureRoot });
   const artifactRoot = resolve(fixtureRoot, '当前制品 artifacts');
@@ -370,7 +357,7 @@ test('cryptoMaterializationRemovesLegacyRootMirrors', async () => {
   const fixtureInputs = cryptoInputs
     .filter((input) => !input.startsWith('dist/cpp_sdk/crypto_primitives/'))
     .map((input) => input.replaceAll('CryptoPrimitives', 'FixtureCrypto'));
-  for (const input of [...fixtureInputs, ...nativeInputs('crypto_primitives', 'separate')]) {
+  for (const input of [...fixtureInputs, ...nativeInputs('crypto_primitives')]) {
     writeFixtureInput(input, layout);
   }
   for (const surface of ['c', 'cpp', 'wasm', 'ts', 'js']) {
@@ -483,7 +470,7 @@ test('物化 TS/JS package 默认套件版本与独立 runtime 版本且不改�
   for (const input of [
     ...numericInputs,
     ...foundationInputs.filter((input) => input.startsWith('packages/ofsl-runtime/')),
-    ...nativeInputs('numeric', 'separate'),
+    ...nativeInputs('numeric'),
   ]) writeFixtureInput(input);
   const sourceModulePackage = sourceInputPath('dist/ts/numeric/package.json');
   const sourceRuntimePackage = sourceInputPath('packages/ofsl-runtime/package.json');
@@ -533,7 +520,7 @@ test('scoped materialize 同一 identity 可重跑并保留兄弟模块', async 
     ...foundationInputs,
     ...numericInputs,
     ...nativeInputs('foundation', 'none'),
-    ...nativeInputs('numeric', 'separate'),
+    ...nativeInputs('numeric'),
   ]) writeFixtureInput(input);
   await runMaterializeFixture({
     skipBuild: true,
@@ -627,7 +614,7 @@ test('旧物化库不得替代当前宿主 required Native 输入', async () => 
   for (const input of [
     ...numericInputs,
     ...foundationInputs.filter((input) => input.startsWith('packages/ofsl-runtime/')),
-    ...nativeInputs('numeric', 'separate'),
+    ...nativeInputs('numeric'),
   ]) writeFixtureInput(input);
   await runMaterializeFixture({
     skipBuild: true,
@@ -636,20 +623,20 @@ test('旧物化库不得替代当前宿主 required Native 输入', async () => 
     sourceRoot,
     generatedAt: '2026-08-23T00:00:00.000Z',
   });
-  const wrapperSpec = nativeBinaryArtifactSpecs({ unit: 'numeric', cppSdkMode: 'separate' })
-    .find((spec) => spec.role === 'cpp-sdk-static-library');
-  const materializedWrapper = resolve(
+  const sharedSpec = nativeBinaryArtifactSpecs({ unit: 'numeric' })
+    .find((spec) => spec.role === 'shared-library');
+  const materializedShared = resolve(
     deliveryRoot,
     'modules',
     'numeric',
     'cpp',
-    wrapperSpec.deliveryKind,
-    wrapperSpec.deliveryDirectory,
-    wrapperSpec.path.split('/').at(-1),
+    sharedSpec.deliveryKind,
+    sharedSpec.deliveryDirectory,
+    sharedSpec.path.split('/').at(-1),
   );
-  assert.equal(existsSync(materializedWrapper), true);
-  const wrapperPath = sourceInputPath(wrapperSpec.path);
-  rmSync(wrapperPath, { force: true });
+  assert.equal(existsSync(materializedShared), true);
+  const sharedPath = sourceInputPath(sharedSpec.path);
+  rmSync(sharedPath, { force: true });
   await assert.rejects(
     () => runMaterializeFixture({
       skipBuild: true,
@@ -658,10 +645,10 @@ test('旧物化库不得替代当前宿主 required Native 输入', async () => 
       sourceRoot,
       generatedAt: '2026-08-23T00:00:00.000Z',
     }),
-    /缺少 SDK 交付输入.*cpp_sdk_static/u,
+    /缺少 SDK 交付输入.*ofsl_numeric/u,
   );
-  assert.equal(existsSync(materializedWrapper), true, '事务回滚必须保留失败前的有效物化库');
-  writeFileSync(wrapperPath, '');
+  assert.equal(existsSync(materializedShared), true, '事务回滚必须保留失败前的有效物化库');
+  writeFileSync(sharedPath, '');
   await assert.rejects(
     () => runMaterializeFixture({
       skipBuild: true,
@@ -670,7 +657,7 @@ test('旧物化库不得替代当前宿主 required Native 输入', async () => 
       sourceRoot,
       generatedAt: '2026-08-23T00:00:00.000Z',
     }),
-    /Native SDK 交付输入是空文件.*cpp_sdk_static/u,
+    /Native SDK 交付输入是空文件.*ofsl_numeric/u,
   );
 });
 

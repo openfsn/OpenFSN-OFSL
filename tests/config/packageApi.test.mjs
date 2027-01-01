@@ -26,6 +26,7 @@ import { baseConfig, repoRoot } from './testSupport.mjs';
 const tempRoot = resolve(repoRoot, 'temp');
 const pathTempRoot = resolve(tempRoot, 'p42-catalog-path-performance-test-20261014');
 const schemaPath = resolve(repoRoot, 'packages/package-config/schema/package-api.v1.schema.json');
+const schemaV2Path = resolve(repoRoot, 'packages/package-config/schema/package-api.v2.schema.json');
 const packageConfigSchemaPath = resolve(repoRoot, 'packages/package-config/schema/openfsn-package.v1.schema.json');
 const packageIdentity = { name: '@openfsn/example', version: '1.2.3' };
 
@@ -620,3 +621,242 @@ function minimalWasmWithDoWorkExport() {
     0x0a, 0x04, 0x01, 0x02, 0x00, 0x0b,
   ]);
 }
+
+function v2Catalog(overrides = {}) {
+  return {
+    schemaVersion: 2,
+    package: { ...packageIdentity },
+    bindings: [
+      { id: 'c', language: 'c', format: 'header', entry: 'include/ofsn_example.h' },
+      { id: 'ts', language: 'typescript', format: 'declarations', entry: 'types/index.d.ts' },
+    ],
+    symbols: [
+      {
+        id: 'ofsl:example:method:example.Widget:open:ofsn_example_open',
+        kind: 'method',
+        name: 'open',
+        owner: 'example.Widget',
+        cAbi: {
+          cSymbol: 'ofsn_example_open',
+          header: 'include/ofsn_example.h',
+          prototype: 'ofsn_status_t ofsn_example_open(const ofsn_context_t* context, const char* path, uint64_t path_len, ofsn_example_t** out_handle);',
+          contextParameterIndex: 0,
+          parameters: [
+            {
+              name: 'path',
+              cName: 'path',
+              direction: 'in',
+              cDecls: ['const char* path', 'uint64_t path_len'],
+              abiKind: 'string',
+              marshalKind: 'string',
+              logicalType: 'string',
+            },
+          ],
+          returns: {
+            abiKind: 'resource',
+            cDecls: ['ofsn_example_t** out_handle'],
+            isOptional: false,
+          },
+          asyncKind: 'deferred',
+          deferredSymbols: {
+            start: 'ofsn_example_open_operation_start',
+            requestTake: 'ofsn_example_open_operation_request_take',
+            complete: 'ofsn_example_open_operation_complete',
+            poll: 'ofsn_example_open_operation_poll',
+            take: 'ofsn_example_open_operation_take',
+            cancel: 'ofsn_example_open_operation_cancel',
+            destroy: 'ofsn_example_open_operation_destroy',
+          },
+          resourceLifecycle: {
+            role: 'create',
+            resource: 'WidgetHandle',
+            cType: 'ofsn_example_t',
+            destroyCSymbol: 'ofsn_example_close',
+            ownerCleanupCSymbol: 'ofsn_example_owner_cleanup',
+          },
+        },
+        permissions: {
+          authorizationRoute: 'managed_r1',
+          requires: {
+            all: ['example.grant'],
+            select: {
+              parameter: 'request',
+              field: 'mode',
+              cases: [{ value: 'r', all: ['example.read'] }],
+            },
+          },
+        },
+        bindings: [
+          { id: 'c', name: 'ofsn_example_open' },
+          { id: 'ts', name: 'Widget.open', declaration: 'types/Widget.d.ts' },
+        ],
+      },
+      {
+        id: 'ofsl:example:type:Widget',
+        kind: 'resource',
+        name: 'Widget',
+        owner: 'example.Widget',
+        resource: {
+          cType: 'ofsn_example_t',
+          cTag: 'ofsn_example',
+          createCSymbols: ['ofsn_example_open'],
+          destroyCSymbol: 'ofsn_example_close',
+          ownerCleanupCSymbol: 'ofsn_example_owner_cleanup',
+        },
+        bindings: [{ id: 'c', name: 'ofsn_example_t' }],
+      },
+      {
+        id: 'ofsl:example:error:OFSN_EXAMPLE_ERR_FAILED',
+        kind: 'error',
+        name: 'OFSN_EXAMPLE_ERR_FAILED',
+        owner: 'example.errors',
+        summary: 'operation failed',
+        error: { module: 'example', cMacro: 'OFSN_EXAMPLE_ERR_FAILED', code: -1001 },
+        bindings: [{ id: 'c', name: 'OFSN_EXAMPLE_ERR_FAILED' }],
+      },
+    ],
+    includes: [],
+    ...overrides,
+  };
+}
+
+test('API schema v2 与双读校验器接受完整 C ABI、权限、资源与错误码内联契约', (context) => {
+  const schemaV2 = JSON.parse(requireText(schemaV2Path));
+  const doc = v2Catalog();
+  const schemaRes = validateJsonBySchema({ schema: schemaV2, data: doc, label: 'v2 catalog' });
+  const runtimeRes = validatePackageApi(doc, { packageMetadata: packageIdentity });
+  assert.equal(schemaRes.ok, true, schemaRes.errors.join('\n'));
+  assert.equal(runtimeRes.valid, true, JSON.stringify(runtimeRes.errors));
+
+  const frag = { schemaVersion: 2, symbols: doc.symbols };
+  const rootWithFrag = v2Catalog({ symbols: [], includes: [{ category: 'example-0001', file: 'fragments/part-0001.api.json' }] });
+  assert.equal(validateJsonBySchema({ schema: schemaV2, data: frag, label: 'v2 fragment' }).ok, true);
+  assert.equal(validatePackageApi(rootWithFrag, {
+    packageMetadata: packageIdentity,
+    fragments: { 'fragments/part-0001.api.json': frag },
+  }).valid, true);
+
+  const packageRoot = createFixture(context);
+  mkdirSync(join(packageRoot, 'include'), { recursive: true });
+  writeFileSync(join(packageRoot, 'include/ofsn_example.h'), '#define OFSN_EXAMPLE_ERR_FAILED -1001\n', 'utf8');
+  writeCatalog(packageRoot, rootWithFrag);
+  writeCatalog(packageRoot, frag, 'docs/api/fragments/part-0001.api.json');
+  const loaded = loadPackageApi({ packageRoot });
+  assert.equal(loaded.catalog.schemaVersion, 2);
+  assert.equal(loaded.symbols.length, 3);
+  assert.equal(loaded.symbols[0].cAbi?.deferredSymbols?.requestTake, 'ofsn_example_open_operation_request_take');
+});
+
+test('API 双读校验器严格保持 v1 隔离并拒绝跨版本混用与 v2 非法字段', (context) => {
+  const schemaV2 = JSON.parse(requireText(schemaV2Path));
+
+  // v1 必须继续拒绝 v2 新增字段
+  const v1WithCAbi = catalog({
+    symbols: [{ ...catalog().symbols[0], cAbi: v2Catalog().symbols[0].cAbi }],
+  });
+  assert.ok(validatePackageApi(v1WithCAbi, { packageMetadata: packageIdentity })
+    .errors.some((item) => item.code === 'API_FIELD_UNKNOWN'));
+
+  // 根与 fragment 版本混用必须拒绝
+  const mixed = validatePackageApi(
+    v2Catalog({ symbols: [], includes: [{ category: 'mix-0001', file: 'fragments/part-0001.api.json' }] }),
+    { packageMetadata: packageIdentity, fragments: { 'fragments/part-0001.api.json': { schemaVersion: 1, symbols: [] } } },
+  );
+  assert.equal(mixed.valid, false);
+  assert.ok(mixed.errors.some((item) => item.code === 'API_SCHEMA_VERSION_UNSUPPORTED'));
+
+  // 含 C header binding 却缺失 cAbi.header
+  const missingHeader = structuredClone(v2Catalog());
+  delete missingHeader.symbols[0].cAbi.header;
+  assert.ok(validatePackageApi(missingHeader, { packageMetadata: packageIdentity })
+    .errors.some((item) => item.code === 'API_FIELD_REQUIRED' && item.path === 'symbols.0.cAbi.header'));
+
+  // deferred 缺 deferredSymbols；sync 带 deferredSymbols
+  const missingDeferred = structuredClone(v2Catalog());
+  delete missingDeferred.symbols[0].cAbi.deferredSymbols;
+  assert.equal(validateJsonBySchema({ schema: schemaV2, data: missingDeferred, label: 'missing deferredSymbols' }).ok, false);
+  assert.ok(validatePackageApi(missingDeferred, { packageMetadata: packageIdentity })
+    .errors.some((item) => item.code === 'API_FIELD_REQUIRED' && item.path === 'symbols.0.cAbi.deferredSymbols'));
+
+  const unexpectedDeferred = structuredClone(v2Catalog());
+  unexpectedDeferred.symbols[0].cAbi.asyncKind = 'sync';
+  assert.equal(validateJsonBySchema({ schema: schemaV2, data: unexpectedDeferred, label: 'sync with deferredSymbols' }).ok, false);
+  assert.ok(validatePackageApi(unexpectedDeferred, { packageMetadata: packageIdentity })
+    .errors.some((item) => item.code === 'API_VALUE_INVALID' && item.path === 'symbols.0.cAbi.deferredSymbols'));
+
+  // 未定义垃圾字段、错误 kind 绑定与非法枚举/类型
+  const extraField = structuredClone(v2Catalog());
+  extraField.symbols[0].cAbi.extra = true;
+  assert.equal(validateJsonBySchema({ schema: schemaV2, data: extraField, label: 'cAbi extra' }).ok, false);
+  assert.ok(validatePackageApi(extraField, { packageMetadata: packageIdentity })
+    .errors.some((item) => item.code === 'API_FIELD_UNKNOWN'));
+
+  const wrongKind = structuredClone(v2Catalog());
+  wrongKind.symbols[1].error = { module: 'example', cMacro: 'OFSN_X', code: -1 };
+  assert.equal(validateJsonBySchema({ schema: schemaV2, data: wrongKind, label: 'wrong kind error' }).ok, false);
+  assert.ok(validatePackageApi(wrongKind, { packageMetadata: packageIdentity })
+    .errors.some((item) => item.code === 'API_VALUE_INVALID' && item.path === 'symbols.1.error'));
+
+  const badCode = structuredClone(v2Catalog());
+  badCode.symbols[2].error.code = 1.5;
+  assert.equal(validateJsonBySchema({ schema: schemaV2, data: badCode, label: 'non-integer error code' }).ok, false);
+  assert.ok(validatePackageApi(badCode, { packageMetadata: packageIdentity })
+    .errors.some((item) => item.code === 'API_VALUE_INVALID' && item.path === 'symbols.2.error.code'));
+
+  // loadPackageApi 对不存在的 cAbi.header 报错
+  const packageRoot = createFixture(context);
+  mkdirSync(join(packageRoot, 'include'), { recursive: true });
+  writeFileSync(join(packageRoot, 'include/ofsn_example.h'), '/* header */\n', 'utf8');
+  const missingCAbiHeaderDoc = structuredClone(v2Catalog());
+  missingCAbiHeaderDoc.symbols[0].cAbi.header = 'include/missing.h';
+  writeCatalog(packageRoot, missingCAbiHeaderDoc);
+  assert.throws(
+    () => loadPackageApi({ packageRoot }),
+    (error) => error instanceof PackageConfigError
+      && error.diagnostics.some((item) => item.code === 'API_ENTRY_NOT_FOUND' && item.path === 'symbols.0.cAbi.header'),
+  );
+});
+
+test('API schema v2 与双读校验器严格约束 asyncKind=async 与 operationSymbols 契约', () => {
+  const schemaV2 = JSON.parse(requireText(schemaV2Path));
+  const opBase = {
+    handleType: 'ofsn_example_open_operation_t', stateType: 'ofsn_example_operation_state_t',
+    poll: 'ofsn_example_open_operation_poll', take: 'ofsn_example_open_operation_take_info_json',
+    payloadTake: 'ofsn_example_open_operation_take_payload_bytes',
+    cancel: 'ofsn_example_open_operation_cancel', destroy: 'ofsn_example_open_operation_destroy',
+    resultKind: 'metadata_payload',
+  };
+  const asyncDoc = v2Catalog();
+  const cAbi = asyncDoc.symbols[0].cAbi;
+  cAbi.asyncKind = 'async';
+  delete cAbi.deferredSymbols;
+  cAbi.prototype = 'ofsn_status_t ofsn_example_open(const ofsn_context_t* context, const char* path, uint64_t path_len, ofsn_example_open_operation_t** out_operation);';
+  cAbi.returns = { abiKind: 'utf8_json', cDecls: ['ofsn_example_open_operation_t** out_operation'] };
+  cAbi.operationSymbols = opBase;
+  assert.equal(validateJsonBySchema({ schema: schemaV2, data: asyncDoc, label: 'async metadata_payload' }).ok, true);
+  assert.equal(validatePackageApi(asyncDoc, { packageMetadata: packageIdentity }).valid, true);
+
+  const nullableDoc = structuredClone(asyncDoc);
+  nullableDoc.symbols[0].cAbi.returns.isOptional = true;
+  Object.assign(nullableDoc.symbols[0].cAbi.operationSymbols, { take: 'ofsn_example_open_operation_take_json', resultKind: 'nullable_json', nullableJson: true });
+  delete nullableDoc.symbols[0].cAbi.operationSymbols.payloadTake;
+  assert.equal(validateJsonBySchema({ schema: schemaV2, data: nullableDoc, label: 'async nullable_json' }).ok, true);
+  assert.equal(validatePackageApi(nullableDoc, { packageMetadata: packageIdentity }).valid, true);
+
+  const invalidCases = [
+    ['missing operationSymbols', (c) => { delete c.operationSymbols; }, 'API_FIELD_REQUIRED', 'symbols.0.cAbi.operationSymbols'],
+    ['async with deferredSymbols', (c) => { c.deferredSymbols = v2Catalog().symbols[0].cAbi.deferredSymbols; }, 'API_VALUE_INVALID', 'symbols.0.cAbi.deferredSymbols'],
+    ['sync with operationSymbols', (c) => { c.asyncKind = 'sync'; }, 'API_VALUE_INVALID', 'symbols.0.cAbi.operationSymbols'],
+    ['deferred with operationSymbols', (c) => { c.asyncKind = 'deferred'; c.deferredSymbols = v2Catalog().symbols[0].cAbi.deferredSymbols; }, 'API_VALUE_INVALID', 'symbols.0.cAbi.operationSymbols'],
+    ['operationSymbols missing destroy', (c) => { delete c.operationSymbols.destroy; }, 'API_FIELD_REQUIRED', 'symbols.0.cAbi.operationSymbols.destroy'],
+    ['operationSymbols extra', (c) => { c.operationSymbols.extra = 'bad'; }, 'API_FIELD_UNKNOWN', 'symbols.0.cAbi.operationSymbols.extra'],
+    ['operationSymbols invalid resultKind', (c) => { c.operationSymbols.resultKind = 'invalid_kind'; }, 'API_VALUE_INVALID', 'symbols.0.cAbi.operationSymbols.resultKind'],
+    ['operationSymbols bad nullableJson', (c) => { c.operationSymbols.nullableJson = 'yes'; }, 'API_VALUE_INVALID', 'symbols.0.cAbi.operationSymbols.nullableJson'],
+  ];
+  for (const [label, mutate, code, path] of invalidCases) {
+    const doc = structuredClone(asyncDoc);
+    mutate(doc.symbols[0].cAbi);
+    assert.equal(validateJsonBySchema({ schema: schemaV2, data: doc, label }).ok, false, label);
+    assert.ok(validatePackageApi(doc, { packageMetadata: packageIdentity }).errors.some((e) => e.code === code && e.path === path), label);
+  }
+});

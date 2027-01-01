@@ -118,13 +118,12 @@ test('platform P001/P002/P025 source-free CMake/EXE 只依赖物化 SDK 且不�
   const cpp = readFileSync(cppPath, 'utf8');
 
   assert.match(cmake, /add_executable\([^\)]*main\.cpp/u);
-  assert.match(cmake, /ofsl_platform_cpp_sdk_static\.lib/u);
   assert.match(cmake, /ofsl_platform\.lib/u);
   assert.match(cmake, /ofsl_platform\.dll/u);
   assert.match(cmake, /macos-(?:x86_64|aarch64)/u);
   assert.match(cmake, /linux-(?:x64|aarch64)/u);
   assert.match(cmake, /libofsl_platform\.(?:so|dylib)/u);
-  assert.doesNotMatch(cmake, /add_subdirectory|FetchContent|OFSL_ROOT|cpp[\\/]core|cpp[\\/]c_api|dist[\\/](?:cpp|cpp_sdk)/iu);
+  assert.doesNotMatch(cmake, /_cpp_sdk_static|add_subdirectory|FetchContent|OFSL_ROOT|cpp[\\/]core|cpp[\\/]c_api|dist[\\/](?:cpp|cpp_sdk)/iu);
   assert.doesNotMatch(cpp, /cpp[\\/]core|cpp[\\/]c_api|dist[\\/](?:cpp|cpp_sdk)|build[\\/]native/iu);
   assert.match(cpp, /ofsn_context_create_from_json/u);
   assert.match(cpp, /System::info/u);

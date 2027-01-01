@@ -5,9 +5,18 @@ import ts from 'typescript';
 
 import { buildEmitContext } from '../../scripts/generator/lib/emit-context.mjs';
 import { renderCAbiGluePlans } from '../../scripts/generator/lib/c-abi-glue-sharding.mjs';
+import { renderCppSdkHeaderPlans } from '../../scripts/generator/lib/cpp-sdk-sharding.mjs';
 import { renderV2TsSdkOwnerPlans } from '../../scripts/generator/lib/ts-sdk-sharding.mjs';
 import { renderTemplate } from '../../scripts/generator/lib/template-renderer.mjs';
 import { repoRoot } from './deferredCallbackFixtures.mjs';
+
+function renderCppSdkAll(context, failures) {
+  return renderCppSdkHeaderPlans({
+    templatePath: 'generator/templates/cpp_sdk/sdk.hpp.ejs',
+    relativeOutputPath: `dist/cpp_sdk/${context.moduleName}/${context.sdkSurface}.hpp`,
+    outputPath: resolve(repoRoot, 'temp', 'deferred-cb-gen', context.moduleName, `${context.sdkSurface}.hpp`),
+  }, context, failures).map((plan) => plan.text).join('\n');
+}
 
 test('Generator 必须生成通用 deferred request/complete 与 CallbackScope 双轨投影', () => {
   const failures = [];
@@ -26,13 +35,12 @@ test('Generator 必须生成通用 deferred request/complete 与 CallbackScope �
     { ...context, tsSdkOwnerPart: context.tsSdkOwnerParts[0] },
     failures,
   );
-  const cppHeader = renderTemplate('generator/templates/cpp_sdk/sdk.hpp.ejs', context, failures);
-  const cppSource = renderTemplate('generator/templates/cpp_sdk/sdk.cpp.ejs', context, failures);
+  const cppSdkText = renderCppSdkAll(context, failures);
 
   assert.deepEqual(failures, []);
   assert.equal(context.functions[0].isDeferredOperation, true);
   assert.equal(context.deferredOperationModels.length, 1);
-  const owner = context.cppSdkDeclarationModels.find((entry) => entry.owner === 'DeferredFixture');
+  const owner = context.cppSdkDeclarationModels.find((entry) => entry.owner === 'deferred_fixture.DeferredFixture');
   assert.deepEqual(owner.functions.map((fn) => fn.method), ['resolve'],
     '未声明 asyncPublicMethod 的普通 deferred operation 不得增加 SDK 方法');
   const model = context.deferredOperationModels[0];
@@ -46,8 +54,8 @@ test('Generator 必须生成通用 deferred request/complete 与 CallbackScope �
   assert.match(glue, /ofsn_deferred_fixture_resolve_operation_complete/u);
   assert.match(tsOwner, /class CallbackScope/u);
   assert.match(tsOwner, /ofsn_deferred_fixture_resolve_operation_complete/u);
-  assert.match(cppHeader, /class CallbackScope/u);
-  assert.match(cppSource, /ofsn_deferred_fixture_resolve_operation_complete/u);
+  assert.match(cppSdkText, /using ::openfsn::CallbackScope;/u);
+  assert.match(cppSdkText, /ofsn_deferred_fixture_resolve_operation_complete/u);
 });
 
 test('显式 asyncPublicMethod 同时生成 canonical C ABI 与 deferred SDK 路由', () => {
@@ -67,12 +75,12 @@ test('显式 asyncPublicMethod 同时生成 canonical C ABI 与 deferred SDK 路
     { ...context, tsSdkOwnerPart: context.tsSdkOwnerParts[0] },
     failures,
   );
-  const cppHeader = renderTemplate('generator/templates/cpp_sdk/sdk.hpp.ejs', context, failures);
+  const cppHeader = renderCppSdkAll(context, failures);
   const fallbackContext = { ...context };
   delete fallbackContext.syncFunctions;
   const fallbackFailures = [];
   const fallbackHeader = renderTemplate('generator/templates/c_api/header.ejs', fallbackContext, fallbackFailures);
-  const owner = context.cppSdkDeclarationModels.find((entry) => entry.owner === 'DeferredFixture');
+  const owner = context.cppSdkDeclarationModels.find((entry) => entry.owner === 'deferred_fixture.DeferredFixture');
   const syncProjection = owner.functions.find((fn) => fn.method === 'resolve');
   const asyncProjection = owner.functions.find((fn) => fn.method === 'resolveAsync');
   const operationModel = context.deferredOperationModels[0];
@@ -304,7 +312,7 @@ test('asyncPublicMethod 的非法形态、非 deferred 使用和 owner 重名必
     },
     {
       idl: duplicateOwnerMethodFixtureIdl(),
-      expected: /publicMethod projection DeferredFixture\.resolve duplicates services\.DeferredFixture\.functions\.resolve/u,
+      expected: /publicMethod projection deferred_fixture\.DeferredFixture\.resolve duplicates services\.DeferredFixture\.functions\.resolve/u,
     },
   ]) {
     const failures = [];
@@ -327,7 +335,7 @@ function deferredFixtureIdl({ asyncPublicMethod = null, deferred = true } = {}) 
     errors: [],
     action: 'add',
     exposure: 'portable_api',
-    publicOwner: 'DeferredFixture',
+    publicOwner: 'deferred_fixture.DeferredFixture',
     publicSubject: 'deferred_fixture',
     publicVerb: 'resolve',
     cSymbol: 'ofsn_deferred_fixture_resolve',

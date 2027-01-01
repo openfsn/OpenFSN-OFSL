@@ -1,6 +1,6 @@
 {
   "name": "@openfsn/package-config",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "type": "module",
   "description": "OpenFSN 产品配置校验与版本隔离路径解析",
   "license": "Apache-2.0",
@@ -26,7 +26,9 @@
       "types": "./dist/apiCatalog.d.ts",
       "import": "./dist/apiCatalog.js"
     },
-    "./api-schema": "./schema/package-api.v1.schema.json",
+    "./api-schema": "./schema/package-api.v2.schema.json",
+    "./api-schema-v1": "./schema/package-api.v1.schema.json",
+    "./api-schema-v2": "./schema/package-api.v2.schema.json",
     "./schema": "./schema/openfsn-package.v1.schema.json",
     "./schema/*.json": "./schema/*.json",
     "./directory-roots": {

@@ -5,6 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
+import { renderCppSdkHeaderPlans } from '../../scripts/generator/lib/cpp-sdk-sharding.mjs';
 import { buildEmitContext } from '../../scripts/generator/lib/emit-context.mjs';
 import { renderTemplate } from '../../scripts/generator/lib/template-renderer.mjs';
 import { PRIMITIVE_TYPE_DESCRIPTORS } from '../../scripts/compiler/lib/type-registry.mjs';
@@ -50,14 +51,18 @@ test('C++ SDK 使用普通 struct DTO 时必须保持主头与 Types sidecar 单
     deliveryProfile: 'module',
     coreBinding: 'generated_core_anchor',
   }, failures);
-  const header = renderTemplate('generator/templates/cpp_sdk/sdk.hpp.ejs', context, failures);
+  const header = renderCppSdkHeaderPlans({
+    templatePath: 'generator/templates/cpp_sdk/sdk.hpp.ejs',
+    relativeOutputPath: 'dist/cpp_sdk/filesystem_io/FilesystemIo.hpp',
+    outputPath: resolve(repoRoot, 'dist/cpp_sdk/filesystem_io/FilesystemIo.hpp'),
+  }, context, failures).map((item) => item.text).join('\n');
   const types = renderTemplate('generator/templates/cpp_sdk/dto.hpp.ejs', context, failures);
 
   assert.deepEqual(failures, [], '只选择 cpp_sdk 时不得运行或阻断于 Node owning-wrapper 校验');
   assert.match(types, /#include\s+"FilesystemIo\.hpp"/);
   assert.match(header, /struct\s+OpenRequest\s*\{/);
   assert.match(header,
-    /static\s+::openfsn::filesystem_io::FileHandle\s+open\(const openfsn::filesystem_io::OfslContext& context,\s+::openfsn::filesystem_io::file::OpenRequest request\);/);
+    /static\s+::openfsn::Result<::openfsn::filesystem_io::FileHandle>\s+open\(const ::openfsn::OfslContext& context,\s+const ::openfsn::filesystem_io::file::OpenRequest& request\)\s+noexcept;/);
   assert.match(header, /ofsn_file_t\*\s+bindingNativeHandle\(\)\s+const\s+noexcept/);
   assert.doesNotMatch(header, /ofsn_filehandleref_t/);
 });
@@ -125,8 +130,8 @@ test('V2 explicit out 在 Core 错误时保留 caller sentinel，成功时一次
   try {
     writeFileSync(sourcePath, buildExplicitOutHarness(fn.cAbi.glueBody), 'utf8');
     const args = compiler.kind === 'cl'
-      ? ['/nologo', '/std:c++20', '/EHsc', sourcePath, `/Fe:${executablePath}`]
-      : ['-std=c++20', '-Wall', '-Wextra', '-Werror', sourcePath, '-o', executablePath];
+      ? ['/nologo', '/std:c++20', '/EHs-c-', '/D_HAS_EXCEPTIONS=0', sourcePath, `/Fe:${executablePath}`]
+      : ['-std=c++20', '-fno-exceptions', '-Wall', '-Wextra', '-Werror', sourcePath, '-o', executablePath];
     const compilation = spawnSync(compiler.command, args, { cwd: repoRoot, encoding: 'utf8', shell: false });
     assert.equal(compilation.status, 0, [compilation.error?.message, compilation.stdout, compilation.stderr].filter(Boolean).join('\n'));
 
@@ -151,14 +156,14 @@ test('active SDK 必须隐藏 C out 参数并机械生成同序 named result', (
         name: 'sign',
         logicalType: { type: 'int32' },
         publicTypes: {
-          ts: 'number', cpp_sdk: 'std::int32_t',
+          ts: 'number', cpp_sdk: 'int32_t',
         },
       },
       {
         name: 'magnitude',
         logicalType: { type: 'uint64' },
         publicTypes: {
-          ts: 'bigint', cpp_sdk: 'std::uint64_t',
+          ts: 'bigint', cpp_sdk: 'uint64_t',
         },
       },
     ],
@@ -182,14 +187,16 @@ test('active enum bridge 必须只接受 IDL values 闭集并拒绝未知值', (
   assert.deepEqual(failures, []);
   const rejectPatterns = {
     ts: /RoundingMode[\s\S]*(?:throw\s+new\s+(?:RangeError|TypeError|Error)|OFSN_ERR_INVALID_ARG)/,
-    cpp_sdk: /RoundingMode[\s\S]*(?:throw\s+std::(?:invalid_argument|out_of_range)|OFSN_ERR_INVALID_ARG)/,
+    cpp_sdk: /enum class RoundingMode : int32_t[\s\S]*TRUNCATE = 1[\s\S]*HALF_EVEN = 2/,
   };
 
   for (const [target, source] of Object.entries(artifacts.sdkSources)) {
     assert.match(source, /TRUNCATE/);
     assert.match(source, /HALF_EVEN/);
-    assert.match(source, rejectPatterns[target], `${target} 必须拒绝未知 enum 值`);
+    assert.match(source, rejectPatterns[target], `${target} 必须保留 RoundingMode 闭集定义`);
   }
+  assert.match(artifacts.cGlue, /OFSN_SCALARFIXTURE_ROUNDING_MODE_TRUNCATE[\s\S]*OFSN_SCALARFIXTURE_ROUNDING_MODE_HALF_EVEN[\s\S]*OFSN_ERR_INVALID_ARG/,
+    'C ABI glue 必须在进入 Core 前拒绝未知 enum 值');
 });
 
 test('float32/float64 必须保持 C float/double 与 WASM 4/8 字节 slot', () => {
@@ -256,8 +263,8 @@ test('enum Core anchor 错误或非法值时不得提交 caller out，合法值�
   try {
     writeFileSync(sourcePath, buildEnumOutputHarness(fn.cAbi.glueBody), 'utf8');
     const args = compiler.kind === 'cl'
-      ? ['/nologo', '/std:c++20', '/EHsc', sourcePath, `/Fe:${executablePath}`]
-      : ['-std=c++20', '-Wall', '-Wextra', '-Werror', sourcePath, '-o', executablePath];
+      ? ['/nologo', '/std:c++20', '/EHs-c-', '/D_HAS_EXCEPTIONS=0', sourcePath, `/Fe:${executablePath}`]
+      : ['-std=c++20', '-fno-exceptions', '-Wall', '-Wextra', '-Werror', sourcePath, '-o', executablePath];
     const compilation = spawnSync(compiler.command, args, { cwd: repoRoot, encoding: 'utf8', shell: false });
     assert.equal(compilation.status, 0, [compilation.error?.message, compilation.stdout, compilation.stderr].filter(Boolean).join('\n'));
 
@@ -309,7 +316,7 @@ test('active SDK 普通 scalar bridge 必须保留全部 input 与 output slot',
     assert.match(fn.cAbi.sdk.v2WasmBody,
       new RegExp(`callNoHandle\\('${escapeRegex(fn.cAbi.cName)}',\\s*\\[${tsInput}\\],\\s*\\{\\s*kind:\\s*'[^']+',\\s*optional:\\s*false\\s*\\}\\)`),
       'V2 TS/WASM 必须以 canonical cSymbol 和 scalar result spec 提交返回值');
-    assert.match(fn.cAbi.sdk.cppBody, new RegExp(`${escapeRegex(fn.cAbi.cName)}[^;]*value[^;]*&out_value`, 's'));
+    assert.match(fn.cAbi.sdk.cppBody, new RegExp(`${escapeRegex(fn.cAbi.cName)}[^;]*value[^;]*&ofsl_out_val_`, 's'));
   }
 });
 
@@ -339,8 +346,8 @@ test('V2 optional scalar 必须保留 value/present slots 与 null/value 语义'
     assert.match(fn.cAbi.sdk.v2WasmBody,
       new RegExp(`callNoHandle\\('${escapeRegex(fn.cAbi.cName)}',\\s*\\[${tsInput}\\],\\s*\\{\\s*kind:\\s*'[^']+',\\s*optional:\\s*true\\s*\\}\\)`),
       'V2 TypeScript 必须把 optional presence 投影到 canonical result spec');
-    assert.match(fn.cAbi.sdk.cppBody, /out_present == 0\) return std::nullopt/);
-    assert.match(fn.cAbi.sdk.cppBody, /return[^;]*out_value/);
+    assert.match(fn.cAbi.sdk.cppBody, /ofsl_out_present_ == 0\) return R_::success\(::openfsn::nullopt\)/);
+    assert.match(fn.cAbi.sdk.cppBody, /return R_::success\(::openfsn::Optional<[^>]+>\([^)]*ofsl_out_val_/);
     for (const body of Object.values(scalarTargetBodies(fn))) {
       assert.doesNotMatch(body, /not supported|unsupported|NotImplementedError|LogicException/i);
     }
@@ -394,8 +401,8 @@ test('生成 C header 应在项目 temp 内通过最小 C++ compile smoke', (t) 
     writeFileSync(headerPath, `${cHeader.trim()}\n`, 'utf8');
     writeFileSync(sourcePath, buildHeaderProbeSource(), 'utf8');
     const args = compiler.kind === 'cl'
-      ? ['/nologo', '/std:c++20', '/EHsc', '/c', `/I${tempDir}`, `/I${resolve(repoRoot, 'cpp/runtime')}`, sourcePath, `/Fo:${objectPath}`]
-      : ['-std=c++20', '-Wall', '-Wextra', '-Werror', '-c', '-I', tempDir, '-I', resolve(repoRoot, 'cpp/runtime'), sourcePath, '-o', objectPath];
+      ? ['/nologo', '/std:c++20', '/EHs-c-', '/D_HAS_EXCEPTIONS=0', '/c', `/I${tempDir}`, `/I${resolve(repoRoot, 'cpp/runtime')}`, sourcePath, `/Fo:${objectPath}`]
+      : ['-std=c++20', '-fno-exceptions', '-Wall', '-Wextra', '-Werror', '-c', '-I', tempDir, '-I', resolve(repoRoot, 'cpp/runtime'), sourcePath, '-o', objectPath];
     const result = spawnSync(compiler.command, args, { cwd: repoRoot, encoding: 'utf8', shell: false });
     assert.equal(result.status, 0, [result.error?.message, result.stdout, result.stderr].filter(Boolean).join('\n'));
   } finally {
@@ -443,7 +450,14 @@ function renderFixtureArtifacts(context, failures) {
     cGlue: render('generator/templates/cpp_core/c_api_glue.ejs'),
     sdkSources: {
       ts: [render('generator/templates/ts_sdk/dto.ejs'), tsOwnerSources, render('generator/templates/ts_sdk/sdk.ejs')].join('\n'),
-      cpp_sdk: render('generator/templates/cpp_sdk/dto.hpp.ejs', 'generator/templates/cpp_sdk/sdk.hpp.ejs', 'generator/templates/cpp_sdk/sdk.cpp.ejs'),
+      cpp_sdk: [
+        render('generator/templates/cpp_sdk/dto.hpp.ejs'),
+        ...renderCppSdkHeaderPlans({
+          templatePath: 'generator/templates/cpp_sdk/sdk.hpp.ejs',
+          relativeOutputPath: 'dist/cpp_sdk/scalarfixture/ScalarFixture.hpp',
+          outputPath: resolve(repoRoot, 'dist/cpp_sdk/scalarfixture/ScalarFixture.hpp'),
+        }, context, failures).map((item) => item.text),
+      ].join('\n'),
     },
   };
 }

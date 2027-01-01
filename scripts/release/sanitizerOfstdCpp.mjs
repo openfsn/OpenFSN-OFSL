@@ -21,7 +21,6 @@ const OFSTD_WSL_SOURCES = Object.freeze([
   'cpp/runtime/ofsn_runtime.cpp',
   'cpp/core/atomic/atomic_core.cpp',
   'cpp/core/synchronization/synchronization_core.cpp',
-  'dist/cpp_sdk/memory_buffer/MemoryBuffer.cpp',
   'dist/cpp/memory_buffer/memory_buffer_c_api.cpp',
   'cpp/core/memory_buffer/memory_buffer_generated_core_anchor.cpp',
   'cpp/core/memory_buffer/memory_buffer_core.cpp',

@@ -10,6 +10,12 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
+#if defined(_WIN32)
+#include <io.h>
+#else
+#include <fcntl.h>
+#include <unistd.h>
+#endif
 #include <functional>
 #include <initializer_list>
 #include <limits>
@@ -838,10 +844,82 @@ private:
   std::map<std::string, Entry, std::less<>> entries_;
 };
 
+namespace detail {
+
+inline FILE*& protocolStdoutSlot() noexcept {
+  static FILE* stream = nullptr;
+  return stream;
+}
+
+inline FILE* protocolStdoutStream() noexcept {
+  FILE* const stream = protocolStdoutSlot();
+  return stream != nullptr ? stream : stdout;
+}
+
+}  // namespace detail
+
+// 隔离 matrix JSON-line 协议通道与被测模块合法写往 stdout 的控制台输出（如 debug.consoleDebug）。
+class ScopedProtocolStdout final {
+public:
+  ScopedProtocolStdout() noexcept {
+    std::fflush(stdout);
+    std::fflush(stderr);
+#if defined(_WIN32)
+    const int dupFd = ::_dup(1);
+    if (dupFd < 0) return;
+    FILE* const stream = ::_fdopen(dupFd, "wb");
+    if (stream == nullptr) {
+      (void)::_close(dupFd);
+      return;
+    }
+    if (::_dup2(2, 1) < 0) {
+      (void)std::fclose(stream);
+      return;
+    }
+#else
+    const int dupFd = ::fcntl(STDOUT_FILENO, F_DUPFD_CLOEXEC, 3);
+    if (dupFd < 0) return;
+    FILE* const stream = ::fdopen(dupFd, "wb");
+    if (stream == nullptr) {
+      (void)::close(dupFd);
+      return;
+    }
+    if (::dup2(STDERR_FILENO, STDOUT_FILENO) < 0) {
+      (void)std::fclose(stream);
+      return;
+    }
+#endif
+    previous_ = detail::protocolStdoutSlot();
+    stream_ = stream;
+    detail::protocolStdoutSlot() = stream;
+  }
+
+  ~ScopedProtocolStdout() noexcept {
+    if (stream_ == nullptr) return;
+    std::fflush(stdout);
+    std::fflush(stream_);
+    detail::protocolStdoutSlot() = previous_;
+#if defined(_WIN32)
+    (void)::_dup2(::_fileno(stream_), 1);
+#else
+    (void)::dup2(::fileno(stream_), STDOUT_FILENO);
+#endif
+    (void)std::fclose(stream_);
+  }
+
+  ScopedProtocolStdout(const ScopedProtocolStdout&) = delete;
+  ScopedProtocolStdout& operator=(const ScopedProtocolStdout&) = delete;
+
+private:
+  FILE* stream_ = nullptr;
+  FILE* previous_ = nullptr;
+};
+
 inline int emitLine(const std::string& line) {
-  std::fputs(line.c_str(), stdout);
-  std::fputc('\n', stdout);
-  std::fflush(stdout);
+  FILE* const stream = detail::protocolStdoutStream();
+  std::fputs(line.c_str(), stream);
+  std::fputc('\n', stream);
+  std::fflush(stream);
   return 0;
 }
 

@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { buildCppCanonicalJsonAdapter } from '../../scripts/generator/lib/emit-context-cpp-canonical-json.mjs';
+import { buildV2CppOwnerJsonSupport } from '../../scripts/generator/lib/emit-context-sdk-v2-canonical-support.mjs';
 import { buildV2CppCanonicalSupport } from '../../scripts/generator/lib/emit-context-sdk-v2-methods.mjs';
 
 test('C++ canonical JSON adapter 对窄整数执行精确有界 lowering', () => {
@@ -123,8 +126,15 @@ test('重复 composite signature 必须复用已声明 descriptor 名称', () =>
   assert.ok(references.every((name) => definitions.has(name)), `存在未声明 descriptor：${references.filter((name) => !definitions.has(name)).join(', ')}`);
 });
 
-test('C++ SDK canonical support 必须将窄整数 logical type 映射到 std 固定宽度类型', () => {
-  const support = buildV2CppCanonicalSupport({
+test('C++ SDK Header-Only JsonTraits 与 ofsn_cpp_json.hpp 底座将窄整数映射至固定宽度整数编解码', () => {
+  assert.equal(buildV2CppCanonicalSupport(), '', 'v3 Header-Only 模式不再在单文件生成 legacy canonical support');
+  const ownerPart = {
+    owner: 'fixture.PortValue',
+    cppNamespace: 'fixture',
+    className: 'PortValue',
+  };
+  const support = buildV2CppOwnerJsonSupport(ownerPart, {
+    cppSdkNeedsJson: true,
     moduleName: 'fixture',
     serviceName: 'Fixture',
     idl: { services: { Fixture: { functions: {} } } },
@@ -134,18 +144,21 @@ test('C++ SDK canonical support 必须将窄整数 logical type 映射到 std �
         kind: 'struct',
         publicOwner: 'fixture.PortValue',
         fields: [
-          { name: 'signedValue', logicalType: { type: 'int16' } },
-          { name: 'port', logicalType: { type: 'uint16' } },
+          { name: 'signedValue', cppName: 'signedValue', logicalType: { type: 'int16' } },
+          { name: 'port', cppName: 'port', logicalType: { type: 'uint16' } },
         ],
       },
     },
   });
 
-  assert.match(support, /fromCanonical<std::int16_t>/);
-  assert.match(support, /fromCanonical<std::uint16_t>/);
-  assert.match(support, /CanonicalTraits<std::int16_t>/);
-  assert.match(support, /CanonicalTraits<std::uint16_t>/);
-  assert.doesNotMatch(support, /fromCanonical<(?:u?int8|u?int16)>/);
+  assert.match(support, /template <> struct JsonTraits<::openfsn::fixture::PortValue>/);
+  assert.match(support, /encodeStructField\(w, "port", v\.port, 0U\)/);
+  assert.match(support, /encodeStructField\(w, "signedValue", v\.signedValue, 1U\)/);
+  assert.match(support, /decodeStructField\(p, "port", r\.port\)/);
+  assert.match(support, /decodeStructField\(p, "signedValue", r\.signedValue\)/);
+  const jsonBaseHeader = readFileSync(resolve(import.meta.dirname, '../../cpp/runtime/ofsn_cpp_json.hpp'), 'utf8');
+  assert.match(jsonBaseHeader, /sizeof\(I\) <= 4U[\s\S]*struct JsonTraits<I>/u);
+  assert.match(jsonBaseHeader, /parseCanonInt<I>/u);
 });
 
 test('optional logical type 必须兼容 optional storage 与有默认值的直接 storage', () => {

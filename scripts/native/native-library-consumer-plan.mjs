@@ -24,7 +24,6 @@ export function buildNativeLibraryConsumerPlan({ unit, rootDir, packagePlan, pla
   if (!linkArtifact) throw new Error(`Native consumer 缺少 ${library.id} 的 ${linkage} 链接产物`);
   const binaryUnit = rootDir ? resolveModuleBinaryUnit(unit, { rootDir }) : unit;
   return { unit, binaryUnit, library, target, linkage, artifacts, linkArtifact,
-    wrapperArtifact: artifacts.find((spec) => spec.role === 'cpp-sdk-static-library') ?? null,
     runtimeArtifact: artifacts.find((spec) => spec.role === 'shared-library') ?? null,
     dependencyArtifacts: artifacts.filter((spec) => ['runtime-static-library', 'dependency-static-library'].includes(spec.role)),
     systemLibraries: staticLinkClosure?.systemLibraries ?? [] };

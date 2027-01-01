@@ -121,7 +121,7 @@ status name/message 由 `ofsl/registry/errors.json` 机械生成；Foundation le
 
 **14.1 错误码段位**：`ofsn_status_t` 为 `int32_t`。`0` 为 `OFSN_OK`；`-1..-9` 为全局通用错误（`NULL_PTR=-1`、`INVALID_ARG=-2`、`BUFFER_TOO_SMALL=-3`、`NOT_INITIALIZED=-4`、`NOT_SUPPORTED=-5`、`RESOURCE_EXHAUSTED=-6`、`BUSY=-7`、`TIMEOUT=-8`、`PERMISSION_DENIED=-9`）；`-10..-998` 预留；`-999` 为 `INTERNAL`；`-1000` 以下每模块 1000 槽，Generator 按 `-(module_base + local_value)` 生成，IDL 禁列全局码名。
 
-**14.2–14.6 错误边界与 `OFSLError`**：C API glue 捕获全部 C++ 异常（`bad_alloc`→`RESOURCE_EXHAUSTED`，`invalid_argument`→`INVALID_ARG`，其它→`INTERNAL`）。active `ts`/`cpp_sdk` 统一暴露 4 字段 `OFSLError`（`module`/`code`/`name`/`message`），`name`/`message` 来自 `ofsn_status_name_get(code)` 与 `ofsn_status_message_get(code)`（静态不释放 UTF-8 字符串，未知分别返回 `UNKNOWN` / `unknown error`），机器控制流只用 `code`。`filesystem` 模块错误与安全 `-9` 边界见[消费者手册](../filesystem/universal/0001-filesystem-public-error-contract.md)。
+**14.2–14.6 错误边界与跨语言错误契约（RFC-0064 修订）**：C ABI `1.0.0` 保持零破坏并作为全部 59 个原生包的唯一二进制边界（彻底废除 `*_cpp_sdk_static.{lib,a}`），完整 C ABI 符号、编解码、资源 `create`/`destroy`、错误码与权限元数据统一内联至 `package-api` v2（`docs/api/base.api.json` 及分片 `fragments/*.api.json`）。C API glue 捕获全部 Core C++ 异常（`bad_alloc`→`RESOURCE_EXHAUSTED`，`invalid_argument`→`INVALID_ARG`，其它→`INTERNAL`）。TS/WASM SDK 维持 4 字段 `OFSLError`（`module`/`code`/`name`/`message`，零变化）；C++ SDK 依 `RFC-0064` 废除 `OFSLError : std::runtime_error`，改为 100% Header-Only 全 `noexcept` 零异常 `openfsn::Result<T>` / `openfsn::Status` 携带 4 字段 `openfsn::Error`；两端 `name`/`message` 均来自 `ofsn_status_name_get(code)` 与 `ofsn_status_message_get(code)`（静态不释放 UTF-8 字符串，未知分别返回 `UNKNOWN` / `unknown error`），机器控制流只用 `code`。`filesystem` 模块错误与安全 `-9` 边界见[消费者手册](../filesystem/universal/0001-filesystem-public-error-contract.md)。
 ## structuredRules [约束规则]
 > 要求：以 policy/<id> 单行条目定义本规格的硬约束。每行格式必须为：- policy/<id>: <约束描述>; bind=feature/<id>[,feature/<id>...]。<id> 使用小写字母、数字和连字符；约束描述必须可人工检查或测试验证；bind 指向受该约束影响的 feature 条目，多个 feature 用逗号分隔。
 
@@ -159,7 +159,7 @@ status name/message 由 `ofsl/registry/errors.json` 机械生成；Foundation le
 
 - policy/error-code-registry: 全局与模块码段由 Generator 维护、禁手写宏数值、IDL errors 用本地正整数禁列全局码名; bind=feature/error-codes
 - policy/error-handling-layers: C API 只返回 `ofsn_status_t`、Core 异常在 C 边界捕获、未识别映射 INTERNAL; bind=feature/error-layers
-- policy/ofslerror-contract: 4 字段 `OFSLError`（module/code/name/message）在 active `ts`/`cpp_sdk` 一致，`name` 经 `ofsn_status_name_get` 查得; bind=feature/ofslerror,feature/status-name
+- policy/ofslerror-contract: 4 字段错误契约（module/code/name/message，`name` 经 `ofsn_status_name_get` 查得）在 TS/WASM 经 `OFSLError`、在 C++ Header-Only SDK 经零异常 `openfsn::Result<T>`/`Status`+`openfsn::Error` 一致呈现，C ABI 1.0.0 为唯一原生二进制边界且零破坏; bind=feature/ofslerror,feature/status-name
 - policy/status-message: `ofsn_status_message_get` 返回不释放静态 UTF-8 字符串，未知返回 `"unknown error"`，不作机器判断; bind=feature/status-message
 ## featureList [功能清单]
 > 要求：以 feature/<id> 单行条目罗列可追踪功能。每行格式必须为：- feature/<id>: <done|partial|pending|blocked>: <描述>; type=<doc|code|config>; files=<路径>[,<路径>]; tests=<路径>[,<路径>]。<id> 使用小写字母、数字和连字符；done 表示已完成，partial 表示部分完成，pending 表示待实施，blocked 表示被阻塞；files 和 tests 使用仓库相对路径，多个路径用逗号分隔。
@@ -226,10 +226,12 @@ status name/message 由 `ofsl/registry/errors.json` 机械生成；Foundation le
 ### progressSummary [进度摘要]
 > 要求：概述已完成、进行中和待处理的关键状态。
 
-RFC-0046 Layer 0 `ofsn_debug_*` 宿主边界、每实例 64 槽 `constinit`/`atomic_flag` 故障环、O1 3 入口与 `ofsn_async_executor` 扩展已同步；实现与验收待 `logger/plan/0002` 与 `Plan0006` 推进。
+已同步 `RFC-0064`（v3.0.0）纯 C ABI `1.0.0` 唯一原生二进制边界（零破坏、废除 `*_cpp_sdk_static`）、`package-api` v2 完整 C ABI 元数据内联及 §14.3 零异常 C++ `openfsn::Result<T>`/`Status`+`openfsn::Error` 契约；实施按 `Plan0052` 推进。
+
 ## versionHistory [版本记录]
 > 要求：按时间倒序记录版本号、日期（YYYY-MM-DD）和变更摘要。
 
+- 1.24 | 2026-12-30 | 生效落地 `RFC-0064`（v3.0.0）：明确 C ABI `1.0.0` 为唯一原生二进制边界且零破坏（废除 `*_cpp_sdk_static`），同步 §14.2–14.6 区分 TS/WASM 4 字段 `OFSLError` 与 C++ 零异常 Header-Only `openfsn::Result<T>`/`Status`+`openfsn::Error` 模型，补录 `package-api` v2 内联完整 C ABI 元数据契约。
 - 1.23 | 2026-12-21 | 生效落地 `RFC-0055`：补入 `ofsn_alloc.h` v2 allocator 四件套（`O(1)` provenance 校验）、`ofsn_security_limits.h` 生成头及 Native `-fvisibility=hidden` 零公开三方符号约束。
 - 1.22 (RFC-0046) | 2026-12-09 | 同步 RFC-0046 Layer 0 ofsn_debug_{configure,set_sink,read_faults} 宿主边界、每实例独立诊断总线与 64 槽 constinit/atomic_flag 故障环、O1 3 入口及 ofsn_async_executor 扩展。
 1.22 | 2026-11-01 | 同版本补充 filesystem 模块规范化错误及安全拒绝边界，校正现行 status 查询符号。

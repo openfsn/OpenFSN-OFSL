@@ -282,20 +282,22 @@ export function assertMaterializedFoundation({ tsApi, jsApi, deliveryRoot, tsPac
   }
   const cppRoot = resolve(foundationDeliveryRoot, 'cpp/include');
   assert.match(readFileSync(resolve(cppRoot, 'Version.hpp'), 'utf8'),
-    /struct GetResult\s*\{\s*uint64_t outVersion;\s*\}/u);
+    /struct GetResult(?:\s+final)?\s*\{\s*uint64_t outVersion(?:\s*=\s*0)?;\s*\}/u);
   assert.match(readFileSync(resolve(cppRoot, 'Capability.hpp'), 'utf8'),
-    /struct QueryResult\s*\{\s*uint64_t outVersion;\s*int32_t outSupported;\s*\}/u);
+    /struct QueryResult(?:\s+final)?\s*\{\s*uint64_t outVersion(?:\s*=\s*0)?;\s*int32_t outSupported(?:\s*=\s*0)?;\s*\}/u);
   const aggregation = readFileSync(resolve(cppRoot, 'Foundation.hpp'), 'utf8');
   for (const name of ['SecureRandom', 'Version', 'Capability', 'Status']) {
     assert.ok(aggregation.includes(`#include "${name}.hpp"`));
   }
   const manifest = JSON.parse(readFileSync(resolve(deliveryRoot, 'manifest.json'), 'utf8'));
   const deliveredPaths = new Set(manifest.files.map(({ path }) => path));
-  for (const name of ['Foundation', 'SecureRandom', 'Version', 'Capability', 'Status', 'OFSLError']) {
+  for (const name of ['Foundation', 'SecureRandom', 'Version', 'Capability', 'Status', 'ofsn_cpp_sdk_base', 'ofsn_cpp_json']) {
     const path = `modules/foundation/cpp/include/${name}.hpp`;
     assert.ok(lstatSync(resolve(deliveryRoot, path)).isFile(), `C++ 交付缺少公开头闭包：${path}`);
     assert.ok(deliveredPaths.has(path), `manifest 未登记 Foundation C++ 头闭包：${path}`);
   }
+  assert.equal(existsSync(resolve(cppRoot, 'OFSLError.hpp')), false, 'v3 零异常 C++ SDK 不得交付已废弃的 OFSLError.hpp');
+  assert.equal(deliveredPaths.has('modules/foundation/cpp/include/OFSLError.hpp'), false);
 }
 
 export { taskTempRoot, createFixtureRoot, removeFixtureRoot, foundationMethods, writeActualFoundationFixture, assertFoundationCatalog };

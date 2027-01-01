@@ -75,7 +75,6 @@ test('Batch 4D Native：通用 @ofsl.async 真正 PENDING 并发 + A1 HTTP 0039 
   const target = findNativePlatformTarget();
   const layout = resolveNativeTestLayout(target);
   const fsLibDir = resolve(layout.paths.libraries, 'native', 'filesystem');
-  const fsIoLibDir = resolve(layout.paths.libraries, 'native', 'filesystem_io');
   const httpLibDir = resolve(layout.paths.libraries, 'native', 'network_http');
   const netProviderDir = resolve(layout.paths.libraries, 'native', 'network-providers');
   const fsGenCppSdk = resolve(layout.paths.generated, 'cpp_sdk', 'filesystem_io');
@@ -83,7 +82,6 @@ test('Batch 4D Native：通用 @ofsl.async 真正 PENDING 并发 + A1 HTTP 0039 
   const configGenCppSdk = resolve(layout.paths.generated, 'cpp_sdk', 'config');
   const configConsumerEnabled = [
     resolve(configGenCppSdk, 'Config.hpp'),
-    resolve(configLibDir, process.platform === 'win32' ? 'ofsl_config_cpp_sdk_static.lib' : 'libofsl_config_cpp_sdk_static.a'),
     resolve(configLibDir, process.platform === 'win32' ? 'ofsl_config.lib' : 'libofsl_config.so'),
     resolve(configLibDir, process.platform === 'win32' ? 'ofsl_config.dll' : 'libofsl_config.so'),
   ].every(existsSync);
@@ -125,22 +123,18 @@ test('Batch 4D Native：通用 @ofsl.async 真正 PENDING 并发 + A1 HTTP 0039 
 
   const linkLibraries = isWin
     ? [
-        resolve(fsIoLibDir, 'ofsl_filesystem_io_cpp_sdk_static.lib'),
         resolve(fsLibDir, 'ofsl_filesystem.lib'),
         resolve(httpLibDir, 'ofsl_network_http.lib'),
         ...(configConsumerEnabled ? [
-          resolve(configLibDir, 'ofsl_config_cpp_sdk_static.lib'),
           resolve(configLibDir, 'ofsl_config.lib'),
         ] : []),
         'ws2_32.lib',
       ]
     : [
-        resolve(fsIoLibDir, 'libofsl_filesystem_io_cpp_sdk_static.a'),
         resolve(workDir, 'libofsl_filesystem.so'),
         resolve(workDir, 'libofsl_network_http.so'),
         ...(linuxNetworkRuntimeAvailable ? [resolve(workDir, 'libofsl_network_native_runtime_v1.so.1')] : []),
         ...(configConsumerEnabled ? [
-          resolve(configLibDir, 'libofsl_config_cpp_sdk_static.a'),
           resolve(workDir, 'libofsl_config.so'),
         ] : []),
       ];

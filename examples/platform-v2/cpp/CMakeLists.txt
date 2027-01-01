@@ -10,7 +10,6 @@ set(PLATFORM_CPP_ROOT "${PLATFORM_SDK_ROOT}/modules/platform/cpp")
 set(PLATFORM_INCLUDE_ROOT "${PLATFORM_CPP_ROOT}/include")
 if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 8)
   set(PLATFORM_DELIVERY_PLATFORM windows-x64)
-  set(PLATFORM_CPP_SDK_NAME ofsl_platform_cpp_sdk_static.lib)
   set(PLATFORM_C_ABI_LINK_NAME ofsl_platform.lib)
   set(PLATFORM_RUNTIME_NAME ofsl_platform.dll)
   set(PLATFORM_C_ABI_LINK_KIND lib)
@@ -20,7 +19,6 @@ elseif(APPLE)
   else()
     set(PLATFORM_DELIVERY_PLATFORM macos-x86_64)
   endif()
-  set(PLATFORM_CPP_SDK_NAME libofsl_platform_cpp_sdk_static.a)
   set(PLATFORM_C_ABI_LINK_NAME libofsl_platform.dylib)
   set(PLATFORM_RUNTIME_NAME libofsl_platform.dylib)
   set(PLATFORM_C_ABI_LINK_KIND bin)
@@ -30,7 +28,6 @@ elseif(UNIX)
   else()
     set(PLATFORM_DELIVERY_PLATFORM linux-x64)
   endif()
-  set(PLATFORM_CPP_SDK_NAME libofsl_platform_cpp_sdk_static.a)
   set(PLATFORM_C_ABI_LINK_NAME libofsl_platform.so)
   set(PLATFORM_RUNTIME_NAME libofsl_platform.so)
   set(PLATFORM_C_ABI_LINK_KIND bin)
@@ -39,7 +36,6 @@ else()
 endif()
 set(PLATFORM_LIBRARY_ROOT "${PLATFORM_CPP_ROOT}/lib/${PLATFORM_DELIVERY_PLATFORM}")
 set(PLATFORM_BINARY_ROOT "${PLATFORM_CPP_ROOT}/bin/${PLATFORM_DELIVERY_PLATFORM}")
-set(PLATFORM_CPP_SDK_LIBRARY "${PLATFORM_LIBRARY_ROOT}/${PLATFORM_CPP_SDK_NAME}")
 set(PLATFORM_C_ABI_LINK_LIBRARY "${PLATFORM_CPP_ROOT}/${PLATFORM_C_ABI_LINK_KIND}/${PLATFORM_DELIVERY_PLATFORM}/${PLATFORM_C_ABI_LINK_NAME}" CACHE FILEPATH "包计划指定的 Native 链接库")
 set(PLATFORM_NATIVE_LINKAGE "shared" CACHE STRING "包计划指定的 Native 消费方式")
 set(PLATFORM_NATIVE_DEPENDENCIES "" CACHE STRING "包计划指定的 Native 依赖库")
@@ -56,10 +52,10 @@ endif()
 foreach(required_path IN ITEMS
     "${PLATFORM_INCLUDE_ROOT}/Platform.hpp"
     "${PLATFORM_INCLUDE_ROOT}/PlatformTypes.hpp"
+    "${PLATFORM_INCLUDE_ROOT}/ofsn_cpp_sdk_base.hpp"
     "${PLATFORM_INCLUDE_ROOT}/ofsn_platform.h"
     "${PLATFORM_INCLUDE_ROOT}/ofsn_context.h"
     "${PLATFORM_INCLUDE_ROOT}/ofsn_status.h"
-    "${PLATFORM_CPP_SDK_LIBRARY}"
     "${PLATFORM_C_ABI_LINK_LIBRARY}"
     ${PLATFORM_NATIVE_DEPENDENCIES})
   if(NOT EXISTS "${required_path}")
@@ -73,7 +69,6 @@ target_compile_options(platform_source_free_cpp_example PRIVATE $<$<CXX_COMPILER
 set_property(TARGET platform_source_free_cpp_example PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 target_include_directories(platform_source_free_cpp_example PRIVATE "${PLATFORM_INCLUDE_ROOT}")
 target_link_libraries(platform_source_free_cpp_example PRIVATE
-  "${PLATFORM_CPP_SDK_LIBRARY}"
   "${PLATFORM_C_ABI_LINK_LIBRARY}" ${PLATFORM_NATIVE_DEPENDENCIES})
 if(UNIX AND NOT APPLE)
   set_target_properties(platform_source_free_cpp_example PROPERTIES BUILD_RPATH "$ORIGIN")

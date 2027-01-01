@@ -8,18 +8,59 @@
 #include <atomic>
 #include <chrono>
 #include <cstdint>
+#include <cstdio>
 #include <cstring>
+#include <initializer_list>
 #include <iostream>
 #include <optional>
 #include <stdexcept>
 #include <string>
 #include <string_view>
 #include <thread>
+#include <utility>
 #include <vector>
 
 namespace {
 
 using namespace openfsn::process;
+
+openfsn::String toOfsnString(std::string_view text) {
+  return openfsn::String(text.data(), text.size());
+}
+
+openfsn::Array<openfsn::String> makeArgs(std::initializer_list<std::string_view> items) {
+  openfsn::Array<openfsn::String> out;
+  for (const auto item : items) {
+    out.push(toOfsnString(item));
+  }
+  return out;
+}
+
+openfsn::Map<openfsn::String> makeEnv(
+    std::initializer_list<std::pair<std::string_view, std::string_view>> items) {
+  openfsn::Map<openfsn::String> out;
+  for (const auto& [key, value] : items) {
+    out.set(toOfsnString(key), toOfsnString(value));
+  }
+  return out;
+}
+
+SpawnRequest makeSpawnRequest(
+    std::string_view executable,
+    std::initializer_list<std::string_view> args = {},
+    std::initializer_list<std::pair<std::string_view, std::string_view>> env = {},
+    std::optional<std::string_view> workingDirectory = std::nullopt,
+    std::uint32_t outputLimitBytes = 4096U) {
+  SpawnRequest req{};
+  req.executable = toOfsnString(executable);
+  req.args = makeArgs(args);
+  req.env = makeEnv(env);
+  if (workingDirectory.has_value()) {
+    req.workingDirectory.emplace(toOfsnString(*workingDirectory));
+  }
+  req.outputLimitBytes = outputLimitBytes;
+  return req;
+}
 
 ofsn_context_t* createContext(const std::string& permissionsJson) {
   ofsn_context_t* context = nullptr;
@@ -58,15 +99,20 @@ void expectStatus(ofsn_status_t actual, ofsn_status_t expected, const std::strin
   }
 }
 
-template <typename Fn>
-void expectOfslError(Fn&& fn, ofsn_status_t expectedCode, const std::string& label) {
-  try {
-    fn();
-  } catch (const OFSLError& error) {
-    expectStatus(error.code, expectedCode, label);
-    return;
+template <typename ResultT>
+void expectResultError(const ResultT& result, ofsn_status_t expectedCode, const std::string& label) {
+  if (result.ok()) {
+    throw std::runtime_error("未按预期返回错误 Result: " + label);
   }
-  throw std::runtime_error("未按预期抛出 OFSLError: " + label);
+  expectStatus(result.code(), expectedCode, label);
+}
+
+template <typename T>
+T requireOk(openfsn::Result<T>&& result, const std::string& label) {
+  if (!result.ok()) {
+    throw std::runtime_error(label + " 失败 code=" + std::to_string(result.code()));
+  }
+  if constexpr (!std::is_void_v<T>) return std::move(result.value());
 }
 
 ofsn_status_t invokeRawSpawn(const ofsn_context_t* context, const std::string& jsonPayload, ofsn_process_t** outHandle) {
@@ -101,7 +147,7 @@ ofsn_status_t invokeRawSpawn(const ofsn_context_t* context, const std::string& j
   return OFSN_OK;
 }
 
-std::string bytesToString(const std::vector<std::uint8_t>& bytes) {
+std::string bytesToString(const openfsn::Bytes& bytes) {
   return std::string(reinterpret_cast<const char*>(bytes.data()), bytes.size());
 }
 
@@ -110,7 +156,7 @@ std::string waitForOutputMatch(ProcessHandle& handle, const OfslContext& inspect
   const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeoutMs);
   std::string acc;
   while (std::chrono::steady_clock::now() < deadline) {
-    const auto out = handle.readOutput(inspectCtx, 4096U);
+    const auto out = requireOk(handle.readOutput(inspectCtx, 4096U), "waitForOutputMatch readOutput");
     acc += bytesToString(out.standardOutput);
     if (acc.find(needle) != std::string::npos) return acc;
     std::this_thread::sleep_for(std::chrono::milliseconds(40));
@@ -121,7 +167,7 @@ std::string waitForOutputMatch(ProcessHandle& handle, const OfslContext& inspect
 void assertProcessDead(const OfslContext& inspectCtx, std::uint32_t pid, const std::string& label) {
   const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(5000);
   while (std::chrono::steady_clock::now() < deadline) {
-    const auto probed = ProcessProbe::probe(inspectCtx, pid);
+    const auto probed = requireOk(ProcessProbe::probe(inspectCtx, pid), "assertProcessDead probe");
     if (!probed.exists) return;
     std::this_thread::sleep_for(std::chrono::milliseconds(50));
   }
@@ -164,27 +210,27 @@ void testSpawnAndEnvIsolation(const std::string& nodeExe, const std::string& rep
       "const out = { val: process.env.OFSL_CHILD_ENV || null, "
       "secret: process.env.OFSL_PARENT_SECRET || null, arg1: process.argv[1] || null }; "
       "process.stdout.write(JSON.stringify(out));";
-  SpawnRequest req{};
-  req.executable = nodeExe;
-  req.args = {"-e", script, "hello-arg"};
-  req.env = {{"OFSL_CHILD_ENV", "explicit_ok"}};
-  req.workingDirectory = repoRoot;
-  req.outputLimitBytes = 65536U;
+  SpawnRequest req = makeSpawnRequest(
+      nodeExe,
+      {"-e", script, "hello-arg"},
+      {{"OFSL_CHILD_ENV", "explicit_ok"}},
+      repoRoot,
+      65536U);
 
-  auto handle = ProcessHandle::spawn(ctx, req);
-  const auto st = handle.wait(ctx, 10000U);
+  auto handle = requireOk(ProcessHandle::spawn(ctx, req), "spawn_env_isolation spawn");
+  const auto st = requireOk(handle.wait(ctx, 10000U), "spawn_env_isolation wait");
   check(!st.running, "spawn_env_isolation 子进程应已退出");
   check(st.exitCode.has_value() && *st.exitCode == 0, "spawn_env_isolation 退出码应为 0");
   check(st.processId > 0U, "processId 必须大于 0");
 
-  const auto out = handle.readOutput(ctx, 65536U);
+  const auto out = requireOk(handle.readOutput(ctx, 65536U), "spawn_env_isolation readOutput");
   const std::string stdoutStr = bytesToString(out.standardOutput);
   check(stdoutStr.find("\"val\":\"explicit_ok\"") != std::string::npos, "缺少显式环境变量: " + stdoutStr);
   check(stdoutStr.find("\"secret\":null") != std::string::npos, "父进程环境变量泄漏: " + stdoutStr);
   check(stdoutStr.find("\"arg1\":\"hello-arg\"") != std::string::npos, "参数未传达: " + stdoutStr);
 
   // 验证改名后的 ofsn_managed_process_info 与 C++ SDK status() 均可正常读取
-  const auto statusSnap = handle.status(ctx);
+  const auto statusSnap = requireOk(handle.status(ctx), "spawn_env_isolation status");
   check(statusSnap.processId == st.processId && !statusSnap.running, "status() 结果应与 wait() 一致");
   handle.dispose();
 }
@@ -215,18 +261,15 @@ void testSpecialArgsRoundtrip(const std::string& nodeExe, const std::string& rep
   };
   const std::string expectedEnvVal = "v1\nv2\r\n\tv3";
 
-  SpawnRequest req{};
-  req.executable = nodeExe;
-  req.args = {"-e", script};
-  req.args.insert(req.args.end(), expectedArgs.begin(), expectedArgs.end());
-  req.env = {{"OFSL_MULTI", expectedEnvVal}};
-  req.workingDirectory = repoRoot;
-  req.outputLimitBytes = 65536U;
+  SpawnRequest req = makeSpawnRequest(nodeExe, {"-e", script}, {{"OFSL_MULTI", expectedEnvVal}}, repoRoot, 65536U);
+  for (const auto& item : expectedArgs) {
+    req.args.push(toOfsnString(item));
+  }
 
-  auto handle = ProcessHandle::spawn(ctx, req);
-  const auto st = handle.wait(ctx, 10000U);
+  auto handle = requireOk(ProcessHandle::spawn(ctx, req), "special_args_roundtrip spawn");
+  const auto st = requireOk(handle.wait(ctx, 10000U), "special_args_roundtrip wait");
   check(!st.running && st.exitCode.has_value() && *st.exitCode == 0, "special_args_roundtrip 子进程应正常退出");
-  const auto out = handle.readOutput(ctx, 65536U);
+  const auto out = requireOk(handle.readOutput(ctx, 65536U), "special_args_roundtrip readOutput");
   const std::string stdoutStr = bytesToString(out.standardOutput);
 
   auto toHex = [](std::string_view s) {
@@ -265,8 +308,8 @@ void testRejectInvalidAndUnauthorized(const std::string& nodeExe, const std::str
       "C:\\tools\\evil.ps1",
   };
   for (const auto& exe : deniedExes) {
-    SpawnRequest req{exe, {}, {}, std::nullopt, 4096U};
-    expectOfslError([&]() { (void)ProcessHandle::spawn(ctx, req); },
+    SpawnRequest req = makeSpawnRequest(exe);
+    expectResultError(ProcessHandle::spawn(ctx, req),
         OFSN_PROCESS_ERR_EXECUTABLE_DENIED, "解释器/脚本入口拒绝 " + exe);
   }
 
@@ -289,15 +332,15 @@ void testRejectInvalidAndUnauthorized(const std::string& nodeExe, const std::str
       nodeDir + ".\\node.exe",
   };
   for (const auto& bad : badPaths) {
-    SpawnRequest req{bad, {}, {}, std::nullopt, 4096U};
-    expectOfslError([&]() { (void)ProcessHandle::spawn(ctx, req); },
+    SpawnRequest req = makeSpawnRequest(bad);
+    expectResultError(ProcessHandle::spawn(ctx, req),
         OFSN_ERR_INVALID_ARG, "非法路径拒绝 " + bad);
   }
 
   // workingDirectory 同样禁止 NTFS ADS 与尾点/尾空格段
   for (const std::string& badCwd : {"C:\\Windows\\System32:ads", "C:\\Windows.", "C:\\Windows "}) {
-    SpawnRequest req{nodeExe, {"-e", "process.exit(0)"}, {}, badCwd, 4096U};
-    expectOfslError([&]() { (void)ProcessHandle::spawn(ctx, req); },
+    SpawnRequest req = makeSpawnRequest(nodeExe, {"-e", "process.exit(0)"}, {}, badCwd, 4096U);
+    expectResultError(ProcessHandle::spawn(ctx, req),
         OFSN_ERR_INVALID_ARG, "非法工作目录拒绝 " + badCwd);
   }
 
@@ -310,27 +353,19 @@ void testRejectInvalidAndUnauthorized(const std::string& nodeExe, const std::str
            "RUBYOPT", "RUBYLIB", "DOTNET_STARTUP_HOOKS", "GCONV_PATH", "LOCPATH",
            "NLSPATH", "HOSTALIASES", "LOCALDOMAIN", "RES_OPTIONS", "TMPDIR",
            "", "BAD=KEY"}) {
-    SpawnRequest req{nodeExe, {"-e", "process.exit(0)"}, {{badEnvKey, "x"}}, std::nullopt, 4096U};
-    expectOfslError([&]() { (void)ProcessHandle::spawn(ctx, req); },
+    SpawnRequest req = makeSpawnRequest(nodeExe, {"-e", "process.exit(0)"}, {{badEnvKey, "x"}});
+    expectResultError(ProcessHandle::spawn(ctx, req),
         OFSN_ERR_INVALID_ARG, "危险/非法环境变量键拒绝 " + badEnvKey);
   }
 
   // args 与 env value 严禁 NUL 及除 \n/\r/\t 外的控制字符
   {
-    // C++ SDK canonical JSON 序列化拦截 NUL；同时验证 C API 入口对 \u0000 返回 OFSN_ERR_INVALID_ARG
+    // C++ SDK canonical JSON 序列化或 Core 拦截 NUL，零异常返回 OFSN_ERR_INVALID_ARG；同时验证 C API 入口对 \u0000 返回 OFSN_ERR_INVALID_ARG
     std::string withNul("abc");
     withNul.push_back('\0');
-    SpawnRequest req{nodeExe, {withNul}, {}, std::nullopt, 4096U};
-    bool threw = false;
-    try {
-      (void)ProcessHandle::spawn(ctx, req);
-    } catch (const std::invalid_argument&) {
-      threw = true;
-    } catch (const OFSLError& e) {
-      expectStatus(e.code, OFSN_ERR_INVALID_ARG, "args 含 NUL 拒绝");
-      threw = true;
-    }
-    check(threw, "args 含 NUL 必须被 SDK 或 Core 拒绝");
+    SpawnRequest req = makeSpawnRequest(nodeExe, {withNul});
+    expectResultError(ProcessHandle::spawn(ctx, req),
+        OFSN_ERR_INVALID_ARG, "args 含 NUL 拒绝");
 
     const std::string nulJson =
         "{\"args\":[\"abc\\u0000\"],\"env\":{},\"executable\":" + jsonEscape(nodeExe)
@@ -343,22 +378,22 @@ void testRejectInvalidAndUnauthorized(const std::string& nodeExe, const std::str
   {
     std::string withEsc("abc");
     withEsc.push_back('\x1b');
-    SpawnRequest req{nodeExe, {withEsc}, {}, std::nullopt, 4096U};
-    expectOfslError([&]() { (void)ProcessHandle::spawn(ctx, req); },
+    SpawnRequest req = makeSpawnRequest(nodeExe, {withEsc});
+    expectResultError(ProcessHandle::spawn(ctx, req),
         OFSN_ERR_INVALID_ARG, "args 含 ESC 控制字符拒绝");
   }
   {
     std::string envWithCtrl("val");
     envWithCtrl.push_back('\x07');
-    SpawnRequest req{nodeExe, {"-e", "process.exit(0)"}, {{"OK_KEY", envWithCtrl}}, std::nullopt, 4096U};
-    expectOfslError([&]() { (void)ProcessHandle::spawn(ctx, req); },
+    SpawnRequest req = makeSpawnRequest(nodeExe, {"-e", "process.exit(0)"}, {{"OK_KEY", envWithCtrl}});
+    expectResultError(ProcessHandle::spawn(ctx, req),
         OFSN_ERR_INVALID_ARG, "env value 含 BEL 控制字符拒绝");
   }
 
   // 缺权拦截
   {
-    SpawnRequest req{nodeExe, {"-e", "process.exit(0)"}, {}, std::nullopt, 4096U};
-    expectOfslError([&]() { (void)ProcessHandle::spawn(inspectCtx, req); },
+    SpawnRequest req = makeSpawnRequest(nodeExe, {"-e", "process.exit(0)"});
+    expectResultError(ProcessHandle::spawn(inspectCtx, req),
         OFSN_ERR_PERMISSION_DENIED, "缺少 process.spawn 权限必须被拒绝");
   }
 }
@@ -404,10 +439,13 @@ void testRejectUnknownFieldsAndBudgets(const std::string& nodeExe) {
   // 3. 超 Windows 32767 命令行上限拒绝 (5 * 7000 = 35000 > 32767，且远小于 524288 JSON 预算)
   {
     SpawnRequest req{};
-    req.executable = nodeExe;
-    req.args = std::vector<std::string>(5U, std::string(7000U, 'x'));
+    req.executable = toOfsnString(nodeExe);
+    const std::string longArg(7000U, 'x');
+    for (std::size_t i = 0; i < 5U; ++i) {
+      req.args.push(toOfsnString(longArg));
+    }
     req.outputLimitBytes = 4096U;
-    expectOfslError([&]() { (void)ProcessHandle::spawn(ctx, req); },
+    expectResultError(ProcessHandle::spawn(ctx, req),
         OFSN_ERR_INVALID_ARG, "超 Windows 32767 命令行上限拒绝");
   }
 }
@@ -423,9 +461,9 @@ void testJobObjectTreeCleanup(const std::string& nodeExe, const std::string& rep
       "setTimeout(() => {}, 30000);";
 
   for (const std::string_view action : {"stop", "kill", "dispose"}) {
-    SpawnRequest req{nodeExe, {"-e", childCode}, {}, repoRoot, 65536U};
-    auto handle = ProcessHandle::spawn(ctx, req);
-    const auto st = handle.status(ctx);
+    SpawnRequest req = makeSpawnRequest(nodeExe, {"-e", childCode}, {}, repoRoot, 65536U);
+    auto handle = requireOk(ProcessHandle::spawn(ctx, req), std::string(action) + " spawn");
+    const auto st = requireOk(handle.status(ctx), std::string(action) + " status");
     check(st.running, std::string(action) + " 子进程启动后应处于 running 状态");
 
     const std::string outAcc = waitForOutputMatch(handle, ctx, "GRANDCHILD_PID=");
@@ -434,17 +472,17 @@ void testJobObjectTreeCleanup(const std::string& nodeExe, const std::string& rep
         std::stoul(outAcc.substr(pos + std::strlen("GRANDCHILD_PID="))));
     check(grandchildPid > 0U, "孙子进程 PID 无效");
 
-    const auto probeChild = ProcessProbe::probe(ctx, st.processId);
-    const auto probeGrand = ProcessProbe::probe(ctx, grandchildPid);
+    const auto probeChild = requireOk(ProcessProbe::probe(ctx, st.processId), "probeChild");
+    const auto probeGrand = requireOk(ProcessProbe::probe(ctx, grandchildPid), "probeGrand");
     check(probeChild.exists && probeChild.startTimeMs.has_value(), "子进程 probe 应存在");
     check(probeGrand.exists, "孙子进程 probe 应存在");
 
     if (action == "stop") {
-      const auto stopped = handle.stop(ctx, 50U);
+      const auto stopped = requireOk(handle.stop(ctx, 50U), "handle.stop");
       check(!stopped.running && stopped.terminatedByControl, "stop 后应已停止且标记 terminatedByControl");
       handle.dispose();
     } else if (action == "kill") {
-      const auto killed = handle.kill(ctx);
+      const auto killed = requireOk(handle.kill(ctx), "handle.kill");
       check(!killed.running && killed.terminatedByControl, "kill 后应已停止且标记 terminatedByControl");
       handle.dispose();
     } else {
@@ -463,11 +501,11 @@ void testOutputLimitProbeAndOwnerCleanup(const std::string& nodeExe, const std::
   // 输出上限截断
   {
     const std::string floodCode = "process.stdout.write('O'.repeat(2048)); process.stderr.write('E'.repeat(2048));";
-    SpawnRequest req{nodeExe, {"-e", floodCode}, {}, repoRoot, 128U};
-    auto handle = ProcessHandle::spawn(ctx, req);
-    const auto st = handle.wait(ctx, 10000U);
+    SpawnRequest req = makeSpawnRequest(nodeExe, {"-e", floodCode}, {}, repoRoot, 128U);
+    auto handle = requireOk(ProcessHandle::spawn(ctx, req), "flood spawn");
+    const auto st = requireOk(handle.wait(ctx, 10000U), "flood wait");
     check(!st.running && st.exitCode.has_value() && *st.exitCode == 0, "flood 子进程应正常退出");
-    const auto out = handle.readOutput(ctx, 4096U);
+    const auto out = requireOk(handle.readOutput(ctx, 4096U), "flood readOutput");
     check(out.standardOutputTruncated && out.standardErrorTruncated, "输出应触发截断标记");
     check(out.standardOutput.size() <= 128U && out.standardError.size() <= 128U, "输出长度不得超 128");
     handle.dispose();
@@ -475,19 +513,19 @@ void testOutputLimitProbeAndOwnerCleanup(const std::string& nodeExe, const std::
 
   // probe 不存在 PID
   {
-    const auto missing = ProcessProbe::probe(ctx, 99999991U);
+    const auto missing = requireOk(ProcessProbe::probe(ctx, 99999991U), "probe missing");
     check(!missing.exists && !missing.startTimeMs.has_value(), "不存在 PID 的 probe 应返回 exists=false");
   }
 
   // ownerCleanup 清理泄漏句柄并收口进程树
   {
-    SpawnRequest req{nodeExe, {"-e", "setTimeout(() => {}, 30000)"}, {}, repoRoot, 4096U};
-    auto leaked = ProcessHandle::spawn(ctx, req);
-    const auto st = leaked.status(ctx);
+    SpawnRequest req = makeSpawnRequest(nodeExe, {"-e", "setTimeout(() => {}, 30000)"}, {}, repoRoot, 4096U);
+    auto leaked = requireOk(ProcessHandle::spawn(ctx, req), "leaked spawn");
+    const auto st = requireOk(leaked.status(ctx), "leaked status");
     check(st.running && st.processId > 0U, "泄漏子进程应处于 running 状态");
 
     expectStatus(ofsn_process_owner_cleanup(), OFSN_OK, "ofsn_process_owner_cleanup");
-    expectOfslError([&]() { (void)leaked.status(ctx); },
+    expectResultError(leaked.status(ctx),
         OFSN_ERR_NOT_INITIALIZED, "ownerCleanup 后旧 ProcessHandle 应返回 OFSN_ERR_NOT_INITIALIZED");
     assertProcessDead(ctx, st.processId, "ownerCleanup 泄漏子进程");
     leaked.dispose();
@@ -499,24 +537,22 @@ void testConcurrentWaitAndOwnerCleanup(const std::string& nodeExe, const std::st
   const auto ctx = allGuard.sdk();
 
   for (const int preWaitMs : {80, 10, 0}) {
-    SpawnRequest req{nodeExe, {"-e", "setTimeout(() => {}, 30000)"}, {}, repoRoot, 4096U};
-    auto handle = ProcessHandle::spawn(ctx, req);
-    const auto initial = handle.status(ctx);
+    SpawnRequest req = makeSpawnRequest(nodeExe, {"-e", "setTimeout(() => {}, 30000)"}, {}, repoRoot, 4096U);
+    auto handle = requireOk(ProcessHandle::spawn(ctx, req), "concurrent spawn");
+    const auto initial = requireOk(handle.status(ctx), "concurrent initial status");
     check(initial.running && initial.processId > 0U, "并发 wait+ownerCleanup 子进程应处于 running 状态");
 
     std::atomic<bool> waiterEntered{false};
     std::optional<ProcessStatus> waitResult;
     std::optional<ofsn_status_t> waitErrCode;
-    std::string unexpectedError;
 
     std::thread waiter([&]() {
-      try {
-        waiterEntered.store(true);
-        waitResult = handle.wait(ctx, 5000U);
-      } catch (const OFSLError& err) {
-        waitErrCode = err.code;
-      } catch (const std::exception& ex) {
-        unexpectedError = ex.what();
+      waiterEntered.store(true);
+      auto res = handle.wait(ctx, 5000U);
+      if (!res.ok()) {
+        waitErrCode = res.code();
+      } else {
+        waitResult = std::move(res.value());
       }
     });
 
@@ -529,7 +565,6 @@ void testConcurrentWaitAndOwnerCleanup(const std::string& nodeExe, const std::st
         std::chrono::steady_clock::now() - start).count();
 
     waiter.join();
-    check(unexpectedError.empty(), "并发 wait 线程出现未预期异常: " + unexpectedError);
     if (waitErrCode.has_value()) {
       expectStatus(*waitErrCode, OFSN_ERR_NOT_INITIALIZED, "并发 ownerCleanup 抢先关闭槽时 wait 错误码");
     } else {
@@ -537,7 +572,7 @@ void testConcurrentWaitAndOwnerCleanup(const std::string& nodeExe, const std::st
     }
     check(elapsedMs < 3500, "ownerCleanup 应及时唤醒阻塞 wait，耗时过长: " + std::to_string(elapsedMs) + "ms");
 
-    expectOfslError([&]() { (void)handle.status(ctx); },
+    expectResultError(handle.status(ctx),
         OFSN_ERR_NOT_INITIALIZED, "并发 ownerCleanup 完成后旧句柄 status 应返回 OFSN_ERR_NOT_INITIALIZED");
     assertProcessDead(ctx, initial.processId, "并发 wait+ownerCleanup 子进程");
     handle.dispose();
@@ -547,8 +582,8 @@ void testConcurrentWaitAndOwnerCleanup(const std::string& nodeExe, const std::st
 void testRejectReparsePoint(const std::string& reparseExePath) {
   const ContextGuard spawnGuard("[\"process.spawn\"]");
   const auto ctx = spawnGuard.sdk();
-  SpawnRequest req{reparseExePath, {}, {}, std::nullopt, 4096U};
-  expectOfslError([&]() { (void)ProcessHandle::spawn(ctx, req); },
+  SpawnRequest req = makeSpawnRequest(reparseExePath);
+  expectResultError(ProcessHandle::spawn(ctx, req),
       OFSN_PROCESS_ERR_EXECUTABLE_DENIED, "重解析点/Junction 路径必须被拒绝: " + reparseExePath);
 }
 

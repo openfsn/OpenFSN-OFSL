@@ -1,10 +1,55 @@
-// OpenFSN 包公开 API catalog v1 校验、安全加载及归属验证（含 targetSupport 校验）。
+// @aiep ofsl-tooling-plan-0052-v3-header-only-cpp-sdk-api-v2-and-native-closure#feature/package-api-v2
+// OpenFSN 包公开 API catalog v1/v2 双读校验、安全加载及归属验证（含 targetSupport 与 v2 C ABI 内联元数据）。
 
 import { lstatSync, realpathSync, statSync } from 'node:fs';
 import { dirname, isAbsolute, join } from 'node:path';
 
+import {
+  validateV2SymbolExtensions,
+  type PackageApiCAbi,
+  type PackageApiCAbiAsyncKind,
+  type PackageApiCAbiDeferredSymbols,
+  type PackageApiCAbiMarshalKind,
+  type PackageApiCAbiOperationResultKind,
+  type PackageApiCAbiOperationSymbols,
+  type PackageApiCAbiParameter,
+  type PackageApiCAbiParameterDirection,
+  type PackageApiCAbiParameterKind,
+  type PackageApiCAbiResourceLifecycle,
+  type PackageApiCAbiReturnKind,
+  type PackageApiCAbiReturns,
+  type PackageApiErrorMetadata,
+  type PackageApiPermissionRequires,
+  type PackageApiPermissionSelect,
+  type PackageApiPermissionSelectCase,
+  type PackageApiPermissions,
+  type PackageApiResourceLifecycleRole,
+  type PackageApiResourceMetadata,
+} from './apiCatalogV2.js';
 import { PackageConfigError, type PackageConfigDiagnostic } from './errors.js';
 import { isPathInside, isPlainObject, isStrictSemVer, readRegularFile } from './internal.js';
+
+export type {
+  PackageApiCAbi,
+  PackageApiCAbiAsyncKind,
+  PackageApiCAbiDeferredSymbols,
+  PackageApiCAbiMarshalKind,
+  PackageApiCAbiOperationResultKind,
+  PackageApiCAbiOperationSymbols,
+  PackageApiCAbiParameter,
+  PackageApiCAbiParameterDirection,
+  PackageApiCAbiParameterKind,
+  PackageApiCAbiResourceLifecycle,
+  PackageApiCAbiReturnKind,
+  PackageApiCAbiReturns,
+  PackageApiErrorMetadata,
+  PackageApiPermissionRequires,
+  PackageApiPermissionSelect,
+  PackageApiPermissionSelectCase,
+  PackageApiPermissions,
+  PackageApiResourceLifecycleRole,
+  PackageApiResourceMetadata,
+};
 
 export const TARGET_SUPPORT_PLATFORMS = ['windows', 'linux', 'macos', 'web', 'android', 'ios'] as const;
 export type PackageTargetSupportPlatform = (typeof TARGET_SUPPORT_PLATFORMS)[number];
@@ -47,6 +92,10 @@ export interface PackageApiSymbol {
   owner?: string;
   summary?: string;
   targetSupport?: PackageApiTargetSupport;
+  cAbi?: PackageApiCAbi;
+  permissions?: PackageApiPermissions;
+  resource?: PackageApiResourceMetadata;
+  error?: PackageApiErrorMetadata;
   bindings: PackageApiSymbolBinding[];
 }
 
@@ -60,8 +109,10 @@ export interface PackageApiIdentity {
   version: string;
 }
 
+export type PackageApiSchemaVersion = 1 | 2;
+
 export interface PackageApiCatalog {
-  schemaVersion: 1;
+  schemaVersion: PackageApiSchemaVersion;
   package: PackageApiIdentity;
   bindings: PackageApiBinding[];
   symbols: PackageApiSymbol[];
@@ -69,7 +120,7 @@ export interface PackageApiCatalog {
 }
 
 export interface PackageApiFragment {
-  schemaVersion: 1;
+  schemaVersion: PackageApiSchemaVersion;
   symbols: PackageApiSymbol[];
 }
 
@@ -121,7 +172,20 @@ const CATALOG_FIELDS = new Set(['schemaVersion', 'package', 'bindings', 'symbols
 const FRAGMENT_FIELDS = new Set(['schemaVersion', 'symbols']);
 const PACKAGE_FIELDS = new Set(['name', 'version']);
 const BINDING_FIELDS = new Set(['id', 'language', 'format', 'runtime', 'entry']);
-const SYMBOL_FIELDS = new Set(['id', 'kind', 'name', 'owner', 'summary', 'bindings', 'targetSupport']);
+const V1_SYMBOL_FIELDS = new Set(['id', 'kind', 'name', 'owner', 'summary', 'bindings', 'targetSupport']);
+const V2_SYMBOL_FIELDS = new Set([
+  'id',
+  'kind',
+  'name',
+  'owner',
+  'summary',
+  'bindings',
+  'targetSupport',
+  'cAbi',
+  'permissions',
+  'resource',
+  'error',
+]);
 const SYMBOL_BINDING_FIELDS = new Set(['id', 'name', 'declaration']);
 const TARGET_SUPPORT_FIELDS = new Set<string>([
   ...TARGET_SUPPORT_PLATFORMS,
@@ -239,7 +303,9 @@ function validateTargetSupport(
 function validateSymbols(
   symbols: unknown,
   path: string,
+  schemaVersion: PackageApiSchemaVersion,
   bindingIds: Set<string>,
+  cHeaderBindingIds: Set<string>,
   symbolIds: Set<string>,
   errors: PackageConfigDiagnostic[],
 ): void {
@@ -248,13 +314,23 @@ function validateSymbols(
     return;
   }
 
+  const allowedSymbolFields = schemaVersion === 2 ? V2_SYMBOL_FIELDS : V1_SYMBOL_FIELDS;
+  const v2Helpers = {
+    addError,
+    hasOnlyFields,
+    requireFields,
+    validText,
+    safeCatalogPath,
+    validateTextFields,
+  };
+
   symbols.forEach((symbol, index) => {
     const symbolPath = `${path}.${index}`;
     if (!isPlainObject(symbol)) {
       addError(errors, 'API_VALUE_INVALID', symbolPath, 'symbol 必须是对象');
       return;
     }
-    hasOnlyFields(symbol, SYMBOL_FIELDS, symbolPath, errors);
+    hasOnlyFields(symbol, allowedSymbolFields, symbolPath, errors);
     requireFields(symbol, ['id', 'kind', 'name', 'bindings'], symbolPath, errors);
     validateTextFields(symbol, ['id', 'kind', 'name', 'owner', 'summary'], symbolPath, errors);
     if (Object.hasOwn(symbol, 'targetSupport')) {
@@ -266,31 +342,34 @@ function validateSymbols(
     }
     if (!Array.isArray(symbol.bindings) || symbol.bindings.length === 0) {
       addError(errors, 'API_VALUE_INVALID', `${symbolPath}.bindings`, 'bindings 必须是非空数组');
-      return;
+    } else {
+      const referencedIds = new Set<string>();
+      symbol.bindings.forEach((reference, referenceIndex) => {
+        const referencePath = `${symbolPath}.bindings.${referenceIndex}`;
+        if (!isPlainObject(reference)) {
+          addError(errors, 'API_VALUE_INVALID', referencePath, 'symbol binding 必须是对象');
+          return;
+        }
+        hasOnlyFields(reference, SYMBOL_BINDING_FIELDS, referencePath, errors);
+        requireFields(reference, ['id', 'name'], referencePath, errors);
+        validateTextFields(reference, ['id', 'name'], referencePath, errors);
+        if (validText(reference.id)) {
+          if (referencedIds.has(reference.id)) {
+            addError(errors, 'API_BINDING_REFERENCE_DUPLICATE', `${referencePath}.id`, '同一 symbol 不得重复引用 binding');
+          }
+          referencedIds.add(reference.id);
+          if (!bindingIds.has(reference.id)) {
+            addError(errors, 'API_BINDING_REFERENCE_INVALID', `${referencePath}.id`, 'symbol 引用了未声明的 binding');
+          }
+        }
+        if (Object.hasOwn(reference, 'declaration') && !safeCatalogPath(reference.declaration)) {
+          addError(errors, 'API_PATH_INVALID', `${referencePath}.declaration`, '声明文件必须是包内安全相对路径');
+        }
+      });
     }
-    const referencedIds = new Set<string>();
-    symbol.bindings.forEach((reference, referenceIndex) => {
-      const referencePath = `${symbolPath}.bindings.${referenceIndex}`;
-      if (!isPlainObject(reference)) {
-        addError(errors, 'API_VALUE_INVALID', referencePath, 'symbol binding 必须是对象');
-        return;
-      }
-      hasOnlyFields(reference, SYMBOL_BINDING_FIELDS, referencePath, errors);
-      requireFields(reference, ['id', 'name'], referencePath, errors);
-      validateTextFields(reference, ['id', 'name'], referencePath, errors);
-      if (validText(reference.id)) {
-        if (referencedIds.has(reference.id)) {
-          addError(errors, 'API_BINDING_REFERENCE_DUPLICATE', `${referencePath}.id`, '同一 symbol 不得重复引用 binding');
-        }
-        referencedIds.add(reference.id);
-        if (!bindingIds.has(reference.id)) {
-          addError(errors, 'API_BINDING_REFERENCE_INVALID', `${referencePath}.id`, 'symbol 引用了未声明的 binding');
-        }
-      }
-      if (Object.hasOwn(reference, 'declaration') && !safeCatalogPath(reference.declaration)) {
-        addError(errors, 'API_PATH_INVALID', `${referencePath}.declaration`, '声明文件必须是包内安全相对路径');
-      }
-    });
+    if (schemaVersion === 2) {
+      validateV2SymbolExtensions(symbol, symbolPath, cHeaderBindingIds, errors, v2Helpers);
+    }
   });
 }
 
@@ -339,13 +418,18 @@ export function validatePackageApi(
 
   hasOnlyFields(value, CATALOG_FIELDS, '', errors);
   requireFields(value, ['schemaVersion', 'package', 'bindings', 'symbols', 'includes'], '', errors);
-  if (value.schemaVersion !== 1) addError(errors, 'API_SCHEMA_VERSION_UNSUPPORTED', 'schemaVersion', 'schemaVersion 必须为 1');
+  const schemaVersionValid = value.schemaVersion === 1 || value.schemaVersion === 2;
+  if (!schemaVersionValid) {
+    addError(errors, 'API_SCHEMA_VERSION_UNSUPPORTED', 'schemaVersion', 'schemaVersion 必须为 1 或 2');
+  }
+  const effectiveSchemaVersion: PackageApiSchemaVersion = value.schemaVersion === 2 ? 2 : 1;
   const identityValid = validatePackageIdentity(value.package, 'package', errors);
   if (identityValid && packageMetadata !== undefined) {
     compareIdentity(value.package as unknown as PackageApiIdentity, packageMetadata, 'package', errors);
   }
 
   const bindingIds = new Set<string>();
+  const cHeaderBindingIds = new Set<string>();
   if (!Array.isArray(value.bindings) || value.bindings.length === 0) {
     addError(errors, 'API_VALUE_INVALID', 'bindings', 'bindings 必须是非空数组');
   } else {
@@ -364,13 +448,16 @@ export function validatePackageApi(
       if (validText(binding.id)) {
         if (bindingIds.has(binding.id)) addError(errors, 'API_BINDING_ID_DUPLICATE', `${path}.id`, 'binding id 必须唯一');
         bindingIds.add(binding.id);
+        if (binding.language === 'c' && binding.format === 'header') {
+          cHeaderBindingIds.add(binding.id);
+        }
       }
       if (!safeCatalogPath(binding.entry)) addError(errors, 'API_PATH_INVALID', `${path}.entry`, 'binding entry 必须是包内安全相对路径');
     });
   }
 
   const symbolIds = new Set<string>();
-  validateSymbols(value.symbols, 'symbols', bindingIds, symbolIds, errors);
+  validateSymbols(value.symbols, 'symbols', effectiveSchemaVersion, bindingIds, cHeaderBindingIds, symbolIds, errors);
 
   const includedFiles = new Set<string>();
   const referencedFragments = new Set<string>();
@@ -418,10 +505,33 @@ export function validatePackageApi(
       }
       hasOnlyFields(fragment, FRAGMENT_FIELDS, `fragments.${file}`, errors);
       requireFields(fragment, ['schemaVersion', 'symbols'], `fragments.${file}`, errors);
-      if (fragment.schemaVersion !== 1) {
-        addError(errors, 'API_SCHEMA_VERSION_UNSUPPORTED', `fragments.${file}.schemaVersion`, 'fragment schemaVersion 必须为 1');
+      const fragmentVersionValid = schemaVersionValid
+        ? fragment.schemaVersion === effectiveSchemaVersion
+        : (fragment.schemaVersion === 1 || fragment.schemaVersion === 2);
+      if (!fragmentVersionValid) {
+        addError(
+          errors,
+          'API_SCHEMA_VERSION_UNSUPPORTED',
+          `fragments.${file}.schemaVersion`,
+          schemaVersionValid
+            ? `fragment schemaVersion 必须与根 catalog 一致（${effectiveSchemaVersion}）`
+            : 'fragment schemaVersion 必须为 1 或 2',
+        );
       }
-      validateSymbols(fragment.symbols, `fragments.${file}.symbols`, bindingIds, symbolIds, errors);
+      const fragmentVersion: PackageApiSchemaVersion = fragment.schemaVersion === 2
+        ? 2
+        : fragment.schemaVersion === 1
+          ? 1
+          : effectiveSchemaVersion;
+      validateSymbols(
+        fragment.symbols,
+        `fragments.${file}.symbols`,
+        fragmentVersion,
+        bindingIds,
+        cHeaderBindingIds,
+        symbolIds,
+        errors,
+      );
     }
   }
 
@@ -770,7 +880,18 @@ export function loadPackageApi({
   }
 
   allSymbols.forEach((symbol, symbolIndex) => {
-    if (!isPlainObject(symbol) || !Array.isArray(symbol.bindings)) return;
+    if (!isPlainObject(symbol)) return;
+    if (isPlainObject(symbol.cAbi) && Object.hasOwn(symbol.cAbi, 'header') && typeof symbol.cAbi.header === 'string') {
+      resolveCatalogFile(
+        canonicalRoot,
+        canonicalRoot,
+        symbol.cAbi.header,
+        `symbols.${symbolIndex}.cAbi.header`,
+        errors,
+        'API_ENTRY_NOT_FOUND',
+      );
+    }
+    if (!Array.isArray(symbol.bindings)) return;
     symbol.bindings.forEach((reference, referenceIndex) => {
       if (!isPlainObject(reference) || !validText(reference.id)) return;
       if (Object.hasOwn(reference, 'declaration') && typeof reference.declaration === 'string') {

@@ -71,7 +71,6 @@ test('v2 C++ SDK 的独立 owner、聚合入口及 include 顺序保持原错误
       const owner = moduleName === 'logger' ? 'owners/LoggerSession.hpp'
         : moduleName === 'network_server' ? 'owners/Server.hpp' : 'owners/crypto/hash/SHA256.hpp';
       assert.equal(existsSync(resolve(sdkRoot, owner)), true, '必须使用实际 Generator owner 产物');
-      // 正常产品链总是分片；同一 Compiler IDL 另经既有 renderer 覆盖未分片模板分支。
       const failures = [];
       const context = buildEmitContext({
         idl: JSON.parse(readFileSync(idlPath, 'utf8')),
@@ -80,17 +79,13 @@ test('v2 C++ SDK 的独立 owner、聚合入口及 include 顺序保持原错误
         coreBinding: registry.modules[moduleName].coreBinding,
       }, failures);
       assert.deepEqual(failures, []);
-      writeFileSync(resolve(sdkRoot, 'UnshardedFixture.hpp'), renderTemplate(
-        'generator/templates/cpp_sdk/sdk.hpp.ejs',
-        { ...context, hasCppSdkOwnerHeaders: false }, failures,
-      ), 'utf8');
-      assert.deepEqual(failures, []);
+      assert.equal(existsSync(resolve(sdkRoot, `${surface}.cpp`)), false, 'v3 Header-Only 不得生成 sdk.cpp');
+      assert.equal(existsSync(resolve(sdkRoot, `${surface}.sources.json`)), false, 'v3 Header-Only 不得生成 .sources.json');
       for (const [label, headers] of [
         ['owner', [owner]],
         ['aggregate', [`${surface}.hpp`]],
         ['owner-first', [owner, `${surface}.hpp`]],
         ['aggregate-first', [`${surface}.hpp`, owner]],
-        ['unsharded-fixture', ['UnshardedFixture.hpp']],
       ]) {
         await t.test(`${moduleName} ${label}`, () => {
           const source = resolve(fixtureRoot, `${moduleName}-${label}.cpp`);
@@ -104,9 +99,9 @@ test('v2 C++ SDK 的独立 owner、聚合入口及 include 顺序保持原错误
             resolve(capabilityLayout.paths.generated, 'cpp_sdk/network_capability'),
             resolve(capabilityRoot, 'cpp/c_api')];
           const compileArgs = compiler.kind === 'cl'
-            ? ['/nologo', '/std:c++20', '/utf-8', '/EHsc',
+            ? ['/nologo', '/std:c++20', '/utf-8', '/EHs-c-', '/D_HAS_EXCEPTIONS=0',
               ...includes.map((path) => `/I${path}`), source, `/Fe:${executable}`, `/Fo:${executable}.obj`]
-            : ['-std=c++20', '-finput-charset=UTF-8',
+            : ['-std=c++20', '-fno-exceptions', '-finput-charset=UTF-8',
               ...includes.flatMap((path) => ['-I', path]), source, '-o', executable];
           const compiled = runSelectedCompiler(compileArgs);
           record(rawRoot, `${moduleName}-${label}-compile`, compiler.command, compileArgs, compiled);
@@ -143,13 +138,18 @@ function outputOf(result) {
 
 function fixtureSource(moduleName, headers) {
   return `${headers.map((header) => `#include "${header}"`).join('\n')}
-#include <iostream>
-#include <limits>
-#include <string>
+#include <limits.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include <type_traits>
 
 ${moduleName === 'network_server' ? routeTypeAssertions() : ''}
 
+extern "C" void* ofsn_alloc(uint64_t size) { return malloc(static_cast<size_t>(size ? size : 1U)); }
+extern "C" void* ofsn_realloc(void* ptr, uint64_t size) { return realloc(ptr, static_cast<size_t>(size ? size : 1U)); }
+extern "C" void ofsn_free(void* ptr) { free(ptr); }
+${moduleName === 'network_server' ? 'extern "C" ofsn_status_t ofsn_server_listener_destroy(ofsn_server_listener_t*) { return OFSN_OK; }' : ''}
 extern "C" const char* ofsn_status_name_get(ofsn_status_t code) {
   return code == OFSN_ERR_INVALID_ARG ? "C_API_INVALID_ARG" : "C_API_OTHER";
 }
@@ -159,40 +159,44 @@ extern "C" const char* ofsn_status_message_get(ofsn_status_t code) {
 
 int main() {
   const ofsn_status_t codes[] = {
-    OFSN_ERR_INVALID_ARG, -7001, 123456, std::numeric_limits<ofsn_status_t>::min()
+    OFSN_ERR_INVALID_ARG, -7001, 123456, INT32_MIN
   };
   for (const ofsn_status_t status : codes) {
-    try {
-      throw openfsn::${moduleName}::OFSLError(status);
-    } catch (const openfsn::${moduleName}::OFSLError& error) {
-      if (error.module != "${moduleName}") return 1;
-      if (error.code != status) return 2;
-      if (error.name != ofsn_status_name_get(status)) return 3;
-      if (error.message != ofsn_status_message_get(status)) return 4;
-      if (std::string(error.what()) != error.message) return 5;
-${moduleName === 'network_server' ? '      if (error.route.has_value()) return 6;' : ''}
-${moduleName === 'network_server' ? `      const OFSLError enriched(error, Route{NetworkServerPlacement::AUTO,
-          std::nullopt, std::nullopt, std::nullopt});
-      if (enriched.code != error.code || enriched.module != error.module
-          || enriched.name != error.name || enriched.message != error.message
-          || std::string(enriched.what()) != error.what()) return 7;
-      if (!enriched.route || enriched.route->requestedPlacement != NetworkServerPlacement::AUTO
-          || enriched.route->actualPlacement || enriched.route->provider || enriched.route->endpoint) return 8;` : ''}
-    }
+    const auto res = ::openfsn::Result<int>::failure("${moduleName}", status);
+    if (res.ok()) return 1;
+    const ::openfsn::Error& error = res.error();
+    if (strcmp(error.module, "${moduleName}") != 0) return 2;
+    if (error.code != status || res.code() != status || res.status() != status) return 3;
+    if (strcmp(error.name(), ofsn_status_name_get(status)) != 0) return 4;
+    if (strcmp(error.message(), ofsn_status_message_get(status)) != 0) return 5;
+    if (strcmp(res.name(), error.name()) != 0 || strcmp(res.message(), error.message()) != 0) return 6;
+    const auto st = ::openfsn::Status::failure(error);
+    if (st.ok() || !(st.error() == error)) return 7;
+${moduleName === 'network_server' ? `    const NetworkServerListenResult enriched = NetworkServerListenResult::failure(
+        error,
+        NetworkServerRouteDiagnostic{NetworkServerPlacement::AUTO,
+            ::openfsn::nullopt, ::openfsn::nullopt, ::openfsn::nullopt});
+    if (enriched.ok()) return 8;
+    if (enriched.code() != error.code || strcmp(enriched.error().module, error.module) != 0
+        || strcmp(enriched.name(), error.name()) != 0 || strcmp(enriched.message(), error.message()) != 0) return 9;
+    if (!enriched.route.has_value() || !enriched.route->requestedPlacement.has_value()
+        || *enriched.route->requestedPlacement != NetworkServerPlacement::AUTO
+        || enriched.route->actualPlacement.has_value()
+        || enriched.route->provider.has_value()
+        || enriched.route->endpoint.has_value()) return 10;` : ''}
   }
-  std::cout << "${moduleName}:4\\n";
+  printf("${moduleName}:4\\n");
+  return 0;
 }
 `;
 }
 
 function routeTypeAssertions() {
   return `using namespace openfsn::network_server;
-using Route = typename decltype(OFSLError(OFSN_ERR_INVALID_ARG).route)::value_type;
-static_assert(std::is_const_v<decltype(OFSLError(OFSN_ERR_INVALID_ARG).route)>);
-static_assert(std::is_same_v<decltype(Route::requestedPlacement), const std::optional<NetworkServerPlacement>>);
-static_assert(std::is_same_v<decltype(Route::actualPlacement), const std::optional<NetworkServerPlacement>>);
-static_assert(std::is_same_v<decltype(Route::provider), const std::optional<openfsn::network_capability::NetworkProviderIdentity>>);
-static_assert(std::is_same_v<decltype(Route::endpoint), const std::optional<openfsn::network_capability::IPEndpoint>>);
-static_assert(!std::is_assignable_v<decltype((std::declval<Route&>().requestedPlacement)), NetworkServerPlacement>);
+static_assert(std::is_same_v<decltype(NetworkServerRouteDiagnostic::requestedPlacement), ::openfsn::Optional<NetworkServerPlacement>>);
+static_assert(std::is_same_v<decltype(NetworkServerRouteDiagnostic::actualPlacement), ::openfsn::Optional<NetworkServerPlacement>>);
+static_assert(std::is_same_v<decltype(NetworkServerRouteDiagnostic::provider), ::openfsn::Optional<::openfsn::network_capability::NetworkProviderIdentity>>);
+static_assert(std::is_same_v<decltype(NetworkServerRouteDiagnostic::endpoint), ::openfsn::Optional<::openfsn::network_capability::IPEndpoint>>);
+static_assert(noexcept(NetworkServerListenResult::failure("network_server", OFSN_ERR_INVALID_ARG, NetworkServerRouteDiagnostic{})));
 `;
 }

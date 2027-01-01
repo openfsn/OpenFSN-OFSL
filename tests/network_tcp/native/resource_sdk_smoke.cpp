@@ -102,43 +102,43 @@ int runTlsSsrfUdsMode(int argc, char** argv) {
     ofsn_context_destroy(rawCtx);
     throw std::runtime_error("TCP TLS resolver 注册失败");
   }
-  const openfsn::network_tcp::OfslContext ctx(rawCtx);
+  const openfsn::OfslContext ctx(rawCtx);
   const openfsn::network_capability::IPEndpoint ep{
-      {openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", std::nullopt}, tlsPort};
+      {openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", openfsn::nullopt}, tlsPort};
 
   // 1. SSRF 防护拦截 127.0.0.1
   {
     openfsn::network_tcp::TCPConnectOptions opts;
     opts.rejectPrivateIp = true;
     opts.timeoutMs = 2000U;
-    bool rejected = false;
-    try {
-      (void)openfsn::network_tcp::TCP::connect(ctx, ep, opts);
-    } catch (const openfsn::network_tcp::OFSLError& err) {
-      if (err.code != OFSN_ERR_PERMISSION_DENIED) throw;
-      rejected = true;
+    const auto res = openfsn::network_tcp::TCP::connect(ctx, ep, opts);
+    if (res.ok() || res.code() != OFSN_ERR_PERMISSION_DENIED) {
+      throw std::runtime_error("TCP SSRF rejectPrivateIp 未拦截");
     }
-    if (!rejected) throw std::runtime_error("TCP SSRF rejectPrivateIp 未拦截");
   }
 
   // 2. AWS-LC TLS + mTLS + 双 Pin 正例往返
   {
     openfsn::network_tcp::TCPConnectOptions opts;
     opts.enableTls = true;
-    opts.sniHostname = "localhost";
-    opts.trustRef = "ca";
-    opts.clientCertificateRef = "client-cert";
-    opts.clientPrivateKeyRef = "client-key";
-    opts.pinnedCertSha256Hex = serverCertHex;
-    opts.pinnedSpkiSha256Base64 = serverSpkiB64;
-    opts.alpnProtocols = std::vector<std::string>{"ofsl/tcp"};
+    opts.sniHostname = openfsn::String("localhost");
+    opts.trustRef = openfsn::String("ca");
+    opts.clientCertificateRef = openfsn::String("client-cert");
+    opts.clientPrivateKeyRef = openfsn::String("client-key");
+    opts.pinnedCertSha256Hex = openfsn::String(serverCertHex.data(), serverCertHex.size());
+    opts.pinnedSpkiSha256Base64 = openfsn::String(serverSpkiB64.data(), serverSpkiB64.size());
+    opts.alpnProtocols = openfsn::Array<openfsn::String>{"ofsl/tcp"};
     opts.rejectPrivateIp = false;
     opts.timeoutMs = 5000U;
-    auto sock = openfsn::network_tcp::TCP::connect(ctx, ep, opts);
-    const std::string req = "ping-tls";
-    (void)sock.write(ctx, std::vector<std::uint8_t>(req.begin(), req.end()), std::nullopt);
-    const auto reply = sock.read(ctx, 64U, std::nullopt);
-    if (std::string(reply.begin(), reply.end()) != "pong-tls") {
+    auto connRes = openfsn::network_tcp::TCP::connect(ctx, ep, opts);
+    if (!connRes.ok()) throw std::runtime_error("TCP TLS connect 失败");
+    auto sock = std::move(connRes.value());
+    const openfsn::StringView req("ping-tls");
+    if (!sock.write(ctx, openfsn::ByteSpan(req), openfsn::nullopt).ok()) {
+      throw std::runtime_error("TCP TLS write 失败");
+    }
+    const auto replyRes = sock.read(ctx, 64U, openfsn::nullopt);
+    if (!replyRes.ok() || std::string(replyRes.value().begin(), replyRes.value().end()) != "pong-tls") {
       throw std::runtime_error("TCP TLS 往返载荷不匹配");
     }
     sock.dispose();
@@ -148,36 +148,36 @@ int runTlsSsrfUdsMode(int argc, char** argv) {
   {
     openfsn::network_tcp::TCPConnectOptions opts;
     opts.enableTls = true;
-    opts.sniHostname = "localhost";
-    opts.trustRef = "ca";
-    opts.clientCertificateRef = "client-cert";
-    opts.clientPrivateKeyRef = "client-key";
-    opts.alpnProtocols = std::vector<std::string>{"ofsl/tcp"};
-    opts.pinnedSpkiSha256Base64 = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+    opts.sniHostname = openfsn::String("localhost");
+    opts.trustRef = openfsn::String("ca");
+    opts.clientCertificateRef = openfsn::String("client-cert");
+    opts.clientPrivateKeyRef = openfsn::String("client-key");
+    opts.alpnProtocols = openfsn::Array<openfsn::String>{"ofsl/tcp"};
+    opts.pinnedSpkiSha256Base64 = openfsn::String("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=");
     opts.rejectPrivateIp = false;
     opts.timeoutMs = 5000U;
-    bool rejected = false;
-    try {
-      (void)openfsn::network_tcp::TCP::connect(ctx, ep, opts);
-    } catch (const openfsn::network_tcp::OFSLError& err) {
-      if (err.code != OFSN_ERR_PERMISSION_DENIED) throw;
-      rejected = true;
+    const auto res = openfsn::network_tcp::TCP::connect(ctx, ep, opts);
+    if (res.ok() || res.code() != OFSN_ERR_PERMISSION_DENIED) {
+      throw std::runtime_error("TCP SPKI Pin 错配未拒绝");
     }
-    if (!rejected) throw std::runtime_error("TCP SPKI Pin 错配未拒绝");
   }
 
   // 4. UDS / Windows Named Pipe 往返
   {
     openfsn::network_tcp::TCPConnectOptions opts;
-    opts.udsPath = udsPath;
+    opts.udsPath = openfsn::String(udsPath.data(), udsPath.size());
     opts.timeoutMs = 5000U;
     const openfsn::network_capability::IPEndpoint dummy{
-        {openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", std::nullopt}, 1};
-    auto sock = openfsn::network_tcp::TCP::connect(ctx, dummy, opts);
-    const std::string req = "ping-uds";
-    (void)sock.write(ctx, std::vector<std::uint8_t>(req.begin(), req.end()), std::nullopt);
-    const auto reply = sock.read(ctx, 64U, std::nullopt);
-    if (std::string(reply.begin(), reply.end()) != "pong-uds") {
+        {openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", openfsn::nullopt}, 1};
+    auto connRes = openfsn::network_tcp::TCP::connect(ctx, dummy, opts);
+    if (!connRes.ok()) throw std::runtime_error("TCP UDS connect 失败");
+    auto sock = std::move(connRes.value());
+    const openfsn::StringView req("ping-uds");
+    if (!sock.write(ctx, openfsn::ByteSpan(req), openfsn::nullopt).ok()) {
+      throw std::runtime_error("TCP UDS write 失败");
+    }
+    const auto replyRes = sock.read(ctx, 64U, openfsn::nullopt);
+    if (!replyRes.ok() || std::string(replyRes.value().begin(), replyRes.value().end()) != "pong-uds") {
       throw std::runtime_error("TCP UDS 往返载荷不匹配");
     }
     sock.dispose();
@@ -186,35 +186,27 @@ int runTlsSsrfUdsMode(int argc, char** argv) {
   // 5. UDS + enableTls 缺省 sniHostname 必须 fail-closed 拒绝，IPv6 2001:db8::/32 与 2002::/16 必须被 SSRF 拦截
   {
     openfsn::network_tcp::TCPConnectOptions udsNoSni;
-    udsNoSni.udsPath = udsPath;
+    udsNoSni.udsPath = openfsn::String(udsPath.data(), udsPath.size());
     udsNoSni.enableTls = true;
-    udsNoSni.trustRef = "ca";
+    udsNoSni.trustRef = openfsn::String("ca");
     udsNoSni.timeoutMs = 2000U;
     const openfsn::network_capability::IPEndpoint dummy{
-        {openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", std::nullopt}, 1};
-    bool rejected = false;
-    try {
-      (void)openfsn::network_tcp::TCP::connect(ctx, dummy, udsNoSni);
-    } catch (const openfsn::network_tcp::OFSLError& err) {
-      if (err.code != OFSN_ERR_INVALID_ARG) throw;
-      rejected = true;
+        {openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", openfsn::nullopt}, 1};
+    const auto res = openfsn::network_tcp::TCP::connect(ctx, dummy, udsNoSni);
+    if (res.ok() || res.code() != OFSN_ERR_INVALID_ARG) {
+      throw std::runtime_error("TCP UDS+TLS 缺少 sniHostname 未拒绝");
     }
-    if (!rejected) throw std::runtime_error("TCP UDS+TLS 缺少 sniHostname 未拒绝");
   }
   for (const char* v6Reserved : {"2001:db8::1", "2002:7f00:1::1"}) {
     openfsn::network_tcp::TCPConnectOptions ssrfV6;
     ssrfV6.rejectPrivateIp = true;
     ssrfV6.timeoutMs = 2000U;
     const openfsn::network_capability::IPEndpoint v6Ep{
-        {openfsn::network_capability::IPFamily::IPV6, v6Reserved, std::nullopt}, 443U};
-    bool rejected = false;
-    try {
-      (void)openfsn::network_tcp::TCP::connect(ctx, v6Ep, ssrfV6);
-    } catch (const openfsn::network_tcp::OFSLError& err) {
-      if (err.code != OFSN_ERR_PERMISSION_DENIED) throw;
-      rejected = true;
+        {openfsn::network_capability::IPFamily::IPV6, v6Reserved, openfsn::nullopt}, 443U};
+    const auto res = openfsn::network_tcp::TCP::connect(ctx, v6Ep, ssrfV6);
+    if (res.ok() || res.code() != OFSN_ERR_PERMISSION_DENIED) {
+      throw std::runtime_error(std::string("TCP IPv6 SSRF 未拦截: ") + v6Reserved);
     }
-    if (!rejected) throw std::runtime_error(std::string("TCP IPv6 SSRF 未拦截: ") + v6Reserved);
   }
 
   ofsn_context_destroy(rawCtx);
@@ -339,25 +331,26 @@ int main(int argc, char** argv) {
       ++sdkAccepts;
       closesocket(client);
     });
-    const openfsn::network_tcp::OfslContext sdkContext(allowed);
+    const openfsn::OfslContext sdkContext(allowed);
     const openfsn::network_capability::IPEndpoint sdkEndpoint{
-        {openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", std::nullopt}, sdkPort};
-    // FIX-01 默认启用 rejectPrivateIp，环回测试需显式放行并保证异常路径先关闭监听 socket 避免 jthread 死锁。
+        {openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", openfsn::nullopt}, sdkPort};
+    // FIX-01 默认启用 rejectPrivateIp，环回测试需显式放行并保证失败路径先关闭监听 socket 避免 jthread 死锁。
     openfsn::network_tcp::TCPConnectOptions sdkConnectOptions;
     sdkConnectOptions.rejectPrivateIp = false;
     sdkConnectOptions.timeoutMs = 5000U;
-    try {
-      auto sdkSocket = openfsn::network_tcp::TCP::connect(sdkContext, sdkEndpoint, sdkConnectOptions);
-      const auto sdkInfo = sdkSocket.info(sdkContext);
-      if (sdkInfo.peer.port != sdkPort) {
-        closesocket(sdkListener);
-        return 73;
-      }
-      sdkSocket.dispose();
-    } catch (...) {
+    auto sdkSocketRes = openfsn::network_tcp::TCP::connect(sdkContext, sdkEndpoint, sdkConnectOptions);
+    if (!sdkSocketRes.ok()) {
       closesocket(sdkListener);
-      throw;
+      throw std::runtime_error("TCP SDK connect 失败");
     }
+    auto sdkSocket = std::move(sdkSocketRes.value());
+    const auto sdkInfoRes = sdkSocket.info(sdkContext);
+    if (!sdkInfoRes.ok() || sdkInfoRes.value().peer.port != sdkPort) {
+      sdkSocket.dispose();
+      closesocket(sdkListener);
+      return 73;
+    }
+    sdkSocket.dispose();
     sdkServer.join();
     closesocket(sdkListener);
     if (sdkAccepts.load() != 1) return 74;

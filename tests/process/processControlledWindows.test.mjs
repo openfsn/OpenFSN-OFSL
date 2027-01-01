@@ -47,11 +47,9 @@ function ensureNativeTestHarness() {
   const genSdkIncludeDir = resolve(layout.paths.generated, 'cpp_sdk/process');
   const processDll = resolve(nativeProcessDir, 'ofsl_process.dll');
   const processImportLib = resolve(nativeProcessDir, 'ofsl_process.lib');
-  const processSdkStaticLib = resolve(nativeProcessDir, 'ofsl_process_cpp_sdk_static.lib');
 
   assert.equal(existsSync(processDll), true, `缺少已构建 ofsl_process.dll：${processDll}`);
   assert.equal(existsSync(processImportLib), true, `缺少已构建 ofsl_process.lib：${processImportLib}`);
-  assert.equal(existsSync(processSdkStaticLib), true, `缺少已构建 ofsl_process_cpp_sdk_static.lib：${processSdkStaticLib}`);
   assert.equal(existsSync(resolve(genSdkIncludeDir, 'Process.hpp')), true, `缺少生成的 Process.hpp：${genSdkIncludeDir}`);
 
   mkdirSync(tempBase, { recursive: true });
@@ -71,7 +69,7 @@ function ensureNativeTestHarness() {
       resolve(repoRoot, 'cpp/runtime'),
     ],
     output: exePath,
-    linkLibraries: [processSdkStaticLib, processImportLib],
+    linkLibraries: [processImportLib],
     label: 'Plan0001 P3.1 process Windows Native 实测编译',
     temporaryDirectory: workDir,
   });

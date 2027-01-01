@@ -82,44 +82,71 @@ ${indent}return ${returnValue};`;
 }
 
 export function nullableJsonCppTakeType() {
-  return 'std::optional<std::vector<std::uint8_t>>';
+  return '::openfsn::Result<::openfsn::Optional<::openfsn::Bytes>>';
 }
 
 export function nullableJsonCppTakeBody(model, {
+  moduleName = model.moduleName ?? '',
   operationHandle = 'operation_',
-  statusName = 'status',
-  returnValue = 'output',
+  statusName = 'ofsl_status_',
+  resultAlias = '::openfsn::Result<::openfsn::Optional<::openfsn::Bytes>>',
 } = {}) {
-  return `std::uint64_t length = 0;
-  std::int32_t present = 0;
-  auto ${statusName} = ${model.takeSymbol}(${operationHandle}, nullptr, 0, &length, &present);
-  if (${statusName} != OFSN_OK) throw OFSLError(${statusName});
-  if (present != 0 && present != 1) throw OFSLError(OFSN_ERR_INTERNAL);
-  if (present == 0) {
-    if (length != 0) throw OFSLError(OFSN_ERR_INTERNAL);
-    std::uint8_t emptyOutput{};
-    ${statusName} = ${model.takeSymbol}(${operationHandle}, &emptyOutput, 0, &length, &present);
-    if (${statusName} != OFSN_OK) throw OFSLError(${statusName});
-    if (length != 0 || present != 0) throw OFSLError(OFSN_ERR_INTERNAL);
-    return std::nullopt;
+  const modLit = JSON.stringify(moduleName);
+  return `using R_ = ${resultAlias};
+  uint64_t ofsl_len_ = 0U;
+  int32_t ofsl_present_ = 0;
+  ofsn_status_t ${statusName} = ${model.takeSymbol}(${operationHandle}, nullptr, 0U, &ofsl_len_, &ofsl_present_);
+  if (${statusName} != OFSN_OK) return R_::failure(${modLit}, ${statusName});
+  if (ofsl_present_ != 0 && ofsl_present_ != 1) return R_::failure(${modLit}, OFSN_ERR_INTERNAL);
+  if (ofsl_present_ == 0) {
+    if (ofsl_len_ != 0U) return R_::failure(${modLit}, OFSN_ERR_INTERNAL);
+    uint8_t ofsl_empty_ = 0U;
+    ${statusName} = ${model.takeSymbol}(${operationHandle}, &ofsl_empty_, 0U, &ofsl_len_, &ofsl_present_);
+    if (${statusName} != OFSN_OK) return R_::failure(${modLit}, ${statusName});
+    if (ofsl_len_ != 0U || ofsl_present_ != 0) return R_::failure(${modLit}, OFSN_ERR_INTERNAL);
+    return R_::success(::openfsn::nullopt);
   }
-  std::vector<std::uint8_t> output(static_cast<std::size_t>(length));
-  std::uint8_t emptyOutput{};
-  ${statusName} = ${model.takeSymbol}(${operationHandle}, output.empty() ? &emptyOutput : output.data(), length, &length, &present);
-  if (${statusName} != OFSN_OK) throw OFSLError(${statusName});
-  if (present != 1) throw OFSLError(OFSN_ERR_INTERNAL);
-  output.resize(static_cast<std::size_t>(length));
-  return ${returnValue};`;
+  ::openfsn::detail::OfsnAllocGuard ofsl_buf_;
+  uint64_t ofsl_cap_ = ofsl_len_;
+  ${statusName} = ::openfsn::detail::allocExact(ofsl_cap_, ofsl_buf_);
+  if (${statusName} != OFSN_OK) return R_::failure(${modLit}, ${statusName});
+  uint8_t ofsl_empty_ = 0U;
+  ${statusName} = ${model.takeSymbol}(${operationHandle}, ofsl_cap_ != 0U ? ofsl_buf_.as<uint8_t>() : &ofsl_empty_, ofsl_cap_, &ofsl_len_, &ofsl_present_);
+  if (${statusName} != OFSN_OK) return R_::failure(${modLit}, ${statusName});
+  if (ofsl_present_ != 1 || ofsl_len_ > ofsl_cap_) return R_::failure(${modLit}, OFSN_ERR_INTERNAL);
+  return R_::success(::openfsn::Optional<::openfsn::Bytes>(::openfsn::detail::adoptGuard(ofsl_buf_, ofsl_len_, ofsl_cap_)));`;
 }
 
-export function nullableJsonCppSdkTake(model, cAbi, context) {
+export function nullableJsonCppSdkTake(model, cAbi, context, failFn = null) {
   const decodeType = cppV2Type(cAbi.returns.logicalType?.item, context);
-  const decode = `::openfsn::${context.moduleName}::ofsl_v2::decode<${decodeType}>(output)`;
-  return nullableJsonCppTakeBody(model, {
-    operationHandle: 'guard.value',
-    statusName: 'take_status',
-    returnValue: `__V2_RETURN_TYPE__{${decode}}`,
-  });
+  const modLit = JSON.stringify(context.moduleName);
+  const fail = failFn ?? ((code) => `return R_::failure(${modLit}, ${code});`);
+  return `uint64_t ofsl_len_ = 0U;
+  int32_t ofsl_present_ = 0;
+  ofsn_status_t ofsl_take_status_ = ${model.takeSymbol}(ofsl_guard_.value, nullptr, 0U, &ofsl_len_, &ofsl_present_);
+  if (ofsl_take_status_ != OFSN_OK) ${fail('ofsl_take_status_')}
+  if (ofsl_present_ != 0 && ofsl_present_ != 1) ${fail('OFSN_ERR_INTERNAL')}
+  if (ofsl_present_ == 0) {
+    if (ofsl_len_ != 0U) ${fail('OFSN_ERR_INTERNAL')}
+    uint8_t ofsl_empty_ = 0U;
+    ofsl_take_status_ = ${model.takeSymbol}(ofsl_guard_.value, &ofsl_empty_, 0U, &ofsl_len_, &ofsl_present_);
+    if (ofsl_take_status_ != OFSN_OK) ${fail('ofsl_take_status_')}
+    if (ofsl_len_ != 0U || ofsl_present_ != 0) ${fail('OFSN_ERR_INTERNAL')}
+    return R_::success(::openfsn::nullopt);
+  }
+  ::openfsn::detail::OfsnAllocGuard ofsl_buf_;
+  uint64_t ofsl_cap_ = ofsl_len_;
+  ofsl_take_status_ = ::openfsn::detail::allocExact(ofsl_cap_, ofsl_buf_);
+  if (ofsl_take_status_ != OFSN_OK) ${fail('ofsl_take_status_')}
+  uint8_t ofsl_empty_ = 0U;
+  ofsl_take_status_ = ${model.takeSymbol}(ofsl_guard_.value, ofsl_cap_ != 0U ? ofsl_buf_.as<uint8_t>() : &ofsl_empty_, ofsl_cap_, &ofsl_len_, &ofsl_present_);
+  if (ofsl_take_status_ != OFSN_OK) ${fail('ofsl_take_status_')}
+  if (ofsl_present_ != 1 || ofsl_len_ > ofsl_cap_) ${fail('OFSN_ERR_INTERNAL')}
+  const ::openfsn::Bytes ofsl_raw_ = ::openfsn::detail::adoptGuard(ofsl_buf_, ofsl_len_, ofsl_cap_);
+  ${decodeType} ofsl_decoded_{};
+  const ofsn_status_t ofsl_dec_status_ = ::openfsn::decodeCanonicalJson<${decodeType}>(ofsl_raw_.view(), ofsl_decoded_);
+  if (ofsl_dec_status_ != OFSN_OK) ${fail('ofsl_dec_status_')}
+  return R_::success(::openfsn::Optional<${decodeType}>(::openfsn::detail::mv(ofsl_decoded_)));`;
 }
 
 export function nullableJsonTsSdkTake(model, cAbi, context, runtime) {

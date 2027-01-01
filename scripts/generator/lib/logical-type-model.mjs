@@ -415,7 +415,7 @@ function formatTargetType(typeRef, target, types, options = {}) {
   if (type === 'json_value') {
     return {
       ts: 'JsonValue',
-      cpp_sdk: 'openfsn::JsonValue',
+      cpp_sdk: '::openfsn::JsonValue',
     }[target] ?? 'invalid';
   }
   if (type === 'array') {
@@ -424,7 +424,7 @@ function formatTargetType(typeRef, target, types, options = {}) {
     });
     return {
       ts: `Array<${item}>`,
-      cpp_sdk: `std::vector<${item}>`,
+      cpp_sdk: `::openfsn::Array<${item}>`,
     }[target];
   }
   if (type === 'set') {
@@ -433,7 +433,7 @@ function formatTargetType(typeRef, target, types, options = {}) {
     });
     return {
       ts: `Set<${item}>`,
-      cpp_sdk: `std::set<${item}>`,
+      cpp_sdk: `::openfsn::Array<${item}>`,
     }[target];
   }
   if (type === 'map') {
@@ -442,7 +442,7 @@ function formatTargetType(typeRef, target, types, options = {}) {
     });
     return {
       ts: `Record<string, ${value}>`,
-      cpp_sdk: `std::map<std::string, ${value}>`,
+      cpp_sdk: `::openfsn::Map<${value}>`,
     }[target];
   }
   if (type === 'optional') {
@@ -451,7 +451,7 @@ function formatTargetType(typeRef, target, types, options = {}) {
     });
     return {
       ts: `${item} | null`,
-      cpp_sdk: `std::optional<${item}>`,
+      cpp_sdk: `::openfsn::Optional<${item}>`,
     }[target];
   }
   if (types[type]?.kind === 'resource') {
@@ -461,13 +461,13 @@ function formatTargetType(typeRef, target, types, options = {}) {
     }[target];
   }
   if (types[type]?.kind === 'callback') {
+    if (target === 'cpp_sdk') return type;
     const callback = types[type];
     const params = (callback.params ?? []).map((param) => ({
       name: param.name,
       type: formatTargetType(param.type, target, types, options),
     }));
     const result = formatTargetType(callback.returns, target, types, options);
-    if (target === 'cpp_sdk') return `std::function<${result}(${params.map((param) => param.type).join(', ')})>`;
     return `(${params.map((param) => `${param.name}: ${param.type}`).join(', ')}) => ${result}`;
   }
   if (types[type]) {

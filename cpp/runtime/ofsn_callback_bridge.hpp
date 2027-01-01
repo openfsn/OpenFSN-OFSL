@@ -31,6 +31,21 @@ public:
   }
   CallbackOwner(const CallbackOwner&) = delete;
   CallbackOwner& operator=(const CallbackOwner&) = delete;
+  CallbackOwner(CallbackOwner&& other) noexcept
+      : function_(std::move(other.function_)),
+        release_(std::exchange(other.release_, nullptr)),
+        userData_(std::exchange(other.userData_, nullptr)) {}
+  CallbackOwner& operator=(CallbackOwner&& other) noexcept {
+    if (this == &other) return *this;
+    if (release_ != nullptr) release_(userData_);
+    function_ = std::move(other.function_);
+    release_ = std::exchange(other.release_, nullptr);
+    userData_ = std::exchange(other.userData_, nullptr);
+    return *this;
+  }
+
+  // 失败路径解除回调释放所有权，确保仅成功接管时触发 release。
+  void disarm() noexcept { release_ = nullptr; }
 
   [[nodiscard]] Function function() const noexcept { return function_; }
   [[nodiscard]] void* userData() const noexcept { return userData_; }

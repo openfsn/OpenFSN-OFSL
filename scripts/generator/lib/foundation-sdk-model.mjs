@@ -3,12 +3,12 @@ import { toPascalCase } from './emit-context-format.mjs';
 import { loadSdkTargetsRegistry } from '../load-sdk-targets.mjs';
 
 const carriers = {
-  version: { ts: 'bigint', cpp: 'uint64_t', kind: 'uint64' },
-  capability: { ts: 'number', cpp: 'uint32_t', kind: 'uint32', minimum: 0, maximum: 4294967295 },
-  status: { ts: 'number', cpp: 'int32_t', kind: 'int32', minimum: -2147483648, maximum: 2147483647 },
-  int32: { ts: 'number', cpp: 'int32_t', kind: 'int32', minimum: -2147483648, maximum: 2147483647 },
-  uint32: { ts: 'number', cpp: 'uint32_t', kind: 'uint32', minimum: 0, maximum: 4294967295 },
-  uint64: { ts: 'bigint', cpp: 'uint64_t', kind: 'uint64' },
+  version: { ts: 'bigint', cpp: 'uint64_t', cppParam: 'ofsn_version_t', kind: 'uint64' },
+  capability: { ts: 'number', cpp: 'uint32_t', cppParam: 'ofsn_capability_t', kind: 'uint32', minimum: 0, maximum: 4294967295 },
+  status: { ts: 'number', cpp: 'int32_t', cppParam: 'ofsn_status_t', kind: 'int32', minimum: -2147483648, maximum: 2147483647 },
+  int32: { ts: 'number', cpp: 'int32_t', cppParam: 'int32_t', kind: 'int32', minimum: -2147483648, maximum: 2147483647 },
+  uint32: { ts: 'number', cpp: 'uint32_t', cppParam: 'uint32_t', kind: 'uint32', minimum: 0, maximum: 4294967295 },
+  uint64: { ts: 'bigint', cpp: 'uint64_t', cppParam: 'uint64_t', kind: 'uint64' },
 };
 
 export function buildFoundationSdkModels(symbols, failures, moduleName) {
@@ -38,7 +38,8 @@ export function buildFoundationSdkModels(symbols, failures, moduleName) {
   const owners = new Map();
   for (const symbol of methods) {
     const owner = symbol.v2.publicOwner;
-    const model = owners.get(owner) ?? { owner, className: owner.split('.').at(-1), functions: [] };
+    const className = owner.split('.').at(-1);
+    const model = owners.get(owner) ?? { owner, className, functions: [] };
     const inputs = symbol.params.filter((param) => param.direction !== 'out').map(parameterModel);
     const outputs = symbol.params.filter((param) => param.direction === 'out').map(parameterModel);
     if (outputs.length === 0 && (symbol.result.type !== 'cstring' || symbol.result.ownership !== 'static')) {
@@ -46,18 +47,54 @@ export function buildFoundationSdkModels(symbols, failures, moduleName) {
     }
     const method = symbol.v2.publicMethod;
     const resultName = outputs.length > 0 ? `${toPascalCase(method)}Result` : null;
+    const cppProjection = buildFoundationCppProjection({ className, method, cName: symbol.v2.cSymbol, inputs, outputs, moduleName });
     model.functions.push({
       method, cName: symbol.v2.cSymbol, header: symbol.header, inputs, outputs, resultName, hasOutputs: outputs.length > 0,
-      tsResultType: resultName ?? 'string', cppResultType: resultName ?? 'std::string',
+      tsResultType: resultName ?? 'string',
       tsParameters: inputs.map((param) => `${param.name}: ${param.ts}`).join(', '),
-      cppParameters: inputs.map((param) => `${param.cpp} ${param.name}`).join(', '),
       tsArguments: inputs.map((param) => param.name).join(', '),
-      cppArguments: [...inputs.map((param) => param.name), ...outputs.map((param) => `&result.${param.name}`)].join(', '),
       outputsJson: JSON.stringify(outputs.map((param) => ({ name: param.name, kind: param.kind }))),
+      ...cppProjection,
     });
     owners.set(owner, model);
   }
   return [...owners.values()];
+}
+
+function buildFoundationCppProjection({ method, cName, inputs, outputs, moduleName }) {
+  const cppParameters = inputs.map((param) => `${param.cppParam} ${param.name}`).join(', ');
+  const inputArgs = inputs.map((param) => param.name);
+  if (outputs.length === 0) {
+    return {
+      cppHasStructResult: false,
+      cppResultStructName: null,
+      cppStructFields: [],
+      cppResultType: '::openfsn::StringView',
+      cppParameters,
+      cppBody: `    return ::openfsn::StringView(${cName}(${inputArgs.join(', ')}));`,
+    };
+  }
+  const structName = `${toPascalCase(method)}Result`;
+  const fields = outputs.map((param) => ({
+    name: param.name,
+    cppType: param.cpp,
+    defaultInit: '0',
+  }));
+  const retType = `::openfsn::Result<${structName}>`;
+  const callArgs = [...inputArgs, ...fields.map((field) => `&result.${field.name}`)].join(', ');
+  return {
+    cppHasStructResult: true,
+    cppResultStructName: structName,
+    cppStructFields: fields,
+    cppResultType: retType,
+    cppParameters,
+    cppBody: [
+      `    ${structName} result{};`,
+      `    const ofsn_status_t ofsl_status_ = ${cName}(${callArgs});`,
+      `    if (ofsl_status_ != OFSN_OK) return ${retType}::failure(${JSON.stringify(moduleName)}, ofsl_status_);`,
+      `    return ${retType}::success(result);`,
+    ].join('\n'),
+  };
 }
 
 function parameterModel(param) {

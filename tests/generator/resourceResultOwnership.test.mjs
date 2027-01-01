@@ -96,8 +96,7 @@ test('optional resource 返回必须保留真实 resource 类型、presence 与 
   assert.match(fn.cAbi.sdk.v2WasmBody, /outPresentPtr[\s\S]*present === 0[\s\S]*return null/);
   assert.match(fn.cAbi.sdk.v2WasmBody, /Value\.createFromOwner\(OFSL_RESOURCE_FACTORY/);
   assert.doesNotMatch(fn.cAbi.sdk.v2WasmBody, /return new Value\(/);
-  assert.match(`${fn.cAbi.sdk.nodeAsyncBody}\n${fn.cAbi.sdk.nodeSyncBody}`, /rawResource[\s\S]*=== null[\s\S]*return null/);
-  assert.match(fn.cAbi.sdk.cppBody, /out_present[\s\S]*std::nullopt/);
+  assert.match(fn.cAbi.sdk.cppBody, /ofsl_out_present_[\s\S]*::openfsn::nullopt/);
 });
 
 test('v2 resource type 缺少 publicOwner 必须 fail-closed，合法夹具使用 live 元数据形状', () => {
@@ -270,7 +269,7 @@ function publicMetadataFor(name) {
     publicSubject: 'value',
     publicVerb,
     cSymbol,
-    publicMethod: publicVerb === 'destroy' ? 'dispose' : 'copy',
+    publicMethod: publicVerb === 'destroy' ? 'dispose' : publicVerb === 'create' ? 'create' : 'copy',
     generatedCoreAnchor: `ofsl::ownershipfixture::${name}`,
   };
 }

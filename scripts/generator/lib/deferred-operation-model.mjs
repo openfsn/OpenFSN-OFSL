@@ -549,100 +549,129 @@ ${tsPreparations}
   const cppResourceOwners = [...new Set(cppResources.values())];
   const cppForwardDeclarations = cppResourceOwners.filter((owner) => owner === model.publicOwner)
     .map((owner) => `class ${owner.split('.').at(-1)};\n`).join('');
-  const cppResourceGuard = cppResources.size === 0 ? '' : `  const auto owner_token = ${cppResources.keys().next().value}.bindingOwnerToken();
-  if (owner_token == nullptr || !owner_token->live) throw OFSLError(OFSN_ERR_NOT_INITIALIZED);
-${[...cppResources.keys()].map((name) => `  if (!${name}.bindingIsLiveFor(owner_token)) throw OFSLError(OFSN_ERR_NOT_INITIALIZED);`).join('\n')}
+  const modLit = JSON.stringify(moduleName);
+  const startRet = `::openfsn::Result<${className}>`;
+  const cppResourceGuard = cppResources.size === 0 ? '' : `  const void* ofsl_tag_ = ${cppResources.keys().next().value}.bindingOwnerTag();
+  if (ofsl_tag_ == nullptr) return ${startRet}::failure(${modLit}, OFSN_ERR_NOT_INITIALIZED);
+${[...cppResources.keys()].map((name) => `  if (!${name}.bindingIsLiveFor(ofsl_tag_)) return ${startRet}::failure(${modLit}, OFSN_ERR_NOT_INITIALIZED);`).join('\n')}
 `;
-  const cppInput = [
-    ...(cAbi?.requiresAuth ? ['const ofsn_context_t* context'] : []),
+  const cppParamList = [
+    ...(cAbi?.requiresAuth ? ['const ::openfsn::OfslContext& context'] : []),
     ...(cAbi?.params ?? []).map((param) => `${cppResources.has(param.name)
       ? `const ::openfsn::${cppResources.get(param.name).split('.').join('::')}&`
       : cppTypeForParam(param)} ${param.name}`),
-  ].join(', ');
-  const cppInputNames = (cAbi?.params ?? []).map((param) => (
-    param.marshalKind === 'string' || param.marshalKind === 'buffer' || param.abiKind === 'utf8_json'
-      ? `${param.name}.data(), ${param.name}.size()`
-      : cppResources.has(param.name) ? `${param.name}.bindingNativeHandle()` : param.name
-  )).join(', ');
+  ];
+  const cppInput = cppParamList.join(', ');
+  const cppForwardArgs = [
+    ...(cAbi?.requiresAuth ? ['context'] : []),
+    ...(cAbi?.params ?? []).map((param) => param.name),
+  ];
+  const cppInputMarshal = (cAbi?.params ?? []).map((param) => {
+    if (param.marshalKind === 'string') {
+      return `  char* ofsl_${param.cName}_buf_ = nullptr;
+  uint64_t ofsl_${param.cName}_len_ = 0U;
+  if (const ofsn_status_t ofsl_cs_ = ::openfsn::detail::copyInString(${param.name}, &ofsl_${param.cName}_buf_, &ofsl_${param.cName}_len_); ofsl_cs_ != OFSN_OK) return ${startRet}::failure(${modLit}, ofsl_cs_);
+  ::openfsn::detail::OfsnAllocGuard ofsl_${param.cName}_guard_(ofsl_${param.cName}_buf_);`;
+    }
+    if (param.marshalKind === 'buffer' || param.abiKind === 'utf8_json') {
+      return `  uint8_t* ofsl_${param.cName}_buf_ = nullptr;
+  uint64_t ofsl_${param.cName}_len_ = 0U;
+  if (const ofsn_status_t ofsl_cs_ = ::openfsn::detail::copyInBytes(${param.name}, &ofsl_${param.cName}_buf_, &ofsl_${param.cName}_len_); ofsl_cs_ != OFSN_OK) return ${startRet}::failure(${modLit}, ofsl_cs_);
+  ::openfsn::detail::OfsnAllocGuard ofsl_${param.cName}_guard_(ofsl_${param.cName}_buf_);`;
+    }
+    return '';
+  }).filter(Boolean).join('\n');
+  const cppInputNames = (cAbi?.params ?? []).map((param) => {
+    if (param.marshalKind === 'string' || param.marshalKind === 'buffer' || param.abiKind === 'utf8_json') {
+      return `ofsl_${param.cName}_buf_, ofsl_${param.cName}_len_`;
+    }
+    if (cppResources.has(param.name)) return `${param.name}.bindingNativeHandle()`;
+    if (param.enumModel) return `static_cast<int32_t>(${param.name})`;
+    if (param.scalarDescriptor?.name === 'bool') return `static_cast<int32_t>(${param.name} ? 1 : 0)`;
+    return param.name;
+  }).join(', ');
   const cppStartArgs = cppInputNames.length > 0 ? `, ${cppInputNames}` : '';
-  const cppCallbackScope = includeCallbackScope ? `class CallbackScope final {
+  const cppForwardPrefix = cppForwardArgs.length > 0 ? `${cppForwardArgs.join(', ')}, ` : '';
+  const cppHeaderCode = `${cppForwardDeclarations}class ${className} final {
 public:
-  CallbackScope(const CallbackScope&) = default;
-  CallbackScope& operator=(const CallbackScope&) = default;
-  CallbackScope(CallbackScope&&) noexcept = default;
-  CallbackScope& operator=(CallbackScope&&) noexcept = default;
-  std::vector<std::uint8_t> requestBytes;
-private:
-  CallbackScope() = default;
-  std::uint64_t ownerToken = 0;
-  std::uint64_t generation = 0;
-  std::uint64_t requestToken = 0;
-  std::uint64_t causalToken = 0;
-  friend class ${className};
-};
-` : '';
-  const cppHeaderCode = `${cppForwardDeclarations}${cppCallbackScope}class ${className} final {
-public:
-  static ${className} start(${cppInput}${cppInput ? ', ' : ''}const CallbackScope& scope = CallbackScope{});
-  CallbackScope requestTake() const;
-  void complete(const CallbackScope& scope, std::span<const std::uint8_t> output, ofsn_status_t status = OFSN_OK) const;
-  ${model.stateType} poll() const;
-  std::vector<std::uint8_t> take() const;
-  void cancel() const;
+  static ${startRet} start(${cppInput}) noexcept;
+  static ${startRet} start(${cppInput}${cppInput ? ', ' : ''}const ::openfsn::CallbackScope& scope) noexcept;
+  ::openfsn::Result<::openfsn::CallbackScope> requestTake() const noexcept;
+  ::openfsn::Status complete(const ::openfsn::CallbackScope& scope, ::openfsn::ByteSpan output, ofsn_status_t status = OFSN_OK) const noexcept;
+  ::openfsn::Result<${model.stateType}> poll() const noexcept;
+  ::openfsn::Result<::openfsn::Bytes> take() const noexcept;
+  ::openfsn::Status cancel() const noexcept;
   void destroy() noexcept;
   ~${className}() noexcept { destroy(); }
   ${className}(const ${className}&) = delete;
   ${className}& operator=(const ${className}&) = delete;
-  ${className}(${className}&& other) noexcept : operation_(other.operation_) { other.operation_ = nullptr; }
-  ${className}& operator=(${className}&& other) noexcept { if (this != &other) { destroy(); operation_ = other.operation_; other.operation_ = nullptr; } return *this; }
+  ${className}(${className}&& other) noexcept : operation_(::openfsn::detail::xchg(other.operation_, nullptr)) {}
+  ${className}& operator=(${className}&& other) noexcept { if (this != &other) { destroy(); operation_ = ::openfsn::detail::xchg(other.operation_, nullptr); } return *this; }
 private:
+  static ${startRet} startWithTokens(${cppInput}${cppInput ? ', ' : ''}uint64_t owner_token, uint64_t generation, uint64_t request_token, uint64_t causal_token) noexcept;
   explicit ${className}(${model.handleType}* operation) noexcept : operation_(operation) {}
   ${model.handleType}* operation_ = nullptr;
 };
 `;
-  const cppSourceCode = `${className} ${className}::start(${cppInput}${cppInput ? ', ' : ''}const CallbackScope& scope) {
-${cppResourceGuard}  ${model.handleType}* operation = nullptr;
-  const auto status = ${model.startSymbol}(${cAbi?.requiresAuth ? 'context, ' : ''}scope.ownerToken, scope.generation, scope.requestToken, scope.causalToken${cppStartArgs}, &operation);
-  if (status != OFSN_OK) throw OFSLError(status);
-  if (operation == nullptr) throw OFSLError(OFSN_ERR_INTERNAL);
-  return ${className}(operation);
+  const cppSourceCode = `inline ${startRet} ${className}::startWithTokens(${cppInput}${cppInput ? ', ' : ''}uint64_t owner_token, uint64_t generation, uint64_t request_token, uint64_t causal_token) noexcept {
+${cppResourceGuard}${cppInputMarshal}${cppInputMarshal ? '\n' : ''}  ${model.handleType}* ofsl_op_ = nullptr;
+  const ofsn_status_t ofsl_status_ = ${model.startSymbol}(${cAbi?.requiresAuth ? 'context.nativeHandle(), ' : ''}owner_token, generation, request_token, causal_token${cppStartArgs}, &ofsl_op_);
+  if (ofsl_status_ != OFSN_OK) return ${startRet}::failure(${modLit}, ofsl_status_);
+  if (ofsl_op_ == nullptr) return ${startRet}::failure(${modLit}, OFSN_ERR_INTERNAL);
+  return ${startRet}::success(${className}(ofsl_op_));
 }
-CallbackScope ${className}::requestTake() const {
-  CallbackScope scope{};
-  std::uint64_t request_length = 0;
-  auto status = ${model.requestTakeSymbol}(operation_, nullptr, 0, &request_length, &scope.ownerToken, &scope.generation, &scope.requestToken, &scope.causalToken);
-  if (status != OFSN_OK && status != OFSN_ERR_BUFFER_TOO_SMALL) throw OFSLError(status);
-  scope.requestBytes.resize(static_cast<std::size_t>(request_length));
-  status = ${model.requestTakeSymbol}(operation_, scope.requestBytes.empty() ? nullptr : scope.requestBytes.data(), request_length, &request_length, &scope.ownerToken, &scope.generation, &scope.requestToken, &scope.causalToken);
-  if (status != OFSN_OK) throw OFSLError(status);
-  scope.requestBytes.resize(static_cast<std::size_t>(request_length));
-  return scope;
+inline ${startRet} ${className}::start(${cppInput}) noexcept {
+  return startWithTokens(${cppForwardPrefix}0U, 0U, 0U, 0U);
 }
-void ${className}::complete(const CallbackScope& scope, std::span<const std::uint8_t> output, ofsn_status_t status) const {
-  const auto result = ${model.completeSymbol}(operation_, scope.ownerToken, scope.generation, scope.requestToken, scope.causalToken, output.data(), output.size(), status);
-  if (result != OFSN_OK) throw OFSLError(result);
+inline ${startRet} ${className}::start(${cppInput}${cppInput ? ', ' : ''}const ::openfsn::CallbackScope& scope) noexcept {
+  return startWithTokens(${cppForwardPrefix}::openfsn::detail::CallbackScopeAccess::ownerToken(scope),
+      ::openfsn::detail::CallbackScopeAccess::generation(scope),
+      ::openfsn::detail::CallbackScopeAccess::requestToken(scope),
+      ::openfsn::detail::CallbackScopeAccess::causalToken(scope));
 }
-${model.stateType} ${className}::poll() const {
-  ${model.stateType} state{};
-  const auto status = ${model.pollSymbol}(operation_, &state);
-  if (status != OFSN_OK) throw OFSLError(status);
-  return state;
+inline ::openfsn::Result<::openfsn::CallbackScope> ${className}::requestTake() const noexcept {
+  using R_ = ::openfsn::Result<::openfsn::CallbackScope>;
+  uint64_t ofsl_owner_ = 0U, ofsl_gen_ = 0U, ofsl_req_ = 0U, ofsl_causal_ = 0U;
+  uint64_t ofsl_len_ = 0U, ofsl_cap_ = 0U;
+  ofsn_status_t ofsl_status_ = ${model.requestTakeSymbol}(operation_, nullptr, 0U, &ofsl_len_, &ofsl_owner_, &ofsl_gen_, &ofsl_req_, &ofsl_causal_);
+  if (ofsl_status_ != OFSN_OK && ofsl_status_ != OFSN_ERR_BUFFER_TOO_SMALL) return R_::failure(${modLit}, ofsl_status_);
+  ::openfsn::detail::OfsnAllocGuard ofsl_buf_;
+  ofsl_status_ = ::openfsn::detail::runTwoPhase(ofsl_len_, ofsl_cap_, ofsl_buf_, [&](uint8_t* b_, uint64_t c_, uint64_t* l_) noexcept {
+    return ${model.requestTakeSymbol}(operation_, b_, c_, l_, &ofsl_owner_, &ofsl_gen_, &ofsl_req_, &ofsl_causal_);
+  });
+  if (ofsl_status_ != OFSN_OK) return R_::failure(${modLit}, ofsl_status_);
+  return R_::success(::openfsn::detail::CallbackScopeAccess::create(
+      ofsl_owner_, ofsl_gen_, ofsl_req_, ofsl_causal_, ::openfsn::detail::adoptGuard(ofsl_buf_, ofsl_len_, ofsl_cap_)));
 }
-std::vector<std::uint8_t> ${className}::take() const {
-  std::uint64_t length = 0;
-  auto status = ${model.takeSymbol}(operation_, nullptr, 0, &length);
-  if (status != OFSN_OK) throw OFSLError(status);
-  std::vector<std::uint8_t> output(static_cast<std::size_t>(length));
-  status = ${model.takeSymbol}(operation_, output.empty() ? nullptr : output.data(), output.size(), &length);
-  if (status != OFSN_OK) throw OFSLError(status);
-  output.resize(static_cast<std::size_t>(length));
-  return output;
+inline ::openfsn::Status ${className}::complete(const ::openfsn::CallbackScope& scope, ::openfsn::ByteSpan output, ofsn_status_t status) const noexcept {
+  uint8_t* ofsl_buf_ = nullptr;
+  uint64_t ofsl_len_ = 0U;
+  if (const ofsn_status_t ofsl_cs_ = ::openfsn::detail::copyInBytes(output, &ofsl_buf_, &ofsl_len_); ofsl_cs_ != OFSN_OK) {
+    return ::openfsn::Status::failure(${modLit}, ofsl_cs_);
+  }
+  ::openfsn::detail::OfsnAllocGuard ofsl_guard_(ofsl_buf_);
+  const ofsn_status_t ofsl_res_ = ${model.completeSymbol}(operation_,
+      ::openfsn::detail::CallbackScopeAccess::ownerToken(scope),
+      ::openfsn::detail::CallbackScopeAccess::generation(scope),
+      ::openfsn::detail::CallbackScopeAccess::requestToken(scope),
+      ::openfsn::detail::CallbackScopeAccess::causalToken(scope),
+      ofsl_buf_, ofsl_len_, status);
+  return ofsl_res_ == OFSN_OK ? ::openfsn::Status::success() : ::openfsn::Status::failure(${modLit}, ofsl_res_);
 }
-void ${className}::cancel() const {
-  const auto status = ${model.cancelSymbol}(operation_);
-  if (status != OFSN_OK) throw OFSLError(status);
+inline ::openfsn::Result<${model.stateType}> ${className}::poll() const noexcept {
+  ${model.stateType} ofsl_state_{};
+  const ofsn_status_t ofsl_status_ = ${model.pollSymbol}(operation_, &ofsl_state_);
+  if (ofsl_status_ != OFSN_OK) return ::openfsn::Result<${model.stateType}>::failure(${modLit}, ofsl_status_);
+  return ::openfsn::Result<${model.stateType}>::success(ofsl_state_);
 }
-void ${className}::destroy() noexcept {
+inline ::openfsn::Result<::openfsn::Bytes> ${className}::take() const noexcept {
+  return ::openfsn::detail::callOperationTakeBuffer(${modLit}, &${model.takeSymbol}, operation_);
+}
+inline ::openfsn::Status ${className}::cancel() const noexcept {
+  const ofsn_status_t ofsl_status_ = ${model.cancelSymbol}(operation_);
+  return ofsl_status_ == OFSN_OK ? ::openfsn::Status::success() : ::openfsn::Status::failure(${modLit}, ofsl_status_);
+}
+inline void ${className}::destroy() noexcept {
   if (operation_ == nullptr) return;
   if (${model.destroySymbol}(operation_) == OFSN_OK) operation_ = nullptr;
 }
@@ -651,9 +680,9 @@ void ${className}::destroy() noexcept {
 }
 
 function cppTypeForParam(param) {
-  if (param.marshalKind === 'string') return 'const std::string&';
-  if (param.marshalKind === 'buffer') return 'std::span<const std::uint8_t>';
-  return param.publicTypes?.cpp_sdk ?? 'std::int64_t';
+  if (param.marshalKind === 'string') return '::openfsn::StringView';
+  if (param.marshalKind === 'buffer' || param.abiKind === 'utf8_json') return '::openfsn::ByteSpan';
+  return param.publicTypes?.cpp_sdk ?? 'int64_t';
 }
 
 function toPascalCase(value) {

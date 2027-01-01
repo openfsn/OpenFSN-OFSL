@@ -16,9 +16,6 @@ test('Windows Native filesystem_io / meta / lock 高级能力全链路实测', {
 }, (t) => {
   const layout = resolveOfslOutputLayout({ sourceRoot: repoRoot, outputTarget: 'windows-x64' });
   const fsLibDir = resolve(layout.paths.libraries, 'native', 'filesystem');
-  const ioLibDir = resolve(layout.paths.libraries, 'native', 'filesystem_io');
-  const metaLibDir = resolve(layout.paths.libraries, 'native', 'filesystem_meta');
-  const lockLibDir = resolve(layout.paths.libraries, 'native', 'filesystem_lock');
   const ioSdkInclude = resolve(layout.paths.generated, 'cpp_sdk', 'filesystem_io');
   const metaSdkInclude = resolve(layout.paths.generated, 'cpp_sdk', 'filesystem_meta');
   const lockSdkInclude = resolve(layout.paths.generated, 'cpp_sdk', 'filesystem_lock');
@@ -28,9 +25,6 @@ test('Windows Native filesystem_io / meta / lock 高级能力全链路实测', {
   for (const required of [
     resolve(fsLibDir, 'ofsl_filesystem.dll'),
     resolve(fsLibDir, 'ofsl_filesystem.lib'),
-    resolve(ioLibDir, 'ofsl_filesystem_io_cpp_sdk_static.lib'),
-    resolve(metaLibDir, 'ofsl_filesystem_meta_cpp_sdk_static.lib'),
-    resolve(lockLibDir, 'ofsl_filesystem_lock_cpp_sdk_static.lib'),
     resolve(ioSdkInclude, 'FilesystemIo.hpp'),
     resolve(metaSdkInclude, 'FilesystemMeta.hpp'),
     resolve(lockSdkInclude, 'FilesystemLock.hpp'),
@@ -59,9 +53,6 @@ test('Windows Native filesystem_io / meta / lock 高级能力全链路实测', {
     ],
     output: resolve(workDir, 'filesystem_io_windows_suite.exe'),
     linkLibraries: [
-      resolve(ioLibDir, 'ofsl_filesystem_io_cpp_sdk_static.lib'),
-      resolve(metaLibDir, 'ofsl_filesystem_meta_cpp_sdk_static.lib'),
-      resolve(lockLibDir, 'ofsl_filesystem_lock_cpp_sdk_static.lib'),
       resolve(fsLibDir, 'ofsl_filesystem.lib'),
       'advapi32.lib',
     ],

@@ -5,8 +5,8 @@ template: PlanV1
 type: doc.plan
 status: draft
 module: crypto_ext
-version: "0.3.0"
-datetime: "2026-12-28T23:59:00+08:00"
+version: "0.4.0"
+datetime: "2026-12-31T12:40:00+08:00"
 ---
 
 # title [v2.17.0 crypto_ext 基于 Botan 3.7.1 一次封全现代密码学、流式句柄、国密、PQC 与纯内存 X.509 实施方案]
@@ -123,11 +123,12 @@ OFSL 维护者、子代理、独立审查者与 OFSBT 迁移负责人。
 ### progressSummary [进度摘要]
 > 要求：概述已完成、进行中和待处理的关键状态。
 
-v2.17.0 原 `crypto_ext` 能力已于 `v2.20.0` 按 `Plan0012` 拆分为 `crypto_primitives`/`symmetric`/`asymmetric`/`stream`（`ofsl_crypto` 4 合 1 binaryUnit）及 `crypto_gm`/`crypto_pqc`/`crypto_x509` 并清零自有 `_ext`，`v2.22` 新增 `crypto_otp`/`crypto_jose` 后均随 `2.25.0` `RG-Tech` 三端固定槽封版；`third_party/botan` 3.7.1 始终零修改。`2.25.1`（经 2026-12-28 维护者授权升版）已将 `scripts/native/build-crypto-native.mjs` 与 `scripts/wasm/build-crypto-wasm.mjs` 中硬编码的 4 个 crypto 单元修复为从 `ofsl/registry/modules.json` 动态读取全部 6 个单元（纳入 `crypto_otp`/`crypto_jose`），`test:matrix:crypto` 6 单元双轨实测通过。
+v2.17.0 原 `crypto_ext` 能力已于 `v2.20.0` 按 `Plan0012` 拆分为 `crypto_primitives`/`symmetric`/`asymmetric`/`stream`（`ofsl_crypto` 4 合 1 binaryUnit）及 `crypto_gm`/`crypto_pqc`/`crypto_x509` 并清零自有 `_ext`，`v2.22` 新增 `crypto_otp`/`crypto_jose` 后均随 `2.25.0`/`2.25.1` 三端固定槽封版；`third_party/botan` 3.7.1 始终零修改。`v3.0.0`（`RFC-0064`/`Plan0052`）已将 `crypto` 仓内测试套件与 Native 交付迁至零 STL/零异常 Header-Only C++ SDK + 纯 C ABI `1.0.0` 唯一二进制边界（移除静态包装库与 `OFSLError`），未改变任何 crypto 算法与 C ABI 语义。
 
 ## versionHistory [版本记录]
 > 要求：按时间倒序记录版本号、日期（YYYY-MM-DD）和变更摘要。
 
+- 0.4.0 | 2026-12-31 | 同步 `v3.0.0`（`RFC-0064`/`Plan0052`）：`crypto` 仓内测试与 Native 交付已迁至零 STL/零异常 Header-Only C++ SDK + 纯 C ABI `1.0.0`（未改变 crypto 算法与 C ABI 语义）。
 - 0.3.0 | 2026-12-28 | 同步 `2.25.1` 修复：将 `scripts/native/build-crypto-native.mjs` 与 `scripts/wasm/build-crypto-wasm.mjs` 中硬编码的 4 个 crypto 单元改为从 `ofsl/registry/modules.json` 动态读取全部 6 个单元（纳入 `crypto_otp`/`crypto_jose`），`test:matrix:crypto` 6 单元双轨实测通过。
 - 0.2.0 | 2026-12-23 | 同步 v2.20.0 拆分去 _ext（crypto_primitives/symmetric/asymmetric/stream/gm/pqc/x509 7 单元/4 包、ofsl_crypto 4合1 binaryUnit）、FIX-03/07/12/13 安全清零与三端开发态构建/测试通过记录。
 - 0.1.0 | 2026-12-16 | 初版：创建 `v2.17.0` `crypto_ext` 基于 Botan 3.7.1 一次封全实施方案。

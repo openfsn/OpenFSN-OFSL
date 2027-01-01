@@ -26,9 +26,19 @@
 namespace {
 
 using crypto_x509_test::expectOfslError;
+using crypto_x509_test::requireResult;
 using crypto_x509_test::toUtf8Bytes;
 
-std::string toHex(const std::vector<std::uint8_t>& bytes) {
+void requireStatus(const openfsn::Status& status, const char* label, int& failures) {
+  if (!status.ok()) {
+    std::printf("FAIL[%s]: 意外失败 code=%d (%s)\n",
+                label, static_cast<int>(status.code()), status.name());
+    failures += 1;
+    throw std::runtime_error(label);
+  }
+}
+
+std::string toHex(openfsn::ByteSpan bytes) {
   static constexpr char kHex[] = "0123456789abcdef";
   std::string out;
   out.reserve(bytes.size() * 2);
@@ -39,18 +49,18 @@ std::string toHex(const std::vector<std::uint8_t>& bytes) {
   return out;
 }
 
-std::vector<std::uint8_t> fromHex(const std::string& hex) {
-  std::vector<std::uint8_t> out;
+openfsn::Bytes fromHex(const std::string& hex) {
+  openfsn::Bytes out;
   out.reserve(hex.size() / 2);
   for (std::size_t i = 0; i + 1 < hex.size(); i += 2) {
-    out.push_back(static_cast<std::uint8_t>(std::stoul(hex.substr(i, 2), nullptr, 16)));
+    out.push(static_cast<std::uint8_t>(std::stoul(hex.substr(i, 2), nullptr, 16)));
   }
   return out;
 }
 
-void runStreamAndRandomSuite(const openfsn::crypto_primitives::OfslContext& primCtx,
-                             const openfsn::crypto_stream::OfslContext& streamCtx,
-                             const openfsn::crypto_stream::OfslContext& streamEmptyCtx,
+void runStreamAndRandomSuite(const openfsn::OfslContext& primCtx,
+                             const openfsn::OfslContext& streamCtx,
+                             const openfsn::OfslContext& streamEmptyCtx,
                              int& failures) {
   using openfsn::crypto::mac::HMAC;
   using openfsn::crypto::mac::KMAC;
@@ -58,43 +68,41 @@ void runStreamAndRandomSuite(const openfsn::crypto_primitives::OfslContext& prim
   using openfsn::crypto::stream::AeadStream;
   using openfsn::crypto::stream::HashStream;
   using openfsn::crypto::stream::HmacStream;
-  using PrimErr = openfsn::crypto_primitives::OFSLError;
-  using StreamErr = openfsn::crypto_stream::OFSLError;
 
   // 1. CSPRNG.randomBytes
-  const auto r1 = CSPRNG::randomBytes(32);
-  const auto r2 = CSPRNG::randomBytes(32);
+  const auto r1 = requireResult(CSPRNG::randomBytes(32), "csprng.r1", failures);
+  const auto r2 = requireResult(CSPRNG::randomBytes(32), "csprng.r2", failures);
   if (r1.size() != 32 || r2.size() != 32 || r1 == r2) {
     std::printf("FAIL[csprng]: randomBytes 长度或熵异常\n");
     failures += 1;
   }
-  expectOfslError<PrimErr>([&]() { (void)CSPRNG::randomBytes(0); }, OFSN_ERR_INVALID_ARG, "csprng.zero", failures);
-  expectOfslError<PrimErr>([&]() { (void)CSPRNG::randomBytes(1048577U); },
-                           OFSN_ERR_RESOURCE_EXHAUSTED, "csprng.oversized", failures);
+  expectOfslError([&]() { return CSPRNG::randomBytes(0); }, OFSN_ERR_INVALID_ARG, "csprng.zero", failures);
+  expectOfslError([&]() { return CSPRNG::randomBytes(1048577U); },
+                  OFSN_ERR_RESOURCE_EXHAUSTED, "csprng.oversized", failures);
 
   // 2. HashStream 全算法 + 状态机负例
-  expectOfslError<StreamErr>([&]() { (void)HashStream::create(streamEmptyCtx, "SHA-256", 0); },
-                             OFSN_ERR_PERMISSION_DENIED, "hashStream.unauth", failures);
+  expectOfslError([&]() { return HashStream::create(streamEmptyCtx, "SHA-256", 0); },
+                  OFSN_ERR_PERMISSION_DENIED, "hashStream.unauth", failures);
   const auto abc = toUtf8Bytes("abc");
   {
-    auto hs = HashStream::create(streamCtx, "SHA-256", 0);
-    hs.update(streamCtx, std::span<const std::uint8_t>(abc.data(), 1));
-    hs.update(streamCtx, std::span<const std::uint8_t>(abc.data() + 1, 2));
-    const auto d = hs.digest(streamCtx);
+    auto hs = requireResult(HashStream::create(streamCtx, "SHA-256", 0), "hashStream.create", failures);
+    requireStatus(hs.update(streamCtx, abc.view().subspan(0, 1)), "hashStream.update.1", failures);
+    requireStatus(hs.update(streamCtx, abc.view().subspan(1, 2)), "hashStream.update.2", failures);
+    const auto d = requireResult(hs.digest(streamCtx), "hashStream.digest", failures);
     if (toHex(d) != "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad") {
       std::printf("FAIL[hashStream.sha256]: digest mismatch %s\n", toHex(d).c_str());
       failures += 1;
     }
-    expectOfslError<StreamErr>([&]() { hs.update(streamCtx, abc); },
-                               OFSN_CRYPTO_STREAM_ERR_INVALID_STATE, "hashStream.update_after_final", failures);
-    expectOfslError<StreamErr>([&]() { (void)hs.digest(streamCtx); },
-                               OFSN_CRYPTO_STREAM_ERR_INVALID_STATE, "hashStream.digest_after_final", failures);
+    expectOfslError([&]() { return hs.update(streamCtx, abc); },
+                    OFSN_CRYPTO_STREAM_ERR_INVALID_STATE, "hashStream.update_after_final", failures);
+    expectOfslError([&]() { return hs.digest(streamCtx); },
+                    OFSN_CRYPTO_STREAM_ERR_INVALID_STATE, "hashStream.digest_after_final", failures);
     hs.dispose();
   }
   for (const char* alg : {"SHA-384", "SHA-512", "SHA3-256", "SHA3-384", "SHA3-512", "BLAKE2b-256", "BLAKE2b-512", "SM3"}) {
-    auto hs = HashStream::create(streamCtx, alg, 0);
-    hs.update(streamCtx, abc);
-    const auto d = hs.digest(streamCtx);
+    auto hs = requireResult(HashStream::create(streamCtx, alg, 0), "hashStream.alg.create", failures);
+    requireStatus(hs.update(streamCtx, abc), "hashStream.alg.update", failures);
+    const auto d = requireResult(hs.digest(streamCtx), "hashStream.alg.digest", failures);
     if (std::string(alg) == "SM3" && toHex(d) != "66c7f0f462eeedd9d1f2d46bdc10e4e24167c4875cf2f7a2297da02b8f4ba8e0") {
       std::printf("FAIL[hashStream.SM3]: digest=%s\n", toHex(d).c_str());
       failures += 1;
@@ -105,9 +113,9 @@ void runStreamAndRandomSuite(const openfsn::crypto_primitives::OfslContext& prim
     }
   }
   {
-    auto hs = HashStream::create(streamCtx, "SHAKE-256", 64);
-    hs.update(streamCtx, abc);
-    if (hs.digest(streamCtx).size() != 64) {
+    auto hs = requireResult(HashStream::create(streamCtx, "SHAKE-256", 64), "hashStream.shake.create", failures);
+    requireStatus(hs.update(streamCtx, abc), "hashStream.shake.update", failures);
+    if (requireResult(hs.digest(streamCtx), "hashStream.shake.digest", failures).size() != 64) {
       std::printf("FAIL[hashStream.SHAKE-256]: len\n");
       failures += 1;
     }
@@ -117,24 +125,24 @@ void runStreamAndRandomSuite(const openfsn::crypto_primitives::OfslContext& prim
   const auto key = toUtf8Bytes("0123456789abcdef0123456789abcdef");
   const auto custom = toUtf8Bytes("ctx-label");
   for (const char* alg : {"HMAC-SHA256", "HMAC-SHA384", "HMAC-SHA512", "HMAC-SHA3-256", "HMAC-SHA3-384", "HMAC-SHA3-512", "HMAC-SM3"}) {
-    auto s = HmacStream::create(streamCtx, alg, key, {}, 0);
-    s.update(streamCtx, std::span<const std::uint8_t>(abc.data(), 1));
-    s.update(streamCtx, std::span<const std::uint8_t>(abc.data() + 1, 2));
-    const auto streamMac = s.finalize(streamCtx);
-    const auto oneShot = HMAC::compute(primCtx, alg, key, abc);
-    if (streamMac != oneShot) {
+    auto s = requireResult(HmacStream::create(streamCtx, alg, key, openfsn::ByteSpan{}, 0), "hmacStream.create", failures);
+    requireStatus(s.update(streamCtx, abc.view().subspan(0, 1)), "hmacStream.update.1", failures);
+    requireStatus(s.update(streamCtx, abc.view().subspan(1, 2)), "hmacStream.update.2", failures);
+    const auto streamMac = requireResult(s.finalize(streamCtx), "hmacStream.finalize", failures);
+    const auto oneShot = requireResult(HMAC::compute(primCtx, alg, key, abc), "hmac.compute", failures);
+    if (!(streamMac == oneShot)) {
       std::printf("FAIL[hmacStream.%s]: stream != oneshot\n", alg);
       failures += 1;
     }
-    expectOfslError<StreamErr>([&]() { (void)s.finalize(streamCtx); },
-                               OFSN_CRYPTO_STREAM_ERR_INVALID_STATE, "hmacStream.after_final", failures);
+    expectOfslError([&]() { return s.finalize(streamCtx); },
+                    OFSN_CRYPTO_STREAM_ERR_INVALID_STATE, "hmacStream.after_final", failures);
   }
   {
-    auto km = HmacStream::create(streamCtx, "KMAC-256", key, custom, 48);
-    km.update(streamCtx, abc);
-    const auto streamKmac = km.finalize(streamCtx);
-    const auto oneShotKmac = KMAC::compute(primCtx, "KMAC-256", key, abc, custom, 48);
-    if (streamKmac.size() != 48 || streamKmac != oneShotKmac) {
+    auto km = requireResult(HmacStream::create(streamCtx, "KMAC-256", key, custom, 48), "kmacStream.create", failures);
+    requireStatus(km.update(streamCtx, abc), "kmacStream.update", failures);
+    const auto streamKmac = requireResult(km.finalize(streamCtx), "kmacStream.finalize", failures);
+    const auto oneShotKmac = requireResult(KMAC::compute(primCtx, "KMAC-256", key, abc, custom, 48), "kmac.compute", failures);
+    if (streamKmac.size() != 48 || !(streamKmac == oneShotKmac)) {
       std::printf("FAIL[kmacStream]: mismatch\n");
       failures += 1;
     }
@@ -142,61 +150,64 @@ void runStreamAndRandomSuite(const openfsn::crypto_primitives::OfslContext& prim
 
   // 4. AeadStream 全算法分段加密解密 + 篡改检测 + 状态机负例
   const auto aad = toUtf8Bytes("header-aad");
-  const std::vector<std::uint8_t> plain(103, 0x42U);
+  openfsn::Bytes plain;
+  plain.resize(103U);
+  std::memset(plain.data(), 0x42, plain.size());
   struct AeadSpec { const char* alg; std::size_t keyLen; std::size_t nonceLen; };
   const AeadSpec specs[] = {
       {"AES-128-GCM", 16, 12}, {"AES-192-GCM", 24, 12}, {"AES-256-GCM", 32, 12},
       {"ChaCha20-Poly1305", 32, 12}, {"XChaCha20-Poly1305", 32, 24}, {"SM4-GCM", 16, 12},
   };
   for (const auto& sp : specs) {
-    const auto ak = CSPRNG::randomBytes(static_cast<std::uint32_t>(sp.keyLen));
-    const auto an = CSPRNG::randomBytes(static_cast<std::uint32_t>(sp.nonceLen));
-    auto enc = AeadStream::create(streamCtx, sp.alg, true, ak, an, aad);
-    std::vector<std::uint8_t> ct;
-    auto c1 = enc.update(streamCtx, std::span<const std::uint8_t>(plain.data(), 17));
-    auto c2 = enc.update(streamCtx, std::span<const std::uint8_t>(plain.data() + 17, 40));
-    auto c3 = enc.finish(streamCtx, std::span<const std::uint8_t>(plain.data() + 57, plain.size() - 57));
-    ct.insert(ct.end(), c1.begin(), c1.end());
-    ct.insert(ct.end(), c2.begin(), c2.end());
-    ct.insert(ct.end(), c3.begin(), c3.end());
-    expectOfslError<StreamErr>([&]() { (void)enc.finish(streamCtx, {}); },
-                               OFSN_CRYPTO_STREAM_ERR_INVALID_STATE, "aead.enc_after_finish", failures);
+    const auto ak = requireResult(CSPRNG::randomBytes(static_cast<std::uint32_t>(sp.keyLen)), "aead.key", failures);
+    const auto an = requireResult(CSPRNG::randomBytes(static_cast<std::uint32_t>(sp.nonceLen)), "aead.nonce", failures);
+    auto enc = requireResult(AeadStream::create(streamCtx, sp.alg, true, ak, an, aad), "aead.enc.create", failures);
+    openfsn::Bytes ct;
+    const auto c1 = requireResult(enc.update(streamCtx, plain.view().subspan(0, 17)), "aead.enc.u1", failures);
+    const auto c2 = requireResult(enc.update(streamCtx, plain.view().subspan(17, 40)), "aead.enc.u2", failures);
+    const auto c3 = requireResult(enc.finish(streamCtx, plain.view().subspan(57)), "aead.enc.fin", failures);
+    ct.append(c1);
+    ct.append(c2);
+    ct.append(c3);
+    expectOfslError([&]() { return enc.finish(streamCtx, openfsn::ByteSpan{}); },
+                    OFSN_CRYPTO_STREAM_ERR_INVALID_STATE, "aead.enc_after_finish", failures);
 
-    auto dec = AeadStream::create(streamCtx, sp.alg, false, ak, an, aad);
-    std::vector<std::uint8_t> pt;
-    auto p1 = dec.update(streamCtx, std::span<const std::uint8_t>(ct.data(), 33));
+    auto dec = requireResult(AeadStream::create(streamCtx, sp.alg, false, ak, an, aad), "aead.dec.create", failures);
+    openfsn::Bytes pt;
+    const auto p1 = requireResult(dec.update(streamCtx, ct.view().subspan(0, 33)), "aead.dec.u1", failures);
     if (!p1.empty()) {
       std::printf("FAIL[aeadStream.%s]: 解密 update 不得输出未认证明文\n", sp.alg);
       failures += 1;
     }
-    auto p2 = dec.finish(streamCtx, std::span<const std::uint8_t>(ct.data() + 33, ct.size() - 33));
-    pt.insert(pt.end(), p1.begin(), p1.end());
-    pt.insert(pt.end(), p2.begin(), p2.end());
-    if (pt != plain) {
+    const auto p2 = requireResult(dec.finish(streamCtx, ct.view().subspan(33)), "aead.dec.fin", failures);
+    pt.append(p1);
+    pt.append(p2);
+    if (!(pt == plain)) {
       std::printf("FAIL[aeadStream.%s]: 明文往返不一致\n", sp.alg);
       failures += 1;
     }
 
     auto tampered = ct;
-    tampered.back() ^= 0x01U;
-    auto decBad = AeadStream::create(streamCtx, sp.alg, false, ak, an, aad);
-    const auto badUp = decBad.update(streamCtx, std::span<const std::uint8_t>(tampered.data(), 33));
+    tampered[tampered.size() - 1U] ^= 0x01U;
+    auto decBad = requireResult(AeadStream::create(streamCtx, sp.alg, false, ak, an, aad), "aead.decBad.create", failures);
+    const auto badUp = requireResult(decBad.update(streamCtx, tampered.view().subspan(0, 33)), "aead.decBad.u1", failures);
     if (!badUp.empty()) {
       std::printf("FAIL[aeadStream.%s]: 篡改分块 update 泄漏未认证明文\n", sp.alg);
       failures += 1;
     }
-    expectOfslError<StreamErr>(
-        [&]() { (void)decBad.finish(streamCtx, std::span<const std::uint8_t>(tampered.data() + 33, tampered.size() - 33)); },
+    expectOfslError(
+        [&]() { return decBad.finish(streamCtx, tampered.view().subspan(33)); },
         OFSN_CRYPTO_STREAM_ERR_INVALID_CIPHERTEXT, "aead.tampered", failures);
   }
 
   // C ABI 分块解密零未认证输出（RUP 防护）回归测试：128B 明文 -> 144B 密文，96B+48B 分块
   {
     const std::vector<std::uint8_t> rupPlain(128U, 0x5AU);
-    const auto rupKey = CSPRNG::randomBytes(32);
-    const auto rupNonce = CSPRNG::randomBytes(12);
-    auto enc = AeadStream::create(streamCtx, "AES-256-GCM", true, rupKey, rupNonce, aad);
-    const auto rupCt = enc.finish(streamCtx, rupPlain);
+    const auto rupKey = requireResult(CSPRNG::randomBytes(32), "aead.rup.key", failures);
+    const auto rupNonce = requireResult(CSPRNG::randomBytes(12), "aead.rup.nonce", failures);
+    auto enc = requireResult(AeadStream::create(streamCtx, "AES-256-GCM", true, rupKey, rupNonce, aad), "aead.rup.enc", failures);
+    const auto rupCt = requireResult(
+        enc.finish(streamCtx, openfsn::ByteSpan(rupPlain.data(), rupPlain.size())), "aead.rup.fin", failures);
     if (rupCt.size() != 144U) {
       std::printf("FAIL[aeadStream.rup]: 密文长度期望 144 实际 %zu\n", rupCt.size());
       failures += 1;
@@ -231,7 +242,7 @@ void runStreamAndRandomSuite(const openfsn::crypto_primitives::OfslContext& prim
       }
 
       auto badCt = rupCt;
-      badCt.back() ^= 0xFFU;
+      badCt[badCt.size() - 1U] ^= 0xFFU;
       ofsn_aead_stream_t* hBad = nullptr;
       if (ofsn_aead_stream_create(
               streamCtx.nativeHandle(), aeadName, 11, 0, rupKey.data(), rupKey.size(),
@@ -279,12 +290,12 @@ void runStreamAndRandomSuite(const openfsn::crypto_primitives::OfslContext& prim
   std::printf("OK: CSPRNG 与流式 Hash/HMAC/AEAD 验证通过\n");
 }
 
-void runMacGmPqcModernSuite(const openfsn::crypto_primitives::OfslContext& primCtx,
-                            const openfsn::crypto_symmetric::OfslContext& symCtx,
-                            const openfsn::crypto_asymmetric::OfslContext& asymCtx,
-                            const openfsn::crypto_gm::OfslContext& gmCtx,
-                            const openfsn::crypto_pqc::OfslContext& pqcCtx,
-                            const openfsn::crypto_pqc::OfslContext& pqcEmptyCtx,
+void runMacGmPqcModernSuite(const openfsn::OfslContext& primCtx,
+                            const openfsn::OfslContext& symCtx,
+                            const openfsn::OfslContext& asymCtx,
+                            const openfsn::OfslContext& gmCtx,
+                            const openfsn::OfslContext& pqcCtx,
+                            const openfsn::OfslContext& pqcEmptyCtx,
                             int& failures) {
   using openfsn::crypto::asymmetric::Ed448;
   using openfsn::crypto::asymmetric::X448;
@@ -304,34 +315,28 @@ void runMacGmPqcModernSuite(const openfsn::crypto_primitives::OfslContext& primC
   using openfsn::crypto::symmetric::AESSIV;
   using openfsn::crypto::symmetric::XChaCha20Poly1305;
 
-  using PrimErr = openfsn::crypto_primitives::OFSLError;
-  using SymErr = openfsn::crypto_symmetric::OFSLError;
-  using AsymErr = openfsn::crypto_asymmetric::OFSLError;
-  using GmErr = openfsn::crypto_gm::OFSLError;
-  using PqcErr = openfsn::crypto_pqc::OFSLError;
-
   const auto msg = toUtf8Bytes("openfsn-crypto-expansion-vector");
   const auto abc = toUtf8Bytes("abc");
 
   // 1. HMAC RFC 4231 Test Case 2 + SHAKE + KMAC + SM3
   const auto rfcKey = toUtf8Bytes("Jefe");
   const auto rfcData = toUtf8Bytes("what do ya want for nothing?");
-  const auto hmacVec = HMAC::compute(primCtx, "HMAC-SHA256", rfcKey, rfcData);
+  const auto hmacVec = requireResult(HMAC::compute(primCtx, "HMAC-SHA256", rfcKey, rfcData), "hmac.rfc4231", failures);
   if (toHex(hmacVec) != "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843") {
     std::printf("FAIL[hmac.rfc4231]: %s\n", toHex(hmacVec).c_str());
     failures += 1;
   }
-  const auto hmac384Vec = HMAC::compute(primCtx, "HMAC-SHA384", rfcKey, rfcData);
+  const auto hmac384Vec = requireResult(HMAC::compute(primCtx, "HMAC-SHA384", rfcKey, rfcData), "hmac384.rfc4231", failures);
   if (toHex(hmac384Vec) != "af45d2e376484031617f78d2b58a6b1b9c7ef464f5a01b47e42ec3736322445e8e2240ca5e69e2c78b3239ecfab21649") {
     std::printf("FAIL[hmac384.rfc4231]: %s\n", toHex(hmac384Vec).c_str());
     failures += 1;
   }
-  const auto shake128 = SHAKE::derive(primCtx, "SHAKE-128", abc, 32);
+  const auto shake128 = requireResult(SHAKE::derive(primCtx, "SHAKE-128", abc, 32), "shake128.abc", failures);
   if (toHex(shake128) != "5881092dd818bf5cf8a3ddb793fbcba74097d5c526a6d35f97b83351940f2cc8") {
     std::printf("FAIL[shake128.abc]: %s\n", toHex(shake128).c_str());
     failures += 1;
   }
-  const auto shake256 = SHAKE::derive(primCtx, "SHAKE-256", abc, 32);
+  const auto shake256 = requireResult(SHAKE::derive(primCtx, "SHAKE-256", abc, 32), "shake256.abc", failures);
   if (toHex(shake256) != "483366601360a8771c6863080cc4114d8db44530f8f1e1ee4f94ea37e78b5739") {
     std::printf("FAIL[shake256.abc]: %s\n", toHex(shake256).c_str());
     failures += 1;
@@ -339,101 +344,100 @@ void runMacGmPqcModernSuite(const openfsn::crypto_primitives::OfslContext& primC
   {
     const auto kmacKey = fromHex("404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f");
     const auto kmacMsg = fromHex("00010203");
-    const auto kmacKat = KMAC::compute(primCtx, "KMAC-128", kmacKey, kmacMsg, {}, 32);
+    const auto kmacKat = requireResult(KMAC::compute(primCtx, "KMAC-128", kmacKey, kmacMsg, openfsn::ByteSpan{}, 32), "kmac128.nist", failures);
     if (toHex(kmacKat) != "e5780b0d3ea6f7d3a429c5706aa43a00fadbd7d49628839e3187243f456ee14e") {
       std::printf("FAIL[kmac128.nist]: %s\n", toHex(kmacKat).c_str());
       failures += 1;
     }
   }
-  if (toHex(SM3::digest(gmCtx, abc)) != "66c7f0f462eeedd9d1f2d46bdc10e4e24167c4875cf2f7a2297da02b8f4ba8e0") {
+  if (toHex(requireResult(SM3::digest(gmCtx, abc), "sm3.abc", failures)) != "66c7f0f462eeedd9d1f2d46bdc10e4e24167c4875cf2f7a2297da02b8f4ba8e0") {
     std::printf("FAIL[sm3.abc]: mismatch\n");
     failures += 1;
   }
 
   // 2. SM4-GCM / SM4-CBC / SM4-CTR
-  const auto sm4Key = CSPRNG::randomBytes(16);
-  const auto sm4Iv12 = CSPRNG::randomBytes(12);
-  const auto sm4Iv16 = CSPRNG::randomBytes(16);
+  const auto sm4Key = requireResult(CSPRNG::randomBytes(16), "sm4.key", failures);
+  const auto sm4Iv12 = requireResult(CSPRNG::randomBytes(12), "sm4.iv12", failures);
+  const auto sm4Iv16 = requireResult(CSPRNG::randomBytes(16), "sm4.iv16", failures);
   const auto aad = toUtf8Bytes("sm4-aad");
   for (const char* mode : {"SM4-GCM", "SM4-CBC", "SM4-CTR"}) {
     const bool isGcm = std::string(mode) == "SM4-GCM";
     const auto& iv = isGcm ? sm4Iv12 : sm4Iv16;
-    const std::vector<std::uint8_t> modeAad = isGcm ? aad : std::vector<std::uint8_t>{};
-    const auto ct = SM4::encrypt(gmCtx, mode, sm4Key, iv, modeAad, msg);
-    const auto pt = SM4::decrypt(gmCtx, mode, sm4Key, iv, modeAad, ct);
-    if (pt != msg) {
+    const openfsn::ByteSpan modeAad = isGcm ? aad.view() : openfsn::ByteSpan{};
+    const auto ct = requireResult(SM4::encrypt(gmCtx, mode, sm4Key, iv, modeAad, msg), "sm4.enc", failures);
+    const auto pt = requireResult(SM4::decrypt(gmCtx, mode, sm4Key, iv, modeAad, ct), "sm4.dec", failures);
+    if (!(pt == msg)) {
       std::printf("FAIL[sm4.%s]: 往返不一致\n", mode);
       failures += 1;
     }
   }
-  expectOfslError<GmErr>([&]() { (void)SM4::encrypt(gmCtx, "SM4-CBC", sm4Key, sm4Iv16, aad, msg); },
-                         OFSN_ERR_INVALID_ARG, "sm4_cbc.non_empty_aad", failures);
-  auto badSm4Key = sm4Key;
-  badSm4Key.pop_back();
-  expectOfslError<GmErr>([&]() { (void)SM4::encrypt(gmCtx, "SM4-GCM", badSm4Key, sm4Iv12, aad, msg); },
-                         OFSN_CRYPTO_GM_ERR_INVALID_KEY, "sm4.bad_key_len", failures);
-  auto badGcm = SM4::encrypt(gmCtx, "SM4-GCM", sm4Key, sm4Iv12, aad, msg);
+  expectOfslError([&]() { return SM4::encrypt(gmCtx, "SM4-CBC", sm4Key, sm4Iv16, aad, msg); },
+                  OFSN_ERR_INVALID_ARG, "sm4_cbc.non_empty_aad", failures);
+  const auto badSm4Key = sm4Key.view().subspan(0, sm4Key.size() - 1U);
+  expectOfslError([&]() { return SM4::encrypt(gmCtx, "SM4-GCM", badSm4Key, sm4Iv12, aad, msg); },
+                  OFSN_CRYPTO_GM_ERR_INVALID_KEY, "sm4.bad_key_len", failures);
+  auto badGcm = requireResult(SM4::encrypt(gmCtx, "SM4-GCM", sm4Key, sm4Iv12, aad, msg), "sm4_gcm.enc", failures);
   badGcm[0] ^= 0x80U;
-  expectOfslError<GmErr>([&]() { (void)SM4::decrypt(gmCtx, "SM4-GCM", sm4Key, sm4Iv12, aad, badGcm); },
-                         OFSN_CRYPTO_GM_ERR_INVALID_CIPHERTEXT, "sm4_gcm.tampered", failures);
+  expectOfslError([&]() { return SM4::decrypt(gmCtx, "SM4-GCM", sm4Key, sm4Iv12, aad, badGcm); },
+                  OFSN_CRYPTO_GM_ERR_INVALID_CIPHERTEXT, "sm4_gcm.tampered", failures);
 
   // 3. SM2 密钥/签名/验签/加解密 + 逗号注入拒绝
-  const auto sm2Kp = SM2::generateKeyPair(gmCtx);
-  const auto sm2Sig = SM2::sign(gmCtx, sm2Kp.privateKey, "", msg);
-  if (!SM2::verify(gmCtx, sm2Kp.publicKey, "", msg, sm2Sig)
-      || SM2::verify(gmCtx, sm2Kp.publicKey, "other-id", msg, sm2Sig)) {
+  const auto sm2Kp = requireResult(SM2::generateKeyPair(gmCtx), "sm2.gen", failures);
+  const auto sm2Sig = requireResult(SM2::sign(gmCtx, sm2Kp.privateKey, "", msg), "sm2.sign", failures);
+  if (!requireResult(SM2::verify(gmCtx, sm2Kp.publicKey, "", msg, sm2Sig), "sm2.verify.ok", failures)
+      || requireResult(SM2::verify(gmCtx, sm2Kp.publicKey, "other-id", msg, sm2Sig), "sm2.verify.bad", failures)) {
     std::printf("FAIL[sm2.sign_verify]: 验签行为错误\n");
     failures += 1;
   }
-  const auto sm2CustomSig = SM2::sign(gmCtx, sm2Kp.privateKey, "alice@openfsn", msg);
-  if (!SM2::verify(gmCtx, sm2Kp.publicKey, "alice@openfsn", msg, sm2CustomSig)) {
+  const auto sm2CustomSig = requireResult(SM2::sign(gmCtx, sm2Kp.privateKey, "alice@openfsn", msg), "sm2.custom_id.sign", failures);
+  if (!requireResult(SM2::verify(gmCtx, sm2Kp.publicKey, "alice@openfsn", msg, sm2CustomSig), "sm2.custom_id.verify", failures)) {
     std::printf("FAIL[sm2.custom_id]: 自定义 userId 验签失败\n");
     failures += 1;
   }
-  expectOfslError<GmErr>([&]() { (void)SM2::sign(gmCtx, sm2Kp.privateKey, "bad,id", msg); },
-                         OFSN_ERR_INVALID_ARG, "sm2.comma_in_userid", failures);
-  const auto sm2Ct = SM2::encrypt(gmCtx, sm2Kp.publicKey, msg);
-  if (SM2::decrypt(gmCtx, sm2Kp.privateKey, sm2Ct) != msg) {
+  expectOfslError([&]() { return SM2::sign(gmCtx, sm2Kp.privateKey, "bad,id", msg); },
+                  OFSN_ERR_INVALID_ARG, "sm2.comma_in_userid", failures);
+  const auto sm2Ct = requireResult(SM2::encrypt(gmCtx, sm2Kp.publicKey, msg), "sm2.enc", failures);
+  if (!(requireResult(SM2::decrypt(gmCtx, sm2Kp.privateKey, sm2Ct), "sm2.dec", failures) == msg)) {
     std::printf("FAIL[sm2.encrypt_decrypt]: 明文不一致\n");
     failures += 1;
   }
   auto badSm2Ct = sm2Ct;
-  badSm2Ct.back() ^= 0x01U;
-  expectOfslError<GmErr>([&]() { (void)SM2::decrypt(gmCtx, sm2Kp.privateKey, badSm2Ct); },
-                         OFSN_CRYPTO_GM_ERR_INVALID_CIPHERTEXT, "sm2.tampered_ct", failures);
+  badSm2Ct[badSm2Ct.size() - 1U] ^= 0x01U;
+  expectOfslError([&]() { return SM2::decrypt(gmCtx, sm2Kp.privateKey, badSm2Ct); },
+                  OFSN_CRYPTO_GM_ERR_INVALID_CIPHERTEXT, "sm2.tampered_ct", failures);
   const auto p256PubDer = fromHex(
       "3059301306072a8648ce3d020106082a8648ce3d03010703420004"
       "6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296"
       "4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5");
-  expectOfslError<GmErr>([&]() { (void)SM2::verify(gmCtx, p256PubDer, "", msg, sm2Sig); },
-                         OFSN_CRYPTO_GM_ERR_INVALID_KEY, "sm2.non_sm2_curve_verify", failures);
-  expectOfslError<GmErr>([&]() { (void)SM2::encrypt(gmCtx, p256PubDer, msg); },
-                         OFSN_CRYPTO_GM_ERR_INVALID_KEY, "sm2.non_sm2_curve_encrypt", failures);
+  expectOfslError([&]() { return SM2::verify(gmCtx, p256PubDer, "", msg, sm2Sig); },
+                  OFSN_CRYPTO_GM_ERR_INVALID_KEY, "sm2.non_sm2_curve_verify", failures);
+  expectOfslError([&]() { return SM2::encrypt(gmCtx, p256PubDer, msg); },
+                  OFSN_CRYPTO_GM_ERR_INVALID_KEY, "sm2.non_sm2_curve_encrypt", failures);
 
   // 4. PQC: ML-KEM, ML-DSA, SLH-DSA
-  expectOfslError<PqcErr>([&]() { (void)MLKEM::generateKeyPair(pqcEmptyCtx, "ML-KEM-768"); },
-                          OFSN_ERR_PERMISSION_DENIED, "mlkem.unauth", failures);
+  expectOfslError([&]() { return MLKEM::generateKeyPair(pqcEmptyCtx, "ML-KEM-768"); },
+                  OFSN_ERR_PERMISSION_DENIED, "mlkem.unauth", failures);
   for (const char* variant : {"ML-KEM-512", "ML-KEM-768", "ML-KEM-1024"}) {
-    const auto kp1 = MLKEM::generateKeyPair(pqcCtx, variant);
-    const auto kp2 = MLKEM::generateKeyPair(pqcCtx, variant);
-    const auto encap = MLKEM::encapsulate(pqcCtx, variant, kp1.publicKey);
-    const auto ss1 = MLKEM::decapsulate(pqcCtx, variant, kp1.privateKey, encap.ciphertext);
-    const auto ssWrong = MLKEM::decapsulate(pqcCtx, variant, kp2.privateKey, encap.ciphertext);
-    if (ss1 != encap.sharedSecret || ss1.size() != 32 || ssWrong == ss1) {
+    const auto kp1 = requireResult(MLKEM::generateKeyPair(pqcCtx, variant), "mlkem.kp1", failures);
+    const auto kp2 = requireResult(MLKEM::generateKeyPair(pqcCtx, variant), "mlkem.kp2", failures);
+    const auto encap = requireResult(MLKEM::encapsulate(pqcCtx, variant, kp1.publicKey), "mlkem.encap", failures);
+    const auto ss1 = requireResult(MLKEM::decapsulate(pqcCtx, variant, kp1.privateKey, encap.ciphertext), "mlkem.decap1", failures);
+    const auto ssWrong = requireResult(MLKEM::decapsulate(pqcCtx, variant, kp2.privateKey, encap.ciphertext), "mlkem.decap2", failures);
+    if (!(ss1 == encap.sharedSecret) || ss1.size() != 32 || ssWrong == ss1) {
       std::printf("FAIL[mlkem.%s]: 封装解封一致性或隐式拒绝校验失败\n", variant);
       failures += 1;
     }
   }
   for (const char* variant : {"ML-DSA-44", "ML-DSA-65", "ML-DSA-87"}) {
-    const auto kp = MLDSA::generateKeyPair(pqcCtx, variant);
-    const auto sig = MLDSA::sign(pqcCtx, variant, kp.privateKey, msg);
-    if (!MLDSA::verify(pqcCtx, variant, kp.publicKey, msg, sig)) {
+    const auto kp = requireResult(MLDSA::generateKeyPair(pqcCtx, variant), "mldsa.kp", failures);
+    const auto sig = requireResult(MLDSA::sign(pqcCtx, variant, kp.privateKey, msg), "mldsa.sign", failures);
+    if (!requireResult(MLDSA::verify(pqcCtx, variant, kp.publicKey, msg, sig), "mldsa.verify.ok", failures)) {
       std::printf("FAIL[mldsa.%s]: 验签失败\n", variant);
       failures += 1;
     }
     auto tamperedMsg = msg;
     tamperedMsg[0] ^= 0xffU;
-    if (MLDSA::verify(pqcCtx, variant, kp.publicKey, tamperedMsg, sig)) {
+    if (requireResult(MLDSA::verify(pqcCtx, variant, kp.publicKey, tamperedMsg, sig), "mldsa.verify.bad", failures)) {
       std::printf("FAIL[mldsa.%s]: 篡改消息通过验签\n", variant);
       failures += 1;
     }
@@ -442,57 +446,57 @@ void runMacGmPqcModernSuite(const openfsn::crypto_primitives::OfslContext& primC
            "SLH-DSA-SHA2-128f", "SLH-DSA-SHA2-192f", "SLH-DSA-SHA2-256f",
            "SLH-DSA-SHAKE-128f", "SLH-DSA-SHAKE-192f", "SLH-DSA-SHAKE-256f",
            "SLH-DSA-SHA2-128s"}) {
-    const auto kp = SLHDSA::generateKeyPair(pqcCtx, variant);
-    const auto sig = SLHDSA::sign(pqcCtx, variant, kp.privateKey, msg);
-    if (!SLHDSA::verify(pqcCtx, variant, kp.publicKey, msg, sig)) {
+    const auto kp = requireResult(SLHDSA::generateKeyPair(pqcCtx, variant), "slhdsa.kp", failures);
+    const auto sig = requireResult(SLHDSA::sign(pqcCtx, variant, kp.privateKey, msg), "slhdsa.sign", failures);
+    if (!requireResult(SLHDSA::verify(pqcCtx, variant, kp.publicKey, msg, sig), "slhdsa.verify", failures)) {
       std::printf("FAIL[slhdsa.%s]: 验签失败\n", variant);
       failures += 1;
     }
   }
 
   // 5. XChaCha20-Poly1305 / AES-SIV / AES-KW
-  const auto xKey = CSPRNG::randomBytes(32);
-  const auto xNonce = CSPRNG::randomBytes(24);
-  const auto xCt = XChaCha20Poly1305::encrypt(symCtx, xKey, xNonce, aad, msg);
-  if (XChaCha20Poly1305::decrypt(symCtx, xKey, xNonce, aad, xCt) != msg) {
+  const auto xKey = requireResult(CSPRNG::randomBytes(32), "xchacha20.key", failures);
+  const auto xNonce = requireResult(CSPRNG::randomBytes(24), "xchacha20.nonce", failures);
+  const auto xCt = requireResult(XChaCha20Poly1305::encrypt(symCtx, xKey, xNonce, aad, msg), "xchacha20.enc", failures);
+  if (!(requireResult(XChaCha20Poly1305::decrypt(symCtx, xKey, xNonce, aad, xCt), "xchacha20.dec", failures) == msg)) {
     std::printf("FAIL[xchacha20]: 往返不一致\n");
     failures += 1;
   }
-  expectOfslError<SymErr>([&]() { (void)XChaCha20Poly1305::decrypt(symCtx, xKey, xNonce, abc, xCt); },
-                          OFSN_CRYPTO_SYMMETRIC_ERR_INVALID_CIPHERTEXT, "xchacha20.wrong_aad", failures);
+  expectOfslError([&]() { return XChaCha20Poly1305::decrypt(symCtx, xKey, xNonce, abc, xCt); },
+                  OFSN_CRYPTO_SYMMETRIC_ERR_INVALID_CIPHERTEXT, "xchacha20.wrong_aad", failures);
 
   for (const std::uint32_t sivKeyLen : {32U, 48U, 64U}) {
-    const auto sKey = CSPRNG::randomBytes(sivKeyLen);
-    const auto sNonce = CSPRNG::randomBytes(16);
-    const auto sCt = AESSIV::encrypt(symCtx, sKey, sNonce, aad, msg);
-    if (AESSIV::decrypt(symCtx, sKey, sNonce, aad, sCt) != msg) {
+    const auto sKey = requireResult(CSPRNG::randomBytes(sivKeyLen), "aes_siv.key", failures);
+    const auto sNonce = requireResult(CSPRNG::randomBytes(16), "aes_siv.nonce", failures);
+    const auto sCt = requireResult(AESSIV::encrypt(symCtx, sKey, sNonce, aad, msg), "aes_siv.enc", failures);
+    if (!(requireResult(AESSIV::decrypt(symCtx, sKey, sNonce, aad, sCt), "aes_siv.dec", failures) == msg)) {
       std::printf("FAIL[aes_siv.%u]: 往返不一致\n", sivKeyLen);
       failures += 1;
     }
   }
-  const auto kek = CSPRNG::randomBytes(32);
-  const auto targetKey16 = CSPRNG::randomBytes(16);
-  const auto wrapped = AESKW::wrap(symCtx, kek, targetKey16, false);
-  if (AESKW::unwrap(symCtx, kek, wrapped, false) != targetKey16) {
+  const auto kek = requireResult(CSPRNG::randomBytes(32), "aes_kw.kek", failures);
+  const auto targetKey16 = requireResult(CSPRNG::randomBytes(16), "aes_kw.k16", failures);
+  const auto wrapped = requireResult(AESKW::wrap(symCtx, kek, targetKey16, false), "aes_kw.wrap", failures);
+  if (!(requireResult(AESKW::unwrap(symCtx, kek, wrapped, false), "aes_kw.unwrap", failures) == targetKey16)) {
     std::printf("FAIL[aes_kw]: unpadded 往返不一致\n");
     failures += 1;
   }
   auto badWrapped = wrapped;
   badWrapped[0] ^= 0x01U;
-  expectOfslError<SymErr>([&]() { (void)AESKW::unwrap(symCtx, kek, badWrapped, false); },
-                          OFSN_CRYPTO_SYMMETRIC_ERR_INVALID_CIPHERTEXT, "aes_kw.tampered", failures);
-  const auto targetKey13 = CSPRNG::randomBytes(13);
-  const auto wrappedPad = AESKW::wrap(symCtx, kek, targetKey13, true);
-  if (AESKW::unwrap(symCtx, kek, wrappedPad, true) != targetKey13) {
+  expectOfslError([&]() { return AESKW::unwrap(symCtx, kek, badWrapped, false); },
+                  OFSN_CRYPTO_SYMMETRIC_ERR_INVALID_CIPHERTEXT, "aes_kw.tampered", failures);
+  const auto targetKey13 = requireResult(CSPRNG::randomBytes(13), "aes_kwp.k13", failures);
+  const auto wrappedPad = requireResult(AESKW::wrap(symCtx, kek, targetKey13, true), "aes_kwp.wrap", failures);
+  if (!(requireResult(AESKW::unwrap(symCtx, kek, wrappedPad, true), "aes_kwp.unwrap", failures) == targetKey13)) {
     std::printf("FAIL[aes_kwp]: padded 往返不一致\n");
     failures += 1;
   }
-  expectOfslError<SymErr>([&]() { (void)AESKW::wrap(symCtx, kek, targetKey13, false); },
-                          OFSN_ERR_INVALID_ARG, "aes_kw.unaligned_unpadded", failures);
+  expectOfslError([&]() { return AESKW::wrap(symCtx, kek, targetKey13, false); },
+                  OFSN_ERR_INVALID_ARG, "aes_kw.unaligned_unpadded", failures);
   {
     const auto rfcKek = fromHex("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f");
     const auto rfcDataKey = fromHex("00112233445566778899aabbccddeeff000102030405060708090a0b0c0d0e0f");
-    const auto rfcWrapped = AESKW::wrap(symCtx, rfcKek, rfcDataKey, false);
+    const auto rfcWrapped = requireResult(AESKW::wrap(symCtx, rfcKek, rfcDataKey, false), "aes_kw.rfc3394", failures);
     if (toHex(rfcWrapped) != "28c9f404c4b810f4cbccb35cfb87f8263f5786e2d80ed326cbc7f0e71a99f43bfb988b9b7a02dd21") {
       std::printf("FAIL[aes_kw.rfc3394]: %s\n", toHex(rfcWrapped).c_str());
       failures += 1;
@@ -500,25 +504,27 @@ void runMacGmPqcModernSuite(const openfsn::crypto_primitives::OfslContext& primC
   }
 
   // 6. Ed448 (+ Ed448ctx) / X448
-  const auto edKp = Ed448::generateKeyPair(asymCtx);
+  const auto edKp = requireResult(Ed448::generateKeyPair(asymCtx), "ed448.kp", failures);
   const auto edCtx = toUtf8Bytes("ed448-ctx-v1");
-  const auto edSig = Ed448::sign(asymCtx, edKp.privateKey, {}, msg);
-  const auto edCtxSig = Ed448::sign(asymCtx, edKp.privateKey, edCtx, msg);
-  if (!Ed448::verify(asymCtx, edKp.publicKey, {}, msg, edSig)
-      || !Ed448::verify(asymCtx, edKp.publicKey, edCtx, msg, edCtxSig)
-      || Ed448::verify(asymCtx, edKp.publicKey, {}, msg, edCtxSig)) {
+  const auto edSig = requireResult(Ed448::sign(asymCtx, edKp.privateKey, openfsn::ByteSpan{}, msg), "ed448.sign", failures);
+  const auto edCtxSig = requireResult(Ed448::sign(asymCtx, edKp.privateKey, edCtx, msg), "ed448.sign_ctx", failures);
+  if (!requireResult(Ed448::verify(asymCtx, edKp.publicKey, openfsn::ByteSpan{}, msg, edSig), "ed448.verify1", failures)
+      || !requireResult(Ed448::verify(asymCtx, edKp.publicKey, edCtx, msg, edCtxSig), "ed448.verify2", failures)
+      || requireResult(Ed448::verify(asymCtx, edKp.publicKey, openfsn::ByteSpan{}, msg, edCtxSig), "ed448.verify3", failures)) {
     std::printf("FAIL[ed448]: 签名或上下文隔离失败\n");
     failures += 1;
   }
-  std::vector<std::uint8_t> oversizeEdCtx(256, 0x11U);
-  expectOfslError<AsymErr>([&]() { (void)Ed448::sign(asymCtx, edKp.privateKey, oversizeEdCtx, msg); },
-                           OFSN_ERR_INVALID_ARG, "ed448.oversize_ctx", failures);
+  openfsn::Bytes oversizeEdCtx;
+  oversizeEdCtx.resize(256U);
+  std::memset(oversizeEdCtx.data(), 0x11, oversizeEdCtx.size());
+  expectOfslError([&]() { return Ed448::sign(asymCtx, edKp.privateKey, oversizeEdCtx, msg); },
+                  OFSN_ERR_INVALID_ARG, "ed448.oversize_ctx", failures);
 
-  const auto xAlice = X448::generateKeyPair(asymCtx);
-  const auto xBob = X448::generateKeyPair(asymCtx);
-  const auto secA = X448::deriveSharedSecret(asymCtx, xAlice.privateKey, xBob.publicKey);
-  const auto secB = X448::deriveSharedSecret(asymCtx, xBob.privateKey, xAlice.publicKey);
-  if (secA.size() != 56 || secA != secB) {
+  const auto xAlice = requireResult(X448::generateKeyPair(asymCtx), "x448.alice", failures);
+  const auto xBob = requireResult(X448::generateKeyPair(asymCtx), "x448.bob", failures);
+  const auto secA = requireResult(X448::deriveSharedSecret(asymCtx, xAlice.privateKey, xBob.publicKey), "x448.secA", failures);
+  const auto secB = requireResult(X448::deriveSharedSecret(asymCtx, xBob.privateKey, xAlice.publicKey), "x448.secB", failures);
+  if (secA.size() != 56 || !(secA == secB)) {
     std::printf("FAIL[x448]: 共享密钥不一致 len=%zu\n", secA.size());
     failures += 1;
   }
@@ -527,37 +533,39 @@ void runMacGmPqcModernSuite(const openfsn::crypto_primitives::OfslContext& primC
   const auto pwd = toUtf8Bytes("correct-horse-battery-staple");
   const auto salt = toUtf8Bytes("0123456789abcdef");
   for (const char* v : {"Argon2i", "Argon2d", "Argon2id"}) {
-    const auto d1 = Argon2::derive(primCtx, v, pwd, salt, 64, 2, 2, 32);
-    const auto d2 = Argon2::derive(primCtx, v, pwd, salt, 64, 2, 2, 32);
-    if (d1.size() != 32 || d1 != d2) {
+    const auto d1 = requireResult(Argon2::derive(primCtx, v, pwd, salt, 64, 2, 2, 32), "argon2.d1", failures);
+    const auto d2 = requireResult(Argon2::derive(primCtx, v, pwd, salt, 64, 2, 2, 32), "argon2.d2", failures);
+    if (d1.size() != 32 || !(d1 == d2)) {
       std::printf("FAIL[argon2.%s]: 派生异常\n", v);
       failures += 1;
     }
   }
-  expectOfslError<PrimErr>([&]() { (void)Argon2::derive(primCtx, "Argon2id", pwd, salt, 65537U, 1, 1, 32); },
-                           OFSN_ERR_RESOURCE_EXHAUSTED, "argon2.over_budget_mem", failures);
-  expectOfslError<PrimErr>([&]() { (void)Argon2::derive(primCtx, "Argon2id", pwd, salt, 8U, 1, 2, 32); },
-                           OFSN_ERR_INVALID_ARG, "argon2.mem_lt_8p", failures);
+  expectOfslError([&]() { return Argon2::derive(primCtx, "Argon2id", pwd, salt, 65537U, 1, 1, 32); },
+                  OFSN_ERR_RESOURCE_EXHAUSTED, "argon2.over_budget_mem", failures);
+  expectOfslError([&]() { return Argon2::derive(primCtx, "Argon2id", pwd, salt, 8U, 1, 2, 32); },
+                  OFSN_ERR_INVALID_ARG, "argon2.mem_lt_8p", failures);
   {
     const auto rfcPwd = fromHex("0101010101010101010101010101010101010101010101010101010101010101");
     const auto rfcSalt = fromHex("02020202020202020202020202020202");
-    const auto rfcOut = Argon2::derive(primCtx, "Argon2id", rfcPwd, rfcSalt, 32U, 3U, 4U, 32U);
+    const auto rfcOut = requireResult(Argon2::derive(primCtx, "Argon2id", rfcPwd, rfcSalt, 32U, 3U, 4U, 32U), "argon2id.rfc9106", failures);
     if (toHex(rfcOut) != "03aab965c12001c9d7d0d2de33192c0494b684bb148196d73c1df1acaf6d0c2e") {
       std::printf("FAIL[argon2id.rfc9106]: %s\n", toHex(rfcOut).c_str());
       failures += 1;
     }
   }
 
-  const auto bcHash = Bcrypt::hash(primCtx, "openfsn-password", 4);
-  if (!Bcrypt::verify(primCtx, "openfsn-password", bcHash) || Bcrypt::verify(primCtx, "wrong", bcHash)) {
+  const auto bcHash = requireResult(Bcrypt::hash(primCtx, "openfsn-password", 4), "bcrypt.hash", failures);
+  if (!requireResult(Bcrypt::verify(primCtx, "openfsn-password", bcHash), "bcrypt.verify.ok", failures)
+      || requireResult(Bcrypt::verify(primCtx, "wrong", bcHash), "bcrypt.verify.bad", failures)) {
     std::printf("FAIL[bcrypt]: 校验行为异常\n");
     failures += 1;
   }
-  expectOfslError<PrimErr>([&]() { (void)Bcrypt::hash(primCtx, std::string(73, 'x'), 4); },
-                           OFSN_ERR_INVALID_ARG, "bcrypt.over_72_bytes", failures);
-  std::string nulPwd("abc\0def", 7);
-  expectOfslError<PrimErr>([&]() { (void)Bcrypt::hash(primCtx, nulPwd, 4); },
-                           OFSN_ERR_INVALID_ARG, "bcrypt.nul_byte", failures);
+  const std::string over72(73, 'x');
+  expectOfslError([&]() { return Bcrypt::hash(primCtx, openfsn::StringView(over72.data(), over72.size()), 4); },
+                  OFSN_ERR_INVALID_ARG, "bcrypt.over_72_bytes", failures);
+  const std::string nulPwd("abc\0def", 7);
+  expectOfslError([&]() { return Bcrypt::hash(primCtx, openfsn::StringView(nulPwd.data(), nulPwd.size()), 4); },
+                  OFSN_ERR_INVALID_ARG, "bcrypt.nul_byte", failures);
 
   std::printf("OK: MAC/GM/PQC/Modern/KDF 全域正反例验证通过\n");
 }

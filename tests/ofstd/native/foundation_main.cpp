@@ -10,7 +10,6 @@
 #include <initializer_list>
 #include <limits>
 #include <memory>
-#include <span>
 #include <string>
 
 static std::unique_ptr<char, decltype(&std::free)> env_text(const char* name) {
@@ -90,8 +89,12 @@ int main() {
   if (id == "free-null") { ofsn_free(nullptr); return finishVector(true, {"foundation-core:ofsn_free"}); }
   if (id == "status-known" || id == "status-unknown") {
     const auto status = static_cast<ofsn_status_t>(json_number(json, "status"));
-    const bool ok = std::strcmp(ofsn_status_name_get(status), json_string(json, "name").c_str()) == 0
-        && std::strcmp(ofsn_status_message_get(status), json_string(json, "message").c_str()) == 0;
+    const auto expectedName = json_string(json, "name");
+    const auto expectedMessage = json_string(json, "message");
+    const bool ok = std::strcmp(ofsn_status_name_get(status), expectedName.c_str()) == 0
+        && std::strcmp(ofsn_status_message_get(status), expectedMessage.c_str()) == 0
+        && openfsn::foundation::Status::name(status) == openfsn::StringView(expectedName.c_str(), expectedName.size())
+        && openfsn::foundation::Status::message(status) == openfsn::StringView(expectedMessage.c_str(), expectedMessage.size());
     return id == "status-known"
         ? finishVector(ok, {"foundation-core:ofsn_status_name_get", "foundation-core:ofsn_status_message_get"})
         : finishVector(ok);
@@ -100,19 +103,16 @@ int main() {
     const auto length = static_cast<std::uint64_t>(json_number(json, "length"));
     std::uint8_t bytes[64]{};
     if (length > sizeof(bytes)) return finishVector(false, id == "random-nonzero" ? std::initializer_list<const char*>{"foundation-core:ofsn_random_fill"} : std::initializer_list<const char*>{});
-    bool sdkFillSucceeded = false;
-    try {
-      openfsn::foundation::SecureRandom::fill(std::span<std::uint8_t>{bytes, static_cast<std::size_t>(length)});
-      sdkFillSucceeded = true;
-    } catch (...) {
-      sdkFillSucceeded = false;
-    }
-    return finishVector(ofsn_random_fill(length == 0 ? nullptr : bytes, length) == OFSN_OK && sdkFillSucceeded,
+    const auto sdkFillRes = openfsn::foundation::SecureRandom::fill(
+        length == 0 ? nullptr : bytes, static_cast<std::size_t>(length));
+    return finishVector(ofsn_random_fill(length == 0 ? nullptr : bytes, length) == OFSN_OK && sdkFillRes.ok(),
                         id == "random-nonzero" ? std::initializer_list<const char*>{"foundation-core:ofsn_random_fill"} : std::initializer_list<const char*>{});
   }
   if (id == "abi-version") {
     ofsn_version_t version = 0;
-    return finishVector(ofsn_version_get(&version) == OFSN_OK && version == OFSN_ABI_VERSION,
+    const auto sdkVer = openfsn::foundation::Version::get();
+    return finishVector(ofsn_version_get(&version) == OFSN_OK && version == OFSN_ABI_VERSION
+                        && sdkVer.ok() && sdkVer.value().outVersion == OFSN_ABI_VERSION,
                         {"foundation-core:ofsn_version_get"});
   }
   if (id == "capability-known" || id == "capability-unknown") {
@@ -120,13 +120,16 @@ int main() {
     ofsn_version_t version = 0;
     std::int32_t supported = 0;
     const auto status = ofsn_capability_query(capability, &version, &supported);
+    const auto sdkCap = openfsn::foundation::Capability::query(capability);
     if (id == "capability-unknown") {
-      const bool statusMatches = status == json_number(json, "status");
+      const bool statusMatches = status == json_number(json, "status") && !sdkCap.ok() && sdkCap.code() == status;
       const bool errorMatches = std::strcmp(ofsn_status_name_get(status), json_string(json, "name").c_str()) == 0
           && std::strcmp(ofsn_status_message_get(status), json_string(json, "message").c_str()) == 0;
       return finishVector(statusMatches && errorMatches, {}, status, "specified-negative", "foundation");
     }
-    return finishVector(status == OFSN_OK && supported == 1 && version == OFSN_OFSTD_VERSION,
+    return finishVector(status == OFSN_OK && supported == 1 && version == OFSN_OFSTD_VERSION
+                        && sdkCap.ok() && sdkCap.value().outSupported == 1
+                        && sdkCap.value().outVersion == OFSN_OFSTD_VERSION,
                         {"foundation-core:ofsn_capability_query"});
   }
   return 91;

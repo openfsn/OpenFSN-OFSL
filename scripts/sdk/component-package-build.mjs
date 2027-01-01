@@ -150,7 +150,8 @@ export async function buildComponentPackages({ layout, moduleNames, compositionN
   const archivesRoot = slotPath(root, archivesPath);
   mkdirSync(modulesRoot, { recursive: true });
   mkdirSync(archivesRoot, { recursive: true });
-  if (!reuseValidatedBuild) buildTrack({ layout, moduleNames, packagePlan, isWeb, runCommand,
+  const extraNativeHeaderUnits = isWeb ? [] : collectNativeHeaderDependencyUnits({ moduleNames, packagePlan });
+  if (!reuseValidatedBuild) buildTrack({ layout, moduleNames, extraNativeHeaderUnits, packagePlan, isWeb, runCommand,
     compositionName, databaseNativeValidation, databaseWebValidation });
   const binding = isWeb ? null : resolveCurrentBuildBinding({ layout, lane: 'native' });
   const nativeIdentity = binding ? {
@@ -213,10 +214,30 @@ export async function buildComponentPackages({ layout, moduleNames, compositionN
     add(findOfslPackage(packagePlan, 'composition:network'), [...networkUnits], 'network');
   }
   if (isWeb) for (const id of ['support:runtime', 'support:consumer-kit']) add(findOfslPackage(packagePlan, id), [], id.slice(8), true);
+  if (!isWeb) {
+    // 自动补全 Native Header-Only 依赖的跨单元头文件包（如 7 个网络包依赖的 unit:network_capability），确保单 profile 打包自洽。
+    for (const depUnit of extraNativeHeaderUnits) {
+      add(findOfslPackage(packagePlan, `unit:${depUnit}`), [depUnit], depUnit);
+    }
+  }
   if (!isWeb && moduleNames.some((unit) => requiresSharedNetworkRuntime(unit))) {
     add(findOfslPackage(packagePlan, 'support:network-runtime'), [], 'network-runtime', true);
   }
   return { packages };
+}
+
+function collectNativeHeaderDependencyUnits({ moduleNames, packagePlan }) {
+  const included = new Set(moduleNames);
+  const extraUnits = new Set();
+  for (const unit of moduleNames) {
+    const descriptor = packagePlan.packages[`unit:${unit}`];
+    for (const [depId, edge] of Object.entries(descriptor?.dependencies ?? {})) {
+      if (!depId.startsWith('unit:') || !edge.kinds.includes('header')) continue;
+      const depUnit = depId.slice('unit:'.length);
+      if (!included.has(depUnit)) extraUnits.add(depUnit);
+    }
+  }
+  return [...extraUnits].sort();
 }
 
 export function nativeBuildInvocationsForComponentDelivery({ moduleNames, libraries, compositionName = null } = {}) {
@@ -240,11 +261,16 @@ export function nativeBuildInvocationsForComponentDelivery({ moduleNames, librar
   });
 }
 
-function buildTrack({ layout, moduleNames, packagePlan, isWeb, runCommand, compositionName,
+function buildTrack({ layout, moduleNames, extraNativeHeaderUnits = [], packagePlan, isWeb, runCommand, compositionName,
   databaseNativeValidation, databaseWebValidation }) {
   const { sourceRoot, outputBaseRoot, mode, candidateId, outputTarget } = layout.paths;
-  const libraries = isWeb ? [] : getOfslNativeLibraryPlan(packagePlan, moduleNames.map((unit) => `unit:${unit}`));
-  const physicalUnits = [...new Set([...moduleNames, ...libraries.flatMap((item) => item.units)])];
+  const primaryLibraries = isWeb ? [] : getOfslNativeLibraryPlan(packagePlan, moduleNames.map((unit) => `unit:${unit}`));
+  const extraLibraries = isWeb || extraNativeHeaderUnits.length === 0
+    ? []
+    : getOfslNativeLibraryPlan(packagePlan, extraNativeHeaderUnits.map((unit) => `unit:${unit}`))
+        .filter((library) => !primaryLibraries.includes(library));
+  const libraries = [...primaryLibraries, ...extraLibraries];
+  const physicalUnits = [...new Set([...moduleNames, ...extraNativeHeaderUnits, ...libraries.flatMap((item) => item.units)])];
   const generationUnits = [...new Set([...physicalUnits, ...resolveModuleSdkDependencyUnits(physicalUnits, { rootDir: sourceRoot })])];
   const common = ['--output-root', outputBaseRoot, '--mode', mode, '--output-target', outputTarget,
     ...(candidateId ? ['--candidate-id', candidateId] : [])];
@@ -263,7 +289,13 @@ function buildTrack({ layout, moduleNames, packagePlan, isWeb, runCommand, compo
     for (const unit of moduleNames) runCommand('scripts/sdk/build-sdk.mjs', ['--module', unit, ...common], { sourceRoot, environment });
     return;
   }
-  for (const invocation of nativeBuildInvocationsForComponentDelivery({ moduleNames, libraries, compositionName })) {
+  const invocations = [
+    ...nativeBuildInvocationsForComponentDelivery({ moduleNames, libraries: primaryLibraries, compositionName }),
+    ...(extraLibraries.length > 0
+      ? nativeBuildInvocationsForComponentDelivery({ moduleNames: extraNativeHeaderUnits, libraries: extraLibraries, compositionName: null })
+      : []),
+  ];
+  for (const invocation of invocations) {
     runCommand('scripts/native/build-module-native.mjs', [...invocation.args, ...common], { sourceRoot, environment });
   }
 }

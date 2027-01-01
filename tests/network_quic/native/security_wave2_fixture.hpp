@@ -59,18 +59,13 @@ inline void verifyQuicWave2DefaultSsrf(const openfsn::network_quic::OfslContext&
     sdk::QuicConnectOptions defOpts;
     defOpts.alpnProtocols = {"ofsn/1"};
     defOpts.timeoutMs = 1500U;
-    bool rejected = false;
-    try {
-      (void)sdk::QUIC::connect(ctx, ep, defOpts);
-    } catch (const sdk::OFSLError& err) {
-      if (err.code != OFSN_ERR_PERMISSION_DENIED) {
-        throw std::runtime_error(
-            std::string("FIX-01 QUIC 默认 SSRF 返回非 PERMISSION_DENIED: ") + c.ip);
-      }
-      rejected = true;
-    }
-    if (!rejected) {
+    const auto res = sdk::QUIC::connect(ctx, ep, defOpts);
+    if (res.ok()) {
       throw std::runtime_error(std::string("FIX-01 QUIC 默认 SSRF 未拦截: ") + c.ip);
+    }
+    if (res.code() != OFSN_ERR_PERMISSION_DENIED) {
+      throw std::runtime_error(
+          std::string("FIX-01 QUIC 默认 SSRF 返回非 PERMISSION_DENIED: ") + c.ip);
     }
   }
   std::cout << "QUIC_WAVE2_FIX01_SSRF_GREEN\n";

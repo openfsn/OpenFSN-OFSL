@@ -85,17 +85,17 @@ function targetType(source, target) {
   if (source.name === 'void') return 'void';
   if (source.name === 'bool') return target === 'cpp_sdk' ? 'bool' : 'boolean';
   if (source.name === 'string') {
-    return { ts: 'string', cpp_sdk: 'std::string' }[target];
+    return { ts: 'string', cpp_sdk: '::openfsn::String' }[target];
   }
   if (source.name === 'bytes') {
-    return { ts: 'Uint8Array', cpp_sdk: 'std::vector<std::uint8_t>' }[target];
+    return { ts: 'Uint8Array', cpp_sdk: '::openfsn::Bytes' }[target];
   }
   if (source.floatingPoint) {
     if (target === 'cpp_sdk') return source.widthBits === 32 ? 'float' : 'double';
     return 'number';
   }
   if (target === 'ts') return source.widthBits === 64 ? 'bigint' : 'number';
-  if (target === 'cpp_sdk') return `std::${source.cCarrier}`;
+  if (target === 'cpp_sdk') return source.cCarrier;
   return 'invalid';
 }
 

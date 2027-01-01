@@ -186,21 +186,26 @@ struct Harness final {
   void verifySdkReadAndRaii(Context& queryContext) {
     Parsed noOverrides;
     Context openContext(fixture, noOverrides, "database.open");
-    const openfsn::database::OfslContext openAuth(openContext.value), queryAuth(queryContext.value);
+    const openfsn::OfslContext openAuth(openContext.value), queryAuth(queryContext.value);
     for (int pass = 0; pass < 2; ++pass) {
       // 离开本作用域由生成 SDK 析构器释放 Repository 和 Session，再读取同一真实文件。
-      auto sdkSession = openfsn::database::Database::open(openAuth, "matrix", std::nullopt);
-      auto sdkRepository = sdkSession.getRepository(openAuth, "records");
+      auto sessionRes = openfsn::database::Database::open(openAuth, "matrix", openfsn::nullopt);
+      ofsl::test::check(sessionRes.ok(), "生成 C++ SDK 必须成功打开数据库会话");
+      auto sdkSession = std::move(sessionRes.value());
+      auto repoRes = sdkSession.getRepository(openAuth, "records");
+      ofsl::test::check(repoRes.ok(), "生成 C++ SDK 必须成功获取仓库");
+      auto sdkRepository = std::move(repoRes.value());
       openfsn::database::DatabaseValue key{};
       key.tag = openfsn::database::ValueTag::INT64;
       key.int64Value = 17;
       openfsn::database::EntityId id;
-      id.key.emplace("id", key);
-      const auto row = sdkRepository.find(queryAuth, id);
-      ofsl::test::check(row && row->fields.size() == 2, "生成 C++ SDK 必须读取实体行");
-      const auto value = row->fields.find("value");
-      ofsl::test::check(value != row->fields.end() && value->second.tag == openfsn::database::ValueTag::INT64
-          && value->second.int64Value && *value->second.int64Value == 9007199254740995LL,
+      id.key.set("id", std::move(key));
+      const auto rowRes = sdkRepository.find(queryAuth, id);
+      ofsl::test::check(rowRes.ok() && rowRes.value().has_value() && rowRes.value()->fields.size() == 2,
+          "生成 C++ SDK 必须读取实体行");
+      const auto* value = rowRes.value()->fields.find("value");
+      ofsl::test::check(value != nullptr && value->tag == openfsn::database::ValueTag::INT64
+          && value->int64Value.has_value() && *value->int64Value == 9007199254740995LL,
           "生成 C++ SDK 必须保留超过 2^53 的实体整数");
     }
   }

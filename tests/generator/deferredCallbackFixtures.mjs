@@ -385,7 +385,7 @@ function deferredFixtureIdl() {
             errors: [],
             action: 'add',
             exposure: 'portable_api',
-            publicOwner: 'DeferredFixture',
+            publicOwner: 'deferred_fixture.DeferredFixture',
             publicSubject: 'deferred_fixture',
             publicVerb: 'resolve',
             cSymbol: 'ofsn_deferred_fixture_resolve',

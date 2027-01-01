@@ -34,191 +34,22 @@ import {
 } from '../../scripts/sdk/sdk-packages.mjs';
 import { resolveNpmPackEnvironment, resolvePackDescriptors, resolvePackGenerationModules } from '../../scripts/sdk/pack.mjs';
 import { loadOfslPackagePlan } from '../../scripts/lib/ofsl-package-plan-loader.mjs';
+import { exactDependencies } from '../../scripts/sdk/component-package-utils.mjs';
 import { nativeStaticLinkMetadataName } from '../../scripts/native/native-static-link-closure.mjs';
 import { cleanupRepoTempDir, mkRepoTempDir } from '../framework/temp-root.mjs';
-
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const units = [
-  ['network_capability', 'Network'],
-  ['network_dns', 'DNS'],
-  ['network_tcp', 'TCP'],
-  ['network_udp', 'UDP'],
-];
-const fixtureUnits = [
-  ...units,
-  ['network_http', 'HTTP'],
-  ['network_websocket', 'WebSocket'],
-  ['network_server', 'Server'],
-];
-
-function makeFixture() {
-  const rootDir = mkRepoTempDir(repoRoot, ['sdk-net'], 'fixture');
-  write(rootDir, 'README.md', 'Network SDK 夹具。\n');
-  const packageConfig = JSON.parse(readFileSync(resolve(repoRoot, 'openfsn.package.json'), 'utf8'));
-  packageConfig.version = '2.0.0';
-  packageConfig.extensions['openfsn.ofsl'].options.packages = {
-    'support:runtime': { version: '2.0.0' },
-    'support:consumer-kit': { version: '2.0.0' },
-  };
-  packageConfig.extensions['openfsn.ofsl'].options.native = { defaultLinkage: 'static', libraryGroups: [] };
-  write(rootDir, 'openfsn.package.json', `${JSON.stringify(packageConfig, null, 2)}\n`);
-  for (const name of ['runtime', 'consumer-kit']) {
-    const metadata = JSON.parse(readFileSync(resolve(repoRoot, `packages/ofsl-${name}/package.json`), 'utf8'));
-    write(rootDir, `packages/ofsl-${name}/package.json`, JSON.stringify({ ...metadata, version: '2.0.0' }) + '\n');
-  }
-  const modules = Object.fromEntries(units.map(([name, sdkSurface]) => [name, { sdkSurface, sdkTargets: ['ts'] }]));
-  for (const [name, sdkSurface] of fixtureUnits.slice(units.length)) {
-    modules[name] = { sdkSurface, sdkTargets: ['ts'] };
-  }
-  const sdkCompositions = {
-    network: {
-      sdkSurface: 'Network',
-      contractUnits: units.map(([name]) => name),
-      sdkTargets: ['ts', 'cpp_sdk'],
-      family: 'network',
-      packageName: '@openfsn/ofsl-network',
-      identity: { kind: 'sdk_composition', name: 'network', packageName: '@openfsn/ofsl-network' },
-    },
-    network_http: {
-      sdkSurface: 'HTTP',
-      contractUnits: ['network_http'],
-      sdkTargets: ['ts', 'cpp_sdk'],
-      family: 'network',
-      packageName: '@openfsn/ofsl-network-http',
-      identity: { kind: 'sdk_composition', name: 'network_http', packageName: '@openfsn/ofsl-network-http' },
-    },
-    network_websocket: {
-      sdkSurface: 'WebSocket',
-      contractUnits: ['network_websocket'],
-      sdkTargets: ['ts', 'cpp_sdk'],
-      family: 'network',
-      packageName: '@openfsn/ofsl-network-websocket',
-      identity: { kind: 'sdk_composition', name: 'network_websocket', packageName: '@openfsn/ofsl-network-websocket' },
-    },
-    network_server: {
-      sdkSurface: 'Server',
-      contractUnits: ['network_server'],
-      sdkTargets: ['ts', 'cpp_sdk'],
-      family: 'network',
-      packageName: '@openfsn/ofsl-network-server',
-      identity: { kind: 'sdk_composition', name: 'network_server', packageName: '@openfsn/ofsl-network-server' },
-    },
-  };
-  const familyValueBindings = [
-    {
-      consumerUnit: 'network_http',
-      exposure: 'sdk_only',
-      ownerUnit: 'network_capability',
-      logicalType: 'Header',
-      wireType: 'HeaderWire',
-    },
-  ];
-  write(rootDir, 'ofsl/registry/modules.json', `${JSON.stringify({ modules, sdkCompositions, familyValueBindings }, null, 2)}\n`);
-  for (const [moduleName, surface] of fixtureUnits) {
-    for (const extension of ['js', 'd.ts']) {
-      write(rootDir, `dist/ts/${moduleName}/${surface}.${extension}`, `export class ${surface} {}\n`);
-      write(rootDir, `dist/ts/${moduleName}/${surface}Types.${extension}`, `export const unit = '${moduleName}';\n`);
-      write(rootDir, `dist/ts/${moduleName}/owners/001-${moduleName}.${extension}`, `export const owner = '${surface}';\n`);
-    }
-    write(rootDir, `dist/ts/${moduleName}/owners/ignored.ts`, '不得进入聚合包\n');
-    write(rootDir, `dist/ts/${moduleName}/package.json`, `${JSON.stringify({
-      name: `@openfsn/ofsl-${moduleName}`,
-      version: '2.0.0',
-      type: 'module',
-      dependencies: {
-        '@openfsn/ofsl-runtime': '2.0.0',
-        ...(moduleName === 'network_http' ? { '@openfsn/ofsl-network': '2.0.0' } : {}),
-      },
-    }, null, 2)}\n`);
-    write(rootDir, `dist/wasm/${moduleName}/${moduleName}.js`, `export default async function load${surface}() {}\n`);
-    write(rootDir, `dist/wasm/${moduleName}/${moduleName}.wasm`, `wasm:${moduleName}`);
-  }
-  return rootDir;
-}
-
-function write(rootDir, relativePath, content) {
-  const path = resolve(rootDir, relativePath);
-  mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, content);
-}
-
-function independentVersionPlan(rootDir, id) {
-  const config = JSON.parse(readFileSync(resolve(rootDir, 'openfsn.package.json'), 'utf8'));
-  config.extensions['openfsn.ofsl'].options.packages = {
-    [id]: { version: '2.1.0' },
-    ...(id === 'unit:network_http' ? { 'composition:network': { version: '3.0.0' } } : {}),
-  };
-  return loadOfslPackagePlan({ rootDir, config });
-}
-
-function listFiles(rootDir, relativePath = '') {
-  const root = resolve(rootDir, relativePath);
-  if (!existsSync(root)) return [];
-  const result = [];
-  const visit = (directory, prefix) => {
-    for (const entry of readdirSync(directory, { withFileTypes: true })) {
-      const path = resolve(directory, entry.name);
-      const relative = prefix ? `${prefix}/${entry.name}` : entry.name;
-      if (entry.isDirectory()) visit(path, relative);
-      else result.push(relative);
-    }
-  };
-  visit(root, '');
-  return result.sort();
-}
-
-function withFixtureNpmCache(rootDir, callback) {
-  const previousCache = process.env.npm_config_cache;
-  process.env.npm_config_cache = resolve(rootDir, 'temp', 'npm-cache');
-  try {
-    return callback();
-  } finally {
-    if (previousCache === undefined) delete process.env.npm_config_cache;
-    else process.env.npm_config_cache = previousCache;
-  }
-}
-
-function lockFailure(code) {
-  const error = new Error('fixture package.json lock');
-  error.code = code;
-  return error;
-}
-
-function packageJsonTransactionTemporaryFiles(packageJsonPath) {
-  return readdirSync(dirname(packageJsonPath))
-    .filter((name) => name.startsWith('package.json.ofsl-txn-'));
-}
-
-function writeCppMaterializeInputs(rootDir) {
-  for (const name of ['ofsn_alloc.h', 'ofsn_authority.h', 'ofsn_context.h', 'ofsn_policy.h', 'ofsn_random.h', 'ofsn_runtime.h', 'ofsn_runtime_debug.h', 'ofsn_status.h']) {
-    write(rootDir, `cpp/runtime/${name}`, `runtime:${name}\n`);
-  }
-  const runtimeArchive = { target: 'ofsl_runtime', path: 'dependencies/ofsl_runtime/ofsl_runtime.lib' };
-  write(rootDir, `build/native/${runtimeArchive.path}`, 'runtime\n');
-  for (const [moduleName, surface] of fixtureUnits) {
-    write(rootDir, `dist/cpp_sdk/${moduleName}/${surface}.hpp`, `header:${surface}\n`);
-    write(rootDir, `dist/cpp_sdk/${moduleName}/${surface}Types.hpp`, `types:${surface}\n`);
-    write(rootDir, `dist/cpp_sdk/${moduleName}/${surface}.cpp`, `source:${surface}\n`);
-    write(rootDir, `dist/cpp_sdk/${moduleName}/${surface}.sources.json`, `${JSON.stringify({
-      format: 'ofsl.cpp-sdk-sources.v1',
-      module: moduleName,
-      surface,
-      sources: [`${surface}.cpp`],
-      privateSupport: [],
-    }, null, 2)}\n`);
-    write(rootDir, `cpp/c_api/ofsn_${moduleName}.h`, `c-api:${moduleName}\n`);
-    write(rootDir, `build/native/${moduleName}/ofsl_${moduleName}_static.lib`, `unit:${moduleName}\n`);
-    write(rootDir, `build/native/${moduleName}/${nativeStaticLinkMetadataName({ id: moduleName })}`, `${JSON.stringify({
-      format: 'ofsl.native-static-link.v1',
-      library: moduleName,
-      units: [moduleName],
-      archives: [runtimeArchive],
-      systemLibraries: ['bcrypt'],
-    }, null, 2)}\n`);
-  }
-  write(rootDir, 'build/native/network-providers/ofsl_network_native_runtime_v1.dll', 'network-runtime\n');
-  write(rootDir, 'build/native/network-providers/ofsl_network_native_runtime_v1.lib', 'network-runtime-import\n');
-}
+import {
+  fixtureUnits,
+  independentVersionPlan,
+  listFiles,
+  lockFailure,
+  makeFixture,
+  packageJsonTransactionTemporaryFiles,
+  repoRoot,
+  units,
+  withFixtureNpmCache,
+  write,
+  writeCppMaterializeInputs,
+} from './networkCompositionFixtureSupport.mjs';
 
 test('network composition 组装精确身份、公开 owner/types 与四单元 WASM glue', () => {
   const rootDir = makeFixture();
@@ -530,8 +361,6 @@ test('network C++ composition materialize 采用公开 include layout、单元�
     assert.deepEqual(plan.units, units.map(([moduleName, sdkSurface]) => ({
       moduleName,
       sdkSurface,
-      sources: [`${sdkSurface}.cpp`],
-      privateSupport: [],
     })));
     materializeSdkCompositionCpp({
       rootDir,
@@ -546,15 +375,19 @@ test('network C++ composition materialize 采用公开 include layout、单元�
       assert.ok(existsSync(resolve(plan.destinationDir, `include/OpenFSN/OFSL/ofsn_${moduleName}.h`)));
       assert.ok(existsSync(resolve(plan.destinationDir, `lib/windows-x64/ofsl_${moduleName}_static.lib`)));
       assert.ok(existsSync(resolve(plan.destinationDir, `lib/windows-x64/${nativeStaticLinkMetadataName({ id: moduleName })}`)));
-      assert.ok(existsSync(resolve(plan.destinationDir, `share/OpenFSN/OFSL/manifests/${moduleName}/${surface}.sources.json`)));
     }
     for (const path of [
       'lib/windows-x64/ofsl_runtime.lib',
       'include/OpenFSN/OFSL/ofsn_authority.h',
       'include/OpenFSN/OFSL/ofsn_policy.h',
+      'include/OpenFSN/OFSL/ofsn_cpp_sdk_base.hpp',
+      'include/OpenFSN/OFSL/ofsn_cpp_json.hpp',
       'lib/windows-x64/ofsl_network_native_runtime_v1.dll',
       'lib/windows-x64/ofsl_network_native_runtime_v1.lib',
     ]) assert.ok(existsSync(resolve(plan.destinationDir, path)), path);
+    const compositionMeta = JSON.parse(readFileSync(resolve(plan.destinationDir, 'composition.json'), 'utf8'));
+    assert.equal(compositionMeta.cppSdkMode, 'header-only');
+    assert.equal(listFiles(plan.destinationDir).some((name) => name.endsWith('.sources.json')), false);
     assert.equal(existsSync(resolve(plan.destinationDir, 'lib/windows-x64/providers')), false);
     const config = readFileSync(resolve(
       plan.destinationDir,
@@ -631,14 +464,6 @@ test('network HTTP C++ composition 携带 canonical owner 的公开类型头', (
     writeCppMaterializeInputs(rootDir);
     write(rootDir, 'dist/cpp_sdk/network_http/HTTP.hpp', '#include "NetworkTypes.hpp"\n');
     write(rootDir, 'dist/cpp_sdk/network_http/HTTPTypes.hpp', '#include "NetworkTypes.hpp"\n');
-    write(rootDir, 'dist/cpp_sdk/network_http/HTTP.cpp', 'source:HTTP\n');
-    write(rootDir, 'dist/cpp_sdk/network_http/HTTP.sources.json', `${JSON.stringify({
-      format: 'ofsl.cpp-sdk-sources.v1',
-      module: 'network_http',
-      surface: 'HTTP',
-      sources: ['HTTP.cpp'],
-      privateSupport: [],
-    }, null, 2)}\n`);
     write(rootDir, 'cpp/c_api/ofsn_network_http.h', 'c-api:network_http\n');
     write(rootDir, 'build/native/network_http/ofsl_network_http_static.lib', 'unit:network_http\n');
 
@@ -765,6 +590,30 @@ test('四个 network composition 携带 shared runtime 原始摘要，CMake 拒�
     rmSync(firstRoot, { recursive: true, force: true });
     rmSync(secondRoot, { recursive: true, force: true });
     rmSync(cmakeRoot, { recursive: true, force: true });
+  }
+});
+
+test('7 个网络原生包依赖 @openfsn/ofsl-network_capability 与 @openfsn/ofsl-network-runtime 闭合', () => {
+  const plan = loadOfslPackagePlan({ rootDir: repoRoot });
+  const expectedVersion = plan.suiteVersion;
+  for (const unit of ['network_dns', 'network_tcp', 'network_udp', 'network_http', 'network_websocket', 'network_server', 'network_quic']) {
+    const identity = plan.packages[`unit:${unit}`];
+    assert.deepEqual(identity.dependencies['unit:network_capability'], {
+      range: expectedVersion,
+      kinds: ['header'],
+      version: expectedVersion,
+    });
+    assert.deepEqual(identity.dependencies['support:network-runtime'], {
+      range: expectedVersion,
+      kinds: ['dynamic'],
+      version: expectedVersion,
+    });
+    const nativeDeps = exactDependencies(plan, identity, { web: false });
+    assert.equal(nativeDeps['@openfsn/ofsl-network_capability'], expectedVersion, `${unit} Native 依赖闭包缺少 @openfsn/ofsl-network_capability`);
+    assert.equal(nativeDeps['@openfsn/ofsl-network-runtime'], expectedVersion, `${unit} Native 依赖闭包缺少 @openfsn/ofsl-network-runtime`);
+    const webDeps = exactDependencies(plan, identity, { web: true });
+    assert.equal(Object.hasOwn(webDeps, '@openfsn/ofsl-network_capability'), false, `${unit} Web 依赖不得泄漏 @openfsn/ofsl-network_capability`);
+    assert.equal(Object.hasOwn(webDeps, '@openfsn/ofsl-network-runtime'), false, `${unit} Web 依赖不得泄漏 @openfsn/ofsl-network-runtime`);
   }
 });
 

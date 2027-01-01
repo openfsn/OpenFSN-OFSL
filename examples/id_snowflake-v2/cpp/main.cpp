@@ -1,10 +1,9 @@
 #include "IDSnowflake.hpp"
 
 #include <cstdint>
-#include <exception>
 #include <iostream>
 #include <optional>
-#include <stdexcept>
+#include <string_view>
 #include <vector>
 
 namespace {
@@ -29,36 +28,31 @@ struct ScenarioEvidence {
   const char* errorName;
 };
 
-void ensure(const bool condition, const char* message) {
-  if (!condition) throw std::runtime_error(message);
+bool failWithError(const std::vector<ScenarioEvidence>& scenarios,
+                   const bool resourcesReleased,
+                   const ofsn_status_t code,
+                   const char* name);
+
+bool checkState(const openfsn::id::snowflake::Snowflake64State& state,
+                const std::uint64_t lastTimestampMs,
+                const std::uint16_t lastSequence,
+                const bool initialized = true) {
+  return state.schemaVersion == 1U
+      && state.epochMs == kEpochMs
+      && state.datacenterId == kDatacenterId
+      && state.workerId == kWorkerId
+      && state.initialized == initialized
+      && state.lastTimestampMs == lastTimestampMs
+      && state.lastSequence == lastSequence;
 }
 
-void ensureState(const openfsn::id::snowflake::Snowflake64State& state,
-                 const std::uint64_t lastTimestampMs,
-                 const std::uint16_t lastSequence,
-                 const bool initialized = true) {
-  ensure(state.schemaVersion == 1U, "Snowflake64State schemaVersion 非法");
-  ensure(state.epochMs == kEpochMs, "Snowflake64State epochMs 非法");
-  ensure(state.datacenterId == kDatacenterId && state.workerId == kWorkerId,
-         "Snowflake64State 节点非法");
-  ensure(state.initialized == initialized, "Snowflake64State initialized 非法");
-  ensure(state.lastTimestampMs == lastTimestampMs, "Snowflake64State lastTimestampMs 非法");
-  ensure(state.lastSequence == lastSequence, "Snowflake64State lastSequence 非法");
-}
-
-template <typename Callback>
-void expectError(Callback&& callback, const ofsn_status_t expectedCode, const char* expectedName) {
-  bool observed = false;
-  try {
-    callback();
-  } catch (const openfsn::id::snowflake::OFSLError& error) {
-    ensure(error.code == expectedCode, "错误码不一致");
-    ensure(error.name == expectedName, "错误名称不一致");
-    observed = true;
-  } catch (const std::exception&) {
-    throw std::runtime_error("错误类型不稳定");
-  }
-  ensure(observed, "预期错误未抛出");
+template <typename ResultT>
+bool matchExpectedError(const ResultT& result,
+                        const ofsn_status_t expectedCode,
+                        const char* expectedName) {
+  return !result.ok()
+      && result.code() == expectedCode
+      && std::string_view(result.name()) == expectedName;
 }
 
 void printResult(const std::vector<ScenarioEvidence>& scenarios,
@@ -90,9 +84,17 @@ void printResult(const std::vector<ScenarioEvidence>& scenarios,
     std::cout << "null";
   } else {
     std::cout << R"({"code":)" << *errorCode
-              << R"(,"name":")" << (errorName == nullptr ? "OFSLError" : errorName) << R"("})";
+              << R"(,"name":")" << (errorName == nullptr ? "OFSL_ERROR" : errorName) << R"("})";
   }
   std::cout << "}\n";
+}
+
+bool failWithError(const std::vector<ScenarioEvidence>& scenarios,
+                   const bool resourcesReleased,
+                   const ofsn_status_t code,
+                   const char* name) {
+  printResult(scenarios, false, resourcesReleased, code, name);
+  return false;
 }
 
 }
@@ -100,94 +102,143 @@ void printResult(const std::vector<ScenarioEvidence>& scenarios,
 int main() {
   std::vector<ScenarioEvidence> scenarios;
   bool resourcesReleased = false;
-  try {
-    auto generator = openfsn::id::snowflake::IDSnowflake::create(
-        kEpochMs, kDatacenterId, kWorkerId, std::nullopt);
-    const auto firstId = generator.next(kInitialTimestampMs);
-    ensure(firstId == kFixedId, "固定场景首个 ID 不确定");
-    const auto secondId = generator.next(kInitialTimestampMs);
-    ensure(secondId == kFixedNextId, "固定场景同毫秒序列不确定");
-    const auto activeState = generator.exportState();
-    ensureState(activeState, kInitialTimestampMs, 1U);
-    const auto firstParts = openfsn::id::snowflake::IDSnowflake::parse(firstId, kEpochMs);
-    ensure(firstParts.timestampMs == kInitialTimestampMs
-        && firstParts.datacenterId == kDatacenterId
-        && firstParts.workerId == kWorkerId
-        && firstParts.sequence == 0U,
-      "固定场景 parse 结果非法");
-
-    auto restored = openfsn::id::snowflake::IDSnowflake::create(
-        kEpochMs, kDatacenterId, kWorkerId, activeState);
-    const auto recoveredId = restored.next(kRecoveryTimestampMs);
-    ensure(recoveredId == kRecoveryId, "恢复场景 ID 不确定");
-    const auto restoredState = restored.exportState();
-    ensureState(restoredState, kRecoveryTimestampMs, 0U);
-    generator.dispose();
-    expectError([&] { generator.exportState(); },
-                OFSN_ERR_NOT_INITIALIZED, "OFSN_ERR_NOT_INITIALIZED");
-    restored.dispose();
-    scenarios.push_back({"fixed-create-next-parse-export-restore", true, std::nullopt, nullptr});
-    scenarios.push_back({"disposed-resource-is-not-initialized", true,
-                          OFSN_ERR_NOT_INITIALIZED, "OFSN_ERR_NOT_INITIALIZED"});
-
-    const auto highParts = openfsn::id::snowflake::IDSnowflake::parse(kHighId, kEpochMs);
-    ensure(highParts.timestampMs == kHighTimestampMs
-        && highParts.datacenterId == 31U
-        && highParts.workerId == 31U
-        && highParts.sequence == 4095U,
-      "高位 uint64 parse 结果非法");
-    scenarios.push_back({"high-u64-parse-without-number-loss", true, std::nullopt, nullptr});
-
-    auto boundary = openfsn::id::snowflake::IDSnowflake::create(
-        kEpochMs, kDatacenterId, kWorkerId, std::nullopt);
-    expectError([&] { boundary.next(kEpochMs - 1U); },
-                OFSN_ERR_INVALID_ARG, "OFSN_ERR_INVALID_ARG");
-    expectError([&] { boundary.next(UINT64_MAX); },
-                OFSN_ERR_INVALID_ARG, "OFSN_ERR_INVALID_ARG");
-    ensureState(boundary.exportState(), 0U, 0U, false);
-    boundary.dispose();
-    scenarios.push_back({"timestamp-boundaries-fail-closed", true,
-                          OFSN_ERR_INVALID_ARG, "OFSN_ERR_INVALID_ARG"});
-
-    const openfsn::id::snowflake::Snowflake64State sequence4094State{
-      1U, kEpochMs, kDatacenterId, kWorkerId, true, kInitialTimestampMs, 4094U};
-    auto exhausted = openfsn::id::snowflake::IDSnowflake::create(
-        kEpochMs, kDatacenterId, kWorkerId, sequence4094State);
-    const auto sequence4095Id = exhausted.next(kInitialTimestampMs);
-    ensure(sequence4095Id == kSequence4095Id, "序列 4095 ID 不确定");
-    const auto beforeExhaustion = exhausted.exportState();
-    ensureState(beforeExhaustion, kInitialTimestampMs, 4095U);
-    expectError([&] { exhausted.next(kInitialTimestampMs); },
-                OFSN_ERR_RESOURCE_EXHAUSTED, "OFSN_ERR_RESOURCE_EXHAUSTED");
-    const auto afterExhaustion = exhausted.exportState();
-    ensureState(afterExhaustion, kInitialTimestampMs, 4095U);
-    const auto sequenceRecoveryId = exhausted.next(kRecoveryTimestampMs);
-    ensure(sequenceRecoveryId == kRecoveryId, "耗尽后恢复 ID 不确定");
-    exhausted.dispose();
-    scenarios.push_back({"sequence-4094-4095-exhaustion-state-recovery", true,
-                          OFSN_ERR_RESOURCE_EXHAUSTED, "OFSN_ERR_RESOURCE_EXHAUSTED"});
-
-    auto rollback = openfsn::id::snowflake::IDSnowflake::create(
-        kEpochMs, kDatacenterId, kWorkerId, std::nullopt);
-    ensure(rollback.next(kInitialTimestampMs) == kFixedId, "回拨场景初始 ID 不确定");
-    expectError([&] { rollback.next(kRollbackTimestampMs); },
-                OFSN_ERR_BUSY, "OFSN_ERR_BUSY");
-    const auto afterRollback = rollback.exportState();
-    ensureState(afterRollback, kInitialTimestampMs, 0U);
-    ensure(rollback.next(kRecoveryTimestampMs) == kRecoveryId,
-           "回拨后恢复 ID 不确定");
-    rollback.dispose();
-    scenarios.push_back({"rollback-error-state-unchanged-valid-time-recovery", true,
-                          OFSN_ERR_BUSY, "OFSN_ERR_BUSY"});
-
-    resourcesReleased = true;
-    printResult(scenarios, true, resourcesReleased);
-    return 0;
-  } catch (const openfsn::id::snowflake::OFSLError& error) {
-    printResult(scenarios, false, resourcesReleased, error.code, error.name.c_str());
-    return 1;
-  } catch (const std::exception&) {
+  const auto fail = [&]() -> int {
     printResult(scenarios, false, resourcesReleased);
     return 1;
+  };
+  const auto failResult = [&](const auto& res) -> int {
+    failWithError(scenarios, resourcesReleased, res.code(), res.name());
+    return 1;
+  };
+
+  auto generatorRes = openfsn::id::snowflake::IDSnowflake::create(
+      kEpochMs, kDatacenterId, kWorkerId, openfsn::nullopt);
+  if (!generatorRes.ok()) return failResult(generatorRes);
+  auto& generator = generatorRes.value();
+
+  const auto firstIdRes = generator.next(kInitialTimestampMs);
+  if (!firstIdRes.ok()) return failResult(firstIdRes);
+  if (firstIdRes.value() != kFixedId) return fail();
+
+  const auto secondIdRes = generator.next(kInitialTimestampMs);
+  if (!secondIdRes.ok()) return failResult(secondIdRes);
+  if (secondIdRes.value() != kFixedNextId) return fail();
+
+  const auto activeStateRes = generator.exportState();
+  if (!activeStateRes.ok()) return failResult(activeStateRes);
+  if (!checkState(activeStateRes.value(), kInitialTimestampMs, 1U)) return fail();
+
+  const auto firstPartsRes = openfsn::id::snowflake::IDSnowflake::parse(firstIdRes.value(), kEpochMs);
+  if (!firstPartsRes.ok()) return failResult(firstPartsRes);
+  const auto& firstParts = firstPartsRes.value();
+  if (firstParts.timestampMs != kInitialTimestampMs
+      || firstParts.datacenterId != kDatacenterId
+      || firstParts.workerId != kWorkerId
+      || firstParts.sequence != 0U) {
+    return fail();
   }
+
+  auto restoredRes = openfsn::id::snowflake::IDSnowflake::create(
+      kEpochMs, kDatacenterId, kWorkerId, activeStateRes.value());
+  if (!restoredRes.ok()) return failResult(restoredRes);
+  auto& restored = restoredRes.value();
+
+  const auto recoveredIdRes = restored.next(kRecoveryTimestampMs);
+  if (!recoveredIdRes.ok()) return failResult(recoveredIdRes);
+  if (recoveredIdRes.value() != kRecoveryId) return fail();
+
+  const auto restoredStateRes = restored.exportState();
+  if (!restoredStateRes.ok()) return failResult(restoredStateRes);
+  if (!checkState(restoredStateRes.value(), kRecoveryTimestampMs, 0U)) return fail();
+
+  generator.dispose();
+  if (!matchExpectedError(generator.exportState(),
+                          OFSN_ERR_NOT_INITIALIZED, "OFSN_ERR_NOT_INITIALIZED")) {
+    return fail();
+  }
+  restored.dispose();
+  scenarios.push_back({"fixed-create-next-parse-export-restore", true, std::nullopt, nullptr});
+  scenarios.push_back({"disposed-resource-is-not-initialized", true,
+                        OFSN_ERR_NOT_INITIALIZED, "OFSN_ERR_NOT_INITIALIZED"});
+
+  const auto highPartsRes = openfsn::id::snowflake::IDSnowflake::parse(kHighId, kEpochMs);
+  if (!highPartsRes.ok()) return failResult(highPartsRes);
+  const auto& highParts = highPartsRes.value();
+  if (highParts.timestampMs != kHighTimestampMs
+      || highParts.datacenterId != 31U
+      || highParts.workerId != 31U
+      || highParts.sequence != 4095U) {
+    return fail();
+  }
+  scenarios.push_back({"high-u64-parse-without-number-loss", true, std::nullopt, nullptr});
+
+  auto boundaryRes = openfsn::id::snowflake::IDSnowflake::create(
+      kEpochMs, kDatacenterId, kWorkerId, openfsn::nullopt);
+  if (!boundaryRes.ok()) return failResult(boundaryRes);
+  auto& boundary = boundaryRes.value();
+  if (!matchExpectedError(boundary.next(kEpochMs - 1U),
+                          OFSN_ERR_INVALID_ARG, "OFSN_ERR_INVALID_ARG")) {
+    return fail();
+  }
+  if (!matchExpectedError(boundary.next(UINT64_MAX),
+                          OFSN_ERR_INVALID_ARG, "OFSN_ERR_INVALID_ARG")) {
+    return fail();
+  }
+  const auto boundaryStateRes = boundary.exportState();
+  if (!boundaryStateRes.ok()) return failResult(boundaryStateRes);
+  if (!checkState(boundaryStateRes.value(), 0U, 0U, false)) return fail();
+  boundary.dispose();
+  scenarios.push_back({"timestamp-boundaries-fail-closed", true,
+                        OFSN_ERR_INVALID_ARG, "OFSN_ERR_INVALID_ARG"});
+
+  const openfsn::id::snowflake::Snowflake64State sequence4094State{
+    1U, kEpochMs, kDatacenterId, kWorkerId, true, kInitialTimestampMs, 4094U};
+  auto exhaustedRes = openfsn::id::snowflake::IDSnowflake::create(
+      kEpochMs, kDatacenterId, kWorkerId, sequence4094State);
+  if (!exhaustedRes.ok()) return failResult(exhaustedRes);
+  auto& exhausted = exhaustedRes.value();
+  const auto sequence4095IdRes = exhausted.next(kInitialTimestampMs);
+  if (!sequence4095IdRes.ok()) return failResult(sequence4095IdRes);
+  if (sequence4095IdRes.value() != kSequence4095Id) return fail();
+  const auto beforeExhaustionRes = exhausted.exportState();
+  if (!beforeExhaustionRes.ok()) return failResult(beforeExhaustionRes);
+  if (!checkState(beforeExhaustionRes.value(), kInitialTimestampMs, 4095U)) return fail();
+  if (!matchExpectedError(exhausted.next(kInitialTimestampMs),
+                          OFSN_ERR_RESOURCE_EXHAUSTED, "OFSN_ERR_RESOURCE_EXHAUSTED")) {
+    return fail();
+  }
+  const auto afterExhaustionRes = exhausted.exportState();
+  if (!afterExhaustionRes.ok()) return failResult(afterExhaustionRes);
+  if (!checkState(afterExhaustionRes.value(), kInitialTimestampMs, 4095U)) return fail();
+  const auto sequenceRecoveryIdRes = exhausted.next(kRecoveryTimestampMs);
+  if (!sequenceRecoveryIdRes.ok()) return failResult(sequenceRecoveryIdRes);
+  if (sequenceRecoveryIdRes.value() != kRecoveryId) return fail();
+  exhausted.dispose();
+  scenarios.push_back({"sequence-4094-4095-exhaustion-state-recovery", true,
+                        OFSN_ERR_RESOURCE_EXHAUSTED, "OFSN_ERR_RESOURCE_EXHAUSTED"});
+
+  auto rollbackRes = openfsn::id::snowflake::IDSnowflake::create(
+      kEpochMs, kDatacenterId, kWorkerId, openfsn::nullopt);
+  if (!rollbackRes.ok()) return failResult(rollbackRes);
+  auto& rollback = rollbackRes.value();
+  const auto rollbackFirstRes = rollback.next(kInitialTimestampMs);
+  if (!rollbackFirstRes.ok()) return failResult(rollbackFirstRes);
+  if (rollbackFirstRes.value() != kFixedId) return fail();
+  if (!matchExpectedError(rollback.next(kRollbackTimestampMs),
+                          OFSN_ERR_BUSY, "OFSN_ERR_BUSY")) {
+    return fail();
+  }
+  const auto afterRollbackRes = rollback.exportState();
+  if (!afterRollbackRes.ok()) return failResult(afterRollbackRes);
+  if (!checkState(afterRollbackRes.value(), kInitialTimestampMs, 0U)) return fail();
+  const auto rollbackRecoveryRes = rollback.next(kRecoveryTimestampMs);
+  if (!rollbackRecoveryRes.ok()) return failResult(rollbackRecoveryRes);
+  if (rollbackRecoveryRes.value() != kRecoveryId) return fail();
+  rollback.dispose();
+  scenarios.push_back({"rollback-error-state-unchanged-valid-time-recovery", true,
+                        OFSN_ERR_BUSY, "OFSN_ERR_BUSY"});
+
+  resourcesReleased = true;
+  printResult(scenarios, true, resourcesReleased);
+  return 0;
 }

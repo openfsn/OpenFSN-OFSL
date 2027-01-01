@@ -156,26 +156,32 @@ std::string dispatch(const jl::Request& request, jl::ResourceStore& resources) {
     return jl::successJson(jl::JsonValue::null());
   }
 
-  auto parseOptionalBytes = [](const jl::JsonValue& v) -> std::optional<std::vector<std::uint8_t>> {
-    if (v.kind == jl::JsonValue::Kind::null_value) return std::nullopt;
-    return jl::asBytes(v);
+  auto parseOptionalBytes = [](const jl::JsonValue& v) -> openfsn::Optional<openfsn::Bytes> {
+    if (v.kind == jl::JsonValue::Kind::null_value) return openfsn::nullopt;
+    const auto& raw = jl::asBytes(v);
+    return openfsn::Bytes::fromCopy(raw.data(), raw.size());
+  };
+  auto toStdVec = [](const openfsn::Bytes& b) -> std::vector<std::uint8_t> {
+    return std::vector<std::uint8_t>(b.begin(), b.end());
   };
 
-  try {
-    if (request.method == "zlibEncode") {
-      const auto& input = jl::asBytes(request.arg("input"));
-      const auto level = jl::asI32(request.arg("level"));
-      const auto dict = parseOptionalBytes(request.arg("dictionary"));
-      return jl::successBytes(openfsn::compression::Zlib::encode(input, level, dict));
-    }
-    if (request.method == "zlibDecode") {
-      const auto& input = jl::asBytes(request.arg("input"));
-      const auto maxOutputBytes = jl::asU64(request.arg("maxOutputBytes"));
-      const auto dict = parseOptionalBytes(request.arg("dictionary"));
-      return jl::successBytes(openfsn::compression::Zlib::decode(input, maxOutputBytes, dict));
-    }
-  } catch (const openfsn::compression::OFSLError& err) {
-    return jl::errorResponse(kModule, err.code);
+  if (request.method == "zlibEncode") {
+    const auto& input = jl::asBytes(request.arg("input"));
+    const auto level = jl::asI32(request.arg("level"));
+    const auto dict = parseOptionalBytes(request.arg("dictionary"));
+    const auto encoded = openfsn::compression::Zlib::encode(
+        openfsn::ByteSpan(input.data(), input.size()), level, dict);
+    if (!encoded.ok()) return jl::errorResponse(kModule, encoded.code());
+    return jl::successBytes(toStdVec(encoded.value()));
+  }
+  if (request.method == "zlibDecode") {
+    const auto& input = jl::asBytes(request.arg("input"));
+    const auto maxOutputBytes = jl::asU64(request.arg("maxOutputBytes"));
+    const auto dict = parseOptionalBytes(request.arg("dictionary"));
+    const auto decoded = openfsn::compression::Zlib::decode(
+        openfsn::ByteSpan(input.data(), input.size()), maxOutputBytes, dict);
+    if (!decoded.ok()) return jl::errorResponse(kModule, decoded.code());
+    return jl::successBytes(toStdVec(decoded.value()));
   }
 
   return jl::errorResponse(kModule, OFSN_ERR_INVALID_ARG, "unknown method");
@@ -199,32 +205,42 @@ void check(bool condition, const char* message) {
   if (!condition) throw std::runtime_error(message);
 }
 
+template <typename T>
+T requireOk(openfsn::Result<T>&& res, const char* message) {
+  if (!res.ok()) throw std::runtime_error(message);
+  if constexpr (!std::is_void_v<T>) return std::move(res.value());
+}
+
+void requireOk(const openfsn::Status& status, const char* message) {
+  if (!status.ok()) throw std::runtime_error(message);
+}
+
 int runNativeSmoke() {
   using openfsn::compression::Deflate;
   using openfsn::compression::Gzip;
-  using openfsn::compression::OFSLError;
   using openfsn::compression::ZlibMode;
   using openfsn::compression::ZlibStream;
 
-  const std::string text = "Hello, OFSL compression smoke!";
-  const std::vector<std::uint8_t> payload(text.begin(), text.end());
+  const openfsn::String text("Hello, OFSL compression smoke!");
+  const openfsn::Bytes payload = openfsn::Bytes::fromSpan(openfsn::ByteSpan(text.view()));
 
-  const auto gz = Gzip::encode(payload, 6);
-  const auto gzDecoded = Gzip::decode(gz, 4096);
+  const auto gz = requireOk(Gzip::encode(payload, 6), "Gzip::encode 成功");
+  const auto gzDecoded = requireOk(Gzip::decode(gz, 4096), "Gzip::decode 成功");
   check(gzDecoded == payload, "Gzip C++ SDK 往返一致");
 
-  const auto raw = Deflate::encode(payload, 6);
-  const auto rawDecoded = Deflate::decode(raw, 4096);
+  const auto raw = requireOk(Deflate::encode(payload, 6), "Deflate::encode 成功");
+  const auto rawDecoded = requireOk(Deflate::decode(raw, 4096), "Deflate::decode 成功");
   check(rawDecoded == payload, "Deflate C++ SDK 往返一致");
 
   // 并发多流实例与 ownerCleanup 校验。
   std::vector<std::thread> workers;
   for (int i = 0; i < 4; ++i) {
     workers.emplace_back([&]() {
-      auto enc = ZlibStream::create(ZlibMode::GZIP_COMPRESS, 6, 4096);
-      enc.write(payload);
-      enc.complete();
-      const auto compressed = enc.read(4096);
+      auto enc = requireOk(ZlibStream::create(ZlibMode::GZIP_COMPRESS, 6, 4096),
+          "并发 ZlibStream::create 成功");
+      requireOk(enc.write(payload), "并发 ZlibStream::write 成功");
+      requireOk(enc.complete(), "并发 ZlibStream::complete 成功");
+      const auto compressed = requireOk(enc.read(4096), "并发 ZlibStream::read 成功");
       check(compressed == gz, "并发 ZlibStream 压缩产出一致");
       enc.dispose();
     });
@@ -238,52 +254,54 @@ int runNativeSmoke() {
   check(ofsn_compression_owner_cleanup() == OFSN_OK, "ownerCleanup 成功");
   check(ofsn_zlib_stream_flush(rawHandle) == OFSN_ERR_NOT_INITIALIZED, "cleanup 后句柄安全失效");
 
-  bool threwInvalidArg = false;
-  try {
-    static_cast<void>(Gzip::encode(payload, 99));
-  } catch (const OFSLError& err) {
-    threwInvalidArg = err.code == OFSN_ERR_INVALID_ARG;
-  }
-  check(threwInvalidArg, "非法 level 抛出 OFSLError(OFSN_ERR_INVALID_ARG)");
+  const auto badLevelRes = Gzip::encode(payload, 99);
+  check(!badLevelRes.ok() && badLevelRes.code() == OFSN_ERR_INVALID_ARG,
+      "非法 level 返回 OFSN_ERR_INVALID_ARG");
 
   // RFC 1950 zlib（无词典 + 预置词典 + ZlibStream ZLIB 模式 + 炸弹）往返与负例验收（bzip2/xz/brotli/zstd 已拆入 compression_xz_bzip2）。
   using openfsn::compression::Zlib;
 
-  const std::vector<std::uint8_t> empty;
-  const std::vector<std::uint8_t> bombPlain(65536, static_cast<std::uint8_t>('A'));
-  const std::string dictStr = "Hello, OFSL compression dictionary prefix shared tokens!";
-  const std::vector<std::uint8_t> dict(dictStr.begin(), dictStr.end());
-  const std::vector<std::uint8_t> wrongDict{'x', 'y', 'z'};
+  const openfsn::Bytes empty;
+  openfsn::Bytes bombPlain;
+  bombPlain.resize(65536U);
+  for (std::size_t i = 0; i < bombPlain.size(); ++i) bombPlain[i] = static_cast<std::uint8_t>('A');
+  const openfsn::String dictStr("Hello, OFSL compression dictionary prefix shared tokens!");
+  const openfsn::Bytes dict = openfsn::Bytes::fromSpan(openfsn::ByteSpan(dictStr.view()));
+  const openfsn::Bytes wrongDict{'x', 'y', 'z'};
 
   auto expectCode = [](auto&& fn, ofsn_status_t expected, const char* msg) {
-    bool matched = false;
-    try {
-      static_cast<void>(fn());
-    } catch (const OFSLError& err) {
-      matched = (err.code == expected);
-    }
-    check(matched, msg);
+    const auto res = fn();
+    check(!res.ok() && res.code() == expected, msg);
   };
 
-  const auto zl = Zlib::encode(payload, 6, std::nullopt);
-  check(Zlib::decode(zl, 4096, std::nullopt) == payload, "Zlib 无词典往返一致");
-  check(Zlib::decode(Zlib::encode(empty, -1, std::nullopt), 64, std::nullopt).empty(), "Zlib 空输入往返一致");
-  const auto zlDict = Zlib::encode(payload, 6, dict);
-  check(Zlib::decode(zlDict, 4096, dict) == payload, "Zlib 预置词典往返一致");
-  expectCode([&]() { return Zlib::decode(zlDict, 4096, std::nullopt); }, OFSN_COMPRESSION_ERR_INVALID_DATA, "Zlib 缺词典拒绝");
-  expectCode([&]() { return Zlib::decode(zlDict, 4096, wrongDict); }, OFSN_COMPRESSION_ERR_INVALID_DATA, "Zlib 错词典拒绝");
-  const auto zlBomb = Zlib::encode(bombPlain, 6, std::nullopt);
-  expectCode([&]() { return Zlib::decode(zlBomb, 1024, std::nullopt); }, OFSN_COMPRESSION_ERR_OUTPUT_LIMIT_EXCEEDED, "Zlib 膨胀炸弹拦截");
+  const auto zl = requireOk(Zlib::encode(payload, 6, openfsn::nullopt), "Zlib 无词典编码");
+  check(requireOk(Zlib::decode(zl, 4096, openfsn::nullopt), "Zlib 无词典解码") == payload,
+      "Zlib 无词典往返一致");
+  const auto zlEmpty = requireOk(Zlib::encode(empty, -1, openfsn::nullopt), "Zlib 空输入编码");
+  check(requireOk(Zlib::decode(zlEmpty, 64, openfsn::nullopt), "Zlib 空输入解码").empty(),
+      "Zlib 空输入往返一致");
+  const auto zlDict = requireOk(Zlib::encode(payload, 6, openfsn::Optional<openfsn::Bytes>(dict)),
+      "Zlib 预置词典编码");
+  check(requireOk(Zlib::decode(zlDict, 4096, openfsn::Optional<openfsn::Bytes>(dict)),
+      "Zlib 预置词典解码") == payload, "Zlib 预置词典往返一致");
+  expectCode([&]() { return Zlib::decode(zlDict, 4096, openfsn::nullopt); },
+      OFSN_COMPRESSION_ERR_INVALID_DATA, "Zlib 缺词典拒绝");
+  expectCode([&]() { return Zlib::decode(zlDict, 4096, openfsn::Optional<openfsn::Bytes>(wrongDict)); },
+      OFSN_COMPRESSION_ERR_INVALID_DATA, "Zlib 错词典拒绝");
+  const auto zlBomb = requireOk(Zlib::encode(bombPlain, 6, openfsn::nullopt), "Zlib 炸弹编码");
+  expectCode([&]() { return Zlib::decode(zlBomb, 1024, openfsn::nullopt); },
+      OFSN_COMPRESSION_ERR_OUTPUT_LIMIT_EXCEEDED, "Zlib 膨胀炸弹拦截");
   {
-    auto zsEnc = ZlibStream::create(ZlibMode::ZLIB_COMPRESS, 6, 4096);
-    zsEnc.write(payload);
-    zsEnc.complete();
-    const auto zsOut = zsEnc.read(4096);
+    auto zsEnc = requireOk(ZlibStream::create(ZlibMode::ZLIB_COMPRESS, 6, 4096), "ZlibStream ZLIB 压缩创建");
+    requireOk(zsEnc.write(payload), "ZlibStream ZLIB write");
+    requireOk(zsEnc.complete(), "ZlibStream ZLIB complete");
+    const auto zsOut = requireOk(zsEnc.read(4096), "ZlibStream ZLIB read");
     zsEnc.dispose();
-    auto zsDec = ZlibStream::create(ZlibMode::ZLIB_DECOMPRESS, -1, 4096);
-    zsDec.write(zsOut);
-    zsDec.complete();
-    check(zsDec.read(4096) == payload, "ZlibStream ZLIB 模式往返一致");
+    auto zsDec = requireOk(ZlibStream::create(ZlibMode::ZLIB_DECOMPRESS, -1, 4096), "ZlibStream ZLIB 解压创建");
+    requireOk(zsDec.write(zsOut), "ZlibStream ZLIB 解压 write");
+    requireOk(zsDec.complete(), "ZlibStream ZLIB 解压 complete");
+    check(requireOk(zsDec.read(4096), "ZlibStream ZLIB 解压 read") == payload,
+        "ZlibStream ZLIB 模式往返一致");
     zsDec.dispose();
   }
 

@@ -26,7 +26,7 @@ const fixtureStaticClosures = Object.fromEntries(['foundation', 'numeric', 'netw
   archives: unit === 'foundation' ? [] : [{ target: 'ofsl_runtime', path: 'dependencies/ofsl_runtime/ofsl_runtime.lib' }],
 }]));
 
-test('expectedNativeArtifactSpecs 由 OFSTD units 推导当前平台 native 与 C++ SDK artifacts', () => {
+test('expectedNativeArtifactSpecs 由 OFSTD units 推导当前平台纯 C ABI native 与 Header-Only C++ SDK 头文件', () => {
   const specs = expectedNativeArtifactSpecs({
     units: UNITS,
     platform: 'win32',
@@ -34,26 +34,37 @@ test('expectedNativeArtifactSpecs 由 OFSTD units 推导当前平台 native 与 
     packagePlan: bothPlan,
     staticLinkClosures: fixtureStaticClosures,
   });
-  assert.deepEqual(specs.map((spec) => spec.path), [
+  const nativePaths = specs.filter((spec) => spec.kind === 'native').map((spec) => spec.path);
+  assert.deepEqual(nativePaths, [
     'build/native/foundation/ofsl_foundation.dll',
     'build/native/foundation/ofsl_foundation.lib',
     'build/native/foundation/ofsl_foundation_static.lib',
     'build/native/foundation/ofsl_foundation_static.link.json',
-    'dist/cpp_sdk/foundation/Foundation.hpp',
     'build/native/numeric/ofsl_numeric.dll',
     'build/native/numeric/ofsl_numeric.lib',
     'build/native/numeric/ofsl_numeric_static.lib',
     'build/native/numeric/ofsl_numeric_static.link.json',
     'build/native/dependencies/ofsl_runtime/ofsl_runtime.lib',
-    'build/native/numeric/ofsl_numeric_cpp_sdk_static.lib',
-    'dist/cpp_sdk/numeric/Numeric.cpp',
+  ]);
+  const sdkSpecs = specs.filter((spec) => spec.kind === 'sdk');
+  const sdkPaths = sdkSpecs.map((spec) => spec.path);
+  for (const required of [
+    'dist/cpp_sdk/foundation/Capability.hpp',
+    'dist/cpp_sdk/foundation/Foundation.hpp',
+    'dist/cpp_sdk/foundation/SecureRandom.hpp',
+    'dist/cpp_sdk/foundation/Status.hpp',
+    'dist/cpp_sdk/foundation/Version.hpp',
     'dist/cpp_sdk/numeric/Numeric.hpp',
     'dist/cpp_sdk/numeric/NumericTypes.hpp',
-  ]);
+  ]) {
+    assert.ok(sdkPaths.includes(required), `缺少 Header-Only C++ SDK 头文件：${required}`);
+  }
+  assert.ok(sdkSpecs.every((spec) => spec.role === 'cpp-sdk-header' && /\.(?:hpp|inl)$/u.test(spec.path)));
+  assert.equal(specs.some((spec) => /cpp_sdk_static|OFSLError\.hpp|\.cpp$/u.test(spec.path)), false);
   assert.ok(specs.every((spec) => spec.platform === 'win32' && spec.arch === 'x64'));
 });
 
-test('Network family Native artifact 不要求单独 C++ SDK static library', () => {
+test('Network family Native artifact 不要求单独 C++ SDK static library，仅含纯 C ABI 与公开头', () => {
   const specs = expectedNativeArtifactSpecs({
     units: ['network_capability'],
     platform: 'win32',
@@ -64,18 +75,19 @@ test('Network family Native artifact 不要求单独 C++ SDK static library', ()
   assert.equal(
     specs.some((spec) => spec.role === 'cpp-sdk-static-library'),
     false,
-    'Network family 的 C++ SDK 应嵌入 composition，不得要求 unit wrapper artifact',
+    'Network family 不得要求 unit wrapper artifact',
   );
-  assert.deepEqual(specs.map((spec) => spec.path), [
+  assert.deepEqual(specs.filter((spec) => spec.kind === 'native').map((spec) => spec.path), [
     'build/native/network_capability/ofsl_network_capability.dll',
     'build/native/network_capability/ofsl_network_capability.lib',
     'build/native/network_capability/ofsl_network_capability_static.lib',
     'build/native/network_capability/ofsl_network_capability_static.link.json',
     'build/native/dependencies/ofsl_runtime/ofsl_runtime.lib',
-    'dist/cpp_sdk/network_capability/NetworkCapability.cpp',
-    'dist/cpp_sdk/network_capability/NetworkCapability.hpp',
-    'dist/cpp_sdk/network_capability/NetworkCapabilityTypes.hpp',
   ]);
+  const sdkPaths = specs.filter((spec) => spec.kind === 'sdk').map((spec) => spec.path);
+  assert.ok(sdkPaths.includes('dist/cpp_sdk/network_capability/Network.hpp'));
+  assert.ok(sdkPaths.includes('dist/cpp_sdk/network_capability/NetworkTypes.hpp'));
+  assert.equal(sdkPaths.some((path) => path.endsWith('.cpp')), false);
 });
 
 test('移动和未知宿主的 native artifact 命名必须 fail-closed', () => {
@@ -104,7 +116,7 @@ test('五种 required Native 宿主使用各自的确定性 binary 命名', () =
   assert.match(pathsByTarget.get('win32-x64')[0], /ofsl_numeric\.dll$/u);
   assert.match(pathsByTarget.get('darwin-x64')[0], /libofsl_numeric\.dylib$/u);
   assert.match(pathsByTarget.get('darwin-arm64')[0], /libofsl_numeric\.dylib$/u);
-  assert.ok([...pathsByTarget.values()].every((paths) => paths.some((path) => /cpp_sdk_static\.(?:lib|a)$/u.test(path))));
+  assert.ok([...pathsByTarget.values()].every((paths) => paths.every((path) => !/cpp_sdk_static/u.test(path))));
 });
 
 test('inspectNativeArtifacts fail-closed 处理缺失、空文件和无效 SHA-256', () => {

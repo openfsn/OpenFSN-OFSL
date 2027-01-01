@@ -635,7 +635,7 @@ function cppOwnedType(typeRef, types) {
     float64: 'double',
     string: 'std::string',
     bytes: 'std::vector<std::uint8_t>',
-    json_value: '::openfsn::JsonValue',
+    json_value: '::ofsl::ofstd::CanonicalJsonValue',
   }[type];
   if (primitive) return primitive;
   if (types[type]?.kind === 'struct' || types[type]?.kind === 'enum') return toPascal(type);

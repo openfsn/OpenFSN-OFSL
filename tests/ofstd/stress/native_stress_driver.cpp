@@ -7,10 +7,8 @@
 #include <chrono>
 #include <cstdint>
 #include <cstdio>
-#include <functional>
 #include <mutex>
 #include <set>
-#include <span>
 #include <string>
 #include <string_view>
 #include <thread>
@@ -51,52 +49,24 @@ struct Checks final {
     }
   }
 
-  template <typename Function>
-  void expectError(Function&& function, ofsn_status_t expected, const char* label) {
+  template <typename Res>
+  void expectErrorResult(const Res& res, ofsn_status_t expected, const char* label) {
     ++checks;
-    try {
-      function();
+    if (res.ok()) {
       std::fprintf(stderr, "native-expected-error-missing label=%s expected=%d\n",
                    label,
                    static_cast<int>(expected));
       ++failures;
       errorTuples = false;
-    } catch (const openfsn::memory::OFSLError& error) {
-      checkError(error.code, error.name, error.message, expected);
-    } catch (const openfsn::collections::OFSLError& error) {
-      checkError(error.code, error.name, error.message, expected);
-    } catch (const openfsn::synchronization::OFSLError& error) {
-      checkError(error.code, error.name, error.message, expected);
-    } catch (const std::exception& error) {
-      std::fprintf(stderr, "native-expected-error-unclassified label=%s expected=%d message=%s\n",
-                   label,
-                   static_cast<int>(expected),
-                   error.what());
-      ++failures;
-      errorTuples = false;
-    } catch (...) {
-      std::fprintf(stderr, "native-expected-error-unclassified label=%s expected=%d message=unknown\n",
-                   label,
-                   static_cast<int>(expected));
-      ++failures;
-      errorTuples = false;
+      return;
     }
+    checkError(res.code(), res.name(), res.message(), expected);
   }
 
   template <typename Function>
-  void expectIdempotentDestroy(Function&& function, const char* label) {
+  void expectIdempotentDestroy(Function&& function, const char*) {
     ++checks;
-    try {
-      function();
-    } catch (const std::exception& error) {
-      std::fprintf(stderr, "native-idempotent-destroy-error label=%s message=%s\n", label, error.what());
-      ++failures;
-      errorTuples = false;
-    } catch (...) {
-      std::fprintf(stderr, "native-idempotent-destroy-error label=%s message=unknown\n", label);
-      ++failures;
-      errorTuples = false;
-    }
+    function();
   }
 
   template <typename DisposeFunction, typename ProbeFunction>
@@ -104,21 +74,9 @@ struct Checks final {
     const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(250);
     while (std::chrono::steady_clock::now() < deadline) {
       dispose();
-      try {
-        probe();
-      } catch (const openfsn::memory::OFSLError& error) {
-        checkError(error.code, error.name, error.message, OFSN_ERR_NOT_INITIALIZED);
-        return;
-      } catch (const openfsn::collections::OFSLError& error) {
-        checkError(error.code, error.name, error.message, OFSN_ERR_NOT_INITIALIZED);
-        return;
-      } catch (const openfsn::synchronization::OFSLError& error) {
-        checkError(error.code, error.name, error.message, OFSN_ERR_NOT_INITIALIZED);
-        return;
-      } catch (const std::exception& error) {
-        std::fprintf(stderr, "native-destroy-probe-unclassified label=%s message=%s\n", label, error.what());
-        ++failures;
-        errorTuples = false;
+      const auto res = probe();
+      if (!res.ok()) {
+        checkError(res.code(), res.name(), res.message(), OFSN_ERR_NOT_INITIALIZED);
         return;
       }
       std::this_thread::sleep_for(std::chrono::milliseconds(1));
@@ -201,25 +159,32 @@ void runMemoryWorker(
     std::uint64_t iterations,
     std::uint32_t worker,
     std::vector<std::uint64_t>& workerCompleted) {
-  try {
-    const std::vector<std::uint8_t> payload{
-      static_cast<std::uint8_t>(worker),
-      static_cast<std::uint8_t>(seed & 0xffU),
-      2,
-      3,
-    };
-    for (std::uint64_t iteration = 0; iteration < iterations; ++iteration) {
-      auto buffer = openfsn::memory_buffer::Buffer::createCopy(payload, 16);
-      checks.resourceCreated();
-      checks.check(buffer.size() == payload.size());
-      checks.expectError([&] { buffer.append(std::vector<std::uint8_t>(17, 4)); }, OFSN_ERR_RESOURCE_EXHAUSTED, "memory_buffer/bufferAppend/capacity");
-      checks.waitForDestroyed([&] { buffer.dispose(); }, [&] { (void)buffer.size(); }, "memory_buffer/buffer/destroy");
-      checks.resourceDestroyed();
-      checks.expectIdempotentDestroy([&] { buffer.dispose(); }, "memory_buffer/buffer/double-destroy");
-      ++workerCompleted[worker];
+  const std::uint8_t payloadBytes[4] = {
+    static_cast<std::uint8_t>(worker),
+    static_cast<std::uint8_t>(seed & 0xffU),
+    2,
+    3,
+  };
+  const openfsn::ByteSpan payload(payloadBytes, sizeof(payloadBytes));
+  std::uint8_t overflowBytes[17];
+  std::fill(std::begin(overflowBytes), std::end(overflowBytes), static_cast<std::uint8_t>(4));
+  const openfsn::ByteSpan overflow(overflowBytes, sizeof(overflowBytes));
+
+  for (std::uint64_t iteration = 0; iteration < iterations; ++iteration) {
+    auto bufferRes = openfsn::memory_buffer::Buffer::createCopy(payload, 16);
+    if (!bufferRes.ok()) {
+      ++checks.failures;
+      return;
     }
-  } catch (...) {
-    ++checks.failures;
+    auto buffer = std::move(bufferRes.value());
+    checks.resourceCreated();
+    const auto sz = buffer.size();
+    checks.check(sz.ok() && sz.value() == payload.size());
+    checks.expectErrorResult(buffer.append(overflow), OFSN_ERR_RESOURCE_EXHAUSTED, "memory_buffer/bufferAppend/capacity");
+    checks.waitForDestroyed([&] { buffer.dispose(); }, [&] { return buffer.size(); }, "memory_buffer/buffer/destroy");
+    checks.resourceDestroyed();
+    checks.expectIdempotentDestroy([&] { buffer.dispose(); }, "memory_buffer/buffer/double-destroy");
+    ++workerCompleted[worker];
   }
 }
 
@@ -229,108 +194,120 @@ void runCollectionsWorker(
     std::uint64_t iterations,
     std::uint32_t worker,
     std::vector<std::uint64_t>& workerCompleted) {
-  try {
-    const std::vector<std::uint8_t> empty;
-    for (std::uint64_t iteration = 0; iteration < iterations; ++iteration) {
-      auto value = openfsn::collections::Value::create(openfsn::collections::ValueKind::UINT32, iteration + worker + (seed & 0xffU), empty);
-      auto deque = openfsn::collections::Deque::create(openfsn::collections::ValueKind::UINT32, 2, 16);
-      checks.resourceCreated();
-      deque.push(openfsn::collections::DequeEnd::BACK, value);
-      deque.push(openfsn::collections::DequeEnd::FRONT, value);
-      checks.expectError([&] { deque.push(openfsn::collections::DequeEnd::BACK, value); }, OFSN_ERR_INVALID_ARG, "collections/dequePush/capacity");
-      checks.check(deque.size() == 2);
-      const auto popped = deque.pop(openfsn::collections::DequeEnd::FRONT);
-      checks.check(popped.has_value());
-      checks.waitForDestroyed([&] { deque.dispose(); }, [&] { (void)deque.size(); }, "collections/deque/destroy");
-      checks.resourceDestroyed();
-      checks.expectIdempotentDestroy([&] { deque.dispose(); }, "collections/deque/double-destroy");
-      ++workerCompleted[worker];
+  const openfsn::ByteSpan empty{};
+  for (std::uint64_t iteration = 0; iteration < iterations; ++iteration) {
+    auto valueRes = openfsn::collections::Value::create(
+        openfsn::collections::ValueKind::UINT32, iteration + worker + (seed & 0xffU), empty);
+    auto dequeRes = openfsn::collections::Deque::create(openfsn::collections::ValueKind::UINT32, 2, 16);
+    if (!valueRes.ok() || !dequeRes.ok()) {
+      ++checks.failures;
+      return;
     }
-  } catch (...) {
-    ++checks.failures;
+    const auto& value = valueRes.value();
+    auto deque = std::move(dequeRes.value());
+    checks.resourceCreated();
+    checks.check(deque.push(openfsn::collections::DequeEnd::BACK, value).ok());
+    checks.check(deque.push(openfsn::collections::DequeEnd::FRONT, value).ok());
+    checks.expectErrorResult(deque.push(openfsn::collections::DequeEnd::BACK, value), OFSN_ERR_INVALID_ARG, "collections/dequePush/capacity");
+    const auto sz = deque.size();
+    checks.check(sz.ok() && sz.value() == 2);
+    const auto popped = deque.pop(openfsn::collections::DequeEnd::FRONT);
+    checks.check(popped.ok() && popped.value().has_value());
+    checks.waitForDestroyed([&] { deque.dispose(); }, [&] { return deque.size(); }, "collections/deque/destroy");
+    checks.resourceDestroyed();
+    checks.expectIdempotentDestroy([&] { deque.dispose(); }, "collections/deque/double-destroy");
+    ++workerCompleted[worker];
   }
 }
 
 void runSynchronizationStress(Checks& checks, std::uint64_t seed, std::uint64_t iterations, std::uint32_t workers) {
-  try {
-    auto mutex = openfsn::synchronization::Mutex::create();
-    checks.resourceCreated();
-    auto semaphore = openfsn::synchronization::Semaphore::create(1, 1);
-    checks.resourceCreated();
-    auto event = openfsn::synchronization::Event::create(openfsn::synchronization::EventResetMode::MANUAL, false);
-    checks.resourceCreated();
-    std::vector<openfsn::synchronization::BoundedQueue> queues;
-    queues.reserve(workers);
-    for (std::uint32_t worker = 0; worker < workers; ++worker) {
-      queues.emplace_back(openfsn::synchronization::BoundedQueue::create(
-          openfsn::synchronization::QueueValueKind::BYTES, 2, 32));
-      checks.resourceCreated();
-    }
-    std::atomic<std::uint64_t> counter{0};
-    std::atomic<bool> start{false};
-    std::vector<std::thread> threads;
-    threads.reserve(workers);
-    for (std::uint32_t worker = 0; worker < workers; ++worker) {
-      threads.emplace_back([&, worker] {
-        while (!start.load(std::memory_order_acquire)) std::this_thread::yield();
-        std::uint64_t iteration = 0;
-        try {
-          for (; iteration < iterations; ++iteration) {
-            mutex.lock();
-            ++counter;
-            mutex.unlock();
-            semaphore.acquire();
-            semaphore.release(1);
-            const std::vector<std::uint8_t> payload{
-              static_cast<std::uint8_t>(worker),
-              static_cast<std::uint8_t>((iteration + seed) & 0xffU),
-            };
-            auto& queue = queues[worker];
-            queue.push(iteration, payload, 0, 50'000'000);
-            const auto item = queue.pop(0, 50'000'000);
-            checks.check(item.bytesPayload.size() == payload.size());
-            event.signal();
-            event.wait(0, 50'000'000);
-            ++checks.completed;
-            ++checks.workerCompleted[worker];
-          }
-        } catch (const std::exception& error) {
-          std::fprintf(stderr, "native-sync-worker-error worker=%u iteration=%llu message=%s\n",
-                       worker,
-                       static_cast<unsigned long long>(iteration),
-                       error.what());
-          ++checks.failures;
-        } catch (...) {
-          std::fprintf(stderr, "native-sync-worker-error worker=%u iteration=%llu message=unknown\n",
-                       worker,
-                       static_cast<unsigned long long>(iteration));
-          ++checks.failures;
-        }
-      });
-    }
-    start.store(true, std::memory_order_release);
-    for (auto& thread : threads) thread.join();
-    checks.check(counter == static_cast<std::uint64_t>(workers) * iterations);
-    for (auto& queue : queues) {
-      queue.close();
-      queue.dispose();
-      checks.resourceDestroyed();
-      checks.expectIdempotentDestroy([&] { queue.dispose(); }, "synchronization/queue/double-destroy");
-    }
-    event.dispose();
-    checks.resourceDestroyed();
-    checks.expectIdempotentDestroy([&] { event.dispose(); }, "synchronization/event/double-destroy");
-    semaphore.dispose();
-    checks.resourceDestroyed();
-    checks.expectIdempotentDestroy([&] { semaphore.dispose(); }, "synchronization/semaphore/double-destroy");
-    mutex.dispose();
-    checks.resourceDestroyed();
-    checks.expectIdempotentDestroy([&] { mutex.dispose(); }, "synchronization/mutex/double-destroy");
-  } catch (const std::exception&) {
+  auto mutexRes = openfsn::synchronization::Mutex::create();
+  auto semRes = openfsn::synchronization::Semaphore::create(1, 1);
+  auto eventRes = openfsn::synchronization::Event::create(openfsn::synchronization::EventResetMode::MANUAL, false);
+  if (!mutexRes.ok() || !semRes.ok() || !eventRes.ok()) {
     ++checks.failures;
-  } catch (...) {
-    ++checks.failures;
+    return;
   }
+  auto mutex = std::move(mutexRes.value());
+  checks.resourceCreated();
+  auto semaphore = std::move(semRes.value());
+  checks.resourceCreated();
+  auto event = std::move(eventRes.value());
+  checks.resourceCreated();
+
+  std::vector<openfsn::synchronization::BoundedQueue> queues;
+  queues.reserve(workers);
+  for (std::uint32_t worker = 0; worker < workers; ++worker) {
+    auto qRes = openfsn::synchronization::BoundedQueue::create(
+        openfsn::synchronization::QueueValueKind::BYTES, 2, 32);
+    if (!qRes.ok()) {
+      ++checks.failures;
+      return;
+    }
+    queues.emplace_back(std::move(qRes.value()));
+    checks.resourceCreated();
+  }
+  std::atomic<std::uint64_t> counter{0};
+  std::atomic<bool> start{false};
+  std::vector<std::thread> threads;
+  threads.reserve(workers);
+  for (std::uint32_t worker = 0; worker < workers; ++worker) {
+    threads.emplace_back([&, worker] {
+      while (!start.load(std::memory_order_acquire)) std::this_thread::yield();
+      for (std::uint64_t iteration = 0; iteration < iterations; ++iteration) {
+        if (!mutex.lock().ok()) { ++checks.failures; return; }
+        ++counter;
+        if (!mutex.unlock().ok()) { ++checks.failures; return; }
+        if (!semaphore.acquire().ok()) { ++checks.failures; return; }
+        if (!semaphore.release(1).ok()) { ++checks.failures; return; }
+        const std::uint8_t payloadBytes[2] = {
+          static_cast<std::uint8_t>(worker),
+          static_cast<std::uint8_t>((iteration + seed) & 0xffU),
+        };
+        const openfsn::ByteSpan payload(payloadBytes, sizeof(payloadBytes));
+        auto& queue = queues[worker];
+        const auto pushSt = queue.push(iteration, payload, 0, 50'000'000);
+        if (!pushSt.ok()) {
+          std::fprintf(stderr, "native-sync-worker-error worker=%u iteration=%llu message=%s\n",
+                       worker, static_cast<unsigned long long>(iteration), pushSt.message());
+          ++checks.failures;
+          return;
+        }
+        const auto itemRes = queue.pop(0, 50'000'000);
+        if (!itemRes.ok()) {
+          std::fprintf(stderr, "native-sync-worker-error worker=%u iteration=%llu message=%s\n",
+                       worker, static_cast<unsigned long long>(iteration), itemRes.message());
+          ++checks.failures;
+          return;
+        }
+        checks.check(itemRes.value().bytesPayload.size() == payload.size());
+        if (!event.signal().ok() || !event.wait(0, 50'000'000).ok()) {
+          ++checks.failures;
+          return;
+        }
+        ++checks.completed;
+        ++checks.workerCompleted[worker];
+      }
+    });
+  }
+  start.store(true, std::memory_order_release);
+  for (auto& thread : threads) thread.join();
+  checks.check(counter == static_cast<std::uint64_t>(workers) * iterations);
+  for (auto& queue : queues) {
+    checks.check(queue.close().ok());
+    queue.dispose();
+    checks.resourceDestroyed();
+    checks.expectIdempotentDestroy([&] { queue.dispose(); }, "synchronization/queue/double-destroy");
+  }
+  event.dispose();
+  checks.resourceDestroyed();
+  checks.expectIdempotentDestroy([&] { event.dispose(); }, "synchronization/event/double-destroy");
+  semaphore.dispose();
+  checks.resourceDestroyed();
+  checks.expectIdempotentDestroy([&] { semaphore.dispose(); }, "synchronization/semaphore/double-destroy");
+  mutex.dispose();
+  checks.resourceDestroyed();
+  checks.expectIdempotentDestroy([&] { mutex.dispose(); }, "synchronization/mutex/double-destroy");
 }
 
 std::uint64_t argument(std::string_view value, std::uint64_t fallback) {

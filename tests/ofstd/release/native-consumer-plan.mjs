@@ -22,15 +22,13 @@ export function buildNativeConsumerUnitPlans({ deliveryRoot, units = [], platfor
     const cPath = (spec) => spec ? nativeConsumerArtifactPath(resolve(deliveryRoot, cBase), spec) : null;
     const cppCAbiLibrary = cppPath(consumer.linkArtifact);
     const cAbiLibrary = cPath(consumer.linkArtifact);
-    const cppSdkStaticLibrary = cppPath(consumer.wrapperArtifact);
     const cppDynamic = cppPath(consumer.runtimeArtifact);
     const cDynamic = cPath(consumer.runtimeArtifact);
     const cppDependencies = [...consumer.dependencyArtifacts.map(cppPath), ...consumer.systemLibraries];
     const cDependencies = [...consumer.dependencyArtifacts.map(cPath), ...consumer.systemLibraries];
     const requiredArtifacts = [
       ...consumer.artifacts.map((spec) => ({ label: `cpp_sdk ${spec.role}`, path: cppPath(spec) })),
-      ...consumer.artifacts.filter((spec) => spec.role !== 'cpp-sdk-static-library')
-        .map((spec) => ({ label: `C ABI ${spec.role}`, path: cPath(spec) })),
+      ...consumer.artifacts.map((spec) => ({ label: `C ABI ${spec.role}`, path: cPath(spec) })),
     ];
     return {
       unit,
@@ -39,7 +37,6 @@ export function buildNativeConsumerUnitPlans({ deliveryRoot, units = [], platfor
       cIncludeDirs: [resolve(deliveryRoot, cBase, 'include')],
       cppCAbiLibrary,
       cAbiLibrary,
-      cppSdkStaticLibrary,
       cppDynamic,
       cDynamic,
       cppDependencies,
@@ -55,7 +52,7 @@ export function buildNativeConsumerCMake({ unitPlans = [] } = {}) {
     target: `ofsl_cpp_consumer_${item.unit}`,
     source: item.cppSource ?? `native-consumer/${item.unit}.cpp`,
     includeDirs: item.cppIncludeDirs,
-    linkLibraries: [item.cppSdkStaticLibrary, item.cppCAbiLibrary, ...(item.cppDependencies ?? [])],
+    linkLibraries: [item.cppCAbiLibrary, ...(item.cppDependencies ?? [])],
     dynamic: item.cppDynamic,
   }));
   const cTargets = unitPlans.map((item) => buildNativeConsumerTargetCMake({

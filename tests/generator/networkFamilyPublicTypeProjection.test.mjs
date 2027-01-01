@@ -3,7 +3,9 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test } from 'node:test';
 
+import { renderCppSdkHeaderPlans } from '../../scripts/generator/lib/cpp-sdk-sharding.mjs';
 import { buildEmitContext } from '../../scripts/generator/lib/emit-context.mjs';
+import { buildV2CppOwnerJsonSupport } from '../../scripts/generator/lib/emit-context-sdk-v2-canonical-support.mjs';
 import { renderTemplate } from '../../scripts/generator/lib/template-renderer.mjs';
 
 const repoRoot = resolve(import.meta.dirname, '..', '..');
@@ -130,7 +132,7 @@ test('NetworkBytes 逻辑 alias 在 TS/C++ 公开面保持字节容器语义', (
     tsSdkOwnerPart: bytesOwner,
   }, failures);
   assert.deepEqual(failures, []);
-  assert.match(cppHeader, /using NetworkBytes = std::vector<std::uint8_t>;/u);
+  assert.match(cppHeader, /using NetworkBytes = ::openfsn::Bytes;/u);
   assert.match(tsOwner, /export type NetworkBytes = Uint8Array;/u);
 });
 
@@ -147,9 +149,12 @@ test('Server 嵌套 NetworkMessage union 编解码复用 capability 公开变体
   }, failures);
 
   assert.deepEqual(failures, []);
-  assert.match(context.cppV2SupportCode, /::openfsn::network_capability::NetworkMessageText/u);
-  assert.match(context.cppV2SupportCode, /::openfsn::network_capability::NetworkMessageBinary/u);
-  assert.doesNotMatch(context.cppV2SupportCode, /::openfsn::network_server::NetworkMessageWire(?:Text|Binary)/u);
+  const frameOwner = context.cppSdkDeclarationModels.find((item) => item.className === 'NetworkServerFrame');
+  assert.ok(frameOwner, 'network_server 必须声明 NetworkServerFrame owner');
+  const supportCode = buildV2CppOwnerJsonSupport(frameOwner, context);
+  assert.match(supportCode, /::openfsn::network_capability::NetworkMessageText/u);
+  assert.match(supportCode, /::openfsn::network_capability::NetworkMessageBinary/u);
+  assert.doesNotMatch(supportCode, /::openfsn::network_server::NetworkMessageWire(?:Text|Binary)/u);
 });
 
 function readJson(path) {
@@ -157,9 +162,9 @@ function readJson(path) {
 }
 
 function renderCppHeader(context, failures) {
-  return renderTemplate('generator/templates/cpp_sdk/sdk.hpp.ejs', {
-    ...context,
-    hasCppSdkOwnerHeaders: false,
-    cppSdkOwnerHeaderParts: [],
-  }, failures);
+  return renderCppSdkHeaderPlans({
+    templatePath: 'generator/templates/cpp_sdk/sdk.hpp.ejs',
+    relativeOutputPath: `dist/cpp_sdk/${context.moduleName}/${context.sdkSurface}.hpp`,
+    outputPath: resolve(repoRoot, `dist/cpp_sdk/${context.moduleName}/${context.sdkSurface}.hpp`),
+  }, context, failures).map((item) => item.text).join('\n');
 }

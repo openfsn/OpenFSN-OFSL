@@ -53,13 +53,12 @@ export function resolveNativeConsumerTarget(platform, arch) {
   return { ...target };
 }
 
-export function resolveNativeCppSdkMode({ unit, family = null } = {}) {
+// v3 起全部单元的 C++ SDK 均为零 STL Header-Only，不再构建或交付任何 *_cpp_sdk_static 包装库。
+export function resolveNativeCppSdkMode({ unit } = {}) {
   if (typeof unit !== 'string' || !/^[a-z][a-z0-9_]*$/u.test(unit)) {
     throw new Error('native artifact unit 必须是安全模块名');
   }
-  if (unit === 'foundation') return 'none';
-  if (family === 'network' || unit.startsWith('network_')) return 'embedded';
-  return 'separate';
+  return 'header-only';
 }
 
 // 纯能力/纯值计算 Network 单元不链接共享 Native Network 运行时；其余 network_* 单元与 modules.json / CMake 保持同步。
@@ -127,8 +126,8 @@ export function nativeBinaryArtifactSpecs({
   if (typeof unit !== 'string' || !/^[a-z][a-z0-9_]*$/u.test(unit)) {
     throw new Error('native artifact unit 必须是安全模块名');
   }
-  if (!['none', 'separate', 'embedded'].includes(cppSdkMode)) {
-    throw new Error(`未知 C++ SDK Native artifact 模式：${cppSdkMode}`);
+  if (!['none', 'header-only'].includes(cppSdkMode)) {
+    throw new Error(`未知或已废除的 C++ SDK Native artifact 模式：${cppSdkMode}`);
   }
   const target = resolveNativeArtifactTarget(platform, arch);
   linkage = library?.linkage ?? linkage;
@@ -161,15 +160,6 @@ export function nativeBinaryArtifactSpecs({
   }
   if (includeNetworkRuntime && linkage !== 'static' && (library?.units ?? [unit]).some(requiresSharedNetworkRuntime)) {
     specs.push(...networkRuntimeArtifactSpecs({ unit, platform, arch, releasePlatform }));
-  }
-  if (cppSdkMode === 'separate') {
-    specs.push(binarySpec(
-      unit,
-      target,
-      `${prefix}build/native/${unit}/${platform === 'win32' ? `ofsl_${unit}_cpp_sdk_static.lib` : `libofsl_${unit}_cpp_sdk_static.a`}`,
-      'cpp-sdk-static-library',
-      'lib',
-    ));
   }
   return specs;
 }

@@ -197,7 +197,6 @@ test('Windows Native runner 为 C++ consumer 固定匹配 toolset 与静态 CRT�
   const sandboxRoot = resolve(fixtureRoot, 'sandbox');
   const artifactPaths = [
     resolve(deliveryRoot, 'modules', 'numeric', 'cpp', 'lib', platform, 'ofsl_numeric.lib'),
-    resolve(deliveryRoot, 'modules', 'numeric', 'cpp', 'lib', platform, 'ofsl_numeric_cpp_sdk_static.lib'),
     resolve(deliveryRoot, 'modules', 'numeric', 'cpp', 'bin', platform, 'ofsl_numeric.dll'),
     resolve(deliveryRoot, 'modules', 'numeric', 'c', 'lib', platform, 'ofsl_numeric.lib'),
     resolve(deliveryRoot, 'modules', 'numeric', 'c', 'bin', platform, 'ofsl_numeric.dll'),

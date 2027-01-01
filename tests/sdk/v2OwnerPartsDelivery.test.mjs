@@ -145,17 +145,26 @@ test('Network extension SDK 将 canonical owner package 写入正式依赖', (t)
 test('v2 C++ SDK direct buffer 首次探测接受规范的 BUFFER_TOO_SMALL', (t) => {
   const fixture = createGeneratedOutputFixture(['network_websocket']);
   t.after(() => cleanupRepoTempDir(repoRoot, fixture.root));
+  const runtimeBase = readFileSync(
+    resolve(repoRoot, 'cpp', 'runtime', 'ofsn_cpp_sdk_base.hpp'),
+    'utf8',
+  );
   const emitter = readFileSync(
-    resolve(repoRoot, 'scripts', 'generator', 'lib', 'emit-context-sdk-v2-methods.mjs'),
+    resolve(repoRoot, 'scripts', 'generator', 'lib', 'emit-context-sdk-v2-cpp-methods.mjs'),
     'utf8',
   );
   const generated = readFileSync(
-    resolve(fixture.generatedRoot, 'cpp_sdk', 'network_websocket', 'WebSocket.part-000.cpp'),
+    resolve(fixture.generatedRoot, 'cpp_sdk', 'network_websocket', 'owners', 'WebSocketConnection.hpp'),
     'utf8',
   );
-  const acceptedProbe = /status != OFSN_OK && status != OFSN_ERR_BUFFER_TOO_SMALL/;
-  assert.match(emitter, acceptedProbe, 'Generator 必须接受首次长度探测返回 BUFFER_TOO_SMALL');
-  assert.match(generated, acceptedProbe, '正式 WebSocket C++ SDK 必须继承该两阶段缓冲协议');
+  assert.match(runtimeBase, /st != OFSN_OK && st != OFSN_ERR_BUFFER_TOO_SMALL/u,
+    'v3 Header-Only 共享底座必须接受首次长度探测返回 BUFFER_TOO_SMALL');
+  assert.match(emitter, /::openfsn::detail::callBytesOutput\(/u,
+    'Generator 必须通过共享两阶段缓冲协议发射 direct buffer 输出');
+  assert.match(generated, /::openfsn::detail::callBytesOutput\(/u,
+    '正式 WebSocket Header-Only C++ SDK 必须继承该两阶段缓冲协议');
+  assert.equal(existsSync(resolve(fixture.generatedRoot, 'cpp_sdk', 'network_websocket', 'WebSocket.part-000.cpp')), false,
+    'v3 Header-Only 模式不得再生成 WebSocket.part-000.cpp');
 });
 
 test('active v2 barrel 的 owner runtime import 必须有同源 TS/JS/d.ts 产物', () => {

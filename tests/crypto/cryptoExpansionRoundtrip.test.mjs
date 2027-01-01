@@ -38,20 +38,18 @@ test('crypto 7 单元 Windows Native 扩展接口往返与安全负例通过', {
 
   const layout = resolveOfslOutputLayoutBinding({ sourceRoot: repoRoot });
   const nativeRoot = resolve(layout.paths.libraries, 'native');
-  // 7 个 crypto_* 单元未在 openfsn.package.json native.libraryGroups 声明 both，按默认 shared 交付：
-  // 消费侧链接 C++ SDK 静态包装与 Core 导入库，运行期加载同目录 Core DLL，不依赖 static 归档。
+  // 7 个 crypto_* 单元按 v3 Header-Only C++ SDK + shared C ABI 交付：
+  // 消费侧仅链接 Core 导入库并在运行期加载同目录 Core DLL，不依赖包装静态库。
   const unitLibs = [];
   const unitDlls = [];
 
   for (const unit of CRYPTO_UNITS) {
     const modDir = resolve(nativeRoot, unit);
-    const sdkStaticLib = resolve(modDir, `ofsl_${unit}_cpp_sdk_static.lib`);
     const coreImportLib = resolve(modDir, `ofsl_${unit}.lib`);
     const coreDll = resolve(modDir, `ofsl_${unit}.dll`);
-    assert.ok(existsSync(sdkStaticLib), `缺少 ${sdkStaticLib}，请先构建 ${unit} Native 产物`);
-    assert.ok(existsSync(coreImportLib), `缺少 ${coreImportLib}`);
+    assert.ok(existsSync(coreImportLib), `缺少 ${coreImportLib}，请先构建 ${unit} Native 产物`);
     assert.ok(existsSync(coreDll), `缺少 ${coreDll}`);
-    unitLibs.push(sdkStaticLib, coreImportLib);
+    unitLibs.push(coreImportLib);
     unitDlls.push(coreDll);
   }
 

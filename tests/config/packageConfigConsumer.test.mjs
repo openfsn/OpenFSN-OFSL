@@ -90,6 +90,7 @@ test('npm pack 后的离线隔离消费者可导入公开 API 与 schema 子路�
   );
   assert.equal(existsSync(join(installedPackage, 'schema/openfsn-package.v1.schema.json')), true);
   assert.equal(existsSync(join(installedPackage, 'schema/package-api.v1.schema.json')), true);
+  assert.equal(existsSync(join(installedPackage, 'schema/package-api.v2.schema.json')), true);
 
   const smokePath = join(consumerRoot, 'smoke.mjs');
   writeFileSync(smokePath, `
@@ -112,8 +113,29 @@ const schemaPath = fileURLToPath(import.meta.resolve('@openfsn/package-config/sc
 const schema = JSON.parse(readFileSync(schemaPath, 'utf8'));
 const apiSchemaPath = fileURLToPath(import.meta.resolve('@openfsn/package-config/api-schema'));
 const apiSchema = JSON.parse(readFileSync(apiSchemaPath, 'utf8'));
+const apiSchemaV1Path = fileURLToPath(import.meta.resolve('@openfsn/package-config/api-schema-v1'));
+const apiSchemaV1 = JSON.parse(readFileSync(apiSchemaV1Path, 'utf8'));
+const apiSchemaV2Path = fileURLToPath(import.meta.resolve('@openfsn/package-config/api-schema-v2'));
+const apiSchemaV2 = JSON.parse(readFileSync(apiSchemaV2Path, 'utf8'));
 const api = loadPackageApi({ packageRoot: sourceRoot });
 const apiValidation = validatePackageApi(api.catalog, {
+  packageMetadata: { name: '@openfsn/sample', version: '1.2.3' },
+});
+const v2Validation = validatePackageApi({
+  ...api.catalog,
+  schemaVersion: 2,
+  symbols: [{
+    ...api.catalog.symbols[0],
+    cAbi: {
+      cSymbol: 'ofsn_sample_run',
+      contextParameterIndex: null,
+      parameters: [],
+      returns: { abiKind: 'void', cDecls: [] },
+      asyncKind: 'sync',
+    },
+    permissions: { requires: { all: [] } },
+  }],
+}, {
   packageMetadata: { name: '@openfsn/sample', version: '1.2.3' },
 });
 assert.equal(loaded.config.version, '1.2.3');
@@ -123,7 +145,13 @@ assert.equal(schema.properties.schemaVersion.const, 1);
 assert.equal(schemaPath.endsWith('openfsn-package.v1.schema.json'), true);
 assert.equal(api.symbols[0].id, 'sample.run');
 assert.equal(apiValidation.valid, true);
-assert.equal(apiSchema.title, 'OpenFSN 包公开 API catalog v1');
+assert.equal(v2Validation.valid, true);
+assert.equal(apiSchemaPath.endsWith('package-api.v2.schema.json'), true);
+assert.equal(apiSchemaV1Path.endsWith('package-api.v1.schema.json'), true);
+assert.equal(apiSchemaV2Path.endsWith('package-api.v2.schema.json'), true);
+assert.equal(apiSchema.title, 'OpenFSN 包公开 API catalog v2');
+assert.equal(apiSchemaV1.title, 'OpenFSN 包公开 API catalog v1');
+assert.equal(apiSchemaV2.title, 'OpenFSN 包公开 API catalog v2');
 `, 'utf8');
 
   const consumed = runTestProcess(process.execPath, [smokePath], {

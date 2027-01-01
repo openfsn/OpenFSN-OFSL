@@ -115,29 +115,47 @@ export function buildV2TsDeferredResult(cAbi, context) {
   throw new Error(`${cAbi.cName}: unsupported deferred result carrier ${cAbi.returns.abiKind}`);
 }
 
-export function buildV2CppDeferredOperationTake(fn, cAbi, context) {
+export function buildV2CppDeferredOperationTake(fn, cAbi, context, failFn = null) {
   const operation = fn.operationModel;
-  const takeBuffer = cppTakeOperationBuffer(operation.takeSymbol, 'output');
+  const modLit = JSON.stringify(context.moduleName);
+  const fail = failFn ?? ((code) => `return R_::failure(${modLit}, ${code});`);
+  const takeBuffer = cppTakeOperationBuffer(operation.takeSymbol, 'ofsl_out_', context.moduleName, fail);
   const optional = cAbi.returns.isOptionalReturn === true;
-  const optionalPrelude = optional
-    ? `    if (output.empty() || output[0] > 1) throw OFSLError(OFSN_ERR_INTERNAL);\n    if (output[0] == 0) { if (output.size() != 1) throw OFSLError(OFSN_ERR_INTERNAL); return std::nullopt; }\n    output.erase(output.begin());\n`
-    : '';
-  const wrap = (expression) => optional ? `__V2_RETURN_TYPE__{${expression}}` : expression;
+  const sliceSetup = optional
+    ? `  if (ofsl_out_.empty() || ofsl_out_[0] > 1U) ${fail('OFSN_ERR_INTERNAL')}
+  if (ofsl_out_[0] == 0U) {
+    if (ofsl_out_.size() != 1U) ${fail('OFSN_ERR_INTERNAL')}
+    return R_::success(::openfsn::nullopt);
+  }
+  const ::openfsn::ByteSpan ofsl_slice_ = ofsl_out_.view().subspan(1U);`
+    : '  const ::openfsn::ByteSpan ofsl_slice_ = ofsl_out_.view();';
   if (cAbi.returns.abiKind === 'bytes') {
-    return `${takeBuffer}\n${optionalPrelude}    return ${wrap('std::move(output)')};`;
+    if (!optional) {
+      return `${takeBuffer}\n  return R_::success(::openfsn::detail::mv(ofsl_out_));`;
+    }
+    return `${takeBuffer}\n${sliceSetup}\n  ::openfsn::Bytes ofsl_bytes_ = ::openfsn::Bytes::fromSpan(ofsl_slice_);\n  if (!ofsl_bytes_.valid()) ${fail('OFSN_ERR_RESOURCE_EXHAUSTED')}\n  return R_::success(::openfsn::Optional<::openfsn::Bytes>(::openfsn::detail::mv(ofsl_bytes_)));`;
   }
   if (cAbi.returns.abiKind === 'string') {
-    return `${takeBuffer}\n${optionalPrelude}    return ${wrap('std::string(output.begin(), output.end())')};`;
+    const wrap = optional
+      ? '::openfsn::Optional<::openfsn::String>(::openfsn::detail::mv(ofsl_str_))'
+      : '::openfsn::detail::mv(ofsl_str_)';
+    return `${takeBuffer}\n${sliceSetup}\n  ::openfsn::String ofsl_str_(::openfsn::detail::cp(ofsl_slice_.data()), ofsl_slice_.size());\n  if (!ofsl_str_.valid()) ${fail('OFSN_ERR_RESOURCE_EXHAUSTED')}\n  return R_::success(${wrap});`;
   }
   if (cAbi.returns.abiKind === 'utf8_json') {
-    return `${takeBuffer}\n${optionalPrelude}    return ::openfsn::${context.moduleName}::ofsl_v2::decode<__V2_RETURN_TYPE__>(output);`;
+    const itemType = optional ? '__V2_OPTIONAL_ITEM_TYPE__' : '__V2_VALUE_TYPE__';
+    const wrap = optional
+      ? `::openfsn::Optional<${itemType}>(::openfsn::detail::mv(ofsl_decoded_))`
+      : '::openfsn::detail::mv(ofsl_decoded_)';
+    return `${takeBuffer}\n${sliceSetup}\n  ${itemType} ofsl_decoded_{};\n  const ofsn_status_t ofsl_dec_status_ = ::openfsn::decodeCanonicalJson<${itemType}>(ofsl_slice_, ofsl_decoded_);\n  if (ofsl_dec_status_ != OFSN_OK) ${fail('ofsl_dec_status_')}\n  return R_::success(${wrap});`;
   }
   if (cAbi.returns.abiKind === 'scalar') {
-    const outType = cAbi.returns.enumModel?.cType ?? cAbi.returns.scalarDescriptor?.cType ?? 'std::int32_t';
+    const outType = cAbi.returns.enumModel?.cType ?? cAbi.returns.scalarDescriptor?.cType ?? 'int32_t';
+    const itemType = optional ? '__V2_OPTIONAL_ITEM_TYPE__' : '__V2_VALUE_TYPE__';
     const value = cAbi.returns.enumModel
-      ? 'static_cast<__V2_RETURN_TYPE__>(out_value)'
-      : cAbi.returns.scalarDescriptor?.name === 'bool' ? '(out_value != 0)' : 'out_value';
-    return `${takeBuffer}\n${optionalPrelude}    if (output.size() != sizeof(${outType})) throw OFSLError(OFSN_ERR_INTERNAL);\n    ${outType} out_value{};\n    std::memcpy(&out_value, output.data(), sizeof(out_value));\n    return ${wrap(value)};`;
+      ? `static_cast<${itemType}>(ofsl_val_)`
+      : cAbi.returns.scalarDescriptor?.name === 'bool' ? '(ofsl_val_ != 0)' : 'ofsl_val_';
+    const wrap = optional ? `::openfsn::Optional<${itemType}>(${value})` : value;
+    return `${takeBuffer}\n${sliceSetup}\n  if (ofsl_slice_.size() != sizeof(${outType})) ${fail('OFSN_ERR_INTERNAL')}\n  ${outType} ofsl_val_{};\n  ::openfsn::detail::cpy(&ofsl_val_, ofsl_slice_.data(), sizeof(ofsl_val_));\n  return R_::success(${wrap});`;
   }
   if (cAbi.returns.abiKind === 'resource') {
     const resourceCType = resourceReturnCType(cAbi);
@@ -149,29 +167,28 @@ export function buildV2CppDeferredOperationTake(fn, cAbi, context) {
       ? allParams.findIndex((param) => param.abiKind === 'resource' && param.resourceName === ownerType.name)
       : -1;
     const resourceParams = allParams.filter((param, index) => param.abiKind === 'resource' && index !== selfIndex);
-    const ownerToken = selfIndex !== -1
-      ? 'owner_token_'
-      : resourceParams.length > 0 ? 'owner_token' : `::openfsn::${context.moduleName}::moduleOwnerToken()`;
+    const ownerTag = selfIndex !== -1
+      ? 'owner_tag_'
+      : resourceParams.length > 0 ? 'ofsl_owner_tag_' : `::openfsn::${context.moduleName}::moduleOwnerTag()`;
+    const resType = optional ? '__V2_OPTIONAL_ITEM_TYPE__' : '__V2_VALUE_TYPE__';
     const returned = optional
-      ? '__V2_RETURN_TYPE__{std::in_place, out_handle, OWNER_TOKEN}'
-      : '__V2_RETURN_TYPE__(out_handle, OWNER_TOKEN)';
-    return `${takeBuffer}\n${optionalPrelude}    if (output.size() != sizeof(${resourceCType}*)) throw OFSLError(OFSN_ERR_INTERNAL);\n    ${resourceCType}* out_handle = nullptr;\n    std::memcpy(&out_handle, output.data(), sizeof(out_handle));\n    if (out_handle == nullptr) throw OFSLError(OFSN_ERR_INTERNAL);\n    return ${returned.replace('OWNER_TOKEN', ownerToken)};`;
+      ? `::openfsn::Optional<${resType}>(${resType}(ofsl_res_handle_, ${ownerTag}))`
+      : `${resType}(ofsl_res_handle_, ${ownerTag})`;
+    return `${takeBuffer}\n${sliceSetup}\n  if (ofsl_slice_.size() != sizeof(${resourceCType}*)) ${fail('OFSN_ERR_INTERNAL')}\n  ${resourceCType}* ofsl_res_handle_ = nullptr;\n  ::openfsn::detail::cpy(&ofsl_res_handle_, ofsl_slice_.data(), sizeof(ofsl_res_handle_));\n  if (ofsl_res_handle_ == nullptr) ${fail('OFSN_ERR_INTERNAL')}\n  return R_::success(${returned});`;
   }
   if (cAbi.returns.abiKind === 'void') {
     if (optional) throw new Error(`${cAbi.cName}: optional void deferred result is unsupported`);
-    return `${takeBuffer}\n    if (!output.empty()) throw OFSLError(OFSN_ERR_INTERNAL);\n    return;`;
+    return `${takeBuffer}\n  if (!ofsl_out_.empty()) ${fail('OFSN_ERR_INTERNAL')}\n  return ::openfsn::Status::success();`;
   }
   throw new Error(`${cAbi.cName}: unsupported deferred operation result shape`);
 }
 
-export function cppTakeOperationBuffer(takeSymbol, variableName) {
-  return `std::uint64_t ${variableName}_length = 0;
-    auto ${variableName}_status = ${takeSymbol}(guard.value, nullptr, 0, &${variableName}_length);
-    if (${variableName}_status != OFSN_OK) throw OFSLError(${variableName}_status);
-    std::vector<std::uint8_t> ${variableName}(static_cast<std::size_t>(${variableName}_length));
-    ${variableName}_status = ${takeSymbol}(guard.value, ${variableName}.empty() ? nullptr : ${variableName}.data(), ${variableName}_length, &${variableName}_length);
-    if (${variableName}_status != OFSN_OK) throw OFSLError(${variableName}_status);
-    ${variableName}.resize(static_cast<std::size_t>(${variableName}_length));`;
+export function cppTakeOperationBuffer(takeSymbol, variableName, moduleName, failFn = null) {
+  const modLit = JSON.stringify(moduleName);
+  const fail = failFn ?? ((code) => `return R_::failure(${modLit}, ${code});`);
+  return `auto ${variableName}res_ = ::openfsn::detail::callOperationTakeBuffer(${modLit}, &${takeSymbol}, ofsl_guard_.value);
+  if (!${variableName}res_.ok()) ${fail(`${variableName}res_.code()`)}
+  ::openfsn::Bytes ${variableName} = ::openfsn::detail::mv(${variableName}res_.value());`;
 }
 
 export function resourceReturnCType(cAbi) {

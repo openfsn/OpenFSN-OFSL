@@ -9,13 +9,67 @@ import {
   encodeOfslCanonicalJson,
 } from '@openfsn/ofsl-runtime/canonicalJson';
 import { buildCppCanonicalJsonAdapter } from '../../scripts/generator/lib/emit-context-cpp-canonical-json.mjs';
-import { buildV2CppCanonicalSupport } from '../../scripts/generator/lib/emit-context-sdk-v2-canonical-support.mjs';
+import {
+  buildV2CppCanonicalSupport,
+  buildV2CppOwnerJsonSupport,
+} from '../../scripts/generator/lib/emit-context-sdk-v2-canonical-support.mjs';
 import { cppV2Type } from '../../scripts/generator/lib/emit-context-sdk-v2-types.mjs';
 import { buildTypescriptInlinePreamble } from '../../scripts/generator/lib/emit-context-sdk-preamble.mjs';
-import { runNativeFixture } from '../../scripts/native/run-with-vcvars.mjs';
+import { runNativeFixture, runWithVcvars } from '../../scripts/native/run-with-vcvars.mjs';
+import { resolveNativeTools } from '../../scripts/native/resolve-native-tools.mjs';
+import { runReleaseProcess } from '../../scripts/release/lib/release-utils.mjs';
 import { cleanupRepoTempDir, mkRepoTempDir } from '../framework/temp-root.mjs';
 
 const repoUrl = new URL('../../', import.meta.url);
+
+function runZeroExceptionCppFixture({ cwd, source, includeDirectories, executable, label }) {
+  const compiler = ['clang++', 'g++', 'c++'].find((cmd) => {
+    const probe = runReleaseProcess(cmd, ['--version'], { windowsHide: true });
+    return !probe.error && probe.status === 0;
+  });
+  if (compiler) {
+    const compile = runReleaseProcess(compiler, [
+      '-std=c++20', '-fno-exceptions', '-Wall', '-Wextra', '-Werror',
+      ...includeDirectories.flatMap((dir) => ['-I', dir]),
+      source, '-o', executable,
+    ], { cwd, windowsHide: true, timeout: 60_000 });
+    if (compile.status !== 0) return { compile, run: null };
+    const run = runReleaseProcess(executable, [], { cwd, windowsHide: true, timeout: 30_000 });
+    return { compile, run };
+  }
+  if (process.platform === 'win32') {
+    const tools = resolveNativeTools({ allowMissing: true });
+    assert.ok(tools.vcvars, `${label}: 无可用 C++20 编译器`);
+    const quote = (value) => (/[\s&()^]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value);
+    const args = [
+      '/nologo', '/std:c++20', '/EHs-c-', '/D_HAS_EXCEPTIONS=0', '/utf-8', '/W4', '/WX',
+      ...includeDirectories.map((dir) => `/I${dir}`),
+      source, `/Fe:${executable}`,
+    ];
+    const compile = runWithVcvars({
+      vcvars: tools.vcvars,
+      cwd,
+      commands: [`cl.exe ${args.map(quote).join(' ')}`],
+      label,
+      timeout: 60_000,
+      temporaryDirectory: cwd,
+    });
+    const run = runReleaseProcess(executable, [], { cwd, windowsHide: true, timeout: 30_000 });
+    return { compile, run };
+  }
+  assert.fail(`${label}: 未找到可用 C++20 编译器`);
+}
+
+const RUNTIME_ALLOC_STUBS = `
+#include <cstdlib>
+extern "C" {
+void* ofsn_alloc(uint64_t size) { return std::malloc(size == 0U ? 1U : static_cast<size_t>(size)); }
+void ofsn_free(void* ptr) { std::free(ptr); }
+void* ofsn_realloc(void* ptr, uint64_t new_size) { return std::realloc(ptr, new_size == 0U ? 1U : static_cast<size_t>(new_size)); }
+const char* ofsn_status_name_get(ofsn_status_t) { return "OFSN_ERR_STUB"; }
+const char* ofsn_status_message_get(ofsn_status_t) { return "stub"; }
+}
+`;
 
 test('json_value 生成面必须复用 OFSTD canonical leaf，不得生成模块私有 codec', () => {
   const param = {
@@ -222,75 +276,62 @@ test('index.d.ts 必须声明 canonical limits 全字段及 safe-integer 范围'
   assert.match(options, /limits\?:\s*OfslCanonicalJsonLimits/u);
 });
 
-test('json_value C++ SDK support 必须为 shared CanonicalJsonValue 提供真实可编译 trait', () => {
-  const support = buildV2CppCanonicalSupport({
-    moduleName: 'json_value_probe',
-    serviceName: 'Probe',
-    namedTypeModels: {},
-    operationModels: [],
-    idl: { services: { Probe: { functions: {} } } },
-  });
-  assert.match(support, /CanonicalTraits<CanonicalJsonValue>/);
-  assert.match(support, /JsonBudget& budget/);
+test('json_value C++ SDK support 必须由零异常 ofsn_cpp_json.hpp 提供真实可编译 trait', () => {
+  assert.equal(buildV2CppCanonicalSupport(), '', 'v3 Header-Only 模式不再内联整套 canonical support');
 
   const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
   const tempDir = mkRepoTempDir(repoRoot, ['tests', 'json-value-canonical-projection'], 'cpp-support');
   const source = resolve(tempDir, 'json_value_support.cpp');
   const executable = resolve(tempDir, process.platform === 'win32' ? 'json_value_support.exe' : 'json_value_support');
   writeFileSync(source, `
-#include "cpp/core/ofstd/ofstd_canonical_json.h"
-#include <cstdint>
-#include <map>
-#include <optional>
-#include <set>
-#include <type_traits>
-#include <vector>
-
-${support}
+#include "ofsn_cpp_json.hpp"
+${RUNTIME_ALLOC_STUBS}
 
 int main() {
-  ::openfsn::JsonValue value = ::openfsn::JsonValue::object({
-    {"z", ::openfsn::JsonValue::number(1.5)},
-    {"a", ::openfsn::JsonValue::boolean(true)},
-  });
-  const ::ofsl::ofstd::JsonBudget budget{128, 16, 4, 16};
-  const auto raw = ::openfsn::json_value_probe::ofsl_v2::encode(value, budget);
-  const auto decoded = ::openfsn::json_value_probe::ofsl_v2::decode<::openfsn::JsonValue>(raw, budget);
-  const std::string unsafeText = "9007199254740992";
-  const ::ofsl::ofstd::ByteStorage unsafeRaw(unsafeText.begin(), unsafeText.end());
-  try {
-    (void)::ofsl::ofstd::decodeCanonicalJsonValue(
-        unsafeRaw, ::ofsl::ofstd::kCanonicalJsonValueDescriptor, budget);
-    return 2;
-  } catch (const std::invalid_argument&) {
-  }
-  try {
-    (void)::openfsn::json_value_probe::ofsl_v2::encode(value,
-        ::ofsl::ofstd::JsonBudget{4, 16, 4, 16});
-    return 1;
-  } catch (const std::invalid_argument&) {
-    return decoded.kind == ::ofsl::ofstd::CanonicalJsonValue::Kind::object ? 0 : 1;
-  }
+  ::openfsn::JsonValue value = ::openfsn::JsonValue::emptyObject();
+  if (!value.setMember("z", ::openfsn::JsonValue::number(1.5))) return 10;
+  if (!value.setMember("a", ::openfsn::JsonValue::boolean(true))) return 11;
+  const ::openfsn::JsonBudget budget{128, 16, 4, 16};
+  ::openfsn::Bytes raw;
+  if (::openfsn::encodeCanonicalJson(value, raw, budget) != OFSN_OK) return 1;
+  const ::openfsn::StringView encodedView(reinterpret_cast<const char*>(raw.data()), raw.size());
+  if (encodedView != "{\\"a\\":true,\\"z\\":1.5}") return 2;
+
+  ::openfsn::JsonValue decoded;
+  if (::openfsn::decodeCanonicalJson(raw.view(), decoded, budget) != OFSN_OK) return 3;
+  if (decoded.kind != ::openfsn::JsonValue::Kind::object) return 4;
+
+  const auto parsed = ::openfsn::JsonValue::parse(encodedView, budget);
+  if (!parsed.ok() || parsed.value().kind != ::openfsn::JsonValue::Kind::object) return 5;
+  const auto stringified = parsed.value().stringify(budget);
+  if (!stringified.ok() || stringified.value().view() != encodedView) return 6;
+
+  ::openfsn::JsonValue unsafeDecoded;
+  if (::openfsn::decodeCanonicalJson(::openfsn::StringView("9007199254740992"), unsafeDecoded, budget)
+      != OFSN_ERR_INVALID_ARG) return 7;
+
+  ::openfsn::Bytes tooSmall;
+  if (::openfsn::encodeCanonicalJson(value, tooSmall, ::openfsn::JsonBudget{4, 16, 4, 16})
+      != OFSN_ERR_INVALID_ARG) return 8;
+  return 0;
 }
 `, 'utf8');
   try {
-    const result = runNativeFixture({
+    const result = runZeroExceptionCppFixture({
       cwd: tempDir,
-      sources: [source, resolve(repoRoot, 'cpp/runtime/ofsn_runtime.cpp')],
-      includeDirectories: [repoRoot, resolve(repoRoot, 'cpp/core/ofstd')],
-      output: executable,
+      source,
+      includeDirectories: [repoRoot, resolve(repoRoot, 'cpp/runtime')],
+      executable,
       label: 'json_value C++ SDK shared trait',
-      compileTimeout: 60_000,
-      runTimeout: 30_000,
     });
     assert.equal(result.compile.status, 0, `${result.compile?.stderr ?? ''}\n${result.compile?.stdout ?? ''}`);
-    assert.equal(result.run?.status, 0, `${result.run?.stderr ?? ''}\n${result.run?.stdout ?? ''}`);
+    assert.equal(result.run?.status, 0, `rc=${result.run?.status}\n${result.run?.stderr ?? ''}\n${result.run?.stdout ?? ''}`);
   } finally {
     cleanupRepoTempDir(repoRoot, tempDir);
   }
 });
 
-test('nested ConfigLookup JsonValue descriptor decodes non-null primitive and object/array values', (t) => {
+test('nested ConfigLookup JsonValue JsonTraits 在零异常下解码原始值与嵌套对象数组', () => {
   const repoRoot = fileURLToPath(repoUrl);
   const idl = JSON.parse(readFileSync(resolve(repoRoot, 'ofsl/idl/config/config.json'), 'utf8'));
   const lookupIdl = idl.types.ConfigLookup;
@@ -305,64 +346,60 @@ test('nested ConfigLookup JsonValue descriptor decodes non-null primitive and ob
     moduleName: 'config',
     serviceName: 'Config',
     idl,
+    cppSdkNeedsJson: true,
     operationModels: [],
     namedTypeModels: { ConfigLookup: lookupModel },
     cppV2PublicTypeBindings: { json_value: '::openfsn::JsonValue' },
   };
-  const support = buildV2CppCanonicalSupport(context);
-  assert.match(support, /\{"value", &::ofsl::ofstd::kCanonicalJsonValueDescriptor\}/u);
+  const ownerPart = { owner: 'config.ConfigLookup', cppNamespace: 'config', className: 'ConfigLookup' };
+  const support = buildV2CppOwnerJsonSupport(ownerPart, context);
+  assert.match(support, /decodeStructField\(p, "value", r\.value\)/u);
 
   const dto = `namespace openfsn::config { struct ConfigLookup {\n${lookupIdl.fields
     .map((field) => `  ${cppV2Type(field.type, context)} ${field.name}{};`).join('\n')}\n}; }`;
-  const tempDir = mkRepoTempDir(repoRoot, ['temp', 'generator'], 'config-json-value-descriptor');
+  const tempDir = mkRepoTempDir(repoRoot, ['tests', 'json-value-canonical-projection'], 'config-json-value-descriptor');
   const source = resolve(tempDir, 'config_json_value_descriptor.cpp');
   const executable = resolve(tempDir, process.platform === 'win32' ? 'config_json_value_descriptor.exe' : 'config_json_value_descriptor');
   writeFileSync(source, `
-#include "cpp/core/ofstd/ofstd_canonical_json.h"
-#include <string>
-#include <string_view>
-#include <vector>
+#include "ofsn_cpp_json.hpp"
+${RUNTIME_ALLOC_STUBS}
 
 ${dto}
 ${support}
 
 int main() {
   using Lookup = ::openfsn::config::ConfigLookup;
-  using Kind = ::ofsl::ofstd::CanonicalJsonValue::Kind;
-  const auto decode = [](std::string_view text) {
-    const ::ofsl::ofstd::ByteStorage raw(text.begin(), text.end());
-    const auto wire = ::ofsl::ofstd::decodeCanonicalJsonValue(
-        raw, ::openfsn::config::ofsl_v2::CanonicalTraits<Lookup>::descriptor());
-    return ::openfsn::config::ofsl_v2::fromCanonical<Lookup>(wire);
-  };
+  using Kind = ::openfsn::JsonValue::Kind;
 
-  const auto primitive = decode(R"({"found":true,"source":"primitive","value":true})");
-  if (!primitive.found || primitive.source != "primitive"
+  Lookup primitive{};
+  if (::openfsn::decodeCanonicalJson<Lookup>(
+      ::openfsn::StringView(R"({"found":true,"source":"primitive","value":true})"), primitive) != OFSN_OK) return 10;
+  if (!primitive.found || primitive.source.view() != "primitive"
       || primitive.value.kind != Kind::boolean || !primitive.value.booleanValue) return 1;
 
-  const auto nested = decode(R"({"found":true,"source":"nested","value":{"array":[true,null],"object":{"k":"v"}}})");
-  if (!nested.found || nested.source != "nested" || nested.value.kind != Kind::object
+  Lookup nested{};
+  if (::openfsn::decodeCanonicalJson<Lookup>(
+      ::openfsn::StringView(R"({"found":true,"source":"nested","value":{"array":[true,null],"object":{"k":"v"}}})"), nested) != OFSN_OK) return 11;
+  if (!nested.found || nested.source.view() != "nested" || nested.value.kind != Kind::object
       || nested.value.members.size() != 2U
-      || nested.value.members[0].first != "array"
-      || nested.value.members[0].second.kind != Kind::array
-      || nested.value.members[0].second.elements.size() != 2U
-      || nested.value.members[1].first != "object"
-      || nested.value.members[1].second.kind != Kind::object) return 2;
+      || nested.value.members[0].key.view() != "array"
+      || nested.value.members[0].value.kind != Kind::array
+      || nested.value.members[0].value.elements.size() != 2U
+      || nested.value.members[1].key.view() != "object"
+      || nested.value.members[1].value.kind != Kind::object) return 2;
   return 0;
 }
 `, 'utf8');
   try {
-    const result = runNativeFixture({
+    const result = runZeroExceptionCppFixture({
       cwd: tempDir,
-      sources: [source, resolve(repoRoot, 'cpp/runtime/ofsn_runtime.cpp')],
-      includeDirectories: [repoRoot, resolve(repoRoot, 'cpp/core/ofstd')],
-      output: executable,
-      label: 'nested ConfigLookup JsonValue descriptor',
-      compileTimeout: 60_000,
-      runTimeout: 30_000,
+      source,
+      includeDirectories: [repoRoot, resolve(repoRoot, 'cpp/runtime')],
+      executable,
+      label: 'nested ConfigLookup JsonValue JsonTraits',
     });
     assert.equal(result.compile.status, 0, `${result.compile?.stderr ?? ''}\n${result.compile?.stdout ?? ''}`);
-    assert.equal(result.run?.status, 0, `${result.run?.stderr ?? ''}\n${result.run?.stdout ?? ''}`);
+    assert.equal(result.run?.status, 0, `rc=${result.run?.status}\n${result.run?.stderr ?? ''}\n${result.run?.stdout ?? ''}`);
   } finally {
     cleanupRepoTempDir(repoRoot, tempDir);
   }

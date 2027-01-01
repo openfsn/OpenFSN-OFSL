@@ -44,10 +44,13 @@ test('MSVC Network 私有 harness 与公开 DLL 复用一次编译的对象，ca
     writeFileSync(resolve(source, path), content);
   };
   write('README.md', '复用生产 Native library/module helper 的最小工程；只有合成 Core/SDK/Runtime，不证明真实 Network 行为。\n');
-  write('probe.hpp', 'int private_core_probe();\nint private_sdk_probe();\nint private_runtime_probe();\n');
+  write('probe.hpp', 'int private_core_probe();\nint private_runtime_probe();\ninline int private_sdk_probe() { return private_core_probe() + 1; }\n');
   write('core.cpp', '#include "probe.hpp"\n#ifndef OFSL_FIXTURE_PROVIDER\n#error Provider compile definition missing\n#endif\nextern "C" int provider_probe();\nint private_core_probe() { return private_runtime_probe() + provider_probe(); }\n');
-  write('sdk.cpp', '#include "probe.hpp"\nint private_sdk_probe() { return private_core_probe() + 1; }\n');
   write('runtime.cpp', 'int private_runtime_probe() { return 10; }\n');
+  for (const runtimeHeader of ['ofsn_l0_security.hpp', 'ofsn_internal_sha256.hpp', 'ofsn_security_limits.h', 'ofsn_cancel_id_registry.hpp']) {
+    write(`cpp/runtime/${runtimeHeader}`, '#pragma once\n');
+  }
+  write('cmake/ofsl-libuv.cmake', 'function(ofsl_define_private_libuv)\n  if(NOT TARGET ofsl_libuv)\n    add_library(ofsl_libuv INTERFACE)\n  endif()\nendfunction()\n');
   write('context.cpp', 'int private_context_probe() { return 1; }\n');
   write('api.cpp', '#include "probe.hpp"\nextern "C" int ofsn_probe() { return private_core_probe(); }\n');
   write('provider.cpp', 'extern "C" __declspec(dllexport) int provider_probe() { return 3; }\n');
@@ -65,7 +68,6 @@ test('MSVC Network 私有 harness 与公开 DLL 复用一次编译的对象，ca
     '  set(${out_runtime} "${OFSL_ROOT}/runtime.cpp;${OFSL_ROOT}/context.cpp" PARENT_SCOPE)', 'endfunction()',
     'function(ofsl_resolve_module_family unit out)', '  set(${out} network PARENT_SCOPE)', 'endfunction()',
     'function(ofsl_resolve_module_sdk_surface unit out)', '  set(${out} network_dns PARENT_SCOPE)', 'endfunction()',
-    'function(ofsl_collect_cpp_sdk_manifest_sources unit surface out)', '  set(${out} "${OFSL_ROOT}/sdk.cpp" PARENT_SCOPE)', 'endfunction()',
     'function(ofsl_module_crypto_backend out unit)', '  set(${out} "" PARENT_SCOPE)', 'endfunction()',
     'function(ofsl_collect_module_platform_libraries unit out)', '  set(${out} ofsl_network_native_runtime PARENT_SCOPE)', 'endfunction()',
     'function(ofsl_register_native_export_inputs unit out)', '  set(${out} "${OFSL_ROOT}/exports.def" PARENT_SCOPE)', 'endfunction()',
@@ -102,7 +104,7 @@ test('MSVC Network 私有 harness 与公开 DLL 复用一次编译的对象，ca
   run('build', [cmake(['--build', build, '--target', 'selected_dns_shared', 'ofsl_network_dns_cpp_test', '--config', 'Release', '--verbose'])]);
   const commands = JSON.parse(readFileSync(resolve(build, 'compile_commands.json'), 'utf8'));
   writeFileSync(resolve(source, 'compile-commands.json'), `${JSON.stringify(commands, null, 2)}\n`);
-  for (const file of ['core.cpp', 'sdk.cpp', 'runtime.cpp', 'context.cpp']) {
+  for (const file of ['core.cpp', 'runtime.cpp', 'context.cpp']) {
     assert.equal(commands.filter((item) => item.file.replaceAll('\\', '/') === `${path(source)}/${file}`).length, 1, `${file} 只能编译一次`);
   }
   const exports = run('exports', [`dumpbin /exports "${resolve(output, 'network_dns/ofsl_network_dns.dll')}"`]).stdout;

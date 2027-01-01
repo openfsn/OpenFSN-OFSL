@@ -67,7 +67,7 @@ openfsn::platform::Source expectedSource() {
 #endif
 }
 
-std::string expectedArchitecture() {
+const char* expectedArchitecture() {
 #if defined(_M_X64) || defined(__x86_64__)
   return "X64";
 #elif defined(_M_ARM64) || defined(__aarch64__)
@@ -82,7 +82,7 @@ void assertRuntimeInfo(const openfsn::platform::RuntimeInfoResult& result) {
       || result.meta.visibility != openfsn::platform::Visibility::PUBLIC
       || result.meta.ageMs != 0
       || result.meta.observedAtUtc.size() != 24
-      || result.meta.observedAtUtc.back() != 'Z') {
+      || result.meta.observedAtUtc[23] != 'Z') {
     throw std::runtime_error("platform Runtime.info meta 字段非法");
   }
   if (result.meta.coverage == openfsn::platform::Coverage::COMPLETE) {
@@ -108,8 +108,8 @@ void assertRuntimeInfo(const openfsn::platform::RuntimeInfoResult& result) {
 }
 
 bool hasSystemIssue(
-    const std::vector<openfsn::platform::FieldIssue>& issues,
-    std::string_view field) {
+    const openfsn::Array<openfsn::platform::FieldIssue>& issues,
+    openfsn::StringView field) {
   for (const auto& issue : issues) {
     if (issue.field == field) return true;
   }
@@ -117,9 +117,15 @@ bool hasSystemIssue(
 }
 
 bool isLegalSystemIssue(const openfsn::platform::FieldIssue& issue) {
-  static constexpr std::array<std::string_view, 6> kFields = {
+  static constexpr std::array<openfsn::StringView, 6> kFields = {
       "family", "name", "version", "buildNumber", "kernelName", "kernelVersion"};
-  const bool knownField = std::find(kFields.begin(), kFields.end(), issue.field) != kFields.end();
+  bool knownField = false;
+  for (const auto& field : kFields) {
+    if (issue.field == field) {
+      knownField = true;
+      break;
+    }
+  }
   return knownField
       && issue.code == OFSN_ERR_NOT_SUPPORTED
       && issue.reason == openfsn::platform::IssueReason::UNSUPPORTED
@@ -132,11 +138,11 @@ void assertSystemInfo(const openfsn::platform::SystemInfoResult& result) {
       || result.meta.visibility != openfsn::platform::Visibility::PUBLIC
       || result.meta.ageMs != 0
       || result.meta.observedAtUtc.size() != 24
-      || result.meta.observedAtUtc.back() != 'Z') {
+      || result.meta.observedAtUtc[23] != 'Z') {
     throw std::runtime_error("platform System.info meta 字段非法");
   }
 
-  const std::array<std::pair<std::string_view, const std::optional<std::string>*>, 6> fields = {{
+  const std::array<std::pair<openfsn::StringView, const openfsn::Optional<openfsn::String>*>, 6> fields = {{
       {"family", &result.data.family},
       {"name", &result.data.name},
       {"version", &result.data.version},
@@ -166,7 +172,7 @@ void assertSystemInfo(const openfsn::platform::SystemInfoResult& result) {
         throw std::runtime_error("partial System.info issue 字段非法");
       }
       const auto it = std::find_if(fields.begin(), fields.end(), [&](const auto& field) {
-        return field.first == issue.field;
+        return issue.field == field.first;
       });
       if (it == fields.end() || it->second->has_value()) {
         throw std::runtime_error("System.info issue 必须对应 null 字段");
@@ -189,7 +195,7 @@ void assertCapabilityList(const openfsn::platform::CapabilityListResult& result)
       || result.items.size() != 25U) {
     throw std::runtime_error("platform Capability.list meta 或数量非法");
   }
-  constexpr std::array<std::pair<std::string_view, openfsn::platform::DeviceCategory>, 25> capabilities = {{
+  constexpr std::array<std::pair<openfsn::StringView, openfsn::platform::DeviceCategory>, 25> capabilities = {{
       {"platform.System.info", openfsn::platform::DeviceCategory::OTHER},
       {"platform.Runtime.info", openfsn::platform::DeviceCategory::OTHER},
       {"platform.Machine.info", openfsn::platform::DeviceCategory::OTHER},
@@ -232,7 +238,7 @@ void assertCapabilityList(const openfsn::platform::CapabilityListResult& result)
       throw std::runtime_error("platform Capability.list 项顺序或字段非法");
     }
   }
-  if (result.meta.observedAtUtc.size() != 24 || result.meta.observedAtUtc.back() != 'Z') {
+  if (result.meta.observedAtUtc.size() != 24 || result.meta.observedAtUtc[23] != 'Z') {
     throw std::runtime_error("platform Capability.list UTC 时间格式非法");
   }
 }
@@ -257,40 +263,46 @@ int main(int argc, char** argv) {
     }
 
     const ContextOwner deniedContext("[]");
-    try {
+    {
       const openfsn::platform::OfslContext context(deniedContext.get());
-      static_cast<void>(openfsn::platform::Runtime::info(context, std::nullopt));
-      throw std::runtime_error("platform C++ SDK 错 scope 未拒绝");
-    } catch (const openfsn::platform::OFSLError& error) {
-      if (error.code != OFSN_ERR_PERMISSION_DENIED) throw;
-    }
-    try {
-      const openfsn::platform::OfslContext context(deniedContext.get());
-      static_cast<void>(openfsn::platform::System::info(context, std::nullopt));
-      throw std::runtime_error("platform C++ SDK System.info 错 scope 未拒绝");
-    } catch (const openfsn::platform::OFSLError& error) {
-      if (error.code != OFSN_ERR_PERMISSION_DENIED) throw;
-    }
-    try {
-      const openfsn::platform::OfslContext context(deniedContext.get());
-      static_cast<void>(openfsn::platform::Capability::list(context, std::nullopt, std::nullopt));
-      throw std::runtime_error("platform C++ SDK Capability.list 错 scope 未拒绝");
-    } catch (const openfsn::platform::OFSLError& error) {
-      if (error.code != OFSN_ERR_PERMISSION_DENIED) throw;
+      const auto deniedRuntime = openfsn::platform::Runtime::info(context, openfsn::nullopt);
+      if (deniedRuntime.ok() || deniedRuntime.code() != OFSN_ERR_PERMISSION_DENIED) {
+        throw std::runtime_error("platform C++ SDK 错 scope 未拒绝");
+      }
+      const auto deniedSystem = openfsn::platform::System::info(context, openfsn::nullopt);
+      if (deniedSystem.ok() || deniedSystem.code() != OFSN_ERR_PERMISSION_DENIED) {
+        throw std::runtime_error("platform C++ SDK System.info 错 scope 未拒绝");
+      }
+      const auto deniedCapabilities = openfsn::platform::Capability::list(
+          context, openfsn::nullopt, openfsn::nullopt);
+      if (deniedCapabilities.ok() || deniedCapabilities.code() != OFSN_ERR_PERMISSION_DENIED) {
+        throw std::runtime_error("platform C++ SDK Capability.list 错 scope 未拒绝");
+      }
     }
     const ContextOwner allowedContext("[\"platform.runtime.read\",\"platform.system.read\",\"platform.capability.read\"]");
     const openfsn::platform::OfslContext context(allowedContext.get());
-    const auto result = openfsn::platform::Runtime::info(
+    const auto resultRes = openfsn::platform::Runtime::info(
         context, openfsn::platform::QueryOptions{60'000});
-    const auto system = openfsn::platform::System::info(
+    if (!resultRes.ok()) throw std::runtime_error(resultRes.message());
+    const auto& result = resultRes.value();
+
+    const auto systemRes = openfsn::platform::System::info(
         context, openfsn::platform::QueryOptions{60'000});
-    const auto capabilities = openfsn::platform::Capability::list(
-        context, std::nullopt, std::nullopt);
+    if (!systemRes.ok()) throw std::runtime_error(systemRes.message());
+    const auto& system = systemRes.value();
+
+    const auto capabilitiesRes = openfsn::platform::Capability::list(
+        context, openfsn::nullopt, openfsn::nullopt);
+    if (!capabilitiesRes.ok()) throw std::runtime_error(capabilitiesRes.message());
+    const auto& capabilities = capabilitiesRes.value();
+
     assertRuntimeInfo(result);
     assertSystemInfo(system);
     assertCapabilityList(capabilities);
-    const auto ramCapabilities = openfsn::platform::Capability::list(
-        context, openfsn::platform::DeviceCategory::RAM, std::nullopt);
+    const auto ramCapabilitiesRes = openfsn::platform::Capability::list(
+        context, openfsn::platform::DeviceCategory::RAM, openfsn::nullopt);
+    if (!ramCapabilitiesRes.ok()) throw std::runtime_error(ramCapabilitiesRes.message());
+    const auto& ramCapabilities = ramCapabilitiesRes.value();
     if (ramCapabilities.items.size() != 2U
         || !ramCapabilities.totalCount.has_value()
         || *ramCapabilities.totalCount != 2U
@@ -300,10 +312,12 @@ int main(int argc, char** argv) {
         || ramCapabilities.items[1].name != "platform.RAM.listModules") {
       throw std::runtime_error("platform Capability.list 分类筛选非法");
     }
-    const auto limitedCapabilities = openfsn::platform::Capability::list(
+    const auto limitedCapabilitiesRes = openfsn::platform::Capability::list(
         context,
-        std::nullopt,
-        openfsn::platform::ListOptions{std::nullopt, 1U});
+        openfsn::nullopt,
+        openfsn::platform::ListOptions{openfsn::nullopt, 1U});
+    if (!limitedCapabilitiesRes.ok()) throw std::runtime_error(limitedCapabilitiesRes.message());
+    const auto& limitedCapabilities = limitedCapabilitiesRes.value();
     if (limitedCapabilities.items.size() != 1U
         || !limitedCapabilities.truncated
         || !limitedCapabilities.totalCount.has_value()
@@ -324,7 +338,7 @@ int main(int argc, char** argv) {
               << R"(,"visibility":1,"coverage":)"
               << static_cast<std::int32_t>(result.meta.coverage)
               << R"(,"ageMs":0,"executionKind":"NATIVE","processArchitecture":")"
-              << *result.data.processArchitecture
+              << result.data.processArchitecture->c_str()
               << R"(","pointerBits":)"
               << *result.data.pointerBits
               << R"(,"byteOrder":"LITTLE","issueCount":)"

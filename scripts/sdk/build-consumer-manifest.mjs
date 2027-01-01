@@ -523,7 +523,7 @@ function classifyAssetKind(path) {
   if (ext === '.dll' || ext === '.so' || ext === '.dylib' || /\.so(?:\.\d+)+$/u.test(lower)) return 'native_dynamic_library';
   if (ext === '.lib' || ext === '.a') return 'native_static_or_import_library';
   if (ext === '.exe') return 'native_demo_executable';
-  if (ext === '.h' || ext === '.hpp') return 'header';
+  if (ext === '.h' || ext === '.hpp' || ext === '.inl') return 'header';
   if (ext === '.js' || ext === '.ts' || ext === '.d.ts') return 'sdk_source';
   if (ext === '.json') return 'metadata';
   return 'file';

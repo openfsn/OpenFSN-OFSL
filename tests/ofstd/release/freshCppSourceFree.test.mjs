@@ -8,7 +8,6 @@ import { repoRoot } from '../../../scripts/release/lib/release-utils.mjs';
 function nativeNames(platform, unit) {
   if (platform === 'windows-x64') {
     return {
-      cppSdkStatic: `ofsl_${unit}_cpp_sdk_static.lib`,
       cStatic: `ofsl_${unit}_static.lib`,
       cImport: `ofsl_${unit}.lib`,
       dynamic: `ofsl_${unit}.dll`,
@@ -16,7 +15,6 @@ function nativeNames(platform, unit) {
   }
   if (platform === 'linux-x64') {
     return {
-      cppSdkStatic: `libofsl_${unit}_cpp_sdk_static.a`,
       cStatic: `libofsl_${unit}_static.a`,
       cImport: `libofsl_${unit}.so`,
       dynamic: `libofsl_${unit}.so`,
@@ -25,7 +23,6 @@ function nativeNames(platform, unit) {
   if (platform === 'linux-aarch64') return nativeNames('linux-x64', unit);
   if (platform === 'macos-x86_64' || platform === 'macos-aarch64') {
     return {
-      cppSdkStatic: `libofsl_${unit}_cpp_sdk_static.a`,
       cStatic: `libofsl_${unit}_static.a`,
       cImport: `libofsl_${unit}.dylib`,
       dynamic: `libofsl_${unit}.dylib`,
@@ -42,7 +39,7 @@ function writeNativeFixture(deliveryRoot, platform) {
       const binRoot = resolve(deliveryRoot, 'modules', unit, scope, 'bin', platform);
       mkdirSync(libRoot, { recursive: true });
       mkdirSync(binRoot, { recursive: true });
-      for (const name of [names.cppSdkStatic, names.cStatic].filter(Boolean)) writeFileSync(resolve(libRoot, name), '', 'utf8');
+      if (names.cStatic) writeFileSync(resolve(libRoot, names.cStatic), '', 'utf8');
       if (platform === 'windows-x64') writeFileSync(resolve(libRoot, names.cImport), '', 'utf8');
       else writeFileSync(resolve(binRoot, names.cImport), '', 'utf8');
       writeFileSync(resolve(binRoot, names.dynamic), '', 'utf8');
@@ -50,7 +47,7 @@ function writeNativeFixture(deliveryRoot, platform) {
   }
 }
 
-test('fresh C++ consumer 不得回落源码，普通模块必须链接已物化 C++ SDK 与公开 C ABI', async () => {
+test('fresh C++ consumer 不得回落源码，Header-Only 模块直接链接公开 C ABI 预编译库', async () => {
   const checker = await import('./check-fresh-offline-consumers.mjs');
   const platform = process.platform === 'win32'
     ? 'windows-x64'
@@ -90,7 +87,7 @@ test('fresh C++ consumer 不得回落源码，普通模块必须链接已物化 
     const foundationTarget = cmake.match(/add_executable\(ofsl_cpp_consumer_foundation[\s\S]*?(?=\n\nadd_executable\(ofsl_cpp_consumer_numeric)/u)?.[0] ?? '';
     const numericCppTarget = cmake.match(/add_executable\(ofsl_cpp_consumer_numeric[\s\S]*?(?=\n\nadd_executable\(ofsl_c_consumer_foundation)/u)?.[0] ?? '';
     assert.doesNotMatch(foundationTarget, /cpp_sdk_static/u);
-    assert.match(numericCppTarget, /ofsl_numeric_cpp_sdk_static(?:\.lib|\.a)/u);
+    assert.doesNotMatch(numericCppTarget, /cpp_sdk_static/u);
     if (process.platform === 'win32') {
       assert.match(numericCppTarget, /ofsl_numeric\.lib/u);
       assert.doesNotMatch(numericCppTarget, /ofsl_numeric_static\.lib/u);
@@ -107,7 +104,7 @@ test('fresh C++ consumer 不得回落源码，普通模块必须链接已物化 
   }
 });
 
-test('native consumer plan 使用显式平台命名，普通 separate 模块的 C++ 链接不依赖源码', async () => {
+test('native consumer plan 使用显式平台命名，Header-Only 模块直接链接纯 C ABI 且不依赖源码', async () => {
   const checker = await import('./check-fresh-offline-consumers.mjs');
   const plans = checker.buildNativeConsumerUnitPlans({
     deliveryRoot: 'D:/fresh/delivery',
@@ -115,9 +112,9 @@ test('native consumer plan 使用显式平台命名，普通 separate 模块的 
     platform: 'linux-aarch64',
   });
   assert.equal(plans.length, 1);
-  assert.match(plans[0].cppSdkStaticLibrary, /modules[\\/]filesystem_io[\\/]cpp[\\/]lib[\\/]linux-aarch64[\\/]libofsl_filesystem_io_cpp_sdk_static\.a$/u);
+  assert.equal(plans[0].cppSdkStaticLibrary ?? null, null);
   const cmake = checker.buildNativeConsumerCMake({ unitPlans: plans });
-  assert.match(cmake, /libofsl_filesystem_io_cpp_sdk_static\.a/u);
+  assert.doesNotMatch(cmake, /cpp_sdk_static/u);
   assert.match(cmake, /cpp[\\/]bin[\\/]linux-aarch64[\\/]libofsl_filesystem\.so/u);
   assert.doesNotMatch(cmake, /libofsl_filesystem_static\.a/u);
   assert.doesNotMatch(cmake, /modules[\\/]filesystem_io[\\/]cpp[\\/]src[\\/]/u);

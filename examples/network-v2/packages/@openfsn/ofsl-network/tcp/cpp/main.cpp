@@ -36,20 +36,41 @@ int main(int argc, char** argv) {
     const Context allowed{"[\"network.tcp.connect\",\"network.tcp.read\",\"network.tcp.write\"]"};
     const auto context = openfsn::network_tcp::OfslContext(allowed.handle);
     const openfsn::network_capability::IPEndpoint endpoint{
-        {openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", std::nullopt}, 39001};
+        {openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", openfsn::nullopt}, 39001};
     const openfsn::network_tcp::TCPConnectOptions connectOptions{
-        30000, std::nullopt, true, std::nullopt};
-    const openfsn::network_capability::NetworkOperationOptions operationOptions{30000, std::nullopt};
-    auto socket = openfsn::network_tcp::TCP::connect(
+        30000, openfsn::nullopt, true, openfsn::nullopt};
+    const openfsn::network_capability::NetworkOperationOptions operationOptions{30000, openfsn::nullopt};
+    auto socketRes = openfsn::network_tcp::TCP::connect(
         context, endpoint, connectOptions);
-    const auto info = socket.info(context);
-    const std::string payload = "ofsl-tcp-echo";
-    const auto written = socket.write(
-        context, std::vector<std::uint8_t>(payload.begin(), payload.end()), operationOptions);
-    const auto reply = socket.read(context, 4096, operationOptions);
+    if (!socketRes.ok()) {
+      std::cerr << "TCP 示例执行失败：" << socketRes.name() << ": " << socketRes.message() << '\n';
+      return 1;
+    }
+    auto& socket = socketRes.value();
+    const auto infoRes = socket.info(context);
+    if (!infoRes.ok()) {
+      socket.dispose();
+      std::cerr << "TCP 示例执行失败：" << infoRes.name() << ": " << infoRes.message() << '\n';
+      return 1;
+    }
+    const openfsn::StringView payload("ofsl-tcp-echo");
+    const auto writtenRes = socket.write(
+        context, openfsn::ByteSpan(payload), operationOptions);
+    if (!writtenRes.ok()) {
+      socket.dispose();
+      std::cerr << "TCP 示例执行失败：" << writtenRes.name() << ": " << writtenRes.message() << '\n';
+      return 1;
+    }
+    const auto replyRes = socket.read(context, 4096, operationOptions);
     socket.dispose();
+    if (!replyRes.ok()) {
+      std::cerr << "TCP 示例执行失败：" << replyRes.name() << ": " << replyRes.message() << '\n';
+      return 1;
+    }
+    const auto& info = infoRes.value();
+    const auto& reply = replyRes.value();
     const bool passed = info.state == openfsn::network_capability::NetworkResourceState::OPEN
-        && written > 0 && !reply.empty();
+        && writtenRes.value() > 0 && !reply.empty();
     std::cout << R"({"schemaVersion":"ofsl-network-example@1","unit":"network_tcp","runtime":"native-cpp","caseId":"NET-TCP-CONNECT-001","status":)"
               << (passed ? R"("pass")" : R"("fail")") << R"(,"bytes":)" << reply.size() << "}\n";
     return passed ? 0 : 1;

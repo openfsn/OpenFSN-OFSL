@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test } from 'node:test';
 
+import { renderCppSdkHeaderPlans } from '../../../scripts/generator/lib/cpp-sdk-sharding.mjs';
 import { buildEmitContext } from '../../../scripts/generator/lib/emit-context.mjs';
 import { loadOfslPackagePlan } from '../../../scripts/lib/ofsl-package-plan-loader.mjs';
 import { readJson } from '../../../scripts/lib/ofsl-contract-utils.mjs';
@@ -146,24 +147,23 @@ test('Plan0037：三模块 active SDK 必须把受管 context 传入同一 canon
       packagePlan,
     }, failures);
     assert.deepEqual(failures, [], `${moduleName}: SDK emit context必须闭合`);
-    const cppHeader = renderTemplate('generator/templates/cpp_sdk/sdk.hpp.ejs', context, failures);
-    const cppSource = renderTemplate('generator/templates/cpp_sdk/sdk.cpp.ejs', context, failures);
+    const cppPlans = renderCppSdkHeaderPlans({
+      templatePath: 'generator/templates/cpp_sdk/sdk.hpp.ejs',
+      relativeOutputPath: `dist/cpp_sdk/${moduleName}/${registry.modules[moduleName].sdkSurface}.hpp`,
+      outputPath: resolve(repoRoot, `dist/cpp_sdk/${moduleName}/${registry.modules[moduleName].sdkSurface}.hpp`),
+    }, context, failures);
     assert.deepEqual(failures, [], `${moduleName}: C++ SDK必须可渲染`);
-    const contextOwnerNamespace = moduleName.startsWith('crypto_')
-      ? 'crypto'
-      : moduleName.startsWith('filesystem_')
-        ? 'filesystem'
-        : moduleName;
-    assert.match(cppHeader, new RegExp(`namespace openfsn::${escapeRegExp(moduleName)} \\{[\\s\\S]*class OfslContext`),
-      `${moduleName}: C++ SDK必须提供只借用native context的wrapper`);
+    const cppAll = cppPlans.map((item) => item.text).join('\n');
+    assert.match(cppAll, new RegExp(`namespace openfsn::${escapeRegExp(moduleName)} \\{[\\s\\S]*using ::openfsn::OfslContext;`),
+      `${moduleName}: C++ SDK必须复用零异常共享 ::openfsn::OfslContext`);
     for (const owner of context.cppSdkDeclarationModels) {
       for (const fn of owner.functions.filter((candidate) => candidate.requiresAuth)) {
         assert.match(fn.sdkSignatureModel.cppParamList,
-          new RegExp(`^const openfsn::${escapeRegExp(contextOwnerNamespace)}::OfslContext& context(?:,|$)`),
+          /^const ::openfsn::OfslContext& context(?:,|$)/,
           `${moduleName}.${fn.name}: C++ SDK必须显式接收受管 context`);
         assert.match(fn.sdkSignatureModel.tsParamList, /^context: OfslContext(?:,|$)/,
           `${moduleName}.${fn.name}: TypeScript SDK必须显式接收受管 context`);
-        assert.match(cppSource,
+        assert.match(cppAll,
           new RegExp(`${escapeRegExp(fn.cAbi.cName)}\\(context\\.nativeHandle\\(\\)(?:,|\\))`),
           `${moduleName}.${fn.name}: C++ SDK必须向 canonical cSymbol 传递 context`);
       }

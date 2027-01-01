@@ -10,7 +10,6 @@ set(ID_SNOWFLAKE_CPP_ROOT "${ID_SNOWFLAKE_SDK_ROOT}/modules/id_snowflake/cpp")
 set(ID_SNOWFLAKE_INCLUDE_ROOT "${ID_SNOWFLAKE_CPP_ROOT}/include")
 if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 8)
   set(ID_SNOWFLAKE_DELIVERY_PLATFORM windows-x64)
-  set(ID_SNOWFLAKE_CPP_SDK_NAME ofsl_id_snowflake_cpp_sdk_static.lib)
   set(ID_SNOWFLAKE_C_ABI_LINK_NAME ofsl_id_snowflake.lib)
   set(ID_SNOWFLAKE_RUNTIME_NAME ofsl_id_snowflake.dll)
   set(ID_SNOWFLAKE_C_ABI_LINK_KIND lib)
@@ -20,7 +19,6 @@ elseif(APPLE)
   else()
     set(ID_SNOWFLAKE_DELIVERY_PLATFORM macos-x86_64)
   endif()
-  set(ID_SNOWFLAKE_CPP_SDK_NAME libofsl_id_snowflake_cpp_sdk_static.a)
   set(ID_SNOWFLAKE_C_ABI_LINK_NAME libofsl_id_snowflake.dylib)
   set(ID_SNOWFLAKE_RUNTIME_NAME libofsl_id_snowflake.dylib)
   set(ID_SNOWFLAKE_C_ABI_LINK_KIND bin)
@@ -30,7 +28,6 @@ elseif(UNIX)
   else()
     set(ID_SNOWFLAKE_DELIVERY_PLATFORM linux-x64)
   endif()
-  set(ID_SNOWFLAKE_CPP_SDK_NAME libofsl_id_snowflake_cpp_sdk_static.a)
   set(ID_SNOWFLAKE_C_ABI_LINK_NAME libofsl_id_snowflake.so)
   set(ID_SNOWFLAKE_RUNTIME_NAME libofsl_id_snowflake.so)
   set(ID_SNOWFLAKE_C_ABI_LINK_KIND bin)
@@ -40,7 +37,6 @@ endif()
 
 set(ID_SNOWFLAKE_LIBRARY_ROOT "${ID_SNOWFLAKE_CPP_ROOT}/lib/${ID_SNOWFLAKE_DELIVERY_PLATFORM}")
 set(ID_SNOWFLAKE_BINARY_ROOT "${ID_SNOWFLAKE_CPP_ROOT}/bin/${ID_SNOWFLAKE_DELIVERY_PLATFORM}")
-set(ID_SNOWFLAKE_CPP_SDK_LIBRARY "${ID_SNOWFLAKE_LIBRARY_ROOT}/${ID_SNOWFLAKE_CPP_SDK_NAME}")
 set(ID_SNOWFLAKE_C_ABI_LINK_LIBRARY "${ID_SNOWFLAKE_CPP_ROOT}/${ID_SNOWFLAKE_C_ABI_LINK_KIND}/${ID_SNOWFLAKE_DELIVERY_PLATFORM}/${ID_SNOWFLAKE_C_ABI_LINK_NAME}" CACHE FILEPATH "包计划指定的 Native 链接库")
 set(ID_SNOWFLAKE_NATIVE_LINKAGE "shared" CACHE STRING "包计划指定的 Native 消费方式")
 set(ID_SNOWFLAKE_NATIVE_DEPENDENCIES "" CACHE STRING "包计划指定的 Native 依赖库")
@@ -57,9 +53,9 @@ endif()
 foreach(required_path IN ITEMS
     "${ID_SNOWFLAKE_INCLUDE_ROOT}/IDSnowflake.hpp"
     "${ID_SNOWFLAKE_INCLUDE_ROOT}/IDSnowflakeTypes.hpp"
+    "${ID_SNOWFLAKE_INCLUDE_ROOT}/ofsn_cpp_sdk_base.hpp"
     "${ID_SNOWFLAKE_INCLUDE_ROOT}/ofsn_id_snowflake.h"
     "${ID_SNOWFLAKE_INCLUDE_ROOT}/ofsn_status.h"
-    "${ID_SNOWFLAKE_CPP_SDK_LIBRARY}"
     "${ID_SNOWFLAKE_C_ABI_LINK_LIBRARY}"
     ${ID_SNOWFLAKE_NATIVE_DEPENDENCIES})
   if(NOT EXISTS "${required_path}")
@@ -73,7 +69,6 @@ target_compile_options(id_snowflake_source_free_cpp_example PRIVATE $<$<CXX_COMP
 set_property(TARGET id_snowflake_source_free_cpp_example PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 target_include_directories(id_snowflake_source_free_cpp_example PRIVATE "${ID_SNOWFLAKE_INCLUDE_ROOT}")
 target_link_libraries(id_snowflake_source_free_cpp_example PRIVATE
-  "${ID_SNOWFLAKE_CPP_SDK_LIBRARY}"
   "${ID_SNOWFLAKE_C_ABI_LINK_LIBRARY}" ${ID_SNOWFLAKE_NATIVE_DEPENDENCIES})
 if(UNIX AND NOT APPLE)
   set_target_properties(id_snowflake_source_free_cpp_example PROPERTIES BUILD_RPATH "$ORIGIN")

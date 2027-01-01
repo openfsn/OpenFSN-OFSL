@@ -9,7 +9,7 @@ version: "1.9"
 datetime: "2026-09-29T23:50:00+08:00"
 ---
 
-# title [SPEC-Compiler：SDK 目标注册表]
+# title [SPEC-Compiler：OFSL SDK 目标注册表、模板分组与模块交付配置闭合规范]
 > 要求：用一句话概括本规格定义的核心内容。H1 左段固定为 title，方括号内填写简短、可读的本地化标题。
 
 本规格定义 OFSL **SDK Target Registry**（`ofsl/registry/sdk-targets.json`）与 **Module Delivery Profile**（`ofsl/registry/modules.json`）的字段、职责分层、闭合门禁与增量注册规则，使 Generator、打包、构建与矩阵测试通过注册表增量扩展 SDK 路径，而非每次大改主链路脚本。
@@ -131,7 +131,7 @@ datetime: "2026-09-29T23:50:00+08:00"
 | 值 | 含义 | 典型路径 |
 |---|---|---|
 | `wasm` | TS SDK + multi-wasm | `dist/ts/` |
-| `native_link` | C++ SDK 直链 | `dist/cpp_sdk/` |
+| `native_link` | Header-Only C++ SDK 直连纯 C ABI 动态/导入库（RFC-0064，废除 `*_cpp_sdk_static`） | `dist/cpp_sdk/` |
 | 其他旧 native backend | 历史值 | N-API / FFI / JNI / ctypes 后端已退役，不属于当前枚举 |
 
 旧 backend 标识 `native_napi` / `native_ffi` / `native_jni` / `native_ctypes` 仅用于解释历史 registry；当前 schema / registry 不接受。
@@ -144,7 +144,7 @@ datetime: "2026-09-29T23:50:00+08:00"
 | `nativeLibAllowlistRoot` | 仅 `build/native/<module>/`（禁任意路径加载） |
 | `maxSubprocessBuffer` | 默认 16MB |
 
-**`templateGroups`**：数组元素为 `idlc-schema-map.templates[].path` 的引用；**`output` 路径只来自 map**，展开时替换 `<module>` / `<Module>` 占位符。
+**`templateGroups`**：数组元素为 `idlc-schema-map.templates[].path` 的引用；**`output` 路径只来自 map**，展开时替换 `<module>` / `<Module>` 占位符。依 `RFC-0064`（v3.0.0）：`templateGroups.foundation_cpp` 移除 `OFSLError.hpp.ejs`，仅保留 `Foundation.hpp.ejs`/`SecureRandom.hpp.ejs`/`Version.hpp.ejs`/`Capability.hpp.ejs`/`Status.hpp.ejs`（配套底座头 `ofsn_cpp_sdk_base.hpp` 与 `ofsn_cpp_json.hpp`）；`templateGroups.cpp_sdk` 移除 `sdk.cpp.ejs`，改为 Header-Only 模板组 `dto.hpp.ejs`/`sdk.hpp.ejs`/`sdk-owner.hpp.ejs` + 内部测试驱动 `MatrixMain.cpp.ejs`；`cpp_sdk` 保持 active target，Native 仅交付纯 C ABI 动态/导入库（及静态链接组）+ Header-Only 头文件，不再产出 `*_cpp_sdk_static.{lib,a}`。
 
 ### modulesFields [modules.json：模块交付字段]
 
@@ -233,7 +233,7 @@ datetime: "2026-09-29T23:50:00+08:00"
 
 ### relationshipH4 [与 H4 / P7 的关系]
 
-- **H4 / P7 不变量**：每条 **active** SDK target 必须由 Generator 产出 **完整可用** 产物；C ABI / Native / WASM always-emit；`cpp/core/` 仍是唯一手填层。当前无 frozen compatibility target。
+- **H4 / P7 不变量**：每条 **active** SDK target（`ts` / `cpp_sdk`）必须由 Generator 产出 **完整可用** 产物；C ABI / Native / WASM always-emit，Native 仅交付纯 C ABI 动态/导入库（及静态链接组）+ Header-Only `cpp_sdk` 头文件（不再产出 `*_cpp_sdk_static.{lib,a}`，`RFC-0064`）；`cpp/core/` 仍是唯一手填层。当前无 frozen compatibility target。
 - **措辞演进**：「四类 SDK」与「六路径」均为历史交付/兼容表述；当前模块 H4 默认交付面由 active `ts` / `cpp_sdk` 与 C ABI / Native / WASM 构成，扩展须 add-only 登记，不得手写长期 SDK 主体。
 
 ## structuredRules [约束规则]
@@ -281,7 +281,7 @@ datetime: "2026-09-29T23:50:00+08:00"
 ### currentGoal [当前目标]
 > 要求：说明当前阶段正在达成的目标。
 
-当前目标是保持 active Generator target 仅 `ts` / `cpp_sdk`，C ABI / Native / WASM always-emit，JS 由 TS 派生；当前 registry、CLI/build/pack/materialize/matrix/release 面不得含四个已退役 target 或任何 alias/fallback/`includeFrozen`。V1-final 门禁已通过；RFC-0002 矩阵 tier 仅为历史记录。
+保持 active Generator target 仅 `ts` / `cpp_sdk`，C ABI / Native / WASM always-emit，JS 由 TS 派生；同步落地 `RFC-0064` 零 STL 零异常 Header-Only `cpp_sdk` 模板组与纯 C ABI 原生交付（废除 `*_cpp_sdk_static` 与 `OFSLError.hpp.ejs`/`sdk.cpp.ejs`），严禁恢复已退役 target 或任何 alias/fallback/`includeFrozen`。
 
 ### progressSummary [进度摘要]
 > 要求：概述已完成、进行中和待处理的关键状态。
@@ -291,6 +291,7 @@ T1 注册表 JSON、load 层、闭合门禁与 Generator 去内联已完成；**
 ## versionHistory [版本记录]
 > 要求：按时间倒序记录版本号、日期（YYYY-MM-DD）和变更摘要。
 
+- 1.10 | 2026-12-30 | 生效落地 `RFC-0064`（满足 `policy/registry-spec-cochange`）：同步 `templateGroups.foundation_cpp`（移除 `OFSLError.hpp.ejs`，保留 `Foundation`/`SecureRandom`/`Version`/`Capability`/`Status.hpp.ejs`）与 `templateGroups.cpp_sdk`（移除 `sdk.cpp.ejs`，改为 Header-Only 模板组 `dto`/`sdk`/`sdk-owner.hpp.ejs` + 内部测试驱动 `MatrixMain.cpp.ejs`）；明确 `cpp_sdk` 保持 active target，Native 仅交付纯 C ABI 动态/导入库（及静态链接组）+ Header-Only 头文件，不再产出 `*_cpp_sdk_static.{lib,a}`。
 - 1.9 | 2026-09-29 | 同步 Plan0041 V1-final exact-set/tooling 门禁通过；保持 active-only registry 与历史证据边界。
 - 1.8 | 2026-09-29 | 同步 RFC-0029 / Plan0041 实施状态：四 frozen target 与兼容入口已退役；V1-final exact-set/tooling acceptance pending，历史 RFC / receipt 保留。
 - 1.6 | 2026-08-23 | 对齐 RFC-0019：明确 active `ts` / `cpp_sdk`、C ABI/Native/WASM always-emit、frozen compatibility 资产与 RFC-0002 历史矩阵边界。

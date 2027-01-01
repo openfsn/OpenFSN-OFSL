@@ -1,46 +1,11 @@
 <%#
 OFSL-FILE: generator/templates/cpp_sdk/dto.hpp.ejs
-TEMPLATE_VERSION: 1.0.0
+TEMPLATE_VERSION: 2.0.0
 OUTPUT_PATH: dist/cpp_sdk/<module>/<SdkSurface>Types.hpp
 READS_FIELDS:
 - module
 - types.*
 %>
-<% if (isV2) { %>// 由 OFSL Generator 自动生成的 <%= idl.module %> v2 C++ 类型入口；请勿手改。
+// 由 OFSL Generator 自动生成的 <%= idl.module %> v3 Header-Only C++ 类型入口；请勿手改。
 #pragma once
 #include "<%= sdkSurface %>.hpp"
-<% } else { %>// 由 OFSL Generator 自动生成的 <%= idl.module %> 模块 C++ DTO sidecar；请勿手改。
-#pragma once
-
-#include <cstdint>
-#include <map>
-#include <optional><%- cppEnumSupportInclude %><%- cppSetInclude %>
-#include <string>
-#include <vector>
-
-namespace ofsl::<%= moduleName %> {<% for (const model of enumTypeModelList) { %>
-
-enum class <%= model.name %> : std::int32_t {
-<% for (const value of model.values) { %>  <%= value.cppName %> = <%= value.value %>,
-<% } %>};
-inline std::int32_t toCValue(<%= model.name %> value) {
-  switch (value) {
-<% for (const value of model.values) { %>    case <%= model.name %>::<%= value.cppName %>: return <%= value.value %>;
-<% } %>    default: throw std::invalid_argument("invalid <%= model.name %>");
-  }
-}
-
-<% } %><% for (const model of resultModelList) { %>
-struct <%= model.name %> {
-<% for (const field of model.fields) { %>  <%= field.publicTypes.cpp_sdk %> <%= field.name %>;
-<% } %>};
-
-<% } %>
-<% for (const model of namedTypeModelList) { %>
-struct <%= model.name %> {
-<% for (const field of model.fields) { %>  <%= field.publicTypes.cpp_sdk %> <%= field.name %>;
-<% } %>};
-
-<% } %>
-} // namespace ofsl::<%= moduleName %>
-<% } %>

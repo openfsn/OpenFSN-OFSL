@@ -1,165 +1,301 @@
-import { createHash } from 'node:crypto';
-
+// 零 STL、零异常 Header-Only C++ SDK 的 Canonical JSON JsonTraits 特化与 Wire 编解码生成器。
 import { buildV2CppFieldStorageNames } from './emit-context-v2-projection.mjs';
 import { cppV2Type } from './emit-context-sdk-v2-types.mjs';
 
-export function buildV2CppCanonicalSupport(context) {
+export function buildV2CppCanonicalSupport() {
+  return '';
+}
+
+export function buildV2CppOwnerJsonSupport(ownerPart, context) {
+  if (!context?.cppSdkNeedsJson || !ownerPart) return '';
   const types = context.namedTypeModels ?? {};
-  const metadataPayloadTypes = new Set((context.operationModels ?? [])
-    .map((operation) => operation?.metadataPayload?.typeName)
-    .filter(Boolean));
-  const named = Object.entries(types)
-    .filter(([name, type]) => (type?.kind === 'struct' || type?.kind === 'enum') && !metadataPayloadTypes.has(name))
-    .map(([, type]) => type);
-  const descriptors = buildV2DescriptorDefinitions(named, types);
-  const rawFunctions = Object.entries(context.idl?.services?.[context.serviceName]?.functions ?? {})
-    .map(([name, fn]) => ({ name, ...fn }));
-  const cppFieldStorageNames = buildV2CppFieldStorageNames(types, rawFunctions);
-  const traits = buildV2CanonicalTraits(named, context, cppFieldStorageNames);
-  const unionWireSupport = [
-    buildV2CppUnionWireSupport(types, context),
-    buildV2CppStructRawWireSupport(context.operationModels ?? [], context),
-  ].filter(Boolean).join('\n\n');
-  return `
-#include "ofstd_canonical_json.h"
-#include <limits>
-#include <map>
-#include <optional>
-#include <set>
-#include <type_traits>
-#include <utility>
-#include <vector>
-
-namespace openfsn::${context.moduleName}::ofsl_v2 {
-using CanonicalJsonValue = ::ofsl::ofstd::CanonicalJsonValue;
-using ByteStorage = ::ofsl::ofstd::ByteStorage;
-
-${descriptors}
-${traits}
-
-template <typename T>
-std::vector<std::uint8_t> encode(const T& value, const ::ofsl::ofstd::JsonBudget& budget) {
-  const auto carrier = ::ofsl::ofstd::encodeCanonicalJsonValue(
-      toCanonical(value), CanonicalTraits<T>::descriptor(), budget);
-  return {carrier.begin(), carrier.end()};
-}
-
-template <typename T>
-std::vector<std::uint8_t> encode(const T& value) {
-  return encode(value, ::ofsl::ofstd::JsonBudget{
-      std::numeric_limits<std::uint64_t>::max(), std::numeric_limits<std::uint64_t>::max(), 64, 65'536});
-}
-
-template <typename T>
-T decode(const std::vector<std::uint8_t>& raw, const ::ofsl::ofstd::JsonBudget& budget) {
-  const ByteStorage carrier(raw.begin(), raw.end());
-  return fromCanonical<T>(::ofsl::ofstd::decodeCanonicalJsonValue(
-      carrier, CanonicalTraits<T>::descriptor(), budget));
-}
-
-template <typename T>
-T decode(const std::vector<std::uint8_t>& raw) {
-  return decode<T>(raw, ::ofsl::ofstd::JsonBudget{
-      std::numeric_limits<std::uint64_t>::max(), std::numeric_limits<std::uint64_t>::max(), 64, 65'536});
-}
-
-${unionWireSupport}
-} // namespace openfsn::${context.moduleName}::ofsl_v2
-`;
-}
-
-function buildV2CppUnionWireSupport(types, context) {
-  return Object.values(types)
-    .filter((model) => model?.kind === 'union' && (model.wireCases?.length ?? 0) > 0)
-    .map((model) => buildV2CppUnionWireModel(model, types, context))
-    .join('\n\n');
-}
-
-function buildV2CppStructRawWireSupport(operationModels, context) {
-  const seen = new Set();
-  return operationModels
+  const typeModel = findOwnerTypeModel(ownerPart, types);
+  if (!typeModel) return '';
+  const metadataPayload = (context.operationModels ?? [])
     .map((operation) => operation?.metadataPayload)
-    .filter((model) => model?.shape === 'struct' && !seen.has(model.typeName) && seen.add(model.typeName))
-    .map((model) => buildV2CppStructRawWireModel(model, context))
-    .join('\n\n');
+    .find((item) => item?.shape === 'struct' && item.typeName === typeModel.name) ?? null;
+  if (typeModel.kind === 'union' && (typeModel.wireCases?.length ?? 0) > 0) {
+    return buildV2CppUnionWireHeaderBlock(typeModel, types, context);
+  }
+  if (metadataPayload) {
+    return buildV2CppStructRawWireHeaderBlock(metadataPayload, ownerPart, context);
+  }
+  if (typeModel.kind === 'enum') {
+    return buildV2CppEnumJsonTraits(typeModel, ownerPart);
+  }
+  if (typeModel.kind === 'struct') {
+    const rawFunctions = Object.entries(context.idl?.services?.[context.serviceName]?.functions ?? {})
+      .map(([name, fn]) => ({ name, ...fn }));
+    const cppFieldStorageNames = buildV2CppFieldStorageNames(types, rawFunctions);
+    return buildV2CppStructJsonTraits(typeModel, ownerPart, cppFieldStorageNames);
+  }
+  return '';
 }
 
-function buildV2CppStructRawWireModel(model, context) {
-  const descriptorName = `ofsl${model.typeName}WireMetadataDescriptor`;
-  const fields = [...model.metadataFields]
-    .sort((left, right) => left.name.localeCompare(right.name))
-    .map((field) => `    {${JSON.stringify(field.name)}, &CanonicalTraits<${cppV2Type(field.logicalType, context)}>::descriptor()},`)
-    .join('\n');
-  const construction = [model.rawField, ...model.metadataFields]
-    .sort((left, right) => {
-      const type = context.namedTypeModels?.[model.typeName];
-      const order = new Map((type?.fields ?? []).map((field, index) => [field.name, index]));
-      return (order.get(left.name) ?? 0) - (order.get(right.name) ?? 0);
-    })
-    .map((field) => field.name === model.rawField.name
-      ? 'payload'
-      : `fromCanonical<${cppV2Type(field.logicalType, context)}>(::ofsl::ofstd::canonicalJsonMember(metadata, ${JSON.stringify(field.name)}))`)
-    .join(', ');
-  const publicType = cppV2Type({ type: model.typeName }, context);
-  return `inline const ::ofsl::ofstd::CanonicalJsonTypeDescriptor& ${descriptorName}() {
-  static const ::ofsl::ofstd::CanonicalJsonFieldDescriptor fields[] = {
-${fields}
-  };
-  static const ::ofsl::ofstd::CanonicalJsonTypeDescriptor value{::ofsl::ofstd::CanonicalJsonTypeKind::structure, "${model.typeName}WireMetadata", nullptr, nullptr, nullptr, fields, ${model.metadataFields.length}, nullptr, 0};
-  return value;
+function findOwnerTypeModel(ownerPart, types) {
+  return Object.values(types).find((type) => (
+    type?.exposure !== 'internal' && type?.publicOwner === ownerPart.owner
+  )) ?? null;
 }
 
-inline ${publicType} decode${model.typeName}Wire(const std::vector<std::uint8_t>& infoJson, const std::vector<std::uint8_t>& payload) {
-  const ByteStorage carrier(infoJson.begin(), infoJson.end());
-  const auto metadata = ::ofsl::ofstd::decodeCanonicalJsonValue(carrier, ${descriptorName}());
-  return ${publicType}{${construction}};
-}`;
+function guardMacro(prefix, cppNamespace, className) {
+  return `OPENFSN_OFSL_${prefix}_${cppNamespace}_${className}_HPP`.replace(/[^A-Za-z0-9_]/gu, '_').toUpperCase();
 }
 
-function buildV2CppUnionWireModel(model, types, context) {
-  const wireType = `${model.name}WireChannels`;
-  const descriptors = [];
+function buildV2CppEnumJsonTraits(typeModel, ownerPart) {
+  const qualified = `::openfsn::${ownerPart.cppNamespace}::${ownerPart.className}`;
+  const guard = guardMacro('JSON_TRAITS', ownerPart.cppNamespace, ownerPart.className);
+  const values = (typeModel.values ?? []).map((item) => `${item.value}LL`);
+  const arrDecl = values.length > 0
+    ? `static constexpr int64_t kValues[] = {${values.join(', ')}};\n  static constexpr size_t kCount = ${values.length}U;`
+    : 'static constexpr int64_t kValues[1] = {0LL};\n  static constexpr size_t kCount = 0U;';
+  return `#ifndef ${guard}
+#define ${guard}
+namespace openfsn::detail {
+template <> struct JsonTraits<${qualified}> {
+  ${arrDecl}
+  static ofsn_status_t encodeTo(JsonWriter& w, const ${qualified}& v) noexcept {
+    return encodeEnumValue(w, v, kValues, kCount);
+  }
+  static ofsn_status_t decodeFrom(const ParsedJson& p, ${qualified}& o) noexcept {
+    return decodeEnumValue(p, kValues, kCount, o);
+  }
+};
+} // namespace openfsn::detail
+#endif`;
+}
+
+function buildV2CppStructJsonTraits(typeModel, ownerPart, cppFieldStorageNames) {
+  const qualified = `::openfsn::${ownerPart.cppNamespace}::${ownerPart.className}`;
+  const guard = guardMacro('JSON_TRAITS', ownerPart.cppNamespace, ownerPart.className);
+  const fields = [...(typeModel.fields ?? [])].sort((left, right) => (
+    left.name < right.name ? -1 : left.name > right.name ? 1 : 0
+  ));
+  if (fields.length === 0) {
+    return `#ifndef ${guard}
+#define ${guard}
+namespace openfsn::detail {
+template <> struct JsonTraits<${qualified}> {
+  static ofsn_status_t encodeTo(JsonWriter& w, const ${qualified}&) noexcept {
+    const ofsn_status_t s = w.beginObject();
+    return s == OFSN_OK ? w.endObject() : s;
+  }
+  static ofsn_status_t decodeFrom(const ParsedJson& p, ${qualified}& o) noexcept {
+    const ofsn_status_t s = verifyClosedStruct(p, 0U);
+    if (s == OFSN_OK) o = ${qualified}{};
+    return s;
+  }
+};
+} // namespace openfsn::detail
+#endif`;
+  }
+  const encodeLines = fields.map((field, index) => {
+    const storage = cppFieldStorageNames.get(`${typeModel.name}.${field.name}`) ?? field.cppName ?? field.name;
+    return `    if (s == OFSN_OK) s = encodeStructField(w, ${JSON.stringify(field.name)}, v.${storage}, ${index}U);`;
+  }).join('\n');
+  const decodeLines = fields.map((field) => {
+    const storage = cppFieldStorageNames.get(`${typeModel.name}.${field.name}`) ?? field.cppName ?? field.name;
+    return `    if (s == OFSN_OK) s = decodeStructField(p, ${JSON.stringify(field.name)}, r.${storage});`;
+  }).join('\n');
+  return `#ifndef ${guard}
+#define ${guard}
+namespace openfsn::detail {
+template <> struct JsonTraits<${qualified}> {
+  static ofsn_status_t encodeTo(JsonWriter& w, const ${qualified}& v) noexcept {
+    ofsn_status_t s = w.beginObject();
+${encodeLines}
+    return s == OFSN_OK ? w.endObject() : s;
+  }
+  static ofsn_status_t decodeFrom(const ParsedJson& p, ${qualified}& o) noexcept {
+    ofsn_status_t s = verifyClosedStruct(p, ${fields.length}U);
+    ${qualified} r{};
+${decodeLines}
+    if (s == OFSN_OK) o = mv(r);
+    return s;
+  }
+};
+} // namespace openfsn::detail
+#endif`;
+}
+
+function buildV2CppStructRawWireHeaderBlock(model, ownerPart, context) {
+  const publicType = `::openfsn::${ownerPart.cppNamespace}::${ownerPart.className}`;
+  const guard = guardMacro('WIRE', ownerPart.cppNamespace, ownerPart.className);
+  const metadataFields = [...model.metadataFields].sort((left, right) => (
+    left.name < right.name ? -1 : left.name > right.name ? 1 : 0
+  ));
+  const decodeLines = metadataFields.map((field) => (
+    `  if (ofsl_s_ == OFSN_OK) ofsl_s_ = ::openfsn::detail::decodeStructField(ofsl_root_, ${JSON.stringify(field.name)}, ofsl_r_.${field.cppName ?? field.name});`
+  )).join('\n');
+  const rawStorage = model.rawField.cppName ?? model.rawField.name;
+  return `#ifndef ${guard}
+#define ${guard}
+namespace openfsn::${context.moduleName}::detail {
+inline ofsn_status_t decode${model.typeName}Wire(::openfsn::ByteSpan infoJson, ::openfsn::Bytes payload, ${publicType}& out) noexcept {
+  ::openfsn::detail::ParsedJson ofsl_root_;
+  ::openfsn::detail::JsonParser ofsl_parser_(infoJson);
+  ofsn_status_t ofsl_s_ = ofsl_parser_.parse(ofsl_root_);
+  if (ofsl_s_ == OFSN_OK) ofsl_s_ = ::openfsn::detail::verifyClosedStruct(ofsl_root_, ${metadataFields.length}U);
+  ${publicType} ofsl_r_{};
+${decodeLines}
+  if (ofsl_s_ != OFSN_OK) return ofsl_s_;
+  ofsl_r_.${rawStorage} = ::openfsn::detail::mv(payload);
+  out = ::openfsn::detail::mv(ofsl_r_);
+  return OFSN_OK;
+}
+} // namespace openfsn::${context.moduleName}::detail
+#endif`;
+}
+
+function buildV2CppUnionWireHeaderBlock(model, types, context) {
+  const ownerParts = model.publicOwner.split('.');
+  const cppNamespace = ownerParts.slice(0, -1).join('::');
+  const className = ownerParts.at(-1);
+  const publicType = `::openfsn::${cppNamespace}::${className}`;
+  const guard = guardMacro('WIRE', cppNamespace, className);
+  const wireType = `${className}WireChannels`;
   const encoders = [];
   const decoders = [];
   for (const [index, wireCase] of model.wireCases.entries()) {
     const tree = buildUnionMetadataTree(wireCase);
-    const descriptor = emitUnionMetadataDescriptor(model, index, tree, context, descriptors);
     const layers = buildCppUnionLayers(model, wireCase, types, context);
-    const metadata = cppUnionMetadataValue(tree, layers);
+    const writeLines = emitUnionWriteTree(tree, layers, 'ofsl_w_', 'ofsl_s_', 0);
     const rawAccess = cppUnionFieldAccess(layers, wireCase.raw.path);
-    const payload = wireCase.raw.kind === 'string'
-      ? `std::vector<std::uint8_t>(${rawAccess}.begin(), ${rawAccess}.end())`
-      : rawAccess;
-    const body = `const auto carrier = ::ofsl::ofstd::encodeCanonicalJsonValue(${metadata}, ${descriptor}());\n${cppIndent(3)}return {std::vector<std::uint8_t>(carrier.begin(), carrier.end()), ${payload}};`;
-    encoders.push(cppNestedUnionIf(layers, body));
-    const tagCondition = wireCase.tags
-      .map((tag) => `${cppCanonicalMemberPath('metadata', tag.path)}.stringValue == ${JSON.stringify(tag.value)}`)
-      .join(' && ');
-    const constructed = cppUnionDecodeConstruction(layers, wireCase, context);
-    decoders.push(`  try {
-    const auto metadata = ::ofsl::ofstd::decodeCanonicalJsonValue(carrier, ${descriptor}());
-    if (${tagCondition}) return ${constructed};
-  } catch (const std::invalid_argument&) {
-  }`);
+    const payloadLines = wireCase.raw.kind === 'string'
+      ? [
+        `if (!${rawAccess}.valid()) return OFSN_ERR_RESOURCE_EXHAUSTED;`,
+        `ofsl_s_ = ::openfsn::detail::validateUtf8(::openfsn::detail::u8p(${rawAccess}.data()), ${rawAccess}.size(), false);`,
+        'if (ofsl_s_ != OFSN_OK) return ofsl_s_;',
+        `::openfsn::Bytes ofsl_payload_ = ::openfsn::Bytes::fromSpan(::openfsn::ByteSpan(${rawAccess}.view()));`,
+        'if (!ofsl_payload_.valid()) return OFSN_ERR_RESOURCE_EXHAUSTED;',
+      ]
+      : [
+        `if (!${rawAccess}.valid()) return OFSN_ERR_RESOURCE_EXHAUSTED;`,
+        `::openfsn::Bytes ofsl_payload_ = ::openfsn::Bytes::fromSpan(${rawAccess}.view());`,
+        'if (!ofsl_payload_.valid()) return OFSN_ERR_RESOURCE_EXHAUSTED;',
+      ];
+    const bodyLines = [
+      '::openfsn::RawBuffer ofsl_buf_;',
+      '::openfsn::detail::JsonWriter ofsl_w_(ofsl_buf_);',
+      'ofsn_status_t ofsl_s_ = ofsl_w_.checkBudgetReady();',
+      ...writeLines,
+      'if (ofsl_s_ != OFSN_OK) return ofsl_s_;',
+      ...payloadLines,
+      'out.infoJson = ::openfsn::Bytes::adopt(::openfsn::detail::mv(ofsl_buf_));',
+      'out.payload = ::openfsn::detail::mv(ofsl_payload_);',
+      'return OFSN_OK;',
+    ];
+    encoders.push(cppNestedUnionIf(layers, bodyLines));
+    decoders.push(emitUnionDecodeCase(index, wireCase, tree, layers, context));
   }
-  const publicType = cppV2Type({ type: model.name }, context);
-  return `${descriptors.join('\n\n')}
-
+  return `#ifndef ${guard}
+#define ${guard}
+namespace openfsn::${context.moduleName}::detail {
 struct ${wireType} final {
-  std::vector<std::uint8_t> infoJson;
-  std::vector<std::uint8_t> payload;
+  ::openfsn::Bytes infoJson;
+  ::openfsn::Bytes payload;
 };
 
-inline ${wireType} encode${model.name}Wire(const ${publicType}& value) {
+inline ofsn_status_t encode${className}Wire(const ${publicType}& value, ${wireType}& out) noexcept {
 ${encoders.join('\n')}
-  throw std::invalid_argument("${model.name} has an unknown discriminator");
+  return OFSN_ERR_INVALID_ARG;
 }
 
-inline ${publicType} decode${model.name}Wire(const std::vector<std::uint8_t>& infoJson, const std::vector<std::uint8_t>& payload) {
-  const ByteStorage carrier(infoJson.begin(), infoJson.end());
+inline ofsn_status_t decode${className}Wire(::openfsn::ByteSpan infoJson, ::openfsn::Bytes payload, ${publicType}& out) noexcept {
+  ::openfsn::detail::ParsedJson ofsl_root_;
+  ::openfsn::detail::JsonParser ofsl_parser_(infoJson);
+  const ofsn_status_t ofsl_ps_ = ofsl_parser_.parse(ofsl_root_);
+  if (ofsl_ps_ != OFSN_OK) return ofsl_ps_;
+  auto ofsl_match_tag_ = [](const ::openfsn::detail::ParsedJson& node, const char* const* segs, size_t count, ::openfsn::StringView expected) noexcept -> bool {
+    const ::openfsn::detail::ParsedJson* cur = &node;
+    for (size_t i = 0U; i < count; ++i) {
+      cur = cur->findMember(::openfsn::StringView(segs[i]));
+      if (cur == nullptr) return false;
+    }
+    return cur->kind == ::openfsn::detail::ParsedJson::Kind::string && cur->text.view() == expected;
+  };
 ${decoders.join('\n')}
-  throw std::invalid_argument("${model.name} metadata has an unknown discriminator");
-}`;
+  return OFSN_ERR_INVALID_ARG;
+}
+} // namespace openfsn::${context.moduleName}::detail
+#endif`;
+}
+
+function emitUnionWriteTree(node, layers, writerVar, statusVar) {
+  const lines = [`if (${statusVar} == OFSN_OK) ${statusVar} = ${writerVar}.beginObject();`];
+  const entries = [...node.entries()].sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0));
+  for (const [index, [name, value]] of entries.entries()) {
+    lines.push(`if (${statusVar} == OFSN_OK) ${statusVar} = ${writerVar}.writeObjectKey(${JSON.stringify(name)}, ${index}U);`);
+    if (value instanceof Map) {
+      lines.push(...emitUnionWriteTree(value, layers, writerVar, statusVar));
+    } else if (value.kind === 'tag') {
+      lines.push(`if (${statusVar} == OFSN_OK) ${statusVar} = ${writerVar}.writeString(${JSON.stringify(value.value)});`);
+    } else {
+      const access = cppUnionFieldAccess(layers, value.path);
+      lines.push(`if (${statusVar} == OFSN_OK) ${statusVar} = ::openfsn::detail::JsonTraits<::openfsn::detail::Dec<decltype(${access})>>::encodeTo(${writerVar}, ${access});`);
+    }
+  }
+  lines.push(`if (${statusVar} == OFSN_OK) ${statusVar} = ${writerVar}.endObject();`);
+  return lines;
+}
+
+function emitUnionDecodeCase(caseIndex, wireCase, tree, layers, context) {
+  const tagDecls = wireCase.tags.map((tag, idx) => (
+    `    static constexpr const char* kTag${caseIndex}_${idx}[] = {${tag.path.map((seg) => JSON.stringify(seg)).join(', ')}};`
+  )).join('\n');
+  const tagCond = wireCase.tags.map((tag, idx) => (
+    `ofsl_match_tag_(ofsl_root_, kTag${caseIndex}_${idx}, ${tag.path.length}U, ${JSON.stringify(tag.value)})`
+  )).join(' && ');
+  const nodeChecks = [];
+  const nodeVarByPath = new Map([['', 'ofsl_root_']]);
+  const visitNodes = (node, path) => {
+    const parentVar = nodeVarByPath.get(path.join('.'));
+    nodeChecks.push(`      if (ofsl_s_ == OFSN_OK) ofsl_s_ = ::openfsn::detail::verifyClosedStruct(${parentVar}, ${node.size}U);`);
+    const entries = [...node.entries()].sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0));
+    for (const [name, value] of entries) {
+      if (!(value instanceof Map)) continue;
+      const childPath = [...path, name];
+      const childVar = `ofsl_n_${childPath.join('_')}_`;
+      nodeVarByPath.set(childPath.join('.'), childVar);
+      nodeChecks.push(`      const ::openfsn::detail::ParsedJson* ${childVar}p_ = ofsl_s_ == OFSN_OK ? ${parentVar}.findMember(${JSON.stringify(name)}) : nullptr;`);
+      nodeChecks.push(`      if (ofsl_s_ == OFSN_OK && ${childVar}p_ == nullptr) ofsl_s_ = OFSN_ERR_INVALID_ARG;`);
+      nodeChecks.push(`      const ::openfsn::detail::ParsedJson& ${childVar} = ${childVar}p_ != nullptr ? *${childVar}p_ : ofsl_root_;`);
+      visitNodes(value, childPath);
+    }
+  };
+  visitNodes(tree, []);
+  const fieldDecls = [];
+  const fieldVarByPath = new Map();
+  for (const [idx, field] of wireCase.metadata.entries()) {
+    const varName = `ofsl_f_${idx}_`;
+    fieldVarByPath.set(field.path.join('.'), varName);
+    const parentVar = nodeVarByPath.get(field.path.slice(0, -1).join('.'));
+    const cppType = cppV2Type(field.type, context);
+    fieldDecls.push(`      ${cppType} ${varName}{};`);
+    fieldDecls.push(`      if (ofsl_s_ == OFSN_OK) ofsl_s_ = ::openfsn::detail::decodeStructField(${parentVar}, ${JSON.stringify(field.path.at(-1))}, ${varName});`);
+  }
+  const rawPrep = wireCase.raw.kind === 'string'
+    ? [
+      '      if (ofsl_s_ == OFSN_OK) ofsl_s_ = ::openfsn::detail::validateUtf8(payload.data(), payload.size(), false);',
+      '      if (ofsl_s_ != OFSN_OK) return ofsl_s_;',
+      '      ::openfsn::String ofsl_raw_(::openfsn::detail::cp(payload.data()), payload.size());',
+      '      if (!ofsl_raw_.valid()) return OFSN_ERR_RESOURCE_EXHAUSTED;',
+    ]
+    : [
+      '      if (ofsl_s_ != OFSN_OK) return ofsl_s_;',
+      '      ::openfsn::Bytes ofsl_raw_ = ::openfsn::detail::mv(payload);',
+    ];
+  const constructed = cppUnionDecodeConstruction(layers, wireCase, fieldVarByPath, context);
+  return `  {
+${tagDecls}
+    if (${tagCond}) {
+      ofsn_status_t ofsl_s_ = OFSN_OK;
+${nodeChecks.join('\n')}${fieldDecls.length ? `\n${fieldDecls.join('\n')}` : ''}
+${rawPrep.join('\n')}
+      out = ${constructed};
+      return OFSN_OK;
+    }
+  }`;
 }
 
 function buildUnionMetadataTree(wireCase) {
@@ -175,31 +311,6 @@ function buildUnionMetadataTree(wireCase) {
   for (const tag of wireCase.tags) insert(tag.path, { kind: 'tag', value: tag.value });
   for (const field of wireCase.metadata) insert(field.path, { kind: 'field', path: field.path, type: field.type });
   return root;
-}
-
-function emitUnionMetadataDescriptor(model, caseIndex, root, context, output) {
-  const visit = (node, path) => {
-    const children = [];
-    for (const [name, value] of [...node.entries()].sort(([left], [right]) => left.localeCompare(right))) {
-      const descriptor = value instanceof Map
-        ? `${visit(value, [...path, name])}()`
-        : value.kind === 'tag'
-          ? 'CanonicalTraits<std::string>::descriptor()'
-          : `CanonicalTraits<${cppV2Type(value.type, context)}>::descriptor()`;
-      children.push(`    {${JSON.stringify(name)}, &${descriptor}},`);
-    }
-    const suffix = path.length === 0 ? 'Root' : path.map((part) => part[0].toUpperCase() + part.slice(1)).join('');
-    const name = `ofsl${model.name}WireCase${caseIndex}${suffix}Descriptor`;
-    output.push(`inline const ::ofsl::ofstd::CanonicalJsonTypeDescriptor& ${name}() {
-  static const ::ofsl::ofstd::CanonicalJsonFieldDescriptor fields[] = {
-${children.join('\n')}
-  };
-  static const ::ofsl::ofstd::CanonicalJsonTypeDescriptor value{::ofsl::ofstd::CanonicalJsonTypeKind::structure, "${model.name}WireMetadata", nullptr, nullptr, nullptr, fields, ${children.length}, nullptr, 0};
-  return value;
-}`);
-    return name;
-  };
-  return visit(root, []);
 }
 
 function buildCppUnionLayers(rootModel, wireCase, types, context) {
@@ -223,7 +334,7 @@ function buildCppUnionLayers(rootModel, wireCase, types, context) {
       model,
       variant,
       prefix,
-      variable: `wire_case_${index}`,
+      variable: `ofsl_wc_${index}_`,
       variantType: publicType
         ? `${publicType}${variant.pascalTag}`
         : `::openfsn::${namespace}::${model.name}${variant.pascalTag}`,
@@ -235,23 +346,17 @@ function buildCppUnionLayers(rootModel, wireCase, types, context) {
   return layers;
 }
 
-function cppNestedUnionIf(layers, body) {
+function cppNestedUnionIf(layers, bodyLines) {
   let output = '';
   for (const [index, layer] of layers.entries()) {
-    output += `${cppIndent(index + 1)}if (const auto* ${layer.variable} = std::get_if<${layer.variantType}>(&${layer.source})) {\n`;
+    output += `${'  '.repeat(index + 1)}if (const auto* ${layer.variable} = ::openfsn::get_if<${layer.variantType}>(&${layer.source})) {\n`;
   }
-  output += `${cppIndent(layers.length + 1)}${body}\n`;
-  for (let index = layers.length - 1; index >= 0; index -= 1) output += `${cppIndent(index + 1)}}\n`;
+  const pad = '  '.repeat(layers.length + 1);
+  output += bodyLines.map((line) => `${pad}${line}`).join('\n') + '\n';
+  for (let index = layers.length - 1; index >= 0; index -= 1) {
+    output += `${'  '.repeat(index + 1)}}\n`;
+  }
   return output;
-}
-
-function cppUnionMetadataValue(node, layers) {
-  const entries = [...node.entries()].sort(([left], [right]) => left.localeCompare(right)).map(([name, value]) => {
-    if (value instanceof Map) return `{${JSON.stringify(name)}, ${cppUnionMetadataValue(value, layers)}}`;
-    if (value.kind === 'tag') return `{${JSON.stringify(name)}, CanonicalJsonValue::string(${JSON.stringify(value.value)})}`;
-    return `{${JSON.stringify(name)}, toCanonical(${cppUnionFieldAccess(layers, value.path)})}`;
-  });
-  return `CanonicalJsonValue::object({${entries.join(', ')}})`;
 }
 
 function cppUnionFieldAccess(layers, path) {
@@ -261,21 +366,17 @@ function cppUnionFieldAccess(layers, path) {
   return `${layer.variable}->${relative[0]}`;
 }
 
-function cppUnionDecodeConstruction(layers, wireCase, context) {
+function cppUnionDecodeConstruction(layers, wireCase, fieldVarByPath, context) {
   let nested = null;
   for (let index = layers.length - 1; index >= 0; index -= 1) {
     const layer = layers[index];
     const args = layer.variant.fields.map((field) => {
       const path = [...layer.prefix, field.name];
       if (index + 1 < layers.length && samePath(layers[index + 1].prefix, path)) return nested;
-      if (samePath(wireCase.raw.path, path)) {
-        return wireCase.raw.kind === 'string'
-          ? 'std::string(payload.begin(), payload.end())'
-          : 'payload';
-      }
-      const metadata = wireCase.metadata.find((candidate) => samePath(candidate.path, path));
-      if (!metadata) throw new Error(`${layers[0].model.name}: union field ${path.join('.')} has no wire source`);
-      return `fromCanonical<${cppV2Type(metadata.type, context)}>(${cppCanonicalMemberPath('metadata', path)})`;
+      if (samePath(wireCase.raw.path, path)) return '::openfsn::detail::mv(ofsl_raw_)';
+      const varName = fieldVarByPath.get(path.join('.'));
+      if (!varName) throw new Error(`${layers[0].model.name}: union field ${path.join('.')} has no wire source`);
+      return `::openfsn::detail::mv(${varName})`;
     });
     const unionType = cppV2Type({ type: layer.model.name }, context);
     nested = `${unionType}{${layer.variantType}{${args.join(', ')}}}`;
@@ -283,133 +384,6 @@ function cppUnionDecodeConstruction(layers, wireCase, context) {
   return nested;
 }
 
-function cppCanonicalMemberPath(root, path) {
-  return path.reduce((expression, part) => `::ofsl::ofstd::canonicalJsonMember(${expression}, ${JSON.stringify(part)})`, root);
-}
-
 function samePath(left, right) {
   return left.length === right.length && left.every((part, index) => part === right[index]);
-}
-
-function cppIndent(level) {
-  return '  '.repeat(level);
-}
-
-function buildV2DescriptorDefinitions(named, types) {
-  const emitted = new Set();
-  const output = [];
-  const descriptorName = (typeRef) => {
-    const type = typeRef?.type;
-    const primitive = {
-      bool: '::ofsl::ofstd::kCanonicalJsonBoolDescriptor',
-      int8: '::ofsl::ofstd::kCanonicalJsonInt32Descriptor', uint8: '::ofsl::ofstd::kCanonicalJsonUInt32Descriptor',
-      int16: '::ofsl::ofstd::kCanonicalJsonInt32Descriptor', uint16: '::ofsl::ofstd::kCanonicalJsonUInt32Descriptor',
-      int32: '::ofsl::ofstd::kCanonicalJsonInt32Descriptor',
-      uint32: '::ofsl::ofstd::kCanonicalJsonUInt32Descriptor', int64: '::ofsl::ofstd::kCanonicalJsonInt64Descriptor',
-      uint64: '::ofsl::ofstd::kCanonicalJsonUInt64Descriptor', float32: '::ofsl::ofstd::kCanonicalJsonFloat32Descriptor',
-      float64: '::ofsl::ofstd::kCanonicalJsonFloat64Descriptor', string: '::ofsl::ofstd::kCanonicalJsonStringDescriptor',
-      bytes: '::ofsl::ofstd::kCanonicalJsonBytesDescriptor',
-      json_value: '::ofsl::ofstd::kCanonicalJsonValueDescriptor',
-    }[type];
-    if (primitive) return primitive;
-    if (types[type]?.kind === 'enum' || types[type]?.kind === 'struct') {
-      emitNamed(type);
-      return `k${type}CanonicalJsonDescriptor`;
-    }
-    if (type === 'array' || type === 'set' || type === 'optional') {
-      const child = descriptorName(typeRef.items ?? typeRef.item);
-      const key = createHash('sha256').update(JSON.stringify(typeRef)).digest('hex').slice(0, 8);
-      const name = `k${type[0].toUpperCase()}${type.slice(1)}${key}CanonicalJsonDescriptor`;
-      if (!emitted.has(name)) {
-        emitted.add(name);
-        output.push(`inline constexpr ::ofsl::ofstd::CanonicalJsonTypeDescriptor ${name}{::ofsl::ofstd::CanonicalJsonTypeKind::${type}, "${type}", &${child}};`);
-      }
-      return name;
-    }
-    if (type === 'map') {
-      const value = descriptorName(typeRef.value);
-      const key = createHash('sha256').update(JSON.stringify(typeRef)).digest('hex').slice(0, 8);
-      const name = `kMap${key}CanonicalJsonDescriptor`;
-      if (!emitted.has(name)) {
-        emitted.add(name);
-        output.push(`inline constexpr ::ofsl::ofstd::CanonicalJsonTypeDescriptor ${name}{::ofsl::ofstd::CanonicalJsonTypeKind::map, "map", nullptr, &::ofsl::ofstd::kCanonicalJsonStringDescriptor, &${value}};`);
-      }
-      return name;
-    }
-    return '::ofsl::ofstd::kCanonicalJsonNullDescriptor';
-  };
-  function emitNamed(name) {
-    const definition = types[name];
-    if (!definition || emitted.has(name)) return;
-    emitted.add(name);
-    if (definition.kind === 'enum') {
-      const valuesName = `k${name}CanonicalJsonEnumValues`;
-      output.push(`inline constexpr std::int64_t ${valuesName}[] = {${(definition.values ?? []).map((value) => value.value).join(', ')}};`);
-      output.push(`inline constexpr ::ofsl::ofstd::CanonicalJsonTypeDescriptor k${name}CanonicalJsonDescriptor{::ofsl::ofstd::CanonicalJsonTypeKind::enumeration, "${name}", nullptr, nullptr, nullptr, nullptr, 0, ${valuesName}, ${definition.values?.length ?? 0}};`);
-      return;
-    }
-    const fieldsName = `k${name}CanonicalJsonFields`;
-    const fields = (definition.fields ?? []).map((field) => `  {"${field.name}", &${descriptorName(field.logicalType ?? field.type)}},`).join('\n');
-    output.push(`inline constexpr ::ofsl::ofstd::CanonicalJsonFieldDescriptor ${fieldsName}[] = {\n${fields}\n};`);
-    output.push(`inline constexpr ::ofsl::ofstd::CanonicalJsonTypeDescriptor k${name}CanonicalJsonDescriptor{::ofsl::ofstd::CanonicalJsonTypeKind::structure, "${name}", nullptr, nullptr, nullptr, ${fieldsName}, ${definition.fields?.length ?? 0}, nullptr, 0};`);
-  }
-  for (const type of named) emitNamed(type.name);
-  return output.join('\n\n');
-}
-
-function buildV2CanonicalTraits(named, context, cppFieldStorageNames) {
-  const lines = [];
-  lines.push(`template <typename T> struct CanonicalTraits;\ntemplate <typename T> inline CanonicalJsonValue toCanonical(const T& value) { return CanonicalTraits<T>::to(value); }\ntemplate <typename T> inline T fromCanonical(const CanonicalJsonValue& value) { return CanonicalTraits<T>::from(value); }`);
-  const primitiveTraits = [
-    ['bool', 'boolean(value)', 'value.booleanValue', 'kCanonicalJsonBoolDescriptor'],
-    ['std::int8_t', 'signedInteger(value)', narrowSignedCanonicalDecode('std::int8_t'), 'kCanonicalJsonInt32Descriptor'],
-    ['std::uint8_t', 'unsignedInteger(value)', narrowUnsignedCanonicalDecode('std::uint8_t'), 'kCanonicalJsonUInt32Descriptor'],
-    ['std::int16_t', 'signedInteger(value)', narrowSignedCanonicalDecode('std::int16_t'), 'kCanonicalJsonInt32Descriptor'],
-    ['std::uint16_t', 'unsignedInteger(value)', narrowUnsignedCanonicalDecode('std::uint16_t'), 'kCanonicalJsonUInt32Descriptor'],
-    ['std::int32_t', 'signedInteger(value)', 'static_cast<std::int32_t>(value.signedValue)', 'kCanonicalJsonInt32Descriptor'],
-    ['std::uint32_t', 'unsignedInteger(value)', 'static_cast<std::uint32_t>(value.unsignedValue)', 'kCanonicalJsonUInt32Descriptor'],
-    ['std::int64_t', 'signedInteger(value)', 'static_cast<std::int64_t>(value.signedValue)', 'kCanonicalJsonInt64Descriptor'],
-    ['std::uint64_t', 'unsignedInteger(value)', 'static_cast<std::uint64_t>(value.unsignedValue)', 'kCanonicalJsonUInt64Descriptor'],
-    ['float', 'number(value)', 'static_cast<float>(value.numberValue)', 'kCanonicalJsonFloat32Descriptor'],
-    ['double', 'number(value)', 'value.numberValue', 'kCanonicalJsonFloat64Descriptor'],
-    ['std::string', 'string(value)', 'value.stringValue', 'kCanonicalJsonStringDescriptor'],
-    ['std::vector<std::uint8_t>', 'bytes(ByteStorage(value.begin(), value.end()))', 'std::vector<std::uint8_t>(value.bytesValue.begin(), value.bytesValue.end())', 'kCanonicalJsonBytesDescriptor'],
-  ];
-  for (const [type, encode, decode, descriptor] of primitiveTraits) {
-    lines.push(`template <> struct CanonicalTraits<${type}> { static const auto& descriptor() { return ::ofsl::ofstd::${descriptor}; } static CanonicalJsonValue to(const ${type}& value) { return CanonicalJsonValue::${encode}; } static ${type} from(const CanonicalJsonValue& value) { return ${decode}; } };`);
-  }
-  lines.push(`template <> struct CanonicalTraits<CanonicalJsonValue> { static const auto& descriptor() { return ::ofsl::ofstd::kCanonicalJsonValueDescriptor; } static CanonicalJsonValue to(const CanonicalJsonValue& value) { return value; } static CanonicalJsonValue from(const CanonicalJsonValue& value) { return value; } };`);
-  lines.push(`template <typename T> struct CanonicalTraits<std::vector<T>> { static const auto& descriptor() { if constexpr (std::is_same_v<T, std::uint8_t>) return ::ofsl::ofstd::kCanonicalJsonBytesDescriptor; else { static const ::ofsl::ofstd::CanonicalJsonTypeDescriptor value{::ofsl::ofstd::CanonicalJsonTypeKind::array, "array", &CanonicalTraits<T>::descriptor()}; return value; } } static CanonicalJsonValue to(const std::vector<T>& value) { if constexpr (std::is_same_v<T, std::uint8_t>) return CanonicalJsonValue::bytes(ByteStorage(value.begin(), value.end())); else { std::vector<CanonicalJsonValue> result; result.reserve(value.size()); for (const auto& item : value) result.push_back(toCanonical(item)); return CanonicalJsonValue::array(std::move(result)); } } static std::vector<T> from(const CanonicalJsonValue& value) { if constexpr (std::is_same_v<T, std::uint8_t>) return std::vector<T>(value.bytesValue.begin(), value.bytesValue.end()); else { std::vector<T> result; result.reserve(value.elements.size()); for (const auto& item : value.elements) result.push_back(fromCanonical<T>(item)); return result; } } };`);
-  lines.push(`template <typename T> struct CanonicalTraits<std::optional<T>> { static const auto& descriptor() { static const ::ofsl::ofstd::CanonicalJsonTypeDescriptor value{::ofsl::ofstd::CanonicalJsonTypeKind::optional, "optional", &CanonicalTraits<T>::descriptor()}; return value; } static CanonicalJsonValue to(const std::optional<T>& value) { return value.has_value() ? toCanonical(*value) : CanonicalJsonValue{}; } static std::optional<T> from(const CanonicalJsonValue& value) { return value.kind == CanonicalJsonValue::Kind::null_value ? std::nullopt : std::optional<T>{fromCanonical<T>(value)}; } };`);
-  lines.push(`template <typename T> struct CanonicalTraits<std::set<T>> { static const auto& descriptor() { static const ::ofsl::ofstd::CanonicalJsonTypeDescriptor value{::ofsl::ofstd::CanonicalJsonTypeKind::set, "set", &CanonicalTraits<T>::descriptor()}; return value; } static CanonicalJsonValue to(const std::set<T>& value) { std::vector<CanonicalJsonValue> result; for (const auto& item : value) result.push_back(toCanonical(item)); return CanonicalJsonValue::array(std::move(result)); } static std::set<T> from(const CanonicalJsonValue& value) { std::set<T> result; for (const auto& item : value.elements) result.emplace(fromCanonical<T>(item)); return result; } };`);
-  lines.push(`template <typename T> struct CanonicalTraits<std::map<std::string, T>> { static const auto& descriptor() { static const ::ofsl::ofstd::CanonicalJsonTypeDescriptor value{::ofsl::ofstd::CanonicalJsonTypeKind::map, "map", nullptr, &::ofsl::ofstd::kCanonicalJsonStringDescriptor, &CanonicalTraits<T>::descriptor()}; return value; } static CanonicalJsonValue to(const std::map<std::string, T>& value) { std::vector<std::pair<std::string, CanonicalJsonValue>> result; for (const auto& item : value) result.emplace_back(item.first, toCanonical(item.second)); return CanonicalJsonValue::object(std::move(result)); } static std::map<std::string, T> from(const CanonicalJsonValue& value) { std::map<std::string, T> result; for (const auto& item : value.members) result.emplace(item.first, fromCanonical<T>(item.second)); return result; } };`);
-  for (const type of named) {
-    const cppName = cppV2Type({ type: type.name }, context);
-    if (type.kind === 'enum') {
-      lines.push(`template <> struct CanonicalTraits<${cppName}> { static const auto& descriptor() { return k${type.name}CanonicalJsonDescriptor; } static CanonicalJsonValue to(const ${cppName}& value) { return CanonicalJsonValue::signedInteger(static_cast<std::int64_t>(value)); } static ${cppName} from(const CanonicalJsonValue& value) { return static_cast<${cppName}>(value.signedValue); } };`);
-    } else {
-      // WHY：OFSTD 的既有 typed adapter 以 UTF-8 排序的成员数组执行二分查找；生成的宿主对象必须先按字段名排序，不能依赖 DSL 字段声明顺序。
-      const orderedFields = [...(type.fields ?? [])].sort((left, right) => (
-        left.name < right.name ? -1 : left.name > right.name ? 1 : 0
-      ));
-      const encode = orderedFields.map((field) => {
-        const storage = cppFieldStorageNames.get(`${type.name}.${field.name}`) ?? field.cppName ?? field.name;
-        return `{"${field.name}", toCanonical(value.${storage})}`;
-      }).join(', ');
-      const decode = (type.fields ?? []).map((field) => {
-        const storage = cppFieldStorageNames.get(`${type.name}.${field.name}`) ?? field.cppName ?? field.name;
-        return `result.${storage} = fromCanonical<${cppV2Type(field.logicalType ?? field.type, context)}>(::ofsl::ofstd::canonicalJsonMember(value, "${field.name}"));`;
-      }).join('\n    ');
-      lines.push(`template <> struct CanonicalTraits<${cppName}> { static const auto& descriptor() { return k${type.name}CanonicalJsonDescriptor; } static CanonicalJsonValue to(const ${cppName}& value) { return CanonicalJsonValue::object({${encode}}); } static ${cppName} from(const CanonicalJsonValue& value) { ${cppName} result{}; ${decode} return result; } };`);
-    }
-  }
-  return lines.join('\n\n');
-}
-
-function narrowSignedCanonicalDecode(cppType) {
-  return `[&]() { const auto raw = value.signedValue; if (raw < static_cast<std::int64_t>(std::numeric_limits<${cppType}>::min()) || raw > static_cast<std::int64_t>(std::numeric_limits<${cppType}>::max())) throw std::invalid_argument("canonical JSON signed integer exceeds target range"); return static_cast<${cppType}>(raw); }()`;
-}
-
-function narrowUnsignedCanonicalDecode(cppType) {
-  return `[&]() { const auto raw = value.unsignedValue; if (raw > static_cast<std::uint64_t>(std::numeric_limits<${cppType}>::max())) throw std::invalid_argument("canonical JSON unsigned integer exceeds target range"); return static_cast<${cppType}>(raw); }()`;
 }

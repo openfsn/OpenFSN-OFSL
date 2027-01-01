@@ -19,7 +19,6 @@ import { runReleaseProcess } from '../../scripts/release/lib/release-utils.mjs';
 import { releaseGitEnvironment } from '../../scripts/release/lib/release-git-environment.mjs';
 import {
   nativeBinaryArtifactSpecs,
-  resolveNativeCppSdkMode,
 } from '../../scripts/native/native-artifact-specs.mjs';
 import {
   expectedMaterializedPaths,
@@ -47,7 +46,6 @@ let deliveryRoot;
 let fixtureLayout;
 const packageConfig = readFileSync(resolve(repoRoot, 'openfsn.package.json'), 'utf8');
 const moduleName = 'platform';
-const cppSdkMode = resolveNativeCppSdkMode({ unit: moduleName });
 const cppOwnerHeaderPaths = [
   'owners/device/PlatformDevice.hpp',
   'owners/shared/PlatformCapability.hpp',
@@ -64,9 +62,10 @@ const coreInputs = [
   'cpp/runtime/ofsn_runtime_debug.h',
   'cpp/runtime/ofsn_security_limits.h',
   'cpp/runtime/ofsn_status.h',
+  'cpp/runtime/ofsn_cpp_sdk_base.hpp',
+  'cpp/runtime/ofsn_cpp_json.hpp',
   'dist/cpp_sdk/platform/Platform.hpp',
   'dist/cpp_sdk/platform/PlatformTypes.hpp',
-  'dist/cpp_sdk/platform/Platform.cpp',
 ];
 
 function writeFixtureFile(relativePath, contents = `${relativePath}\n`) {
@@ -193,21 +192,8 @@ function createNativeCppFixture({
   for (const [relativePath, contents] of Object.entries(ownerHeaderOverrides)) {
     writeFixtureFile(`dist/cpp_sdk/${moduleName}/${relativePath}`, contents);
   }
-  writeFixtureFile(
-    'dist/cpp_sdk/platform/Platform.sources.json',
-    `${JSON.stringify({
-      format: 'ofsl.cpp-sdk-sources.v1',
-      module: moduleName,
-      surface: 'Platform',
-      sources: ['Platform.cpp'],
-      privateSupport: [],
-    }, null, 2)}\n`,
-  );
-  for (const spec of nativeBinaryArtifactSpecs({ unit: moduleName, cppSdkMode: 'none' })) {
-    writeFixtureFile(spec.path, `c-native ${spec.role}\n`);
-  }
-  for (const spec of nativeBinaryArtifactSpecs({ unit: moduleName, cppSdkMode })) {
-    writeFixtureFile(spec.path, `cpp-native ${spec.role}\n`);
+  for (const spec of nativeBinaryArtifactSpecs({ unit: moduleName })) {
+    writeFixtureFile(spec.path, `native ${spec.role}\n`);
   }
 }
 
@@ -230,15 +216,11 @@ function createFamilyOwnerFixture({ includePath = 'NetworkTypes.hpp' } = {}) {
     'cpp/c_api/ofsn_network_dns.h': '#pragma once\n',
     'dist/cpp_sdk/network_dns/DNS.hpp': '#pragma once\n#include "owners/DNSResolveOptions.hpp"\n',
     'dist/cpp_sdk/network_dns/DNSTypes.hpp': '#pragma once\n',
-    'dist/cpp_sdk/network_dns/DNS.cpp': 'namespace openfsn::network_dns {}\n',
     'dist/cpp_sdk/network_dns/owners/DNSResolveOptions.hpp': `#pragma once\n#include "${includePath}"\n`,
     'dist/cpp_sdk/network_capability/Network.hpp': '#pragma once\n#include "owners/NetworkOperationOptions.hpp"\n',
     'dist/cpp_sdk/network_capability/NetworkTypes.hpp': '#pragma once\n',
     'dist/cpp_sdk/network_capability/owners/NetworkOperationOptions.hpp': '#pragma once\n#include "NetworkTypes.hpp"\n',
   })) writeFixtureFile(path, contents);
-  writeFixtureFile('dist/cpp_sdk/network_dns/DNS.sources.json', `${JSON.stringify({
-    format: 'ofsl.cpp-sdk-sources.v1', module: unit, surface: 'DNS', sources: ['DNS.cpp'], privateSupport: [],
-  })}\n`);
   for (const spec of nativeBinaryArtifactSpecs({ unit })) writeFixtureFile(spec.path, `family-native ${spec.role}\n`);
 }
 
@@ -437,7 +419,7 @@ test('native-cpp 拒绝经外部 Junction/link 读取 owner header', async (cont
 
 test('native-cpp 缺少当前宿主 Native artifact 时 fail-closed', async () => {
   createNativeCppFixture();
-  const missing = nativeBinaryArtifactSpecs({ unit: moduleName, cppSdkMode }).at(-1).path;
+  const missing = nativeBinaryArtifactSpecs({ unit: moduleName }).at(-1).path;
   rmSync(resolveOfslLayoutPath(fixtureLayout, missing), { force: true });
 
   await assert.rejects(
@@ -494,18 +476,7 @@ test('native-cpp 选择真实 network composition 时不声明 composition 交�
   const compositionRoot = 'dist/cpp_sdk/network_http';
   writeFixtureFile(`${compositionRoot}/HTTP.hpp`, '#pragma once\n#include "owners/HTTPVersionPreference.hpp"\n');
   writeFixtureFile(`${compositionRoot}/HTTPTypes.hpp`, '#pragma once\n');
-  writeFixtureFile(`${compositionRoot}/HTTP.cpp`, 'namespace openfsn::network_http {}\n');
   writeFixtureFile(`${compositionRoot}/owners/HTTPVersionPreference.hpp`, '#pragma once\n#include "NetworkTypes.hpp"\n');
-  writeFixtureFile(
-    `${compositionRoot}/HTTP.sources.json`,
-    `${JSON.stringify({
-      format: 'ofsl.cpp-sdk-sources.v1',
-      module: 'network_http',
-      surface: 'HTTP',
-      sources: ['HTTP.cpp'],
-      privateSupport: [],
-    }, null, 2)}\n`,
-  );
   assert.equal(shouldMaterializeNetworkCppComposition('network_http', sourceRoot), true);
   const paths = expectedMaterializedPaths({
     rootDir: sourceRoot,

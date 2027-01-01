@@ -23,13 +23,13 @@ namespace {
 
 void verifySSE256ConcurrencyAndLimit(ofsn_context_t* context) {
   namespace sdk = openfsn::network_server;
-  const sdk::OfslContext auth(context);
+  const openfsn::OfslContext auth(context);
   sdk::NetworkListenOptions options{};
   options.protocol = sdk::NetworkServerProtocol::HTTP;
-  options.endpoint = {{openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", std::nullopt}, 0};
+  options.endpoint = {{openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", openfsn::nullopt}, 0};
   options.placement = sdk::NetworkServerPlacement::LOCAL;
-  auto listener = sdk::Server::listen(auth, options);
-  const auto port = listener.info(auth).endpoint.port;
+  auto listener = requireServerListenOk(sdk::Server::listen(auth, options), "SSE256");
+  const auto port = requireServerSdkOk(listener.info(auth), "SSE256 info").endpoint.port;
 
   struct ScopedSocket final {
     Socket value = invalidSocket;
@@ -39,7 +39,7 @@ void verifySSE256ConcurrencyAndLimit(ofsn_context_t* context) {
   constexpr std::size_t kSseTarget = 256U;
   std::vector<std::unique_ptr<ScopedSocket>> sseSockets;
   sseSockets.reserve(kSseTarget);
-  std::vector<std::string> sseRequestIds;
+  std::vector<openfsn::String> sseRequestIds;
   sseRequestIds.reserve(kSseTarget);
 
   try {
@@ -48,10 +48,13 @@ void verifySSE256ConcurrencyAndLimit(ofsn_context_t* context) {
       sock->value = connectLoopback(port);
       sendText(sock->value, "GET /sse/" + std::to_string(index)
           + " HTTP/1.1\r\nHost: localhost\r\n\r\n");
-      const auto req = listener.nextRequest(auth, {4096, 5000});
-      listener.sendSseEvent(auth, {
-          req.requestId, "tick", std::to_string(index),
-          "stream-" + std::to_string(index), std::nullopt, false}, std::nullopt);
+      const auto req = requireServerSdkOk(listener.nextRequest(auth, {4096, 5000}), "SSE256 nextRequest");
+      const std::string idxStr = std::to_string(index);
+      const std::string dataStr = "stream-" + idxStr;
+      requireServerSdkOk(listener.sendSseEvent(auth, {
+          req.requestId, openfsn::String("tick"), openfsn::String(idxStr.data(), idxStr.size()),
+          openfsn::String(dataStr.data(), dataStr.size()), openfsn::nullopt, false}, openfsn::nullopt),
+          "SSE256 sendSseEvent");
       sseRequestIds.push_back(req.requestId);
       sseSockets.push_back(std::move(sock));
     }
@@ -95,9 +98,10 @@ void verifySSE256ConcurrencyAndLimit(ofsn_context_t* context) {
           throw;
         }
       });
-      const auto req = listener.nextRequest(auth, {4096, 5000});
-      if (req.target != "/normal") throw std::runtime_error("普通 HTTP 请求路径不匹配");
-      listener.respond(auth, {req.requestId, 200, std::nullopt, {'o', 'k'}}, std::nullopt);
+      const auto req = requireServerSdkOk(listener.nextRequest(auth, {4096, 5000}), "SSE256 normal nextRequest");
+      if (!(req.target == "/normal")) throw std::runtime_error("普通 HTTP 请求路径不匹配");
+      requireServerSdkOk(listener.respond(auth, {req.requestId, 200, openfsn::nullopt, {'o', 'k'}}, openfsn::nullopt),
+          "SSE256 normal respond");
       httpClient.join();
       if (httpReply.find("HTTP/1.1 200") == std::string::npos || !httpReply.ends_with("ok")) {
         throw std::runtime_error("256 SSE 并发期间普通 HTTP 响应错误");
@@ -119,31 +123,32 @@ void verifySSE256ConcurrencyAndLimit(ofsn_context_t* context) {
         throw;
       }
     });
-    const auto overflowReq = listener.nextRequest(auth, {4096, 5000});
-    bool rejectedLimit = false;
-    try {
-      listener.sendSseEvent(auth, {overflowReq.requestId, std::nullopt, std::nullopt, "overflow", std::nullopt, false}, std::nullopt);
-    } catch (const sdk::OFSLError& error) {
-      rejectedLimit = error.code == OFSN_ERR_RESOURCE_EXHAUSTED;
-    }
+    const auto overflowReq = requireServerSdkOk(listener.nextRequest(auth, {4096, 5000}), "SSE256 overflow nextRequest");
+    const auto overflowRes = listener.sendSseEvent(auth,
+        {overflowReq.requestId, openfsn::nullopt, openfsn::nullopt, "overflow", openfsn::nullopt, false},
+        openfsn::nullopt);
     overflowClient.join();
-    if (!rejectedLimit) throw std::runtime_error("第 257 个 SSE 连接未被 RESOURCE_EXHAUSTED 拒绝");
+    if (overflowRes.ok() || overflowRes.code() != OFSN_ERR_RESOURCE_EXHAUSTED) {
+      throw std::runtime_error("第 257 个 SSE 连接未被 RESOURCE_EXHAUSTED 拒绝");
+    }
     if (overflowReply.find("HTTP/1.1 503") == std::string::npos) {
       throw std::runtime_error("第 257 个 SSE 客户端未快速收到 503: " + overflowReply);
     }
 
     // 单事件超过 1 MiB 必须被拒绝。
-    bool rejectedHuge = false;
-    try {
-      const std::string hugeData(1024U * 1024U + 16U, 'x');
-      listener.sendSseEvent(auth, {sseRequestIds[0], std::nullopt, std::nullopt, hugeData, std::nullopt, false}, std::nullopt);
-    } catch (const sdk::OFSLError& error) {
-      rejectedHuge = error.code == OFSN_ERR_RESOURCE_EXHAUSTED;
+    const std::string hugeStd(1024U * 1024U + 16U, 'x');
+    const auto hugeRes = listener.sendSseEvent(auth,
+        {sseRequestIds[0], openfsn::nullopt, openfsn::nullopt,
+         openfsn::String(hugeStd.data(), hugeStd.size()), openfsn::nullopt, false},
+        openfsn::nullopt);
+    if (hugeRes.ok() || hugeRes.code() != OFSN_ERR_RESOURCE_EXHAUSTED) {
+      throw std::runtime_error("超过 1 MiB 的 SSE 事件未被拒绝");
     }
-    if (!rejectedHuge) throw std::runtime_error("超过 1 MiB 的 SSE 事件未被拒绝");
 
     for (std::size_t index = 0; index < kSseTarget; ++index) {
-      listener.sendSseEvent(auth, {sseRequestIds[index], std::nullopt, std::nullopt, "bye", std::nullopt, true}, std::nullopt);
+      requireServerSdkOk(listener.sendSseEvent(auth,
+          {sseRequestIds[index], openfsn::nullopt, openfsn::nullopt, "bye", openfsn::nullopt, true},
+          openfsn::nullopt), "SSE256 send bye");
     }
     for (std::size_t index = 0; index < kSseTarget; ++index) {
       std::string tail;
@@ -169,13 +174,13 @@ void verifySSE256ConcurrencyAndLimit(ofsn_context_t* context) {
 
 void verifyRequestQueueKeepAlive(ofsn_context_t* context) {
   namespace sdk = openfsn::network_server;
-  const sdk::OfslContext auth(context);
+  const openfsn::OfslContext auth(context);
   sdk::NetworkListenOptions options{};
   options.protocol = sdk::NetworkServerProtocol::HTTP;
-  options.endpoint = {{openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", std::nullopt}, 0};
+  options.endpoint = {{openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", openfsn::nullopt}, 0};
   options.placement = sdk::NetworkServerPlacement::LOCAL;
-  auto listener = sdk::Server::listen(auth, options);
-  const auto port = listener.info(auth).endpoint.port;
+  auto listener = requireServerListenOk(sdk::Server::listen(auth, options), "KeepAlive");
+  const auto port = requireServerSdkOk(listener.info(auth), "KeepAlive info").endpoint.port;
 
   std::string replyOne;
   std::string replyTwo;
@@ -193,15 +198,17 @@ void verifyRequestQueueKeepAlive(ofsn_context_t* context) {
     }
   });
 
-  const auto reqOne = listener.nextRequest(auth, {4096, 5000});
-  if (reqOne.target != "/ka-one") throw std::runtime_error("Keep-Alive 第一请求路径错误");
-  listener.respond(auth, {reqOne.requestId, 200, std::nullopt, {'o', 'n', 'e'}}, std::nullopt);
+  const auto reqOne = requireServerSdkOk(listener.nextRequest(auth, {4096, 5000}), "KeepAlive reqOne");
+  if (!(reqOne.target == "/ka-one")) throw std::runtime_error("Keep-Alive 第一请求路径错误");
+  requireServerSdkOk(listener.respond(auth, {reqOne.requestId, 200, openfsn::nullopt, {'o', 'n', 'e'}}, openfsn::nullopt),
+      "KeepAlive respond 1");
 
-  const auto reqTwo = listener.nextRequest(auth, {4096, 5000});
-  if (reqTwo.target != "/ka-two" || reqTwo.body != std::vector<std::uint8_t>{'h', 'e', 'l', 'l', 'o'}) {
+  const auto reqTwo = requireServerSdkOk(listener.nextRequest(auth, {4096, 5000}), "KeepAlive reqTwo");
+  if (!(reqTwo.target == "/ka-two") || !(reqTwo.body == openfsn::Bytes{'h', 'e', 'l', 'l', 'o'})) {
     throw std::runtime_error("Keep-Alive 第二请求未在同一连接复用");
   }
-  listener.respond(auth, {reqTwo.requestId, 200, std::nullopt, {'t', 'w', 'o'}}, std::nullopt);
+  requireServerSdkOk(listener.respond(auth, {reqTwo.requestId, 200, openfsn::nullopt, {'t', 'w', 'o'}}, openfsn::nullopt),
+      "KeepAlive respond 2");
   client.join();
   listener.dispose();
   if (!replyOne.ends_with("one") || !replyTwo.ends_with("two")) {

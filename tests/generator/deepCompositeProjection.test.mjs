@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { buildEmitContext } from '../../scripts/generator/lib/emit-context.mjs';
+import { renderCppSdkHeaderPlans } from '../../scripts/generator/lib/cpp-sdk-sharding.mjs';
 import { renderTemplate } from '../../scripts/generator/lib/template-renderer.mjs';
+import { resolve } from 'node:path';
 
 test('v2 Generator 通用深层复合值必须闭合三端类型与 canonical JSON roundtrip 投影', () => {
   const failures = [];
@@ -18,13 +20,13 @@ test('v2 Generator 通用深层复合值必须闭合三端类型与 canonical JS
   assert.deepEqual(failures, [], '深层复合 fixture 的通用 emit context 必须可构造');
 
   const cHeader = renderTemplate('generator/templates/c_api/header.ejs', context, failures);
-  // 本夹具直接检查聚合头内联类型，须显式选择内联 header 投影。
-  const cppHeader = renderTemplate('generator/templates/cpp_sdk/sdk.hpp.ejs', {
-    ...context,
-    hasCppSdkOwnerHeaders: false,
-    cppSdkOwnerHeaderParts: [],
-  }, failures);
-  const cppSource = renderTemplate('generator/templates/cpp_sdk/sdk.cpp.ejs', context, failures);
+  const cppHeaderPlans = renderCppSdkHeaderPlans({
+    templatePath: 'generator/templates/cpp_sdk/sdk.hpp.ejs',
+    relativeOutputPath: 'dist/cpp_sdk/deep_projection_fixture/DeepProjectionFixture.hpp',
+    outputPath: resolve('temp/deep-projection-fixture/DeepProjectionFixture.hpp'),
+  }, context, failures);
+  const cppHeader = cppHeaderPlans.map((plan) => plan.text).join('\n');
+  const cppSource = cppHeader;
   const cppGlue = renderTemplate('generator/templates/cpp_core/c_api_glue.ejs', context, failures);
   const reportOwner = context.tsSdkOwnerParts.find((part) => part.owner === 'deep_projection_fixture.Report');
   const inspectorOwner = context.tsSdkOwnerParts.find((part) => part.owner === 'deep_projection_fixture.Inspector');
@@ -46,28 +48,27 @@ test('v2 Generator 通用深层复合值必须闭合三端类型与 canonical JS
   assert.match(cHeader, /ofsn_status_t ofsn_records_list\(const uint8_t\* options, uint64_t options_len, uint8_t\* out_buf, uint64_t out_cap, uint64_t\* out_len\);/u);
   assert.match(cppGlue, /ofsl::deep_projection_fixture::list\(options, options_len, out_buf, out_cap, out_len\)/u);
 
-  assert.match(cppHeader, /std::vector<::openfsn::deep_projection_fixture::Item> items;/u);
-  assert.match(cppHeader, /std::optional<std::vector<::openfsn::deep_projection_fixture::Item>> optionalItems;/u);
-  assert.match(cppHeader, /std::optional<std::vector<std::string>> optionalLabels;/u);
-  assert.match(cppHeader, /std::optional<std::uint64_t> optionalSize;/u);
+  assert.match(cppHeader, /::openfsn::Array<::openfsn::deep_projection_fixture::Item> items\{\};/u);
+  assert.match(cppHeader, /::openfsn::Optional<::openfsn::Array<::openfsn::deep_projection_fixture::Item>> optionalItems\{\};/u);
+  assert.match(cppHeader, /::openfsn::Optional<::openfsn::Array<::openfsn::String>> optionalLabels\{\};/u);
+  assert.match(cppHeader, /::openfsn::Optional<uint64_t> optionalSize\{\};/u);
   assert.match(tsReport, /readonly items!: Array<Item>;/u);
   assert.match(tsReport, /readonly optionalItems!: Array<Item> \| null;/u);
   assert.match(tsReport, /readonly optionalLabels!: Array<string> \| null;/u);
   assert.match(tsReport, /readonly optionalSize!: bigint \| null;/u);
   assert.match(tsInspector, /Promise<Report>/u);
 
-  assert.match(context.cppV2SupportCode, /kItemCanonicalJsonDescriptor/u);
-  assert.match(context.cppV2SupportCode, /kReportCanonicalJsonDescriptor/u);
-  assert.match(context.cppV2SupportCode, /CanonicalJsonTypeKind::array/u);
-  assert.match(context.cppV2SupportCode, /CanonicalJsonTypeKind::optional/u);
-  assert.match(cppSource, /CanonicalTraits<::openfsn::deep_projection_fixture::Report> \{[\s\S]*?return kReportCanonicalJsonDescriptor;/u);
-  assert.match(cppSource, /toCanonical\(value\.items\)/u);
-  assert.match(cppSource, /toCanonical\(value\.optionalItems\)/u);
-  assert.match(cppSource, /toCanonical\(value\.optionalLabels\)/u);
-  assert.match(cppSource, /toCanonical\(value\.optionalSize\)/u);
-  assert.match(cppSource, /fromCanonical<std::optional<std::vector<::openfsn::deep_projection_fixture::Item>>>/u);
-  assert.match(cppSource, /fromCanonical<std::optional<std::vector<std::string>>>/u);
-  assert.match(cppSource, /fromCanonical<std::optional<std::uint64_t>>/u);
+  assert.match(cppSource, /#include "ofsn_cpp_json\.hpp"/u);
+  assert.match(cppSource, /template <> struct JsonTraits<::openfsn::deep_projection_fixture::Item>/u);
+  assert.match(cppSource, /template <> struct JsonTraits<::openfsn::deep_projection_fixture::Report>/u);
+  assert.match(cppSource, /encodeStructField\(w, "items", v\.items,/u);
+  assert.match(cppSource, /encodeStructField\(w, "optionalItems", v\.optionalItems,/u);
+  assert.match(cppSource, /encodeStructField\(w, "optionalLabels", v\.optionalLabels,/u);
+  assert.match(cppSource, /encodeStructField\(w, "optionalSize", v\.optionalSize,/u);
+  assert.match(cppSource, /decodeStructField\(p, "items", r\.items\)/u);
+  assert.match(cppSource, /decodeStructField\(p, "optionalItems", r\.optionalItems\)/u);
+  assert.match(cppSource, /decodeStructField\(p, "optionalLabels", r\.optionalLabels\)/u);
+  assert.match(cppSource, /decodeStructField\(p, "optionalSize", r\.optionalSize\)/u);
   assert.match(reportOwner.canonicalJsonTypesLiteral, /"optionalItems"/u);
   assert.match(reportOwner.canonicalJsonTypesLiteral, /"optionalLabels"/u);
   assert.match(reportOwner.canonicalJsonTypesLiteral, /"optionalSize"/u);

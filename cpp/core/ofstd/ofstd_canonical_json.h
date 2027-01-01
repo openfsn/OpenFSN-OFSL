@@ -923,9 +923,4 @@ inline const CanonicalJsonValue& canonicalJsonMember(const CanonicalJsonValue& v
 
 }  // namespace ofsl::ofstd
 
-// WHY：SDK 的公开 JsonValue 只提供 shared leaf 的拥有值别名，避免生成语言重新实现 JSON 树。
-namespace openfsn {
-using JsonValue = ::ofsl::ofstd::CanonicalJsonValue;
-}
-
 #endif

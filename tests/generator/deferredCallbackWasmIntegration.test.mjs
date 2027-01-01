@@ -73,7 +73,8 @@ test('G0-T Language 生成 TS SDK 必须经正式 deferred Runtime 在真实 Nod
     && /Language\.cpp$/u.test(path));
   assert.ok(tsOwnerPath, `missing generated TS owner; outputs=${generatedPaths.join(',')}`);
   assert.ok(cppOwnerPath, `missing generated C++ SDK owner; outputs=${generatedPaths.join(',')}`);
-  assert.ok(cppOwnerImplementationPath, `missing generated C++ SDK implementation; outputs=${generatedPaths.join(',')}`);
+  // v3.0.0 起 C++ SDK 为纯头文件实现，不再生成 Language.cpp。
+  assert.equal(cppOwnerImplementationPath, undefined, `header-only C++ SDK 不应生成 Language.cpp; outputs=${generatedPaths.join(',')}`);
 
   const cHeaderPath = resolve(runRoot, 'cpp', 'c_api', 'ofsn_language.h');
   const cSourcePath = resolve(generatedRoot, 'cpp', 'language', 'language_c_api.cpp');
@@ -83,11 +84,10 @@ test('G0-T Language 生成 TS SDK 必须经正式 deferred Runtime 在真实 Nod
   assert.match(cHeader, /scope_causal_token/u);
   const tsOwner = readFileSync(resolveGeneratedPath(generatedRoot, runRoot, tsOwnerPath), 'utf8');
   const cppOwner = readFileSync(resolveGeneratedPath(generatedRoot, runRoot, cppOwnerPath), 'utf8');
-  const cppOwnerImplementation = readFileSync(resolveGeneratedPath(generatedRoot, runRoot, cppOwnerImplementationPath), 'utf8');
   assert.match(tsOwner, /CallbackScope/u);
   assert.match(tsOwner, /trans_operation_request_take/u);
   assert.match(cppOwner, /CallbackScope/u);
-  assert.match(cppOwnerImplementation, /trans_operation_complete/u);
+  assert.match(cppOwner, /trans_operation_complete/u);
 
   const tsSdkSourceRoot = resolve(generatedRoot, 'ts', 'language');
   const scopedConsumerPath = resolve(tsSdkSourceRoot, 'deferred_callback_scope_consumer.ts');
@@ -115,7 +115,8 @@ void dispatcher;
     generatedRoot,
   });
   const tsSdkEntryPath = resolve(tsSdkOutputRoot, 'Language.js');
-  const stagedRuntimeEntryPath = resolve(tsSdkOutputRoot, 'node_modules', '@openfsn', 'ofsl-runtime', 'src', 'index.js');
+  // @openfsn/ofsl-runtime 统一从 dist/index.js 导出编译后运行时入口。
+  const stagedRuntimeEntryPath = resolve(tsSdkOutputRoot, 'node_modules', '@openfsn', 'ofsl-runtime', 'dist', 'index.js');
   assert.equal(existsSync(tsSdkEntryPath), true, `正式 SDK TypeScript 编译入口缺失：${tsSdkEntryPath}`);
   assert.equal(existsSync(stagedRuntimeEntryPath), true, `正式 SDK Runtime 暂存入口缺失：${stagedRuntimeEntryPath}`);
 
@@ -242,7 +243,7 @@ void dispatcher;
     'node_modules',
     '@openfsn',
     'ofsl-runtime',
-    'src',
+    'dist',
     'resourceOwner.js',
   )).href);
   runtime.configureOfslRuntime({ moduleFactories: { language: () => wasm } });

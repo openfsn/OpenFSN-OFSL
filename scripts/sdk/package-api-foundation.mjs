@@ -1,3 +1,80 @@
+// @aiep ofsl-tooling-plan-0052-v3-header-only-cpp-sdk-api-v2-and-native-closure#feature/package-api-v2
+// Foundation 公开方法（含精确 C ABI 与空权限）及 11 个全局错误码的 API catalog v2 符号构建器。
+import { buildErrorBindingReferences, formatLogicalTypeName } from './package-api-target-support.mjs';
+
+const FOUNDATION_C_TYPES = {
+  void: 'void',
+  status: 'ofsn_status_t',
+  cstring: 'const char*',
+  int32: 'int32_t',
+  uint32: 'uint32_t',
+  uint64: 'uint64_t',
+  uint8: 'uint8_t',
+  version: 'ofsn_version_t',
+  capability: 'ofsn_capability_t',
+};
+
+function toSnakeCase(value) {
+  return String(value ?? '').replace(/([a-z0-9])([A-Z])/gu, '$1_$2').toLowerCase();
+}
+
+function foundationParamCType(param) {
+  if (param.type === 'pointer') {
+    const pointee = param.pointee === 'uint8' ? 'uint8_t' : 'void';
+    return `${pointee}*`;
+  }
+  const base = FOUNDATION_C_TYPES[param.type] ?? 'void';
+  return param.ownership === 'borrow' ? `${base}*` : base;
+}
+
+function buildFoundationCAbi(source, cSymbol, references, bindings) {
+  const cHeaderBindings = bindings.filter((binding) => (
+    binding.language === 'c'
+    && binding.format === 'header'
+    && references.some((reference) => reference.id === binding.id)
+  ));
+  const exactHeaderSuffix = typeof source?.header === 'string' && source.header.length > 0
+    ? `/ofsn_${source.header}.h`
+    : null;
+  const exactHeaderFile = exactHeaderSuffix ? exactHeaderSuffix.slice(1) : null;
+  const cHeaderBinding = (exactHeaderSuffix
+    ? cHeaderBindings.find((binding) => binding.entry === exactHeaderFile || binding.entry.endsWith(exactHeaderSuffix))
+    : undefined)
+    ?? cHeaderBindings[0];
+  const parameters = (source.params ?? []).map((param) => {
+    const cName = toSnakeCase(param.name);
+    const isPointer = param.type === 'pointer';
+    const direction = param.direction === 'out' || (isPointer && param.ownership === 'borrow') ? 'out' : 'in';
+    const cDecl = `${foundationParamCType(param)} ${cName}`;
+    const logicalType = formatLogicalTypeName(param);
+    return {
+      name: param.name,
+      cName,
+      direction,
+      cDecls: [cDecl],
+      abiKind: isPointer ? 'pointer' : 'scalar',
+      marshalKind: isPointer ? 'pointer' : 'scalar',
+      ...(logicalType ? { logicalType } : {}),
+    };
+  });
+  const resultType = source.result?.type ?? 'void';
+  const returns = resultType === 'cstring'
+    ? { abiKind: 'string', cDecls: ['const char*'] }
+    : { abiKind: 'void', cDecls: [] };
+  const prototype = typeof source.cDeclaration === 'string' && source.cDeclaration.trim().length > 0
+    ? `${source.cDeclaration.trim().replace(/;$/u, '')};`
+    : `${FOUNDATION_C_TYPES[resultType] ?? 'ofsn_status_t'} ${cSymbol}(${parameters.map((p) => p.cDecls[0]).join(', ') || 'void'});`;
+  return {
+    cSymbol,
+    ...(cHeaderBinding ? { header: cHeaderBinding.entry } : {}),
+    prototype,
+    contextParameterIndex: null,
+    parameters,
+    returns,
+    asyncKind: 'sync',
+  };
+}
+
 export function buildFoundationSymbols(context, bindings, wasmExports, headerSources, scriptBindings, {
   matchingBindings, headerHasCFunction, headerHasCppMember, isCppLanguage,
   requireScriptClassMember, buildReference, buildResultTypeSymbol, qualifyCppOwner,
@@ -58,6 +135,8 @@ export function buildFoundationSymbols(context, bindings, wasmExports, headerSou
         name: method,
         owner,
         targetSupport: structuredClone(serviceTargetSupport),
+        cAbi: buildFoundationCAbi(source, cSymbol, references, bindings),
+        permissions: { requires: { all: [] } },
         bindings: references,
       });
     }
@@ -73,10 +152,34 @@ export function buildFoundationSymbols(context, bindings, wasmExports, headerSou
     const sdkOwner = context.foundationSdkOwners?.find((model) => model.owner === owner);
     for (const fn of sdkOwner?.functions ?? []) {
       if (!fn.resultName) continue;
-      const result = { name: fn.resultName, cppName: fn.cppResultType };
+      const result = { name: fn.resultName, cppName: fn.cppResultStructName ?? fn.cppResultType };
       const resultSymbol = buildResultTypeSymbol(context, ownerModel, result, bindings, headerSources, scriptBindings);
       if (resultSymbol) symbols.push(resultSymbol);
     }
+  }
+
+  for (const err of context.foundationGlobalErrors ?? []) {
+    if (!err || typeof err.name !== 'string' || !Number.isInteger(err.code)) continue;
+    const references = buildErrorBindingReferences(context, err.name, bindings, headerSources, {
+      matchingBindings,
+      buildReference,
+    });
+    if (references.length === 0) continue;
+    const summary = typeof err.message === 'string' && err.message.trim().length > 0 ? err.message.trim() : undefined;
+    symbols.push({
+      id: `ofsl:${context.moduleName}:error:${err.name}`,
+      kind: 'error',
+      name: err.name,
+      owner: `${context.moduleName}.errors`,
+      ...(summary ? { summary } : {}),
+      targetSupport: structuredClone(serviceTargetSupport),
+      error: {
+        module: context.moduleName,
+        cMacro: err.name,
+        code: err.code,
+      },
+      bindings: references,
+    });
   }
   return symbols;
 }

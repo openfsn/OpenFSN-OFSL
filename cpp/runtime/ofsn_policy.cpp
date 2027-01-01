@@ -491,7 +491,8 @@ ofsn_status_t ofsn_resource_owner_create_managed_v1(const uint8_t* token, uint64
     const auto maximum = value.at("maximumContexts").number();
     if (!maximum || maximum > managed->limits.contextsPerOwner) fail();
     auto owner = std::make_shared<OwnerState>(); owner->subject = principal->subjectId; owner->domain = domain;
-    if (!verifyHostOwnerIdentity(hostLifecycle.get(),*principal)) return OFSN_ERR_PERMISSION_DENIED; owner->maximumContexts = maximum; owner->principal = std::move(principal); owner->authority = authority;
+    if (!verifyHostOwnerIdentity(hostLifecycle.get(),*principal)) return OFSN_ERR_PERMISSION_DENIED;
+    owner->maximumContexts = maximum; owner->principal = std::move(principal); owner->authority = authority;
     std::lock_guard lock(authorityRegistry().mutex);
     if (!authority->alive || authority->closing) return OFSN_ERR_PERMISSION_DENIED;
     uint64_t wall = 0, elapsed = 0;

@@ -13,14 +13,14 @@ import { buildNamedTypeModels, derivePublicTypes } from '../../scripts/generator
 const targets = ['ts', 'cpp_sdk'];
 const scalarCases = {
   bool: { c: 'int32_t', publicTypes: { ts: 'boolean', cpp_sdk: 'bool' } },
-  int8: { c: 'int8_t', publicTypes: { ts: 'number', cpp_sdk: 'std::int8_t' } },
-  uint8: { c: 'uint8_t', publicTypes: { ts: 'number', cpp_sdk: 'std::uint8_t' } },
-  int16: { c: 'int16_t', publicTypes: { ts: 'number', cpp_sdk: 'std::int16_t' } },
-  uint16: { c: 'uint16_t', publicTypes: { ts: 'number', cpp_sdk: 'std::uint16_t' } },
-  int32: { c: 'int32_t', publicTypes: { ts: 'number', cpp_sdk: 'std::int32_t' } },
-  uint32: { c: 'uint32_t', publicTypes: { ts: 'number', cpp_sdk: 'std::uint32_t' } },
-  int64: { c: 'int64_t', publicTypes: { ts: 'bigint', cpp_sdk: 'std::int64_t' } },
-  uint64: { c: 'uint64_t', publicTypes: { ts: 'bigint', cpp_sdk: 'std::uint64_t' } },
+  int8: { c: 'int8_t', publicTypes: { ts: 'number', cpp_sdk: 'int8_t' } },
+  uint8: { c: 'uint8_t', publicTypes: { ts: 'number', cpp_sdk: 'uint8_t' } },
+  int16: { c: 'int16_t', publicTypes: { ts: 'number', cpp_sdk: 'int16_t' } },
+  uint16: { c: 'uint16_t', publicTypes: { ts: 'number', cpp_sdk: 'uint16_t' } },
+  int32: { c: 'int32_t', publicTypes: { ts: 'number', cpp_sdk: 'int32_t' } },
+  uint32: { c: 'uint32_t', publicTypes: { ts: 'number', cpp_sdk: 'uint32_t' } },
+  int64: { c: 'int64_t', publicTypes: { ts: 'bigint', cpp_sdk: 'int64_t' } },
+  uint64: { c: 'uint64_t', publicTypes: { ts: 'bigint', cpp_sdk: 'uint64_t' } },
   float32: { c: 'float', publicTypes: { ts: 'number', cpp_sdk: 'float' } },
   float64: { c: 'double', publicTypes: { ts: 'number', cpp_sdk: 'double' } },
 };
@@ -175,7 +175,7 @@ test('named enum 普通与 optional return 固定 value→present 双 slot 且�
   assert.deepEqual(optional.enumModel.cValues, direct.enumModel.cValues);
   assert.deepEqual(optional.publicTypes, {
     ts: 'RoundingMode | null',
-    cpp_sdk: 'std::optional<RoundingMode>',
+    cpp_sdk: '::openfsn::Optional<RoundingMode>',
   });
 });
 
@@ -205,7 +205,7 @@ test('service-owned 显式 out 不隐式注入 owner，C 顺序固定 context→
     .find((candidate) => candidate.name === fn.name);
   assert.ok(tsOwnerFunction, 'V2 TypeScript owner shard 必须保留显式 out 方法投影');
   assert.equal(tsOwnerFunction.sdkSignatureModel.tsParamList, 'context: OfslContext, value: bigint');
-  assert.equal(fn.cAbi.sdk.cppParamList, 'const ofsl::numeric::OfslContext& context, std::int64_t value');
+  assert.equal(fn.cAbi.sdk.cppParamList, 'const ::openfsn::OfslContext& context, int64_t value');
   assert.deepEqual(fn.cAbi.sdk.resultModel, {
     name: 'DecomposeResult',
     fields: [

@@ -71,22 +71,17 @@ int main(int argc, char** argv) {
 
     std::size_t snapshotCount = 0;
     ObservedError deniedError;
-    try {
-      const auto snapshots = openfsn::network_capability::Network::info(
-          openfsn::network_capability::OfslContext(allowedRaw));
-      snapshotCount = snapshots.size();
-    } catch (const std::exception&) {
-      snapshotCount = 0;
+    const auto snapshotsRes = openfsn::network_capability::Network::info(
+        openfsn::network_capability::OfslContext(allowedRaw));
+    if (snapshotsRes.ok()) {
+      snapshotCount = snapshotsRes.value().size();
     }
-    try {
-      (void)openfsn::network_capability::Network::info(
-          openfsn::network_capability::OfslContext(deniedRaw));
-    } catch (const openfsn::network_capability::OFSLError& error) {
-      deniedError.code = error.code;
-      deniedError.name = error.name;
+    const auto deniedRes = openfsn::network_capability::Network::info(
+        openfsn::network_capability::OfslContext(deniedRaw));
+    if (!deniedRes.ok()) {
+      deniedError.code = deniedRes.code();
+      deniedError.name = deniedRes.name();
       deniedError.present = true;
-    } catch (const std::exception&) {
-      deniedError = {};
     }
     ofsn_context_destroy(allowedRaw);
     ofsn_context_destroy(deniedRaw);

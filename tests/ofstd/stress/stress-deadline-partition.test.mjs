@@ -1,13 +1,12 @@
 import assert from 'node:assert/strict';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
-import { basename, relative, resolve } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { relative, resolve } from 'node:path';
 import test from 'node:test';
 import * as nativeStressRunner from './native-stress-runner.mjs';
 import * as timeoutProbe from './timeout-probe.mjs';
 import { boundedCall, createState } from './check-stress.mjs';
 import { runChecked } from '../core/native-conformance-runner.mjs';
 import { STRESS_CONFIG } from './stress-config.mjs';
-import { requireCppSdkSourcePlan } from '../../../scripts/sdk/materialize-delivery-inventory.mjs';
 import { cleanupRepoTempDir, mkRepoTempDir } from '../../framework/temp-root.mjs';
 import { resolveOfslOutputLayout } from '../../../scripts/lib/ofsl-output-layout.mjs';
 
@@ -215,32 +214,30 @@ test('原 boundedCall 下 destroy 失败不得产生 probe 成功结果', async 
   assert.equal(cleaned, true);
 });
 
-test('Native stress 只在 C++ SDK owner parts 齐全时链接唯一 source manifest', (t) => {
-  assert.match(nativeSource, /requireCppSdkSourcePlan/u,
-    'Native stress 必须复用 C++ SDK 唯一 owner source manifest');
+test('Native stress 只在 Header-Only C++ SDK owner 头文件闭包齐全时通过预检', (t) => {
+  assert.match(nativeSource, /listCppSdkOwnerHeaderClosure/u,
+    'Native stress 必须复用 Header-Only C++ SDK 唯一 owner 头文件闭包校验');
 
   const moduleNames = ['memory_buffer', 'collections', 'synchronization', 'execution'];
   const registry = JSON.parse(readFileSync(resolve('ofsl/registry/modules.json'), 'utf8'));
-  const fixtureRoot = mkRepoTempDir(resolve('.'), ['tests', 'ofstd', 'stress'], 'native-sdk-source-plan');
+  const fixtureRoot = mkRepoTempDir(resolve('.'), ['tests', 'ofstd', 'stress'], 'native-sdk-header-closure');
   t.after(() => cleanupRepoTempDir(resolve('.'), fixtureRoot));
   const fixtureLayout = resolveOfslOutputLayout({ sourceRoot: resolve('.'), outputBaseRoot: fixtureRoot });
-  writeFileSync(resolve(fixtureRoot, 'README.md'), '# Native stress C++ SDK 源计划夹具\n\n由聚焦回归测试创建并在测试结束后清理。\n', 'utf8');
+  writeFileSync(resolve(fixtureRoot, 'README.md'), '# Native stress Header-Only C++ SDK 闭包夹具\n\n由聚焦回归测试创建并在测试结束后清理。\n', 'utf8');
 
   const fixtureRegistry = {
     sdkCompositions: { ofstd: { contractUnits: moduleNames } },
     modules: {},
   };
-  const plans = new Map();
+  const ownerHeaderPaths = [];
   for (const moduleName of moduleNames) {
     const sdkSurface = registry.modules[moduleName].sdkSurface;
-    const plan = requireCppSdkSourcePlan(moduleName, sdkSurface, resolve('.'));
-    const manifest = JSON.parse(readFileSync(plan.manifestPath, 'utf8'));
     const sdkDirectory = resolve(fixtureLayout.paths.generated, 'cpp_sdk', moduleName);
-    mkdirSync(sdkDirectory, { recursive: true });
+    const ownersDir = resolve(sdkDirectory, 'owners');
+    mkdirSync(ownersDir, { recursive: true });
     fixtureRegistry.modules[moduleName] = { sdkSurface };
-    plans.set(moduleName, { plan, manifest, sdkDirectory });
-    writeFileSync(resolve(sdkDirectory, `${sdkSurface}.sources.json`), `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
-    copyFileSync(plan.sourcePaths[0], resolve(sdkDirectory, basename(plan.sourcePaths[0])));
+    writeFileSync(resolve(sdkDirectory, `${sdkSurface}.hpp`), `#include "ofsn_cpp_sdk_base.hpp"\n#include "owners/${sdkSurface}.hpp"\n`, 'utf8');
+    ownerHeaderPaths.push(resolve(ownersDir, `${sdkSurface}.hpp`));
   }
   const registryPath = resolve(fixtureRoot, 'ofsl', 'registry', 'modules.json');
   mkdirSync(resolve(fixtureRoot, 'ofsl', 'registry'), { recursive: true });
@@ -248,14 +245,12 @@ test('Native stress 只在 C++ SDK owner parts 齐全时链接唯一 source mani
 
   assert.throws(
     () => nativeStressRunner.resolveNativeStressGroups(fixtureRoot, fixtureLayout),
-    /part 缺失/u,
-    'surface stub 单独存在时，manifest 中列出的 owner parts 缺失必须阻止 Native stress 链接',
+    /owner header 缺失/u,
+    '根聚合头存在但引用的 owner 头缺失时必须阻止 Native stress 编译',
   );
 
-  for (const { plan, sdkDirectory } of plans.values()) {
-    for (const source of [...plan.sourcePaths.slice(1), ...plan.privateSupportPaths]) {
-      copyFileSync(source, resolve(sdkDirectory, basename(source)));
-    }
+  for (const headerPath of ownerHeaderPaths) {
+    writeFileSync(headerPath, '#include "ofsn_cpp_json.hpp"\n', 'utf8');
   }
 
   const groups = nativeStressRunner.resolveNativeStressGroups(fixtureRoot, fixtureLayout);
@@ -266,18 +261,15 @@ test('Native stress 只在 C++ SDK owner parts 齐全时链接唯一 source mani
   for (const [groupId, groupModules] of Object.entries(expectedModulesByGroup)) {
     const group = groups.find((entry) => entry.id === groupId);
     assert.ok(group, `${groupId} Native stress group 必须存在`);
-    const expectedSources = groupModules.flatMap((moduleName) => {
-      const { manifest } = plans.get(moduleName);
-      return manifest.sources.map((source) => `cpp_sdk/${moduleName}/${source}`);
-    });
-    const actualSources = group.sources
-      .map((source) => relative(fixtureLayout.paths.generated, source).replaceAll('\\', '/'))
-      .filter((source) => source.startsWith('cpp_sdk/'));
-    assert.deepEqual(actualSources, expectedSources, `${groupId} 必须编译 manifest 列出的所有 SDK owner parts`);
+    assert.equal(
+      group.sources.some((source) => relative(fixtureLayout.paths.generated, source).replaceAll('\\', '/').startsWith('cpp_sdk/')),
+      false,
+      `${groupId} Header-Only 模式下不得向编译器传递 cpp_sdk 源文件`,
+    );
     assert.deepEqual(
       group.includePaths.map((path) => relative(fixtureLayout.paths.generated, path).replaceAll('\\', '/')).filter((path) => path.startsWith('cpp_sdk/')),
       groupModules.map((moduleName) => `cpp_sdk/${moduleName}`),
-      `${groupId} SDK include path 必须由 source manifest 目录派生`,
+      `${groupId} SDK include path 必须覆盖全部所需模块目录`,
     );
   }
 });

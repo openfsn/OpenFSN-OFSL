@@ -1,13 +1,14 @@
+// @aiep ofsl-tooling-plan-0052-v3-header-only-cpp-sdk-api-v2-and-native-closure#feature/native-c-abi-packaging-closure
 // 公开 CMake 配置只投影已有包计划与物化资产，不编译 Core。
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
+import { loadModulesRegistry } from '../generator/load-sdk-targets.mjs';
 import { getOfslNativeLibraryPlan } from '../lib/ofsl-package-plan.mjs';
 import {
   nativeBinaryArtifactSpecs,
   networkRuntimeArtifactSpecs,
   requiresSharedNetworkRuntime,
   resolveNativeArtifactTarget,
-  resolveNativeCppSdkMode,
 } from '../native/native-artifact-specs.mjs';
 import { assertNativeClosureFile, readNativeStaticLinkClosure } from '../native/native-static-link-closure.mjs';
 export const ofslCmakeConfigFiles = ['OFSLConfig.cmake', 'OFSLConfigVersion.cmake', 'OFSLRuntimeDependencies.cmake'];
@@ -34,7 +35,7 @@ export function materializeCompositionCmakeConfig({ deliveryRoot, compositionNam
   writeFileSync(resolve(directory, 'OFSLConfigVersion.cmake'), versionConfig(composition.version), 'utf8');
 }
 
-export function materializeUnitCmakeConfig({ scopeRoot, unit, packagePlan, platform = process.platform, arch = process.arch,
+export function materializeUnitCmakeConfig({ scopeRoot, unit, packagePlan, registry = null, platform = process.platform, arch = process.arch,
   family = null, sourceRoot = null, libraryScopeRoot = scopeRoot, component = null } = {}) {
   const [library] = getOfslNativeLibraryPlan(packagePlan, [`unit:${unit}`]);
   const identity = packagePlan.packages[`unit:${unit}`];
@@ -43,6 +44,7 @@ export function materializeUnitCmakeConfig({ scopeRoot, unit, packagePlan, platf
       scopeRoot, deliveryDirectory: target.deliveryDirectory, library,
     });
   const usesSharedNetworkRuntime = requiresSharedNetworkRuntime(unit);
+  const crossUnitHeaderOwners = resolveCrossUnitHeaderOwners({ unit, packagePlan, registry, sourceRoot });
   const specs = nativeBinaryArtifactSpecs({ unit, library, platform, arch, family,
     includeNetworkRuntime: false,
     ...(closure ? { staticLinkClosure: closure } : {}) });
@@ -116,8 +118,56 @@ export function materializeUnitCmakeConfig({ scopeRoot, unit, packagePlan, platf
       '  endif()',
       '  unset(_ofsl_sibling_net_rt_dir)',
       'endif()',
+      `set(OFSL_PACKAGE_VERSION "${identity.version}")`,
+      `set(OFSL_SUITE_VERSION "${packagePlan.suiteVersion}")`,
       'unset(_ofsl_network_runtime_version)',
     );
+  }
+  if (crossUnitHeaderOwners.length > 0) {
+    // WHY：嵌套 find_dependency/include 会覆写并 unset 同名 _ofsl_prefix/_ofsl_library_prefix，必须按单元作用域保存恢复。
+    const savedPrefix = `_ofsl_saved_${unit}_prefix`;
+    const savedLibraryPrefix = `_ofsl_saved_${unit}_library_prefix`;
+    lines.push(
+      `set(${savedPrefix} "\${_ofsl_prefix}")`,
+      `set(${savedLibraryPrefix} "\${_ofsl_library_prefix}")`,
+    );
+    if (component) lines.push('include(CMakeFindDependencyMacro)');
+    for (const owner of crossUnitHeaderOwners) {
+      if (component) {
+        const versionVar = `_ofsl_${owner.unit}_version`;
+        const siblingDirVar = `_ofsl_sibling_${owner.unit}_dir`;
+        lines.push(
+          `set(${versionVar} "${owner.version}")`,
+          `find_dependency(${owner.configName} \${${versionVar}} EXACT CONFIG`,
+          `  HINTS "\${_ofsl_prefix}/../${owner.packageDirName}")`,
+          `set(_ofsl_prefix "\${${savedPrefix}}")`,
+          `set(_ofsl_library_prefix "\${${savedLibraryPrefix}}")`,
+          `if(EXISTS "\${_ofsl_prefix}/../${owner.packageDirName}/${owner.configName}Config.cmake")`,
+          `  get_filename_component(${siblingDirVar} "\${_ofsl_prefix}/../${owner.packageDirName}" ABSOLUTE)`,
+          `  if(DEFINED ${owner.configName}_DIR AND NOT "\${${owner.configName}_DIR}" STREQUAL "\${${siblingDirVar}}")`,
+          `    include("\${${siblingDirVar}}/${owner.configName}Config.cmake")`,
+          '  endif()',
+          `  unset(${siblingDirVar})`,
+          'endif()',
+          `set(_ofsl_prefix "\${${savedPrefix}}")`,
+          `set(_ofsl_library_prefix "\${${savedLibraryPrefix}}")`,
+          `set(OFSL_PACKAGE_VERSION "${identity.version}")`,
+          `set(OFSL_SUITE_VERSION "${packagePlan.suiteVersion}")`,
+          `set(OFSL_AVAILABLE_COMPONENTS "${unit}")`,
+          `unset(${versionVar})`,
+        );
+      } else {
+        lines.push(
+          `include("\${_ofsl_prefix}/../../${owner.unit}/cpp/lib/cmake/OFSL/OFSLConfig.cmake")`,
+          `set(_ofsl_prefix "\${${savedPrefix}}")`,
+          `set(_ofsl_library_prefix "\${${savedLibraryPrefix}}")`,
+          `set(OFSL_PACKAGE_VERSION "${identity.version}")`,
+          `set(OFSL_SUITE_VERSION "${packagePlan.suiteVersion}")`,
+          `set(OFSL_AVAILABLE_COMPONENTS "${unit}")`,
+        );
+      }
+    }
+    lines.push(`unset(${savedPrefix})`, `unset(${savedLibraryPrefix})`);
   }
   for (const [kind, name] of Object.entries(library.targets)) {
     const asset = assets.find((item) => item.role === `${kind}-library`);
@@ -135,15 +185,10 @@ export function materializeUnitCmakeConfig({ scopeRoot, unit, packagePlan, platf
       lines.push(`if(NOT TARGET ${alias})`, `  add_library(${alias} ALIAS ${name})`, 'endif()');
     }
   }
-  const wrapper = assets.find((item) => item.role === 'cpp-sdk-static-library');
   const backend = `ofsl_${unit}_selected_native`;
   lines.push(`if(NOT TARGET ${backend})`, `  add_library(${backend} INTERFACE IMPORTED)`,
     `  set_property(TARGET ${backend} PROPERTY INTERFACE_LINK_LIBRARIES "${Object.entries(library.targets).map(([kind, name]) => `$<$<STREQUAL:\${OFSL_LINKAGE},${kind}>:${name}>`).join(';')}")`, 'endif()');
-  let publicLink = backend;
-  if (wrapper && resolveNativeCppSdkMode({ unit, family }) === 'separate') {
-    publicLink = `ofsl_${unit}_cpp_sdk_static`;
-    lines.push(...importTarget(publicLink, 'STATIC', wrapper.relative, identity.version, { links: [backend], includeDirectory }));
-  }
+  const publicLinks = [backend, ...crossUnitHeaderOwners.map((owner) => `OFSL::${owner.unit}`)];
   lines.push(`if(TARGET OFSL::${unit})`,
     `  get_target_property(_ofsl_existing_version OFSL::${unit} OFSL_PACKAGE_VERSION)`,
     `  get_target_property(_ofsl_existing_prefix OFSL::${unit} OFSL_PACKAGE_PREFIX)`,
@@ -153,7 +198,7 @@ export function materializeUnitCmakeConfig({ scopeRoot, unit, packagePlan, platf
     `  if(NOT _ofsl_existing_version STREQUAL "${identity.version}" OR NOT _ofsl_existing_prefix STREQUAL _ofsl_prefix)`,
     `    message(FATAL_ERROR "OFSL ${unit} target 包身份冲突")`, '  endif()', 'else()',
     `  add_library(OFSL::${unit} INTERFACE IMPORTED)`,
-    `  set_target_properties(OFSL::${unit} PROPERTIES INTERFACE_LINK_LIBRARIES "${publicLink}"`,
+    `  set_target_properties(OFSL::${unit} PROPERTIES INTERFACE_LINK_LIBRARIES "${publicLinks.join(';')}"`,
     '    INTERFACE_COMPILE_OPTIONS "$<$<COMPILE_LANG_AND_ID:C,MSVC>:/utf-8>;$<$<COMPILE_LANG_AND_ID:CXX,MSVC>:/utf-8>"',
     `    INTERFACE_INCLUDE_DIRECTORIES "\${_ofsl_prefix}/${includeDirectory}" OFSL_PACKAGE_VERSION "${identity.version}" OFSL_PACKAGE_PREFIX "\${_ofsl_prefix}" OFSL_PACKAGE_LINKAGE "\${OFSL_LINKAGE}")`, 'endif()',
     ...runtimeCopyFunction(), 'unset(_ofsl_prefix)', 'unset(_ofsl_library_prefix)');
@@ -262,6 +307,36 @@ export function materializeCompactCompositionCmakeConfig({ scopeRoot, compositio
   writeFileSync(resolve(scopeRoot, `${name}Config.cmake`), lines.join('\n'), { encoding: 'utf8', flag: 'wx' });
   writeFileSync(resolve(scopeRoot, `${name}ConfigVersion.cmake`), versionConfig(identity.version), { encoding: 'utf8', flag: 'wx' });
   return `${name}Config.cmake`;
+}
+
+function resolveCrossUnitHeaderOwners({ unit, packagePlan, registry, sourceRoot }) {
+  const resolvedRegistry = registry ?? loadModulesRegistry(sourceRoot ? { rootDir: sourceRoot } : {});
+  const identity = packagePlan.packages[`unit:${unit}`];
+  const ownerUnits = [...new Set((resolvedRegistry?.familyValueBindings ?? [])
+    .filter((binding) => binding.consumerUnit === unit && binding.exposure === 'sdk_only' && binding.ownerUnit !== unit)
+    .map((binding) => binding.ownerUnit))]
+    .sort();
+  return ownerUnits.map((ownerUnit) => {
+    const ownerModule = resolvedRegistry?.modules?.[ownerUnit];
+    const ownerSurface = ownerModule?.sdkSurface;
+    if (typeof ownerSurface !== 'string' || !/^[A-Z][A-Za-z0-9]*$/u.test(ownerSurface)) {
+      throw new Error(`OFSL CMake 跨单元头文件 owner 缺少合法 sdkSurface：${unit} -> ${ownerUnit}`);
+    }
+    const ownerIdentity = packagePlan.packages[`unit:${ownerUnit}`];
+    if (!ownerIdentity?.name) {
+      throw new Error(`OFSL CMake 跨单元头文件 owner 缺少发布包身份：${unit} -> ${ownerUnit}`);
+    }
+    const version = identity?.dependencies?.[`unit:${ownerUnit}`]?.version ?? ownerIdentity.version;
+    if (!version) {
+      throw new Error(`OFSL CMake 跨单元头文件 owner 缺少版本：${unit} -> ${ownerUnit}`);
+    }
+    const packageDirName = ownerIdentity.name.split('/').at(-1);
+    const configName = `OFSL${ownerSurface}`;
+    if (!/^OFSL[A-Za-z0-9]*$/u.test(configName)) {
+      throw new Error(`OFSL CMake 跨单元头文件 owner 配置名非法：${configName}`);
+    }
+    return { unit: ownerUnit, configName, packageDirName, version };
+  });
 }
 
 function platformChecks(target) {

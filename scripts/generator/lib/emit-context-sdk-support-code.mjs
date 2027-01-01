@@ -1,9 +1,5 @@
+// TypeScript SDK 资源与字符串辅助代码生成（已清除退役的 v1 C++ 支持代码）。
 import { buildTypescriptStringSupportCode } from './emit-context-sdk-preamble.mjs';
-
-function structModels(context = {}) {
-  return Object.values(context.namedTypeModels ?? {})
-    .filter((model) => model?.kind === 'struct');
-}
 
 export function buildTypescriptResourceSupportCode(context) {
   return (context.resourceModels ?? []).map((resource) => `export class ${resource.name} {
@@ -115,165 +111,18 @@ export function applyManagedDestroyGuard(body, resourceName, target) {
   );
 }
 
-function sortStructModelsForCpp(context = {}) {
-  const models = structModels(context);
-  const byName = new Map(models.map((model) => [model.name, model]));
-  const ordered = [];
-  const visiting = new Set();
-  const visited = new Set();
-
-  function visit(model) {
-    if (visited.has(model.name) || visiting.has(model.name)) return;
-    visiting.add(model.name);
-    for (const field of model.fields ?? []) {
-      for (const dependency of cppStructDependencies(field.publicTypes?.cpp_sdk, byName)) {
-        visit(dependency);
-      }
-    }
-    visiting.delete(model.name);
-    visited.add(model.name);
-    ordered.push(model);
-  }
-
-  for (const model of models) {
-    visit(model);
-  }
-  return ordered;
+export function buildCppHeaderSupportCode() {
+  return '';
 }
 
-function cppStructDependencies(typeName = '', byName) {
-  const dependencies = [];
-  for (const [name, model] of byName.entries()) {
-    if (typeName === name || typeName.includes(`<${name}>`) || typeName.includes(`<${name},`)) {
-      dependencies.push(model);
-    }
-  }
-  return dependencies;
+export function buildCppSourceSupportCode() {
+  return '';
 }
 
-
-export function buildCppHeaderSupportCode(context) {
-  const structs = context.deliveryProfile === 'test_fixture' ? sortStructModelsForCpp(context) : [];
-  const resources = context.resourceModels ?? [];
-  const ownerStateName = `${context.sdkSurface}OwnerState`;
-  const resourceDeclarations = resources.map((resource) => `class ${resource.name} {
-public:
-  ${resource.name}() noexcept = default;
-  ~${resource.name}() noexcept;
-  ${resource.name}(${resource.name}&& other) noexcept;
-  ${resource.name}& operator=(${resource.name}&& other) noexcept;
-  ${resource.name}(const ${resource.name}&) = delete;
-  ${resource.name}& operator=(const ${resource.name}&) = delete;
-  ${resource.cType}* nativeHandle() const noexcept { return state_ != nullptr && state_->live ? handle_ : nullptr; }
-  bool isLiveFor(const std::shared_ptr<${ownerStateName}>& owner_state) const noexcept { return handle_ != nullptr && state_ != nullptr && state_->live && state_ == owner_state; }
-  bool isDestroyedFor(const std::shared_ptr<${ownerStateName}>& owner_state) const noexcept { return handle_ == nullptr && state_ != nullptr && state_ == owner_state; }
-${resource.destroyCName ? '  ofsn_status_t destroy() noexcept;' : ''}
-private:
-  friend class ${context.sdkSurface};
-  ${resource.name}(${resource.cType}* handle, ${resource.contextType}* owner, std::shared_ptr<${ownerStateName}> state) noexcept : handle_(handle), owner_(owner), state_(state) {}
-  void markDestroyed() noexcept { handle_ = nullptr; }
-  ${resource.cType}* handle_ = nullptr;
-  ${resource.contextType}* owner_ = nullptr;
-  std::shared_ptr<${ownerStateName}> state_;
-};`).join('\n\n');
-  const structDeclarations = structs.map((model) => `struct ${model.name} {
-${model.fields.map((field) => `  ${field.publicTypes?.cpp_sdk ?? 'void'} ${field.name};`).join('\n')}
-};`).join('\n\n');
-  const ownerStateDeclaration = `struct ${ownerStateName} {
-  bool live = true;
-};
-
-inline std::shared_ptr<${ownerStateName}> ofsl_make_standalone_${ownerStateName}() noexcept {
-  try {
-    auto state = std::make_shared<${ownerStateName}>();
-    return state;
-  } catch (...) {
-    return nullptr;
-  }
+export function buildCppResourceSupportCode() {
+  return '';
 }
 
-`;
-  return `${structDeclarations}${structDeclarations ? '\n\n' : ''}${ownerStateDeclaration}${resourceDeclarations}\n\n`;
-}
-
-export function buildCppSourceSupportCode(context) {
-  const structs = sortStructModelsForCpp(context);
-  if (structs.length === 0) {
-    return '';
-  }
-  const structEncoders = structs.map((model) => `std::string encodeJson(const ${model.name}&) {
-  return "{}";
-}
-
-${model.name} decode${model.name}(const std::string&) {
-  return ${model.name}{};
-}`).join('\n\n');
-  const structReaders = structs.map((model) => `template <>
-struct JsonReader<${model.name}> {
-  static ${model.name} read(const std::string& raw) { return decode${model.name}(raw); }
-};`).join('\n\n');
-  return `std::string encodeJson(const std::string& value) {
-  return value;
-}
-
-template <typename T>
-std::string encodeJson(const T&) {
-  return "{}";
-}
-
-${structEncoders}
-
-${structReaders}
-
-`;
-}
-
-export function buildCppResourceSupportCode(context) {
-  return (context.resourceModels ?? []).map((resource) => {
-    const cleanup = resource.destroyCName
-      ? `ofsn_status_t ${resource.name}::destroy() noexcept {
-  if (handle_ == nullptr) return OFSN_OK;
-  if (owner_ == nullptr || state_ == nullptr || !state_->live) {
-    // owner token 已失效时严禁再下穿 C ABI，Core 已由 owner context 统一回收。
-    handle_ = nullptr;
-    owner_ = nullptr;
-    state_.reset();
-    return OFSN_OK;
-  }
-  const auto status = ${resource.destroyCName}(handle_);
-  if (status == OFSN_OK) {
-    handle_ = nullptr;
-    owner_ = nullptr;
-  }
-  return status;
-}`
-      : '';
-    const destructor = resource.destroyCName
-      ? `${resource.name}::~${resource.name}() noexcept { (void)destroy(); }`
-      : `${resource.name}::~${resource.name}() noexcept { handle_ = nullptr; owner_ = nullptr; state_.reset(); }`;
-    const moveAssignmentCleanup = resource.destroyCName
-      ? `    const auto destroy_status = destroy();
-    if (destroy_status != OFSN_OK) return *this;`
-      : `    handle_ = nullptr;
-    owner_ = nullptr;
-    state_.reset();`;
-    return `${cleanup}${cleanup ? '\n\n' : ''}${destructor}
-
-${resource.name}::${resource.name}(${resource.name}&& other) noexcept
-    : handle_(std::exchange(other.handle_, nullptr)), owner_(std::exchange(other.owner_, nullptr)), state_(std::exchange(other.state_, nullptr)) {}
-
-${resource.name}& ${resource.name}::operator=(${resource.name}&& other) noexcept {
-  if (this != &other) {
-${moveAssignmentCleanup}
-    handle_ = std::exchange(other.handle_, nullptr);
-    owner_ = std::exchange(other.owner_, nullptr);
-    state_ = std::exchange(other.state_, nullptr);
-  }
-  return *this;
-}`;
-  }).join('\n\n');
-}
-
-export function buildCppOwnerLifecycleSupportCode(context) {
+export function buildCppOwnerLifecycleSupportCode() {
   return '';
 }

@@ -1,29 +1,22 @@
 <%#
 OFSL-FILE: generator/templates/cpp_sdk/sdk-owner.hpp.ejs
-TEMPLATE_VERSION: 1.0.0
+TEMPLATE_VERSION: 2.0.0
 OUTPUT_PATH: dist/cpp_sdk/<module>/owners/<OwnerNamespace>/<PublicType>.hpp
 READS_FIELDS:
 - module
 - types.*
 - services.*.functions
 %>
-<% const part = cppSdkOwnerHeaderPart; %>// 由 OFSL Generator 根据同一 IDL 自动生成的 <%= idl.module %> v2 C++ SDK <%= part.owner %> 公共头；请勿手改。
+<% const part = cppSdkOwnerHeaderPart; %>// 由 OFSL Generator 根据同一 IDL 自动生成的 <%= idl.module %> v3 Header-Only C++ SDK <%= part.owner %> 公共头；请勿手改。
 #ifndef <%= part.includeGuard %>
 #define <%= part.includeGuard %>
+
 #include "ofsn_<%= moduleName %>.h"
-<% for (const include of part.cppPublicTypeIncludes) { %>#include <%= include %>
+<% if (part.needsCppJson === true) { %>#include "ofsn_cpp_json.hpp"
+<% } else { %>#include "ofsn_cpp_sdk_base.hpp"
+<% } %><% for (const include of part.cppPublicTypeIncludes) { %>#include <%= include %>
 <% } %><% for (const dependency of part.dependencies) { %>#include "<%= dependency.includeSpecifier %>"
 <% } %>
-#include <cstdint>
-#include <memory>
-<%- cppFunctionalInclude %>
-#include <map>
-#include <optional>
-#include <set><%- cppSpanInclude %>
-#include <stdexcept>
-#include <string>
-#include <utility>
-#include <vector><%- cppVariantInclude %>
 
 <% if (!!part.hasCppTargetDiagnostics) { %>#ifndef OPENFSN_OFSL_TARGET_DIAGNOSTICS_HPP
 #define OPENFSN_OFSL_TARGET_DIAGNOSTICS_HPP
@@ -77,157 +70,168 @@ READS_FIELDS:
 <% } %>#ifndef OPENFSN_OFSL_<%= moduleName.toUpperCase() %>_SDK_COMMON_HPP
 #define OPENFSN_OFSL_<%= moduleName.toUpperCase() %>_SDK_COMMON_HPP
 namespace openfsn::<%= moduleName %> {
-<% if (moduleName === 'network_server') { %>enum class NetworkServerPlacement : std::int32_t;
-struct NetworkServerRouteDiagnostic final {
-  const std::optional<NetworkServerPlacement> requestedPlacement;
-  const std::optional<NetworkServerPlacement> actualPlacement;
-  const std::optional<::openfsn::network_capability::NetworkProviderIdentity> provider;
-  const std::optional<::openfsn::network_capability::IPEndpoint> endpoint;
-};
-<% } %>struct OwnerToken { bool live = true; };
-inline std::shared_ptr<OwnerToken> moduleOwnerToken() {
-  static const auto token = std::make_shared<OwnerToken>();
-  return token;
-}
-class OfslContext final {
-public:
-  explicit OfslContext(const ofsn_context_t* handle) noexcept : handle_(handle) {}
-  const ofsn_context_t* nativeHandle() const noexcept { return handle_; }
-private:
-  const ofsn_context_t* handle_ = nullptr;
-};
-class OFSLError : public std::runtime_error {
-public:
-  explicit OFSLError(ofsn_status_t code)
-      : std::runtime_error(ofsn_status_message_get(code)),
-        module("<%= moduleName %>"),
-        code(code),
-        name(ofsn_status_name_get(code)),
-        message(ofsn_status_message_get(code)) {}
-<% if (moduleName === 'network_server') { %>  OFSLError(const OFSLError& original, NetworkServerRouteDiagnostic diagnostic)
-      : std::runtime_error(original), module(original.module), code(original.code),
-        name(original.name), message(original.message), route(std::move(diagnostic)) {}
-<% } %>  const std::string module;
-  const ofsn_status_t code;
-  const std::string name;
-  const std::string message;
-<% if (moduleName === 'network_server') { %>  const std::optional<NetworkServerRouteDiagnostic> route;
-<% } %>};
+using ::openfsn::OfslContext;
+inline constexpr char kOwnerTag = 0;
+inline const void* moduleOwnerTag() noexcept { return &kOwnerTag; }
 } // namespace openfsn::<%= moduleName %>
 #endif
 
-<% for (const callbackScopeFriend of part.callbackScopeFriends) { %>namespace openfsn::<%= part.cppNamespace %> { class <%= callbackScopeFriend.className %>; }
-<% } %>
 <% for (const friendOperation of part.resourceOperationFriends) { %>namespace openfsn::<%= friendOperation.cppNamespace %> { class <%= friendOperation.className %>; }
-<% } %>#ifndef <%= part.callbackScopeGuard %>
-#define <%= part.callbackScopeGuard %>
-namespace openfsn::<%= part.cppNamespace %> {
-class CallbackScope final {
-public:
-  CallbackScope(const CallbackScope&) = default;
-  CallbackScope& operator=(const CallbackScope&) = default;
-  CallbackScope(CallbackScope&&) noexcept = default;
-  CallbackScope& operator=(CallbackScope&&) noexcept = default;
-  std::vector<std::uint8_t> requestBytes;
-private:
-  CallbackScope() = default;
-  [[maybe_unused]] std::uint64_t ownerToken = 0;
-  [[maybe_unused]] std::uint64_t generation = 0;
-  [[maybe_unused]] std::uint64_t requestToken = 0;
-  [[maybe_unused]] std::uint64_t causalToken = 0;
-<% for (const callbackScopeFriend of part.callbackScopeFriends) { %>  friend class <%= callbackScopeFriend.className %>;
-<% } %>};
-} // namespace openfsn::<%= part.cppNamespace %>
-#endif
-
-namespace openfsn::<%= part.cppNamespace %> {
-<% if (part.emitUsingOfslError) { %>using ::openfsn::<%= moduleName %>::OFSLError;
+<% } %>namespace openfsn::<%= part.cppNamespace %> {
+<% if (part.usesCallbackScope === true) { %>using ::openfsn::CallbackScope;
 <% } %><% for (const fn of part.functions) { %><% if (fn.isAsyncOperation === true) { %>
 <%- fn.operationSdkProjection.cppHeaderCode %>
-<% } %><% } %>
-<% for (const result of part.resultModels) { %>struct <%= result.cppName %> {
-<% for (const field of result.fields) { %>  <%= field.cppType %> <%= field.name %>;
+<% } %><% } %><% for (const result of part.resultModels) { %>struct <%= result.cppName %> {
+<% for (const field of result.fields) { %>  <%= field.cppType %> <%= field.name %>{};
 <% } %>};
 
+<% } %><% if (part.isNetworkServerListenOwner === true) { %>struct NetworkServerRouteDiagnostic final {
+  ::openfsn::Optional<NetworkServerPlacement> requestedPlacement;
+  ::openfsn::Optional<NetworkServerPlacement> actualPlacement;
+  ::openfsn::Optional<::openfsn::network_capability::NetworkProviderIdentity> provider;
+  ::openfsn::Optional<::openfsn::network_capability::IPEndpoint> endpoint;
+};
+
+class NetworkServerListenResult final {
+public:
+  NetworkServerListenResult() noexcept = default;
+  static NetworkServerListenResult success(NetworkListener listener) noexcept {
+    NetworkServerListenResult r;
+    r.err_ = {OFSN_OK, ""};
+    r.val_.emplace(::openfsn::detail::mv(listener));
+    return r;
+  }
+  static NetworkServerListenResult failure(const char* mod, ofsn_status_t code,
+      NetworkServerRouteDiagnostic diagnostic) noexcept {
+    NetworkServerListenResult r;
+    r.err_ = {code == OFSN_OK ? OFSN_ERR_INTERNAL : code, mod ? mod : ""};
+    r.route.emplace(::openfsn::detail::mv(diagnostic));
+    return r;
+  }
+  static NetworkServerListenResult failure(const ::openfsn::Error& err,
+      NetworkServerRouteDiagnostic diagnostic) noexcept {
+    return failure(err.module, err.code, ::openfsn::detail::mv(diagnostic));
+  }
+  bool ok() const noexcept { return val_.has_value(); }
+  explicit operator bool() const noexcept { return ok(); }
+  ofsn_status_t code() const noexcept { return ok() ? OFSN_OK : err_.code; }
+  ofsn_status_t status() const noexcept { return code(); }
+  const ::openfsn::Error& error() const noexcept { return err_; }
+  const char* name() const noexcept { return err_.name(); }
+  const char* message() const noexcept { return err_.message(); }
+  NetworkListener& value() & noexcept { return val_.value(); }
+  const NetworkListener& value() const& noexcept { return val_.value(); }
+  NetworkListener&& value() && noexcept { return ::openfsn::detail::mv(val_).value(); }
+  NetworkListener& operator*() & noexcept { return *val_; }
+  const NetworkListener& operator*() const& noexcept { return *val_; }
+  NetworkListener&& operator*() && noexcept { return *::openfsn::detail::mv(val_); }
+  NetworkListener* operator->() noexcept { return val_.operator->(); }
+  const NetworkListener* operator->() const noexcept { return val_.operator->(); }
+  ::openfsn::Optional<NetworkServerRouteDiagnostic> route;
+private:
+  ::openfsn::Optional<NetworkListener> val_;
+  ::openfsn::Error err_{OFSN_ERR_NOT_INITIALIZED, ""};
+};
+
 <% } %><% if (part.typeKind === 'union') { %><% for (const variant of part.variants) { %>struct <%= part.className %><%= variant.pascalTag %> {
-<% for (const field of variant.fields) { %>  <%= field.cppType %> <%= field.cppName %>;
+<% for (const field of variant.fields) { %>  <%= field.cppType %> <%= field.cppName %>{};
 <% } %>};
-<% } %>using <%= part.className %> = std::variant<<%= part.cppUnionVariantList %>>;
+<% } %>using <%= part.className %> = ::openfsn::Variant<<%= part.cppUnionVariantList %>>;
 <% } %><% if (part.typeKind === 'enum') { %><% if (!!part.cppTypeDefinitionGuard) { %>#ifndef <%= part.cppTypeDefinitionGuard %>
 #define <%= part.cppTypeDefinitionGuard %>
 <% } %><% for (const value of part.values) { %>#ifdef <%= value.cppName %>
 #undef <%= value.cppName %>
 #endif
-<% } %>enum class <%= part.className %> : std::int32_t {
+<% } %>enum class <%= part.className %> : int32_t {
 <% for (const value of part.values) { %>  <%= value.cppName %> = <%= value.value %>,
 <% } %>};
 <% if (!!part.cppTypeDefinitionGuard) { %>#endif
 <% } %><% } %><% if (part.typeKind === 'alias') { %>using <%= part.className %> = <%= part.aliasPublicTypes.cpp_sdk %>;
+<% } %><% if (part.typeKind === 'callback') { %>using <%= part.className %> = ofsn_status_t (*)(<%= part.cppCallbackTypedef.fnParams %>) noexcept;
+using <%= part.className %>Release = void (*)(void* user_data) noexcept;
 <% } %><% if (part.typeKind === 'struct') { %><% if (!!part.cppTypeDefinitionGuard) { %>#ifndef <%= part.cppTypeDefinitionGuard %>
 #define <%= part.cppTypeDefinitionGuard %>
 <% } %>struct <%= part.className %> {
-<% for (const field of part.fields) { %>  <%= field.cppType %> <%= field.cppName %>;
-<% } %>
-<% for (const fn of part.functions) { %>
-<% if (fn.sdkSignatureModel.isDestroy) { %>  void dispose() noexcept;
+<% for (const field of part.fields) { %>  <%= field.cppType %> <%= field.cppName %>{};
+<% } %><% for (const fn of part.functions) { %><% if (fn.sdkSignatureModel.isDestroy) { %>  void dispose() noexcept;
 <% } else { %><% if (!!fn.cppTargetDiagnostic) { %><% for (const targetDiag of fn.cppTargetDiagnostic.unsupportedTargets) { %>
 #if OFSL_TARGET_PLATFORM == <%= targetDiag.macro %>
   OFSL_UNSUPPORTED_ON_TARGET(<%- targetDiag.messageLiteral %>)
 #endif
-<% } %><% } %>  static <%= fn.sdkSignatureModel.cppReturnType %> <%= fn.cppMethod %>(<%= fn.sdkSignatureModel.cppParamList %>);
+<% } %><% } %>  static <%= fn.sdkSignatureModel.cppReturnType %> <%= fn.cppMethod %>(<%= fn.sdkSignatureModel.cppParamList %>) noexcept;
 <% } %><% } %>};
 <% if (!!part.cppTypeDefinitionGuard) { %>#endif
-<% } %><% } %><% if (part.typeKind !== 'alias' && part.typeKind !== 'enum' && part.typeKind !== 'struct' && part.typeKind !== 'union') { %>class <%= part.className %> final {
+<% } %><% } %><% if (part.typeKind !== 'alias' && part.typeKind !== 'callback' && part.typeKind !== 'enum' && part.typeKind !== 'struct' && part.typeKind !== 'union') { %>class <%= part.className %> final {
 public:
-  <%= part.className %>() = default;
-<% if (part.resource) { %>
-<% if (part.hasResourceDestructor) { %>  ~<%= part.className %>() noexcept;
+  <%= part.className %>() noexcept = default;
+<% if (part.resource) { %><% if (part.hasResourceDestructor) { %>  ~<%= part.className %>() noexcept;
   <%= part.className %>(<%= part.className %>&& other) noexcept
-      : handle_(std::exchange(other.handle_, nullptr)), owner_token_(std::move(other.owner_token_))<% if (!!part.resourceCompanion) { %>, resource_owner_(std::move(other.resource_owner_)), resource_companion_(std::move(other.resource_companion_))<% } %> {}
+      : handle_(::openfsn::detail::xchg(other.handle_, nullptr)),
+        owner_tag_(::openfsn::detail::xchg(other.owner_tag_, nullptr))<% if (!!part.resourceCompanion) { %>,
+        resource_owner_(::openfsn::detail::mv(other.resource_owner_)),
+        has_resource_companion_(::openfsn::detail::xchg(other.has_resource_companion_, false))<% } %> {<% if (!!part.resourceCompanion) { %>
+    if (has_resource_companion_) ::openfsn::detail::cpy(resource_companion_, other.resource_companion_, sizeof(resource_companion_));
+  <% } %>}
   <%= part.className %>& operator=(<%= part.className %>&& other) noexcept {
     if (this == &other) return *this;
-    // 复用既有析构清理，避免复制资源释放语义。
-    { <%= part.className %> previous(std::move(*this)); }
-    handle_ = std::exchange(other.handle_, nullptr);
-    owner_token_ = std::move(other.owner_token_);
-<% if (!!part.resourceCompanion) { %>    resource_owner_ = std::move(other.resource_owner_);
-    resource_companion_ = std::move(other.resource_companion_);
-<% } %>
+    { <%= part.className %> previous(::openfsn::detail::mv(*this)); }
+    handle_ = ::openfsn::detail::xchg(other.handle_, nullptr);
+    owner_tag_ = ::openfsn::detail::xchg(other.owner_tag_, nullptr);
+<% if (!!part.resourceCompanion) { %>    resource_owner_ = ::openfsn::detail::mv(other.resource_owner_);
+    has_resource_companion_ = ::openfsn::detail::xchg(other.has_resource_companion_, false);
+    if (has_resource_companion_) ::openfsn::detail::cpy(resource_companion_, other.resource_companion_, sizeof(resource_companion_));
+<% } %>    return *this;
+  }
+<% } else { %>  <%= part.className %>(<%= part.className %>&& other) noexcept
+      : handle_(::openfsn::detail::xchg(other.handle_, nullptr)),
+        owner_tag_(::openfsn::detail::xchg(other.owner_tag_, nullptr)) {}
+  <%= part.className %>& operator=(<%= part.className %>&& other) noexcept {
+    if (this != &other) {
+      handle_ = ::openfsn::detail::xchg(other.handle_, nullptr);
+      owner_tag_ = ::openfsn::detail::xchg(other.owner_tag_, nullptr);
+    }
     return *this;
   }
-<% } else { %>
-  <%= part.className %>(<%= part.className %>&&) noexcept = default;
-  <%= part.className %>& operator=(<%= part.className %>&&) noexcept = default;
-<% } %>
-<% if (!!part.resourceCompanion) { %>  void dispose() noexcept;
+<% } %><% if (!!part.resourceCompanion) { %>  void dispose() noexcept;
 <% } %>  <%= part.className %>(const <%= part.className %>&) = delete;
   <%= part.className %>& operator=(const <%= part.className %>&) = delete;
-<% } %>
-<% for (const fn of part.functions) { %>
-<% if (fn.sdkSignatureModel.isDestroy) { %>  void dispose() noexcept;
+<% } %><% for (const fn of part.functions) { %><% if (fn.sdkSignatureModel.isDestroy) { %>  void dispose() noexcept;
 <% } else { %><% if (!!fn.cppTargetDiagnostic) { %><% for (const targetDiag of fn.cppTargetDiagnostic.unsupportedTargets) { %>
 #if OFSL_TARGET_PLATFORM == <%= targetDiag.macro %>
   OFSL_UNSUPPORTED_ON_TARGET(<%- targetDiag.messageLiteral %>)
 #endif
-<% } %><% } %>  <% if (fn.sdkSignatureModel.isStatic) { %>static <% } %><%= fn.sdkSignatureModel.cppReturnType %> <%= fn.cppMethod %>(<%= fn.sdkSignatureModel.cppParamList %>);
-<% } %><% } %>
-<% if (part.resource) { %>private:
+<% } %><% } %><% if (fn.sdkSignatureModel.isCallbackRegistration === true) { %>  static <%= fn.sdkSignatureModel.cppReturnType %> <%= fn.cppMethod %>(<%= fn.sdkSignatureModel.cppCallbackDecl.contextPrefix %><%= fn.sdkSignatureModel.cppCallbackDecl.callbackType %> <%= fn.sdkSignatureModel.cppCallbackDecl.paramName %>, void* user_data = nullptr, <%= fn.sdkSignatureModel.cppCallbackDecl.releaseType %> release = nullptr) noexcept;
+  template <typename Fn>
+  requires (!::openfsn::detail::kSame<::openfsn::detail::Dec<Fn>, <%= fn.sdkSignatureModel.cppCallbackDecl.callbackType %>>
+      && !::openfsn::detail::kSame<::openfsn::detail::Dec<Fn>, decltype(nullptr)>)
+  static <%= fn.sdkSignatureModel.cppReturnType %> <%= fn.cppMethod %>(<%= fn.sdkSignatureModel.cppCallbackDecl.contextPrefix %>Fn&& <%= fn.sdkSignatureModel.cppCallbackDecl.paramName %>) noexcept;
+<% } else { %>  <% if (fn.sdkSignatureModel.isStatic) { %>static <% } %><%= fn.sdkSignatureModel.cppReturnType %> <%= fn.cppMethod %>(<%= fn.sdkSignatureModel.cppParamList %>) noexcept;
+<% } %><% } %><% } %><% if (part.resource) { %>private:
 <% for (const friendOwner of part.resourceFriendClasses) { %>  friend class <%= friendOwner %>;
 <% } %><% for (const friendOperation of part.resourceOperationFriends) { %>  friend class ::openfsn::<%= friendOperation.cppNamespace %>::<%= friendOperation.className %>;
-<% } %>
-  <%= part.resourceCType %>* bindingNativeHandle() const noexcept { return owner_token_ != nullptr && owner_token_->live ? handle_ : nullptr; }
-  std::shared_ptr<::openfsn::<%= moduleName %>::OwnerToken> bindingOwnerToken() const noexcept { return owner_token_; }
-  bool bindingIsLiveFor(const std::shared_ptr<::openfsn::<%= moduleName %>::OwnerToken>& token) const noexcept { return bindingNativeHandle() != nullptr && token != nullptr && owner_token_ == token; }
-  bool bindingIsDestroyedFor(const std::shared_ptr<::openfsn::<%= moduleName %>::OwnerToken>& token) const noexcept { return handle_ == nullptr && owner_token_ != nullptr && owner_token_ == token; }
-  void bindingMarkDestroyed() noexcept { handle_ = nullptr;<% if (!!part.resourceCompanion) { %> resource_owner_.clear(); resource_companion_.clear();<% } %> }
-  <%= part.className %>(<%= part.resourceCType %>* handle, std::shared_ptr<::openfsn::<%= moduleName %>::OwnerToken> owner_token<% if (!!part.resourceCompanion) { %>, std::vector<std::uint8_t> resource_owner = {}, std::vector<std::uint8_t> resource_companion = {}<% } %>) noexcept
-      : handle_(handle), owner_token_(std::move(owner_token))<% if (!!part.resourceCompanion) { %>, resource_owner_(std::move(resource_owner)), resource_companion_(std::move(resource_companion))<% } %> {}
+<% } %>  <%= part.resourceCType %>* bindingNativeHandle() const noexcept { return owner_tag_ != nullptr ? handle_ : nullptr; }
+  const void* bindingOwnerTag() const noexcept { return owner_tag_; }
+  bool bindingIsLiveFor(const void* tag) const noexcept { return bindingNativeHandle() != nullptr && tag != nullptr && owner_tag_ == tag; }
+  bool bindingIsDestroyedFor(const void* tag) const noexcept { return handle_ == nullptr && owner_tag_ != nullptr && owner_tag_ == tag; }
+  void bindingMarkDestroyed() noexcept { handle_ = nullptr;<% if (!!part.resourceCompanion) { %> has_resource_companion_ = false; resource_owner_.clear();<% } %> }
+  <%= part.className %>(<%= part.resourceCType %>* handle, const void* owner_tag<% if (!!part.resourceCompanion) { %>, ::openfsn::Bytes resource_owner = {}, const uint8_t* companion = nullptr, bool has_companion = false<% } %>) noexcept
+      : handle_(handle), owner_tag_(owner_tag)<% if (!!part.resourceCompanion) { %>, resource_owner_(::openfsn::detail::mv(resource_owner)), has_resource_companion_(has_companion && companion != nullptr)<% } %> {<% if (!!part.resourceCompanion) { %>
+    if (has_resource_companion_) ::openfsn::detail::cpy(resource_companion_, companion, sizeof(resource_companion_));
+  <% } %>}
   <%= part.resourceCType %>* handle_ = nullptr;
-  std::shared_ptr<::openfsn::<%= moduleName %>::OwnerToken> owner_token_;
-<% if (!!part.resourceCompanion) { %>  std::vector<std::uint8_t> resource_owner_;
-  std::vector<std::uint8_t> resource_companion_;
-<% } %>
-<% } %>};
-<% } %>
+  const void* owner_tag_ = nullptr;
+<% if (!!part.resourceCompanion) { %>  ::openfsn::Bytes resource_owner_;
+  uint8_t resource_companion_[32]{};
+  bool has_resource_companion_ = false;
+<% } %><% } %>};
+<% } %>} // namespace openfsn::<%= part.cppNamespace %>
+<% if (part.hasCppJsonSupport === true) { %>
+<%- part.cppJsonSupportCode %>
+<% } %><% if (part.hasInlineCode === true) { %>
+namespace openfsn::<%= part.cppNamespace %> {
+<%- part.cppInlineCode %>
 } // namespace openfsn::<%= part.cppNamespace %>
+<% } %><% for (const includeFile of part.cppInlinePartIncludes) { %>
+#include "<%= includeFile %>"
+<% } %>
 #endif // <%= part.includeGuard %>

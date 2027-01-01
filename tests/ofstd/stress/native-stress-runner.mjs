@@ -7,7 +7,7 @@ import { cleanupRepoTempDir, mkRepoTempDir } from '../../framework/temp-root.mjs
 import { createDeadline, runChecked } from '../core/native-conformance-runner.mjs';
 import { resolveNativeTools } from '../../../scripts/native/resolve-native-tools.mjs';
 import { captureVcvarsEnvironment } from '../../../scripts/native/run-with-vcvars.mjs';
-import { requireCppSdkSourcePlan } from '../../../scripts/sdk/materialize-delivery-inventory.mjs';
+import { listCppSdkOwnerHeaderClosure } from '../../../scripts/sdk/materialize-delivery-inventory.mjs';
 import { createOfslOutputLayoutEnvironment, resolveOfslLayoutPath } from '../../../scripts/lib/ofsl-output-layout.mjs';
 import { resolveRunnerLayout } from '../../framework/ofslRunnerLayout.mjs';
 
@@ -61,7 +61,7 @@ export function resolveNativeStressGroups(repoRoot, outputLayout = resolveRunner
   if (!Array.isArray(ofstdUnits)) throw new Error('modules.json 缺少 OFSTD contractUnits');
 
   return NATIVE_STRESS_GROUPS.map(({ cppSdkModules, nativeSources, ...group }) => {
-    const plans = cppSdkModules.map((moduleName) => {
+    const sdkDirectories = cppSdkModules.map((moduleName) => {
       if (!ofstdUnits.includes(moduleName)) {
         throw new Error(`${moduleName} 不属于 modules.json 的 OFSTD contractUnits`);
       }
@@ -69,19 +69,17 @@ export function resolveNativeStressGroups(repoRoot, outputLayout = resolveRunner
       if (typeof sdkSurface !== 'string' || sdkSurface.length === 0) {
         throw new Error(`${moduleName} 缺少 modules.json sdkSurface`);
       }
-      return requireCppSdkSourcePlan(moduleName, sdkSurface, repoRoot, outputLayout.paths.generated);
+      listCppSdkOwnerHeaderClosure(moduleName, sdkSurface, outputLayout.paths.generated, repoRoot);
+      return resolve(outputLayout.paths.generated, 'cpp_sdk', moduleName);
     });
 
     return {
       ...group,
-      sources: [
-        ...nativeSources.map((source) => resolveRunnerPath(repoRoot, source, outputLayout)),
-        ...plans.flatMap((plan) => plan.sourcePaths),
-      ],
+      sources: nativeSources.map((source) => resolveRunnerPath(repoRoot, source, outputLayout)),
       includePaths: [
         ...group.includePaths.map((path) => resolveRunnerPath(repoRoot, path, outputLayout)),
         resolve(repoRoot, 'cpp/core/ofstd'),
-        ...plans.map((plan) => plan.directory),
+        ...sdkDirectories,
       ],
     };
   });
@@ -137,7 +135,7 @@ function assertNativeArtifacts(repoRoot, outputLayout) {
   try {
     groups = resolveNativeStressGroups(repoRoot, outputLayout);
   } catch (error) {
-    throw blockedError(`Native C++ SDK source manifest 不可用: ${error?.message ?? error}`);
+    throw blockedError(`Native Header-Only C++ SDK 头文件闭包不可用: ${error?.message ?? error}`);
   }
   const missing = [...new Set(groups.flatMap((group) => group.sources))]
     .filter((sourcePath) => !existsSync(sourcePath));

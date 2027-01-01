@@ -1,21 +1,34 @@
+// 验证大型 v3 Header-Only C++ SDK 分片（.hpp + .part-NNN.inl）严格小于 40KB 且无遗留编译源文件。
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { basename, resolve } from 'node:path';
+import { dirname, relative, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
+import { createOfslOutputLayoutEnvironment, resolveOfslOutputLayout } from '../../scripts/lib/ofsl-output-layout.mjs';
 
 const repoRoot = resolve(import.meta.dirname, '..', '..');
 const outputRoot = resolve(repoRoot, 'temp', 'network-v2', 'cpp-sdk-implementation-sharding');
 const compileRoot = resolve(outputRoot, 'compile');
 const generateRoot = resolve(outputRoot, 'generate');
-const sdkRoot = resolve(generateRoot, 'dist', 'cpp_sdk', 'network_server');
+const generateLayout = resolveOfslOutputLayout({ sourceRoot: repoRoot, outputBaseRoot: generateRoot, mode: 'development' });
+const sdkRoot = resolve(generateLayout.paths.generated, 'cpp_sdk', 'network_server');
 const surface = 'Server';
 
 function outputOf(result) {
   return `${result.stdout ?? ''}\n${result.stderr ?? ''}`;
 }
 
-test('大型 v2 C++ SDK implementation 使用显式 manifest 通用分片且每文件小于40K', { timeout: 120_000 }, () => {
+function listFilesRecursive(dir) {
+  const results = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = resolve(dir, entry.name);
+    if (entry.isDirectory()) results.push(...listFilesRecursive(full));
+    else if (entry.isFile()) results.push(full);
+  }
+  return results;
+}
+
+test('大型 v3 Header-Only C++ SDK 使用 owner .hpp + .part-NNN.inl 分片且每文件小于40K', { timeout: 120_000 }, () => {
   const compile = spawnSync(process.execPath, [
     resolve(repoRoot, 'scripts', 'compiler', 'compile-dsl.mjs'),
     resolve(repoRoot, 'ofsl', 'dsl', 'modules', 'network_server', 'network_server.ofsl.ts'),
@@ -29,50 +42,40 @@ test('大型 v2 C++ SDK implementation 使用显式 manifest 通用分片且每�
     resolve(compileRoot, 'ofsl', 'idl', 'network_server', 'network_server.json'),
     '--module', 'network_server',
     '--out-dir', generateRoot,
-  ], { cwd: repoRoot, encoding: 'utf8', windowsHide: true });
+  ], { cwd: repoRoot, env: createOfslOutputLayoutEnvironment(generateLayout), encoding: 'utf8', windowsHide: true });
   assert.equal(generate.status, 0, outputOf(generate));
 
-  const manifestPath = resolve(sdkRoot, `${surface}.sources.json`);
-  assert.equal(existsSync(manifestPath), true, '大型 C++ SDK 必须生成显式 source manifest');
-  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
-  assert.equal(manifest.format, 'ofsl.cpp-sdk-sources.v1');
-  assert.equal(manifest.module, 'network_server');
-  assert.equal(manifest.surface, surface);
-  assert.equal(manifest.sources[0], `${surface}.cpp`);
-  assert.ok(manifest.sources.length > 1, 'Server 必须拆为 entry + implementation parts');
-  assert.ok(manifest.privateSupport.length > 1, 'canonical support 必须由 umbrella + fragments 组成');
-  assert.equal(new Set([...manifest.sources, ...manifest.privateSupport]).size,
-    manifest.sources.length + manifest.privateSupport.length, 'manifest 不得重复列出 part');
-
-  for (const relativePath of [...manifest.sources, ...manifest.privateSupport, `${surface}.sources.json`]) {
-    assert.match(relativePath, /^[A-Za-z0-9_.-]+$/u, `manifest 路径必须是同目录 canonical 文件名：${relativePath}`);
-    const absolutePath = resolve(sdkRoot, relativePath);
-    assert.equal(existsSync(absolutePath), true, `manifest part 缺失：${relativePath}`);
-    const text = readFileSync(absolutePath, 'utf8');
-    assert.ok(Buffer.byteLength(text, 'utf8') < 40_000, `${relativePath} 必须严格小于40K`);
-    assert.equal(text, `${text.trimEnd()}\n`, `${relativePath} 必须只保留一个文件末尾换行`);
+  assert.equal(existsSync(resolve(sdkRoot, `${surface}.hpp`)), true, '必须生成聚合头 Server.hpp');
+  assert.equal(existsSync(resolve(sdkRoot, `${surface}Types.hpp`)), true, '必须生成类型入口 ServerTypes.hpp');
+  for (const forbidden of [
+    `${surface}.sources.json`,
+    `${surface}.cpp`,
+    `${surface}.support.hpp`,
+  ]) {
+    assert.equal(existsSync(resolve(sdkRoot, forbidden)), false, `Header-Only 模式不得生成已淘汰文件：${forbidden}`);
   }
 
-  const sourceNames = readdirSync(sdkRoot, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && new RegExp(`^${surface}(?:\\.part-\\d{3})?\\.cpp$`, 'u').test(entry.name))
-    .map((entry) => entry.name)
-    .sort();
-  assert.deepEqual(sourceNames, [...manifest.sources].sort(), '目录 source parts 必须与 manifest exact-set 一致');
-  const supportNames = readdirSync(sdkRoot, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && new RegExp(`^${surface}\\.support(?:\\.part-\\d{3}\\.inc|\\.hpp)$`, 'u').test(entry.name))
-    .map((entry) => entry.name)
-    .sort();
-  assert.deepEqual(supportNames, [...manifest.privateSupport].sort(), '目录 private support 必须与 manifest exact-set 一致');
-
-  const umbrella = readFileSync(resolve(sdkRoot, `${surface}.support.hpp`), 'utf8');
-  for (const name of manifest.privateSupport.filter((entry) => entry.endsWith('.inc'))) {
-    assert.match(umbrella, new RegExp(`#include "${name.replaceAll('.', '\\.') }"`, 'u'));
+  const allFiles = listFilesRecursive(sdkRoot);
+  const headerAndInlineFiles = allFiles.filter((file) => /\.(?:hpp|inl)$/u.test(file));
+  assert.ok(headerAndInlineFiles.length > 2, 'network_server 必须生成聚合头与多个 owner 头');
+  for (const file of allFiles) {
+    const rel = relative(sdkRoot, file).replaceAll('\\', '/');
+    if (rel === 'MatrixMain.cpp' || /^MatrixMain\.part-\d{3}\.inc$/u.test(rel)) continue;
+    assert.match(rel, /\.(?:hpp|inl)$/u, `SDK 目录不得包含非 Header-Only 产物：${rel}`);
+    const text = readFileSync(file, 'utf8');
+    assert.ok(Buffer.byteLength(text, 'utf8') < 40_000, `${rel} 必须严格小于40K`);
+    assert.equal(text, `${text.trimEnd()}\n`, `${rel} 必须只保留一个文件末尾换行`);
+    assert.doesNotMatch(text, /#include\s*<(?:vector|string|map|set|optional|variant|stdexcept|memory|span)>/u, `${rel} 不得引入 STL 容器或异常头`);
+    assert.doesNotMatch(text, /\bOFSLError\b|\bthrow\b|ofstd_canonical_json\.h/u, `${rel} 不得包含旧异常或 ofstd_canonical_json.h`);
   }
-  const implementationText = manifest.sources.slice(1)
-    .map((name) => readFileSync(resolve(sdkRoot, name), 'utf8'))
-    .join('\n');
-  assert.match(implementationText, new RegExp(`#include "${surface}\\.support\\.hpp"`, 'u'));
-  assert.doesNotMatch(implementationText, /CanonicalJsonTypeDescriptor/u, 'owner parts 不得复制完整 canonical codec');
-  assert.equal(basename(manifestPath), `${surface}.sources.json`);
 
+  const inlFiles = allFiles.filter((file) => file.endsWith('.inl'));
+  for (const inlFile of inlFiles) {
+    const inlText = readFileSync(inlFile, 'utf8');
+    assert.match(inlText, /#error\s+"请通过 .*\.hpp 包含此实现分片，禁止直接包含"/u);
+    const parentHpp = resolve(dirname(inlFile), `${relative(dirname(inlFile), inlFile).replace(/\.part-\d{3}\.inl$/u, '.hpp')}`);
+    assert.equal(existsSync(parentHpp), true, `实现分片缺少对应主头：${parentHpp}`);
+    const parentText = readFileSync(parentHpp, 'utf8');
+    assert.match(parentText, new RegExp(`#include "${relative(dirname(inlFile), inlFile).replaceAll('.', '\\.')}"`, 'u'));
+  }
 });

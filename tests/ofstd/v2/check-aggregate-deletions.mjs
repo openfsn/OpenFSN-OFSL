@@ -16,7 +16,7 @@ const generatedRoot = outputLayout.paths.generated;
 const { rows } = loadAggregateAllocation({ root: outputRoot });
 const deleted = rows.filter((row) => row.action === 'delete');
 assert.equal(deleted.length, 24, 'Aggregate 必须验收24个 Collections旧CRUD tombstone');
-const sdkTextExtensions = new Set(['.c', '.cc', '.cpp', '.h', '.hpp', '.js', '.ts']);
+const sdkTextExtensions = new Set(['.c', '.cc', '.cpp', '.h', '.hpp', '.inl', '.js', '.ts']);
 
 const dsl = readFileSync(new URL('ofsl/dsl/modules/collections/collections.ofsl.ts', root), 'utf8');
 const ir = JSON.parse(readFileSync(new URL('ofsl/ir/collections/collections.ir.json', root), 'utf8'));

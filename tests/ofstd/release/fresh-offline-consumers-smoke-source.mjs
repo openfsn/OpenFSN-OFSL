@@ -286,7 +286,7 @@ export function buildNativeSmokeSource(item, threadCheck = null, idls = {}) {
     const randomSymbol = findGlobalSymbol(idl, (symbol) => symbol.v2?.publicSubject === 'random');
     if (!randomSymbol?.v2?.publicOwner || !randomSymbol.v2.publicMethod) throw new Error('foundation IDL 缺少 SecureRandom canonical owner/method');
     const owner = ownerClass(randomSymbol.v2.publicOwner);
-    return `#include "${owner}.hpp"\n#include <array>\n#include <cstdint>\n#include <span>\nint main() { try { std::array<std::uint8_t, 4> bytes{}; openfsn::foundation::${owner}::${cppMethod(randomSymbol.v2.publicMethod)}(std::span<std::uint8_t>(bytes)); return 0; } catch (...) { return 1; } }\n`;
+    return `#include "${owner}.hpp"\n#include <cstdint>\nint main() { uint8_t bytes[4]{}; const auto status = openfsn::foundation::${owner}::${cppMethod(randomSymbol.v2.publicMethod)}(bytes, sizeof(bytes)); return status.ok() ? 0 : 1; }\n`;
   }
   if (item.unit === 'execution' && threadCheck?.status === 'supported') {
     const thread = idl.types?.Thread;
@@ -303,7 +303,7 @@ export function buildNativeSmokeSource(item, threadCheck = null, idls = {}) {
     if (!create?.publicMethod || !join?.publicMethod || !destroy?.publicMethod || !callbackCreate?.publicMethod || !callbackDestroy?.publicMethod) {
       throw new Error('execution IDL 缺少 Thread/Callback canonical methods');
     }
-    return `#include "owners/${threadClass}.hpp"\n#include "owners/${callbackClass}.hpp"\n#include <cstdint>\n#include <span>\n#include <utility>\n#include <vector>\nint main() { try { auto callback = openfsn::execution::${callbackClass}::${cppMethod(callbackCreate.publicMethod)}([](std::int32_t kind, std::uint64_t scalar, std::vector<std::uint8_t> bytes) { return openfsn::execution::WorkResult{kind + 1, scalar + 1, std::move(bytes)}; }); std::vector<std::uint8_t> payload{1, 2, 3}; auto thread = openfsn::execution::${threadClass}::${cppMethod(create.publicMethod)}(callback, 10, 100, std::span<const std::uint8_t>(payload)); const auto result = thread.${cppMethod(join.publicMethod)}(); thread.${cppMethod(destroy.publicMethod)}(); callback.${cppMethod(callbackDestroy.publicMethod)}(); return result.kind == 11 && result.scalarPayload == 101 && result.bytesPayload == std::vector<std::uint8_t>({1, 2, 3}) ? 0 : 1; } catch (...) { return 2; } }\n`;
+    return `#include "owners/${threadClass}.hpp"\n#include "owners/${callbackClass}.hpp"\n#include <cstdint>\nint main() { auto callbackRes = openfsn::execution::${callbackClass}::${cppMethod(callbackCreate.publicMethod)}([](int32_t kind, uint64_t scalar, ::openfsn::ByteSpan bytes) noexcept { return openfsn::execution::WorkResult{kind + 1, scalar + 1, ::openfsn::Bytes::fromSpan(bytes)}; }); if (!callbackRes.ok()) return 1; auto callback = static_cast<openfsn::execution::${callbackClass}&&>(callbackRes.value()); const uint8_t payload[] = {1, 2, 3}; auto threadRes = openfsn::execution::${threadClass}::${cppMethod(create.publicMethod)}(callback, 10, 100, ::openfsn::ByteSpan(payload, sizeof(payload))); if (!threadRes.ok()) { callback.${cppMethod(callbackDestroy.publicMethod)}(); return 2; } auto thread = static_cast<openfsn::execution::${threadClass}&&>(threadRes.value()); const auto resultRes = thread.${cppMethod(join.publicMethod)}(); thread.${cppMethod(destroy.publicMethod)}(); callback.${cppMethod(callbackDestroy.publicMethod)}(); if (!resultRes.ok()) return 3; const auto& result = resultRes.value(); return result.kind == 11 && result.scalarPayload == 101 && result.bytesPayload.size() == 3 && result.bytesPayload.data()[0] == 1 && result.bytesPayload.data()[1] == 2 && result.bytesPayload.data()[2] == 3 ? 0 : 4; }\n`;
   }
   const resource = chooseNativeResource(idl);
   if (resource) return buildNativeResourceSmoke(item.unit, idl, resource);
@@ -551,9 +551,11 @@ function buildNativeResourceSmoke(unit, idl, resource) {
   const probeLogicalName = unit === 'memory_buffer' && resource.type === 'Buffer' ? 'bufferGetMaxSize'
     : unit === 'collections' && resource.type === 'Deque' ? 'dequeGetSize' : null;
   const probeFunction = probeLogicalName ? functions.find(({ name }) => name === probeLogicalName)?.fn : null;
-  const probe = probeFunction?.publicMethod ? `if (resource.${cppMethod(probeFunction.publicMethod)}() != ${unit === 'memory_buffer' ? 64 : 0}) return 1;` : '';
+  const probe = probeFunction?.publicMethod
+    ? `const auto probeRes = resource.${cppMethod(probeFunction.publicMethod)}(); if (!probeRes.ok() || probeRes.value() != ${unit === 'memory_buffer' ? 64 : 0}) { resource.${cppMethod(destroy.publicMethod)}(); return 1; }`
+    : '';
   const includeLines = [...includes].map((include) => `#include "${include}"`).join('\n');
-  return `${includeLines}\nint main() { try { auto resource = openfsn::${unit}::${owner}::${cppMethod(resource.factory.publicMethod)}(${args}); ${probe} resource.${cppMethod(destroy.publicMethod)}(); return 0; } catch (...) { return 2; } }\n`;
+  return `${includeLines}\n#include <cstdint>\nint main() { auto resourceRes = openfsn::${unit}::${owner}::${cppMethod(resource.factory.publicMethod)}(${args}); if (!resourceRes.ok()) return 2; auto& resource = resourceRes.value(); ${probe} resource.${cppMethod(destroy.publicMethod)}(); return 0; }\n`;
 }
 
 function buildNativeFunctionSmoke(unit, idl) {
@@ -564,14 +566,14 @@ function buildNativeFunctionSmoke(unit, idl) {
   const args = candidate.fn.params.filter((param) => param.direction !== 'out').map((param) => cppArgumentExpression(param, idl, includes)).join(', ');
   const call = `openfsn::${unit}::${ownerClass(candidate.fn.publicOwner)}::${cppMethod(candidate.fn.publicMethod)}(${args})`;
   const assertion = unit === 'numeric'
-    ? `return ${call}.empty() ? 1 : 0;`
+    ? `const auto output = ${call}; return output.ok() && !output.value().empty() ? 0 : 1;`
     : unit === 'binary'
-      ? `const auto output = ${call}; return output.size() == 1 && output[0] == 1 ? 0 : 1;`
+      ? `const auto output = ${call}; return output.ok() && output.value().size() == 1 && output.value().data()[0] == 1 ? 0 : 1;`
       : unit === 'time'
-        ? `return ${call} == 0 ? 0 : 1;`
-        : `const auto output = ${call}; (void)output; return 0;`;
+        ? `const auto output = ${call}; return output.ok() && output.value() == 0 ? 0 : 1;`
+        : `const auto output = ${call}; return output.ok() ? 0 : 1;`;
   const includeLines = [...includes].map((include) => `#include "${include}"`).join('\n');
-  return `${includeLines}\n#include <cstdint>\n#include <string>\n#include <vector>\nint main() { try { ${assertion} } catch (...) { return 2; } }\n`;
+  return `${includeLines}\n#include <cstdint>\nint main() { ${assertion} }\n`;
 }
 
 function cppArgumentExpression(param, idl, includes) {
@@ -590,8 +592,8 @@ function cppArgumentExpression(param, idl, includes) {
     return `openfsn::${idl.module}::${owner}{${fields}}`;
   }
   if (definition?.kind === 'resource') throw new Error(`${idl.module} native smoke 资源 create 依赖未闭合：${param.name}`);
-  if (typeName === 'bytes') return 'std::vector<std::uint8_t>{1, 2, 3}';
-  if (typeName === 'string') return 'std::string("ofsl")';
+  if (typeName === 'bytes') return '::openfsn::ByteSpan(reinterpret_cast<const uint8_t*>("\x01\x02\x03"), 3U)';
+  if (typeName === 'string') return '::openfsn::StringView("ofsl")';
   if (typeName === 'bool') return 'false';
   if (idl.module === 'numeric' && param.name === 'radix') return '10';
   if (idl.module === 'numeric' && param.name === 'precision') return '0';
@@ -603,8 +605,8 @@ function cppArgumentExpression(param, idl, includes) {
 function cppPrimitiveExpression(typeName) {
   if (['uint64', 'int64'].includes(typeName)) return '1';
   if (typeName === 'bool') return 'false';
-  if (typeName === 'string') return 'std::string("ofsl")';
-  if (typeName === 'bytes') return 'std::vector<std::uint8_t>{}';
+  if (typeName === 'string') return '::openfsn::String("ofsl")';
+  if (typeName === 'bytes') return '::openfsn::Bytes{}';
   return '1';
 }
 

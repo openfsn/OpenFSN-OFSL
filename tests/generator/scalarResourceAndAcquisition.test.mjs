@@ -13,26 +13,25 @@ test('direct resource input 必须是合法 C handle，并在 C/C++/WASM 保留 
     const fn = findFunction(context, name);
     assert.deepEqual(fn.cAbi.params[0].cDecls, ['ofsn_acquisitionprobe_session_t* session']);
     assert.match(fn.cAbi.glueBody, /session->owner != ctx/);
-    // WHY：RFC-0015 必须按共享 owner state 身份判活，避免 raw handle 地址复用导致旧 resource 复活。
-    assert.match(fn.cAbi.sdk.cppBody, /session\.isLiveFor\(owner_state_\)/);
+    // WHY：v3 Header-Only C++ SDK 按共享 owner tag 判活，避免 raw handle 地址复用导致旧 resource 复活。
+    assert.match(fn.cAbi.sdk.cppBody, /session\.bindingIsLiveFor\(/);
     assert.match(fn.cAbi.sdk.v2WasmBody, /session\.nativeHandle/);
   }
 });
 
-test('C++ multi-buffer acquisition 必须先建空 ownership state，再在 try 内逐项 acquire', () => {
+test('C++ multi-buffer acquisition 必须以零异常 RAII OfsnAllocGuard 逐项获取并在失败时安全释放', () => {
   const { context, failures } = buildContext(acquisitionFixture());
   assert.deepEqual(failures, []);
   for (const name of ['multiScalar', 'multiOptional', 'multiOut', 'multiVoid']) {
     const body = findFunction(context, name).cAbi.sdk.cppBody;
-    const tryIndex = body.indexOf('try {');
-    assert.ok(tryIndex > 0, `${name} 缺少 acquisition try`);
+    assert.doesNotMatch(body, /\btry\s*\{|\bcatch\s*\(|\bthrow\b/, `${name} 零异常 C++ SDK 不得含 try/catch/throw`);
+    let previousGuard = -1;
     for (const buffer of ['first', 'second', 'third']) {
-      const declaration = body.indexOf(`${buffer}_buf`);
-      const allocation = body.indexOf(`ofsn_alloc(${buffer}_len)`);
-      assert.ok(declaration >= 0 && declaration < tryIndex, `${name}.${buffer} 必须先建立可释放空状态`);
-      assert.ok(allocation > tryIndex, `${name}.${buffer} 分配必须在 try 内`);
-      const catchIndex = body.indexOf('catch (...)');
-      assert.match(body.slice(catchIndex), new RegExp(`ofsn_free\\(${buffer}_buf\\)`));
+      const copyCall = body.indexOf(`copyInBytes(${buffer}, &ofsl_${buffer}_buf_, &ofsl_${buffer}_len_)`);
+      const guardDecl = body.indexOf(`OfsnAllocGuard ofsl_${buffer}_guard_(ofsl_${buffer}_buf_)`);
+      assert.ok(copyCall > previousGuard, `${name}.${buffer} 必须按序经 copyInBytes 获取`);
+      assert.ok(guardDecl > copyCall, `${name}.${buffer} 获取后必须立即绑定 RAII OfsnAllocGuard`);
+      previousGuard = guardDecl;
     }
   }
 });
@@ -77,15 +76,17 @@ test('buffer-only void/auth-void active 必须实现 pointer+length 与权限顺
   }
 });
 
-test('zero-length multi-buffer 必须投影 null pointer + len=0，并保持 auth 参数在输入前', () => {
+test('zero-length multi-buffer 必须经 copyInBytes 投影 null pointer + len=0，并保持 auth 参数在输入前', () => {
   const { context, failures } = buildContext(acquisitionFixture(true));
   assert.deepEqual(failures, []);
   const fn = findFunction(context, 'multiScalar');
-  assert.match(fn.cAbi.sdk.cppBody, /first_len == 0 \? nullptr/);
+  assert.match(fn.cAbi.sdk.cppBody, /copyInBytes\(first, &ofsl_first_buf_, &ofsl_first_len_\)/);
+  assert.match(fn.cAbi.sdk.cppBody, /copyInBytes\(second, &ofsl_second_buf_, &ofsl_second_len_\)/);
+  assert.match(fn.cAbi.sdk.cppBody, /copyInBytes\(third, &ofsl_third_buf_, &ofsl_third_len_\)/);
   assert.match(fn.cAbi.sdk.v2WasmBody, /first\.byteLength\s*===\s*0\s*\?\s*0/);
   assert.match(fn.cAbi.sdk.v2WasmBody, /second\.byteLength\s*===\s*0\s*\?\s*0/);
   assert.match(fn.cAbi.sdk.v2WasmBody, /third\.byteLength\s*===\s*0\s*\?\s*0/);
-  assert.match(fn.cAbi.signature, /const ofsn_context_t\* context, ofsn_acquisitionprobe_t* ctx, const uint8_t\* first/);
+  assert.match(fn.cAbi.signature, /const ofsn_context_t\* context, ofsn_acquisitionprobe_t\* ctx, const uint8_t\* first/);
 });
 
 function buildContext(idl) {

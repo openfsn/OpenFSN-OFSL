@@ -28,7 +28,7 @@ test('Native 事实按真实宿主收集 Platform PAL 源', () => {
   const palRecords = [...nativeFacts.units.platform.sourceOwners, ...nativeFacts.units.platform.sharedCore]
     .filter((record) => record.source.includes('/cpp/pal/platform/'))
     .sort((left, right) => left.source.localeCompare(right.source));
-  const expectedRecords = ['app_directory', 'capability_list', 'environment', 'process_info', 'runtime_info', 'system_info']
+  const expectedRecords = ['app_directory', 'capability_list', 'environment', 'environment_info', 'process_info', 'runtime_info', 'system_info']
     .map((name) => ({
       source: resolve(rootDir, `cpp/pal/platform/${host}/${name}_${host}.cpp`).replaceAll('\\', '/'),
       owner: 'platform',
@@ -45,7 +45,7 @@ for (const unit of ['execution', 'collections', 'synchronization']) {
     assert.deepEqual(result.generatedInputModules, ['memory_buffer']);
     const sources = [...result.libraries[0].sourceOwners, ...result.libraries[0].sharedCore];
     assert.ok(sources.some((record) => record.source === 'generated/cpp/memory_buffer/memory_buffer_c_api.cpp'));
-    assert.ok(sources.some((record) => record.source === 'generated/cpp_sdk/memory_buffer/MemoryBuffer.cpp'));
+    assert.equal(sources.some((record) => record.source.endsWith('MemoryBuffer.cpp')), false);
     const sdkDependencyModules = resolveModuleSdkDependencyUnits(result.moduleNames);
     const steps = planNativeGeneratorSteps({ moduleNames: result.moduleNames, sdkDependencyModules,
       generatedInputModules: result.generatedInputModules });

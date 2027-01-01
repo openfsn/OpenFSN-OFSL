@@ -25,14 +25,8 @@ test('Linux POSIX filesystem_io / meta / lock 与 statfs 子路径实测', {
   const catalogPath = resolve(layout.paths.generated, 'metadata', 'permission-catalog', 'filesystem_io.json');
 
   const fsSo = resolve(fsLibDir, 'libofsl_filesystem.so');
-  const ioSdkStatic = resolve(fsLibDir, 'libofsl_filesystem_io_cpp_sdk_static.a');
-  const metaSdkStatic = resolve(fsLibDir, 'libofsl_filesystem_meta_cpp_sdk_static.a');
-  const lockSdkStatic = resolve(fsLibDir, 'libofsl_filesystem_lock_cpp_sdk_static.a');
   for (const required of [
     fsSo,
-    ioSdkStatic,
-    metaSdkStatic,
-    lockSdkStatic,
     resolve(ioSdkInclude, 'FilesystemIo.hpp'),
     resolve(metaSdkInclude, 'FilesystemMeta.hpp'),
     resolve(lockSdkInclude, 'FilesystemLock.hpp'),
@@ -64,9 +58,6 @@ test('Linux POSIX filesystem_io / meta / lock 与 statfs 子路径实测', {
       `-I${resolve(repoRoot, 'cpp/c_api')}`,
       `-I${resolve(repoRoot, 'cpp/runtime')}`,
       resolve(repoRoot, 'tests/filesystem_io/native/filesystem_io_posix_suite.cpp'),
-      ioSdkStatic,
-      metaSdkStatic,
-      lockSdkStatic,
       resolve(workDir, 'libofsl_filesystem.so'),
       '-Wl,-rpath,$ORIGIN',
       '-lpthread',

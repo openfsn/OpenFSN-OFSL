@@ -1,9 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 import { extractCurrentInventory, validateReviewedProjectionUniqueness } from './inventoryModel.mjs';
 import { isClosedPublicVerb, PUBLIC_OWNER_PATTERN } from '../../../scripts/compiler/lib/v2-public-surface-registry.mjs';
+import { resolveOfslLayoutPath } from '../../../scripts/lib/ofsl-output-layout.mjs';
+import { resolveRunnerLayout } from '../../framework/ofslRunnerLayout.mjs';
+
+const OUTPUT_LAYOUT = resolveRunnerLayout({ sourceRoot: fileURLToPath(new URL('../../..', import.meta.url)) });
 
 function targetRows() {
   return readdirSync(new URL('./target-decisions/', import.meta.url))
@@ -140,16 +145,16 @@ const COLLECTIONS_DSL_PATH = new URL('../../../ofsl/dsl/modules/collections/coll
 const COLLECTIONS_IR_PATH = new URL('../../../ofsl/ir/collections/collections.ir.json', import.meta.url);
 const COLLECTIONS_IDL_PATH = new URL('../../../ofsl/idl/collections/collections.json', import.meta.url);
 const COLLECTIONS_C_HEADER_PATH = new URL('../../../cpp/c_api/ofsn_collections.h', import.meta.url);
-const COLLECTIONS_TS_TYPES_PATH = new URL('../../../dist/ts/collections/CollectionsTypes.ts', import.meta.url);
-const COLLECTIONS_TS_VALUE_PATH = new URL('../../../dist/ts/collections/owners/Value.ts', import.meta.url);
-const COLLECTIONS_TS_LIST_PATH = new URL('../../../dist/ts/collections/owners/List.ts', import.meta.url);
-const COLLECTIONS_TS_MAP_PATH = new URL('../../../dist/ts/collections/owners/Map.ts', import.meta.url);
-const COLLECTIONS_TS_SET_PATH = new URL('../../../dist/ts/collections/owners/Set.ts', import.meta.url);
-const COLLECTIONS_CPP_SDK_PATH = new URL('../../../dist/cpp_sdk/collections/Collections.hpp', import.meta.url);
-const COLLECTIONS_CPP_VALUE_PATH = new URL('../../../dist/cpp_sdk/collections/owners/Value.hpp', import.meta.url);
-const COLLECTIONS_CPP_LIST_PATH = new URL('../../../dist/cpp_sdk/collections/owners/List.hpp', import.meta.url);
-const COLLECTIONS_CPP_MAP_PATH = new URL('../../../dist/cpp_sdk/collections/owners/Map.hpp', import.meta.url);
-const COLLECTIONS_CPP_SET_PATH = new URL('../../../dist/cpp_sdk/collections/owners/Set.hpp', import.meta.url);
+const COLLECTIONS_TS_TYPES_PATH = resolveOfslLayoutPath(OUTPUT_LAYOUT, 'dist/ts/collections/CollectionsTypes.ts');
+const COLLECTIONS_TS_VALUE_PATH = resolveOfslLayoutPath(OUTPUT_LAYOUT, 'dist/ts/collections/owners/Value.ts');
+const COLLECTIONS_TS_LIST_PATH = resolveOfslLayoutPath(OUTPUT_LAYOUT, 'dist/ts/collections/owners/List.ts');
+const COLLECTIONS_TS_MAP_PATH = resolveOfslLayoutPath(OUTPUT_LAYOUT, 'dist/ts/collections/owners/Map.ts');
+const COLLECTIONS_TS_SET_PATH = resolveOfslLayoutPath(OUTPUT_LAYOUT, 'dist/ts/collections/owners/Set.ts');
+const COLLECTIONS_CPP_SDK_PATH = resolveOfslLayoutPath(OUTPUT_LAYOUT, 'dist/cpp_sdk/collections/Collections.hpp');
+const COLLECTIONS_CPP_VALUE_PATH = resolveOfslLayoutPath(OUTPUT_LAYOUT, 'dist/cpp_sdk/collections/owners/Value.hpp');
+const COLLECTIONS_CPP_LIST_PATH = resolveOfslLayoutPath(OUTPUT_LAYOUT, 'dist/cpp_sdk/collections/owners/List.hpp');
+const COLLECTIONS_CPP_MAP_PATH = resolveOfslLayoutPath(OUTPUT_LAYOUT, 'dist/cpp_sdk/collections/owners/Map.hpp');
+const COLLECTIONS_CPP_SET_PATH = resolveOfslLayoutPath(OUTPUT_LAYOUT, 'dist/cpp_sdk/collections/owners/Set.hpp');
 
 const COLLECTIONS_SCHEMA_TYPES = Object.freeze({
   Value: {
@@ -265,12 +270,12 @@ function assertCollectionsGeneratedProjections(selected) {
   for (const owner of ['Value', 'List', 'Map', 'Set']) {
     assert.match(cpp, new RegExp(`#include \\"owners/${owner}\\.hpp\\"`), `Collections.hpp 缺少 ${owner} owner include`);
   }
-  assert.match(cppValue, /struct Value \{[\s\S]*ValueKind kindValue;[\s\S]*std::uint64_t scalarPayload;[\s\S]*std::vector<std::uint8_t> bytesPayload;/);
-  assert.match(cppList, /struct List \{[\s\S]*std::vector<::openfsn::collections::Value> values;[\s\S]*static ::openfsn::collections::List sort\(/);
-  assert.match(cppList, /static ::openfsn::collections::List reverse\(/);
-  assert.match(cppList, /static ::openfsn::collections::List rotate\(/);
-  assert.match(cppMap, /struct Map \{[\s\S]*std::vector<::openfsn::collections::Value> keys;[\s\S]*std::vector<::openfsn::collections::Value> values;/);
-  assert.match(cppSet, /struct Set \{[\s\S]*std::vector<::openfsn::collections::Value> values;/);
+  assert.match(cppValue, /struct Value \{[\s\S]*ValueKind kindValue\{\};[\s\S]*uint64_t scalarPayload\{\};[\s\S]*::openfsn::Bytes bytesPayload\{\};/);
+  assert.match(cppList, /struct List \{[\s\S]*::openfsn::Array<::openfsn::collections::Value> values\{\};[\s\S]*static ::openfsn::Result<::openfsn::collections::List> sort\(/);
+  assert.match(cppList, /static ::openfsn::Result<::openfsn::collections::List> reverse\(/);
+  assert.match(cppList, /static ::openfsn::Result<::openfsn::collections::List> rotate\(/);
+  assert.match(cppMap, /struct Map \{[\s\S]*::openfsn::Array<::openfsn::collections::Value> keys\{\};[\s\S]*::openfsn::Array<::openfsn::collections::Value> values\{\};/);
+  assert.match(cppSet, /struct Set \{[\s\S]*::openfsn::Array<::openfsn::collections::Value> values\{\};/);
 }
 
 function lifecycle(owner) {

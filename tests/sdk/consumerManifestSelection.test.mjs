@@ -184,12 +184,12 @@ test('合法单模块路径仍能准确归属 platform', () => {
 test('consumerManifestUsesCanonicalCryptoModuleSurfaces', () => {
   const canonicalAssets = [
     asset('modules/crypto_primitives/c/bin/windows-x64/ofsl_crypto_primitives.dll'),
-    asset('modules/crypto_primitives/cpp/lib/windows-x64/ofsl_crypto_primitives_cpp_sdk_static.lib'),
+    asset('modules/crypto_primitives/cpp/lib/windows-x64/ofsl_crypto_primitives.lib'),
     asset('modules/crypto_primitives/wasm/crypto_primitives.wasm'),
   ];
   const retiredRootAssets = [
     asset('c/bin/windows-x64/ofsl_crypto_primitives.dll'),
-    asset('cpp/lib/windows-x64/ofsl_crypto_primitives_cpp_sdk_static.lib'),
+    asset('cpp/lib/windows-x64/ofsl_crypto_primitives.lib'),
     asset('wasm/crypto_primitives.wasm'),
   ];
   withSdkManifest({
@@ -213,7 +213,7 @@ test('consumerManifestUsesCanonicalCryptoModuleSurfaces', () => {
     const cppRoute = manifest.routes.find((route) => route.source === 'nativeAssets' && route.target === 'cpp');
     const wasmRoute = manifest.routes.find((route) => route.source === 'nativeAssets' && route.target === 'wasm');
     assert.deepEqual(cRoute.assets, ['modules/crypto_primitives/c/bin/windows-x64/ofsl_crypto_primitives.dll']);
-    assert.deepEqual(cppRoute.assets, ['modules/crypto_primitives/cpp/lib/windows-x64/ofsl_crypto_primitives_cpp_sdk_static.lib']);
+    assert.deepEqual(cppRoute.assets, ['modules/crypto_primitives/cpp/lib/windows-x64/ofsl_crypto_primitives.lib']);
     assert.deepEqual(wasmRoute.assets, ['modules/crypto_primitives/wasm/crypto_primitives.wasm']);
   });
 });

@@ -20,7 +20,7 @@ test('json_value 必须映射到双轨公共类型并使用 UTF-8 JSON carrier',
   assert.deepEqual(logicalType, { type: 'json_value' });
   assert.deepEqual(
     derivePublicTypes(logicalType, {}, ['ts', 'cpp_sdk']),
-    { ts: 'JsonValue', cpp_sdk: 'openfsn::JsonValue' },
+    { ts: 'JsonValue', cpp_sdk: '::openfsn::JsonValue' },
   );
   assert.equal(resolveAbiKind(logicalType), 'utf8_json');
 });
@@ -66,7 +66,7 @@ test('完整 emit context 必须将 json_value 视为无依赖的共享公共类
   assert.deepEqual(failures, []);
   assert.equal(context.functions[0].cAbi.params[0].abiKind, 'utf8_json');
   assert.equal(context.functions[0].cAbi.params[0].publicTypes.ts, 'JsonValue');
-  assert.equal(context.functions[0].cAbi.params[0].publicTypes.cpp_sdk, 'openfsn::JsonValue');
+  assert.equal(context.functions[0].cAbi.params[0].publicTypes.cpp_sdk, '::openfsn::JsonValue');
 });
 
 test('TypeScript DTO sidecar 为嵌套 JsonValue 字段导入 runtime 类型', () => {

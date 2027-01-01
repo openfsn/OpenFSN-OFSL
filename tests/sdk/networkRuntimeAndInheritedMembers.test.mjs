@@ -142,9 +142,10 @@ test('真实 CMake 配置：独立 OFSLNetworkRuntime 经 find_dependency 兄弟
     ], { cwd: consumer, encoding: 'utf8', timeout: 30_000, maxBuffer: 1024 * 1024 });
   };
 
-  // 1) 同版本、同摘要跨兄弟子目录 via 兄弟 ofsl-network-runtime 目录共存必须成功（无需把 runtime 放进 CMAKE_PREFIX_PATH）
+  // 1) 同版本、同摘要跨兄弟子目录 via 兄弟 ofsl-network-runtime 与 ofsl-network_capability 共存必须成功（无需把依赖放进 CMAKE_PREFIX_PATH）
   const groupV1Ok = resolve(workDir, 'install-v1-ok');
   seedRuntimePkg(groupV1Ok, planV1);
+  seedUnitPkg(groupV1Ok, 'network_capability', 'OFSLNetwork', planV1);
   const httpV1 = seedUnitPkg(groupV1Ok, 'network_http', 'OFSLHTTP', planV1);
   const tcpV1Ok = seedUnitPkg(groupV1Ok, 'network_tcp', 'OFSLTCP', planV1);
   const okRes = runCmake('case-coexist-ok', httpV1, tcpV1Ok);
@@ -153,6 +154,7 @@ test('真实 CMake 配置：独立 OFSLNetworkRuntime 经 find_dependency 兄弟
   // 2) 跨兄弟子目录不同版本必须被拦截
   const groupV2 = resolve(workDir, 'install-v2');
   seedRuntimePkg(groupV2, planV2);
+  seedUnitPkg(groupV2, 'network_capability', 'OFSLNetwork', planV2);
   const tcpV2 = seedUnitPkg(groupV2, 'network_tcp', 'OFSLTCP', planV2);
   const verRes = runCmake('case-version-conflict', httpV1, tcpV2, '2.11.0');
   assert.notEqual(verRes.status, 0, '跨版本共存必须失败');
@@ -161,6 +163,7 @@ test('真实 CMake 配置：独立 OFSLNetworkRuntime 经 find_dependency 兄弟
   // 3) 同版本但不同安装前缀下的动态库内容被篡改必须拒绝
   const groupBadDll = resolve(workDir, 'install-v1-bad-dll');
   seedRuntimePkg(groupBadDll, planV1, { dllBytes: 'tampered-dll\n' });
+  seedUnitPkg(groupBadDll, 'network_capability', 'OFSLNetwork', planV1);
   const tcpBadDll = seedUnitPkg(groupBadDll, 'network_tcp', 'OFSLTCP', planV1);
   const dllRes = runCmake('case-dll-mismatch', httpV1, tcpBadDll);
   assert.notEqual(dllRes.status, 0, '动态库内容不一致必须失败');
@@ -170,6 +173,7 @@ test('真实 CMake 配置：独立 OFSLNetworkRuntime 经 find_dependency 兄弟
   if (isWin) {
     const groupBadLib = resolve(workDir, 'install-v1-bad-lib');
     seedRuntimePkg(groupBadLib, planV1, { libBytes: 'tampered-lib\n' });
+    seedUnitPkg(groupBadLib, 'network_capability', 'OFSLNetwork', planV1);
     const tcpBadLib = seedUnitPkg(groupBadLib, 'network_tcp', 'OFSLTCP', planV1);
     const libRes = runCmake('case-lib-mismatch', httpV1, tcpBadLib);
     assert.notEqual(libRes.status, 0, '导入库内容不一致必须失败');

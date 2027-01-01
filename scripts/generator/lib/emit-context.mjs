@@ -268,10 +268,6 @@ export function buildEmitContext({
   if (isV2) {
     context.cppV2PublicTypeBindings.json_value = '::openfsn::JsonValue';
     context.tsV2PublicTypeBindings.json_value = 'JsonValue';
-    if (containsJsonValue([idl.types, rawFunctions])) {
-      context.cppPublicTypeIncludes = [...context.cppPublicTypeIncludes,
-        '"ofstd_canonical_json.h"'];
-    }
   }
   context.callbackTypeModelList = buildCallbackTypeModels({
     types: idl.types ?? {},
@@ -285,7 +281,7 @@ export function buildEmitContext({
   context.namedTypeModelList = sortNamedTypeModelsForCpp(context.namedTypeModels);
   context.enumTypeModelList = Object.values(context.namedTypeModels).filter((model) => model.kind === 'enum');
   context.unionTypeModelList = Object.values(context.namedTypeModels).filter((model) => model.kind === 'union');
-  context.cppVariantInclude = context.unionTypeModelList.length > 0 ? '\n#include <variant>' : '';
+  context.cppVariantInclude = '';
   context.exceptionAdapterCode = buildExceptionAdapterCode({
     exceptionAdapters: context.exceptionAdapters,
     moduleName,
@@ -352,12 +348,12 @@ export function buildEmitContext({
     wasmAssetName: context.wasmAssetName,
     canonicalJsonTypesLiteral: buildCanonicalJsonTypesLiteral(idl.types ?? {}),
   });
-  context.cppSpanInclude = deriveCppSpanInclude(context.publicOwnerModels);
-  context.cppFunctionalInclude = deriveCppFunctionalInclude(context.publicOwnerModels);
+  context.cppSpanInclude = '';
+  context.cppFunctionalInclude = '';
   context.v2Projection = isV2 ? buildV2Projection(context.functions) : null;
   context.usesSetValue = isV2 && usesSetType(idl.types ?? {}, context.functions);
-  context.cppSetInclude = context.usesSetValue ? '\n#include <set>' : '';
-  context.cppCanonicalSetCodec = isV2 && context.usesSetValue ? buildCppCanonicalSetCodec() : '';
+  context.cppSetInclude = '';
+  context.cppCanonicalSetCodec = '';
   if (isV2) {
     validateV2CAbiSurface(context, failures, generatedCSymbols ?? createGeneratedCSymbolRegistry());
   }
@@ -381,8 +377,17 @@ export function buildEmitContext({
   const cppTypeSidecarRequired = context.deliveryProfile !== 'test_fixture'
     && (scalarTypeNames.length > 0 || context.namedTypeModelList.length > 0);
   context.cppTypeSidecarInclude = cppTypeSidecarRequired ? `\n#include "${sdkSurface}Types.hpp"` : '';
-  context.cppEnumSupportInclude = context.enumTypeModelList.length > 0 ? '\n#include <stdexcept>' : '';
-  context.cppV2SupportCode = isV2 ? buildV2CppCanonicalSupport(context) : '';
+  context.cppEnumSupportInclude = '';
+  context.cppSdkNeedsJson = isV2 && (
+    moduleName === 'network_capability'
+    || containsJsonValue([idl.types, rawFunctions])
+    || context.functions.some((fn) =>
+      fn.cAbi?.returns?.abiKind === 'utf8_json'
+      || fn.cAbi?.returns?.abiKind === 'union'
+      || (fn.cAbi?.params ?? []).some((param) => param.abiKind === 'utf8_json' || param.abiKind === 'union')
+      || Boolean(fn.operationModel?.metadataPayload))
+  );
+  context.cppV2SupportCode = '';
   context.cppSdkPrivateSupportInclude = '';
   context.nativeExportSurface = buildNativeExportSurface({
     moduleName,

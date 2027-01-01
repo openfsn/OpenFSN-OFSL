@@ -652,20 +652,20 @@ test('OFSTD profile readback 在临时 assembly 恢复后读取 generated manife
   );
 });
 
-test('普通模块物化 expected paths 必须包含当前宿主 cpp_sdk_static 预编译库', (t) => {
+test('普通模块物化 expected paths 包含当前宿主纯 C ABI 预编译库与 Header-Only 底座头，不含 cpp_sdk_static', (t) => {
   const generatedRoot = createGeneratedInventoryFixture(t, repoRoot, ['filesystem_io']);
   const expectedPath = process.platform === 'win32'
-    ? 'modules/filesystem_io/cpp/lib/windows-x64/ofsl_filesystem_io_cpp_sdk_static.lib'
+    ? 'modules/filesystem_io/cpp/bin/windows-x64/ofsl_filesystem.dll'
     : process.platform === 'darwin'
-      ? `modules/filesystem_io/cpp/lib/${process.arch === 'arm64' ? 'macos-aarch64' : 'macos-x86_64'}/libofsl_filesystem_io_cpp_sdk_static.a`
+      ? `modules/filesystem_io/cpp/bin/${process.arch === 'arm64' ? 'macos-aarch64' : 'macos-x86_64'}/libofsl_filesystem.dylib`
       : process.platform === 'linux'
-        ? `modules/filesystem_io/cpp/lib/${process.arch === 'arm64' ? 'linux-aarch64' : 'linux-x64'}/libofsl_filesystem_io_cpp_sdk_static.a`
+        ? `modules/filesystem_io/cpp/bin/${process.arch === 'arm64' ? 'linux-aarch64' : 'linux-x64'}/libofsl_filesystem.so`
         : null;
   assert.ok(expectedPath, `当前宿主 ${process.platform}/${process.arch} 必须显式判定，不得静默归入 Linux`);
-  assert.ok(
-    expectedMaterializedPaths({ moduleNames: ['filesystem_io'], generatedRoot }).includes(expectedPath),
-    `普通模块物化 expected paths 缺少当前宿主 cpp_sdk_static：${expectedPath}`,
-  );
+  const paths = expectedMaterializedPaths({ moduleNames: ['filesystem_io'], generatedRoot });
+  assert.ok(paths.includes(expectedPath), `普通模块物化 expected paths 缺少当前宿主纯 C ABI 动态库：${expectedPath}`);
+  assert.ok(paths.includes('modules/filesystem_io/cpp/include/ofsn_cpp_sdk_base.hpp'), '普通模块物化 expected paths 缺少 Header-Only C++ SDK 共享底座头');
+  assert.equal(paths.some((path) => path.includes('cpp_sdk_static')), false, 'Header-Only 模式不得再物化 cpp_sdk_static');
 });
 
 test('readback 必须拒绝目录、空文件和伪造 tgz', () => {
@@ -700,11 +700,10 @@ test('tgz readback 必须校验 package name/version，foundation 映射 OFSTD p
   }
 });
 
-test('Native readback 使用默认 shared 与显式 both 配置各自完整的 Windows 库集合', () => {
+test('Native readback 使用默认 shared 与显式 both 配置各自完整的纯 C ABI Windows 库集合', () => {
   assert.deepEqual(requiredNativeArtifactPaths('filesystem_io', 'win32'), [
     'build/native/filesystem_io/ofsl_filesystem_io.dll',
     'build/native/filesystem_io/ofsl_filesystem_io.lib',
-    'build/native/filesystem_io/ofsl_filesystem_io_cpp_sdk_static.lib',
   ]);
   const library = { id: 'filesystem_io', units: ['filesystem_io'], linkage: 'both' };
   const staticLinkClosure = {
@@ -718,7 +717,6 @@ test('Native readback 使用默认 shared 与显式 both 配置各自完整的 W
     'build/native/filesystem_io/ofsl_filesystem_io_static.lib',
     'build/native/filesystem_io/ofsl_filesystem_io_static.link.json',
     'build/native/dependencies/ofsl_runtime/ofsl_runtime.lib',
-    'build/native/filesystem_io/ofsl_filesystem_io_cpp_sdk_static.lib',
   ]);
   assert.throws(() => requiredNativeArtifactPaths('filesystem_io', 'win32', 'x64', { library }), /真实依赖元数据/u);
 });

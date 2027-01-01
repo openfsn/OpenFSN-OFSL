@@ -16,10 +16,9 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { loadModulesRegistry } from '../generator/load-sdk-targets.mjs';
-import { readCppSdkSourceManifest } from '../generator/lib/cpp-sdk-sharding.mjs';
 import { loadOfslPackagePlan } from '../lib/ofsl-package-plan-loader.mjs';
 import { getOfslNativeLibraryPlan } from '../lib/ofsl-package-plan.mjs';
-import { nativeBinaryArtifactSpecs, resolveNativeCppSdkMode } from '../native/native-artifact-specs.mjs';
+import { nativeBinaryArtifactSpecs } from '../native/native-artifact-specs.mjs';
 import { listCppSdkOwnerHeaderClosure } from './materialize-delivery-inventory.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -32,6 +31,10 @@ const runtimeHeaders = [
   'ofsn_random.h',
   'ofsn_runtime.h',
   'ofsn_status.h',
+];
+const cppRuntimeHeaders = [
+  'ofsn_cpp_sdk_base.hpp',
+  'ofsn_cpp_json.hpp',
 ];
 
 export function resolveSdkCompositionCppDeliveryPlan(options = {}) {
@@ -51,11 +54,18 @@ export function resolveSdkCompositionCppDeliveryPlan(options = {}) {
   }
   const platform = resolveNativeStaticLibraryPlatform(options.platform ?? process.platform, options.arch ?? process.arch);
   const includeRoot = 'include/OpenFSN/OFSL';
-  const entries = runtimeHeaders.map((name) => ({
-    from: `cpp/runtime/${name}`,
-    to: `${includeRoot}/${name}`,
-    kind: 'runtime_header',
-  }));
+  const entries = [
+    ...runtimeHeaders.map((name) => ({
+      from: `cpp/runtime/${name}`,
+      to: `${includeRoot}/${name}`,
+      kind: 'runtime_header',
+    })),
+    ...cppRuntimeHeaders.map((name) => ({
+      from: `cpp/runtime/${name}`,
+      to: `${includeRoot}/${name}`,
+      kind: 'cpp_runtime_header',
+    })),
+  ];
   const libraries = getOfslNativeLibraryPlan(packagePlan, [`composition:${compositionName}`]);
   const needsStaticRuntime = libraries.some((library) => library.linkage !== 'shared' && !library.units.includes('foundation'));
   const isNetworkComposition = composition.family === 'network' || composition.identity?.family === 'network';
@@ -98,14 +108,6 @@ export function resolveSdkCompositionCppDeliveryPlan(options = {}) {
     if (typeof sdkSurface !== 'string' || !/^[A-Z][A-Za-z0-9]*$/u.test(sdkSurface)) {
       throw new Error(`SDK composition unit ${moduleName} 缺少 sdkSurface`);
     }
-    const sourceFailures = [];
-    const sourcePlan = readCppSdkSourceManifest(resolve(generatedRoot, 'cpp_sdk', moduleName), {
-      moduleName,
-      surface: sdkSurface,
-      failures: sourceFailures,
-      checkExactSet: true,
-    });
-    if (!sourcePlan) throw new Error(sourceFailures.join('; '));
     entries.push(
       {
         from: `dist/cpp_sdk/${moduleName}/${sdkSurface}.hpp`,
@@ -122,18 +124,11 @@ export function resolveSdkCompositionCppDeliveryPlan(options = {}) {
         to: `${includeRoot}/ofsn_${moduleName}.h`,
         kind: 'c_header',
       },
-      {
-        from: `dist/cpp_sdk/${moduleName}/${sdkSurface}.sources.json`,
-        to: `share/OpenFSN/OFSL/manifests/${moduleName}/${sdkSurface}.sources.json`,
-        kind: 'cpp_sdk_source_manifest',
-      },
     );
     appendCppSdkHeaderClosure(entries, { rootDir, generatedRoot, moduleName, sdkSurface, includeRoot });
     return {
       moduleName,
       sdkSurface,
-      sources: [...sourcePlan.sources],
-      privateSupport: [...sourcePlan.privateSupport],
     };
   });
   const nativeEntries = [];
@@ -145,13 +140,6 @@ export function resolveSdkCompositionCppDeliveryPlan(options = {}) {
       if (previous && previous.from !== spec.path) throw new Error(`Native composition 依赖产物名称冲突：${to}`);
       if (!previous) nativeEntries.push({ from: spec.path, to, kind: spec.role });
     }
-  }
-  for (const unit of units) {
-    if (resolveNativeCppSdkMode({ unit: unit.moduleName, family: registry.modules[unit.moduleName].family }) !== 'separate') continue;
-    const [library] = getOfslNativeLibraryPlan(packagePlan, [`unit:${unit.moduleName}`]);
-    const wrapper = nativeBinaryArtifactSpecs({ unit: unit.moduleName, library, nativeRoot,
-      platform: options.platform ?? process.platform, arch: options.arch ?? process.arch, cppSdkMode: 'separate' }).find((item) => item.role === 'cpp-sdk-static-library');
-    nativeEntries.push({ from: wrapper.path, to: `lib/${platform.directory}/${wrapper.path.split('/').at(-1)}`, kind: wrapper.role });
   }
   entries.push(...nativeEntries);
   const destinations = new Map();
@@ -227,11 +215,7 @@ export function materializeSdkCompositionCpp(options = {}) {
             importLibrarySha256: plan.networkNativeRuntime.importLibrarySha256,
           },
         } : {}),
-        cppSdkSources: Object.fromEntries(plan.units.map((unit) => [unit.moduleName, {
-          manifest: `${unit.sdkSurface}.sources.json`,
-          sources: unit.sources,
-          privateSupport: unit.privateSupport,
-        }])),
+        cppSdkMode: 'header-only',
       }, null, 2)}\n`,
       'utf8',
     );
@@ -308,7 +292,6 @@ function writeCmakePackageConfig(stagedRoot, plan) {
     '    INTERFACE_LINK_LIBRARIES "$<$<PLATFORM_ID:Windows>:bcrypt>"', '  )', 'endif()');
   const runtimeLinks = networkRuntimeTarget ?? '';
   const unitTargets = [];
-  const wrapperLinks = [];
   for (const library of plan.libraries) {
     for (const [kind, target] of Object.entries(library.targets)) {
       const role = kind === 'shared' ? 'shared-library' : 'static-library';
@@ -330,18 +313,6 @@ function writeCmakePackageConfig(stagedRoot, plan) {
     }
     unitTargets.push(library.targets.shared ?? library.targets.static);
   }
-  for (const unit of plan.units) {
-    const wrapper = plan.nativeEntries.find((item) => item.kind === 'cpp-sdk-static-library' && item.from.startsWith('build/native/' + unit.moduleName + '/'));
-    if (!wrapper) continue;
-    const target = 'ofsl_' + unit.moduleName + '_cpp_sdk_static';
-    const library = plan.libraries.find((item) => item.units.includes(unit.moduleName));
-    lines.push('if(NOT TARGET ' + target + ')', '  add_library(' + target + ' STATIC IMPORTED)',
-      '  set_target_properties(' + target + ' PROPERTIES',
-      '    IMPORTED_LOCATION "${_ofsl_network_root}/' + wrapper.to + '"',
-      '    INTERFACE_INCLUDE_DIRECTORIES "${_ofsl_network_root}/include"',
-      '    INTERFACE_LINK_LIBRARIES "' + (library.targets.shared ?? library.targets.static) + '"', '  )', 'endif()');
-    wrapperLinks.push('$<TARGET_FILE:' + target + '>');
-  }
   const kinds = ['shared', 'static'].filter((kind) => plan.libraries.every((item) => item.targets[kind]));
   if (kinds.length === 0) kinds.push('native');
   for (const kind of kinds) {
@@ -349,7 +320,7 @@ function writeCmakePackageConfig(stagedRoot, plan) {
     const aggregateTarget = 'ofsl_' + plan.compositionName + '_' + kind;
     if (members.includes(aggregateTarget)) continue;
     lines.push('if(NOT TARGET ' + aggregateTarget + ')', '  add_library(' + aggregateTarget + ' INTERFACE IMPORTED)',
-      '  set_target_properties(' + aggregateTarget + ' PROPERTIES INTERFACE_LINK_LIBRARIES "' + [...wrapperLinks, ...members].join(';') + '")', 'endif()');
+      '  set_target_properties(' + aggregateTarget + ' PROPERTIES INTERFACE_LINK_LIBRARIES "' + members.join(';') + '")', 'endif()');
   }
   const runtimeCopyTargets = [...(networkRuntimeTarget ? [networkRuntimeTarget] : []), ...plan.libraries.map((item) => item.targets.shared).filter(Boolean)];
   if (runtimeCopyTargets.length > 0) {

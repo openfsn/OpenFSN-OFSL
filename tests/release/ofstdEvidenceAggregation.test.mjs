@@ -422,12 +422,12 @@ test('OFSTD Native 与 sanitizer/fuzz/stress 编译入口必须闭合 MemoryBuff
   assert.match(collectionsCheck, /cpp[\\/]runtime[\\/]ofsn_runtime\.cpp/);
   assert.match(fuzzRunner, /-Idist\/cpp_sdk\/memory_buffer/);
   assert.match(fuzzRunner, /-Idist\/cpp\/memory_buffer/);
-  assert.match(fuzzRunner, /dist\/cpp_sdk\/memory_buffer\/MemoryBuffer\.cpp/);
+  assert.doesNotMatch(fuzzRunner, /dist\/cpp_sdk\/memory_buffer\/MemoryBuffer\.cpp/);
   assert.match(sanitizerRunner, /-Idist\/cpp_sdk\/memory_buffer/);
   assert.match(sanitizerRunner, /-Idist\/cpp\/memory_buffer/);
-  assert.match(sanitizerRunner, /dist\/cpp_sdk\/memory_buffer\/MemoryBuffer\.cpp/);
+  assert.doesNotMatch(sanitizerRunner, /dist\/cpp_sdk\/memory_buffer\/MemoryBuffer\.cpp/);
   assert.match(sanitizerRunner, /cpp\/runtime\/ofsn_runtime\.cpp/);
   assert.match(stressRunner, /id: 'execution'[\s\S]*cppSdkModules: \['memory_buffer', 'execution'\]/);
-  assert.match(stressRunner, /requireCppSdkSourcePlan\(moduleName, sdkSurface, repoRoot, outputLayout\.paths\.generated\)/);
+  assert.doesNotMatch(stressRunner, /requireCppSdkSourcePlan/);
   assert.match(stressRunner, /id: 'resources'[\s\S]*dist\/cpp\/memory_buffer/);
 });

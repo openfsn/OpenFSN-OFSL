@@ -70,17 +70,33 @@ DatabaseValue int64Value(std::int64_t value) {
 
 EntityId entityId(std::int64_t value) {
   EntityId result{};
-  result.key.emplace("id", int64Value(value));
+  result.key.set("id", int64Value(value));
   return result;
 }
 
-void expectRecord(const std::optional<EntityRow>& row) {
-  if (!row || row->fields.size() != 2) throw std::runtime_error("独立进程读回记录缺失或字段数不符");
+template <typename T>
+T requireSdkOk(openfsn::Result<T>&& res, const char* label) {
+  if (!res.ok()) {
+    throw std::runtime_error(std::string(label) + ": status=" + std::to_string(res.code())
+        + " (" + res.name() + ")");
+  }
+  if constexpr (!std::is_void_v<T>) return std::move(res.value());
+}
+
+void requireSdkOk(const openfsn::Status& status, const char* label) {
+  if (!status.ok()) {
+    throw std::runtime_error(std::string(label) + ": status=" + std::to_string(status.code())
+        + " (" + status.name() + ")");
+  }
+}
+
+void expectRecord(const openfsn::Optional<EntityRow>& row) {
+  if (!row.has_value() || row->fields.size() != 2) throw std::runtime_error("独立进程读回记录缺失或字段数不符");
   for (const auto& [field, expected] : std::array<std::pair<const char*, std::int64_t>, 2>{
       std::pair{"id", kRecordId}, std::pair{"value", kRecordValue}}) {
-    const auto found = row->fields.find(field);
-    if (found == row->fields.end() || found->second.tag != ValueTag::INT64
-        || !found->second.int64Value || *found->second.int64Value != expected)
+    const auto* found = row->fields.find(field);
+    if (found == nullptr || found->tag != ValueTag::INT64
+        || !found->int64Value.has_value() || *found->int64Value != expected)
       throw std::runtime_error(std::string("独立进程读回整数不匹配：") + field);
   }
 }
@@ -100,21 +116,23 @@ void runDatabaseChild(std::string_view mode, const fs::path& database) {
   const OfslContext transactionAuth(transactionContext.value);
   const OfslContext executeAuth(executeContext.value);
   const OfslContext queryAuth(queryContext.value);
-  auto session = Database::open(openAuth, "matrix", std::nullopt);
-  auto repository = session.getRepository(openAuth, "records");
+  auto session = requireSdkOk(Database::open(openAuth, "matrix", openfsn::nullopt), "Database::open");
+  auto repository = requireSdkOk(session.getRepository(openAuth, "records"), "Session::getRepository");
 
   if (mode == "write") {
-    session.begin(transactionAuth);
-    EntityRecord record{{"id", int64Value(kRecordId)}, {"value", int64Value(kRecordValue)}};
-    const auto receipt = repository.insert(executeAuth, std::move(record));
+    requireSdkOk(session.begin(transactionAuth), "Session::begin");
+    EntityRecord record;
+    record.set("id", int64Value(kRecordId));
+    record.set("value", int64Value(kRecordValue));
+    const auto receipt = requireSdkOk(repository.insert(executeAuth, record), "Repository::insert");
     if (receipt.outcome != OperationOutcome::COMPLETED
         || receipt.commitState != CommitState::UNCOMMITTED
-        || !receipt.affectedRows || *receipt.affectedRows != 1)
+        || !receipt.affectedRows.has_value() || *receipt.affectedRows != 1)
       throw std::runtime_error("跨进程写入事务回执不符");
-    session.commit(transactionAuth);
-    expectRecord(repository.find(queryAuth, entityId(kRecordId)));
+    requireSdkOk(session.commit(transactionAuth), "Session::commit");
+    expectRecord(requireSdkOk(repository.find(queryAuth, entityId(kRecordId)), "Repository::find after commit"));
   } else {
-    expectRecord(repository.find(queryAuth, entityId(kRecordId)));
+    expectRecord(requireSdkOk(repository.find(queryAuth, entityId(kRecordId)), "Repository::find read"));
   }
 
   repository.dispose();

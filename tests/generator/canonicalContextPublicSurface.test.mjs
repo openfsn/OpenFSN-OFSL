@@ -5,11 +5,15 @@ import { isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
+import { renderCppSdkHeaderPlans } from '../../scripts/generator/lib/cpp-sdk-sharding.mjs';
 import { buildEmitContext } from '../../scripts/generator/lib/emit-context.mjs';
 import { buildNativeExportSurface, parseNativeExportDefinition } from '../../scripts/generator/lib/emit-context-native-exports.mjs';
 import { renderTemplate } from '../../scripts/generator/lib/template-renderer.mjs';
+import { resolveOfslLayoutPath } from '../../scripts/lib/ofsl-output-layout.mjs';
+import { resolveRunnerLayout } from '../framework/ofslRunnerLayout.mjs';
 
 const repoRoot = resolve(fileURLToPath(new URL('../../', import.meta.url)));
+const outputLayout = resolveRunnerLayout({ sourceRoot: repoRoot });
 const registry = readJson('ofsl/registry/modules.json');
 const stagedSdkModulesRoot = resolveOptionalStagedSdkModulesRoot();
 const runtimeSymbols = new Set(buildNativeExportSurface({ moduleName: 'runtime_filter', isFoundation: false }).symbols);
@@ -240,13 +244,13 @@ test('WASM exports 与 IDL canonical cSymbol 和 deferred mechanical family exac
     const { moduleName } = contract;
     const expectedSymbols = expectedNativeModuleSymbols(contract);
     const wasmExportsPaths = [
-      `dist/wasm/${moduleName}/exports.cmake`,
+      resolveOfslLayoutPath(outputLayout, `dist/wasm/${moduleName}/exports.cmake`),
       stagedSdkPath(moduleName, 'wasm', 'exports.cmake'),
-    ].filter(existsSync);
-    assert.ok(wasmExportsPaths.some((path) => path === `dist/wasm/${moduleName}/exports.cmake`),
+    ].filter((path) => path && existsSync(path));
+    assert.ok(wasmExportsPaths.length > 0,
       `${moduleName} 必须有 current dist/wasm exports`);
     for (const wasmExportsPath of wasmExportsPaths) {
-      assert.deepEqual(moduleSymbols(parseWasmExports(readText(wasmExportsPath))), expectedSymbols,
+      assert.deepEqual(moduleSymbols(parseWasmExports(readFileSync(wasmExportsPath, 'utf8'))), expectedSymbols,
         `${wasmExportsPath} 的 WASM exports 必须精确等于 IDL canonical cSymbol 与 RFC-0024 deferred mechanical family`);
     }
   }
@@ -274,9 +278,9 @@ test('C++ SDK call target 与 IDL canonical cSymbol 和 deferred mechanical fami
     const sdkExpected = expectedPublicSdkSymbols(contract);
     const cppFiles = [
       ...textFiles(`dist/cpp_sdk/${moduleName}`),
-      ...textFilesAt(stagedSdkPath(moduleName, 'cpp', 'src')),
-    ].filter((entry) => entry.path.endsWith('.cpp'));
-    assert.ok(cppFiles.length > 0, `${moduleName} 必须有 C++ SDK source`);
+      ...textFilesAt(stagedSdkPath(moduleName, 'cpp', 'include')),
+    ].filter((entry) => entry.path.endsWith('.hpp') || entry.path.endsWith('.inl'));
+    assert.ok(cppFiles.length > 0, `${moduleName} 必须有 C++ SDK Header-Only 头文件`);
     assert.deepEqual(cppSdkTargets(cppFiles).sort(), sdkExpected,
       `${moduleName} C++ SDK call target 必须精确等于公开 canonical cSymbol 与其 deferred mechanical family`);
   }
@@ -292,9 +296,13 @@ test('deferred Language C++ 同步入口调用 canonical symbol，异步入口�
   assert.ok(asyncProjection?.operationModel?.startSymbol, 'Language.transAsync 必须投影到 deferred operation family');
 
   const failures = [];
-  const rendered = renderTemplate('generator/templates/cpp_sdk/sdk.cpp.ejs', emitContextFor(contract), failures);
-  assert.deepEqual(failures, [], 'Language C++ SDK template 必须能够从 live IDL 投影');
-  const cppFiles = [{ path: 'rendered Language C++ SDK', text: rendered }];
+  const renderedPlans = renderCppSdkHeaderPlans({
+    templatePath: 'generator/templates/cpp_sdk/sdk.hpp.ejs',
+    relativeOutputPath: 'dist/cpp_sdk/language/Language.hpp',
+    outputPath: resolve(repoRoot, 'dist/cpp_sdk/language/Language.hpp'),
+  }, emitContextFor(contract), failures);
+  assert.deepEqual(failures, [], 'Language C++ SDK Header-Only 模板必须能够从 live IDL 投影');
+  const cppFiles = renderedPlans.map((item) => ({ path: item.relativeOutputPath, text: item.text }));
   const syncBody = cppSdkMethodBody(cppFiles, owner.className, syncProjection.cppMethod);
   const asyncBody = cppSdkMethodBody(cppFiles, owner.className, asyncProjection.cppMethod);
   const canonicalCall = new RegExp(`\\b${escapeRegExp(syncProjection.cSymbol)}\\s*\\(`, 'u');
@@ -346,20 +354,23 @@ test('正式 V2 public surface 不得保留 _with_auth、wrapper 或双 export',
   }
 });
 
-test('bytes 输出的 buffer probe/retry 重复调用同一 canonical cSymbol', () => {
+test('bytes 输出的 buffer probe/retry 经共享底座重复调用同一 canonical cSymbol', () => {
   const fn = v2Contracts.flatMap((contract) => contract.publicFunctions)
     .find((candidate) => isBytesType(candidate.returns) && candidate.attributes?.async !== true);
   assert.ok(fn, '需要从正式 V2 IDL 找到同步 bytes 输出代表');
   const moduleName = fn.moduleName;
   const files = [
     ...textFiles(`dist/cpp_sdk/${moduleName}`),
-    ...textFilesAt(stagedSdkPath(moduleName, 'cpp', 'src')),
-  ].filter((entry) => entry.path.endsWith('.cpp'));
+    ...textFilesAt(stagedSdkPath(moduleName, 'cpp', 'include')),
+  ].filter((entry) => entry.path.endsWith('.hpp') || entry.path.endsWith('.inl'));
   const target = escapeRegExp(fn.cSymbol);
-  const callPattern = new RegExp('\\b' + target + '\\s*\\(', 'gu');
-  const calls = files.reduce((total, entry) => total + [...entry.text.matchAll(callPattern)].length, 0);
-  assert.ok(calls >= 2,
-    `${moduleName}.${fn.name} 的 probe 与 retry 必须复用 ${fn.cSymbol}`);
+  const callPattern = new RegExp(`call(?:Optional)?BytesOutput\\([^;]*\\b${target}\\s*\\(`, 'su');
+  assert.ok(files.some((entry) => callPattern.test(entry.text)),
+    `${moduleName}.${fn.name} 必须经共享 callBytesOutput/callOptionalBytesOutput 调用 ${fn.cSymbol}`);
+  const baseHeader = readText('cpp/runtime/ofsn_cpp_sdk_base.hpp');
+  const helperSection = baseHeader.slice(baseHeader.indexOf('callBytesOutput('));
+  assert.match(helperSection, /OFSN_ERR_BUFFER_TOO_SMALL/,
+    '共享底座 callBytesOutput 必须包含 BUFFER_TOO_SMALL 有界重试');
 });
 
 function findResourceTriples(contracts) {
@@ -464,17 +475,17 @@ function readJson(relativePath) {
 }
 
 function readText(relativePath) {
-  return readFileSync(resolve(repoRoot, relativePath), 'utf8');
+  return readFileSync(resolveOfslLayoutPath(outputLayout, relativePath), 'utf8');
 }
 
 function textFiles(relativePath) {
-  return textFilesAt(resolve(repoRoot, relativePath));
+  return textFilesAt(resolveOfslLayoutPath(outputLayout, relativePath));
 }
 
 function textFilesAt(absoluteRoot) {
   if (!absoluteRoot) return [];
   if (!existsSync(absoluteRoot)) return [];
-  const allowedExtensions = new Set(['.c', '.cmake', '.cpp', '.def', '.h', '.hpp', '.js', '.mjs', '.ts']);
+  const allowedExtensions = new Set(['.c', '.cmake', '.cpp', '.def', '.h', '.hpp', '.inl', '.js', '.mjs', '.ts']);
   const walk = (absolutePath) => readdirSync(absolutePath, { withFileTypes: true }).flatMap((entry) => {
     const path = resolve(absolutePath, entry.name);
     if (entry.isDirectory()) {
@@ -590,7 +601,7 @@ function splitParameters(source) {
 function cppSdkTargets(files) {
   const symbols = files.flatMap((entry) => [...entry.text.matchAll(/\b(ofsn_[a-z][a-z0-9_]*)\s*\(/gu)]
     .map((match) => match[1]));
-  return [...new Set(symbols.filter((symbol) => !isRuntimeSymbol(symbol)))].sort();
+  return [...new Set(symbols.filter((symbol) => !isRuntimeSymbol(symbol) && !symbol.endsWith('_t')))].sort();
 }
 
 function tsSdkTargets(files) {
@@ -601,7 +612,7 @@ function tsSdkTargets(files) {
 
 function cppSdkMethodBody(files, className, methodName) {
   const matches = files.flatMap(({ path, text }) => {
-    const pattern = new RegExp(`^[^\\n]*\\b${escapeRegExp(className)}::${escapeRegExp(methodName)}\\s*\\([^\\n]*\\)\\s*\\{([\\s\\S]*?)^\\}`, 'gmu');
+    const pattern = new RegExp(`^[^\\n]*\\b${escapeRegExp(className)}::${escapeRegExp(methodName)}\\s*\\([^\\n]*\\)\\s*(?:noexcept\\s*)?\\{([\\s\\S]*?)^\\}`, 'gmu');
     return [...text.matchAll(pattern)].map((match) => ({ path, body: match[1] }));
   });
   assert.equal(matches.length, 1, `${className}::${methodName} 必须在 current C++ SDK source 中唯一生成`);

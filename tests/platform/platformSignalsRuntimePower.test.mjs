@@ -31,25 +31,27 @@ function writeText(filePath, content) {
   writeFileSync(filePath, content, 'utf8');
 }
 
-function buildPlatformThreeSlotPackage(workspace, platformIdl) {
-  const genOutputRoot = join(workspace, 'gen-out');
+function buildThreeSlotPackage(workspace, { moduleName, packageName, entryName, typesName, idl }) {
+  const genOutputRoot = join(workspace, `gen-out-${moduleName}`);
   const genRoot = join(genOutputRoot, 'gen');
   const genResult = runGenerator({
-    moduleName: 'platform',
+    moduleName,
     outputRoot: genOutputRoot,
     generatedRoot: genRoot,
     outputTarget: 'web',
   });
-  assert.deepEqual(genResult.failures, [], `platform Web IDL 生成失败：${genResult.failures.join('; ')}`);
+  assert.deepEqual(genResult.failures, [], `${moduleName} Web IDL 生成失败：${genResult.failures.join('; ')}`);
 
   const nodeModulesRoot = join(workspace, 'node_modules');
   const srcRuntime = join(repoRoot, 'packages/ofsl-runtime');
   const dstRuntime = join(nodeModulesRoot, '@openfsn/ofsl-runtime');
-  mkdirSync(dstRuntime, { recursive: true });
-  cpSync(join(srcRuntime, 'package.json'), join(dstRuntime, 'package.json'));
-  cpSync(join(srcRuntime, 'dist'), join(dstRuntime, 'dist'), { recursive: true });
+  if (!existsSync(join(dstRuntime, 'package.json'))) {
+    mkdirSync(dstRuntime, { recursive: true });
+    cpSync(join(srcRuntime, 'package.json'), join(dstRuntime, 'package.json'));
+    cpSync(join(srcRuntime, 'dist'), join(dstRuntime, 'dist'), { recursive: true });
+  }
 
-  const pkgRoot = join(nodeModulesRoot, '@openfsn/ofsl-platform');
+  const pkgRoot = join(nodeModulesRoot, packageName);
   const tsDir = join(pkgRoot, 'ts');
   const jsDir = join(pkgRoot, 'js');
   const defaultTypesDir = join(pkgRoot, 'types/default');
@@ -58,7 +60,7 @@ function buildPlatformThreeSlotPackage(workspace, platformIdl) {
   mkdirSync(jsDir, { recursive: true });
   mkdirSync(defaultTypesDir, { recursive: true });
 
-  cpSync(join(genRoot, 'ts/platform'), tsDir, { recursive: true });
+  cpSync(join(genRoot, `ts/${moduleName}`), tsDir, { recursive: true });
 
   const compilationBatch = createTypeScriptCompilationBatch({ typescriptApi: ts });
   compileTypeScriptProject({
@@ -75,8 +77,8 @@ function buildPlatformThreeSlotPackage(workspace, platformIdl) {
   projectWebDeclarationTree({
     defaultTypesDir,
     webTypesDir,
-    unitIdls: [platformIdl],
-    rootUnit: 'platform',
+    unitIdls: [idl],
+    rootUnit: moduleName,
   });
 
   const makeExportsEntry = (stem) => ({
@@ -89,13 +91,13 @@ function buildPlatformThreeSlotPackage(workspace, platformIdl) {
   writeText(
     join(pkgRoot, 'package.json'),
     `${JSON.stringify({
-      name: '@openfsn/ofsl-platform',
-      version: platformIdl.idlVersion ?? '2.15.0',
+      name: packageName,
+      version: idl.idlVersion ?? '2.1.0',
       type: 'module',
       peerDependencies: { typescript: '>=5.8.3' },
       exports: {
-        '.': makeExportsEntry('Platform'),
-        './PlatformTypes': makeExportsEntry('PlatformTypes'),
+        '.': makeExportsEntry(entryName),
+        [`./${typesName}`]: makeExportsEntry(typesName),
         './package.json': './package.json',
       },
     }, null, 2)}\n`,
@@ -136,15 +138,20 @@ test('用例 1：Windows Native 链接真实 ofsl_libuv 产物验证 SignalWatch
 
   const layout = resolveOfslOutputLayout({ sourceRoot: repoRoot, outputTarget: 'windows-x64' });
   const nativePlatformDir = resolve(layout.paths.libraries, 'native/platform');
+  const nativeHardwareDir = resolve(layout.paths.libraries, 'native/hardware');
   const genSdkIncludeDir = resolve(layout.paths.generated, 'cpp_sdk/platform');
+  const genHardwareSdkIncludeDir = resolve(layout.paths.generated, 'cpp_sdk/hardware');
   const platformDll = resolve(nativePlatformDir, 'ofsl_platform.dll');
   const platformImportLib = resolve(nativePlatformDir, 'ofsl_platform.lib');
-  const platformSdkStaticLib = resolve(nativePlatformDir, 'ofsl_platform_cpp_sdk_static.lib');
+  const hardwareDll = resolve(nativeHardwareDir, 'ofsl_hardware.dll');
+  const hardwareImportLib = resolve(nativeHardwareDir, 'ofsl_hardware.lib');
 
   assert.equal(existsSync(platformDll), true, `缺少已构建 ofsl_platform.dll：${platformDll}`);
   assert.equal(existsSync(platformImportLib), true, `缺少已构建 ofsl_platform.lib：${platformImportLib}`);
-  assert.equal(existsSync(platformSdkStaticLib), true, `缺少已构建 ofsl_platform_cpp_sdk_static.lib：${platformSdkStaticLib}`);
+  assert.equal(existsSync(hardwareDll), true, `缺少已构建 ofsl_hardware.dll：${hardwareDll}`);
+  assert.equal(existsSync(hardwareImportLib), true, `缺少已构建 ofsl_hardware.lib：${hardwareImportLib}`);
   assert.equal(existsSync(resolve(genSdkIncludeDir, 'Platform.hpp')), true, `缺少生成的 Platform.hpp：${genSdkIncludeDir}`);
+  assert.equal(existsSync(resolve(genHardwareSdkIncludeDir, 'Hardware.hpp')), true, `缺少生成的 Hardware.hpp：${genHardwareSdkIncludeDir}`);
 
   mkdirSync(tempBase, { recursive: true });
   const workDir = mkdtempSync(join(tempBase, 'platform-signals-runtime-win-'));
@@ -152,6 +159,7 @@ test('用例 1：Windows Native 链接真实 ofsl_libuv 产物验证 SignalWatch
   context.after(() => rmSync(workDir, { recursive: true, force: true, maxRetries: 6, retryDelay: 120 }));
 
   copyFileSync(platformDll, join(workDir, 'ofsl_platform.dll'));
+  copyFileSync(hardwareDll, join(workDir, 'ofsl_hardware.dll'));
   const exePath = join(workDir, 'platform_signals_runtime_test.exe');
   const tools = resolveNativeTools();
 
@@ -161,11 +169,12 @@ test('用例 1：Windows Native 链接真实 ofsl_libuv 产物验证 SignalWatch
     sources: [testSource],
     includeDirectories: [
       genSdkIncludeDir,
+      genHardwareSdkIncludeDir,
       resolve(repoRoot, 'cpp/c_api'),
       resolve(repoRoot, 'cpp/runtime'),
     ],
     output: exePath,
-    linkLibraries: [platformSdkStaticLib, platformImportLib],
+    linkLibraries: [platformImportLib, hardwareImportLib],
     label: 'Plan0010 P4.2 platform SignalWatch/Runtime/Power Windows Native 实测编译',
     temporaryDirectory: workDir,
   });
@@ -190,22 +199,38 @@ test('用例 2：platform SignalWatch/Runtime/Power 新增 OS 专属能力在 We
   context.after(() => rmSync(workspace, { recursive: true, force: true, maxRetries: 6, retryDelay: 120 }));
 
   const platformIdl = JSON.parse(readFileSync(join(repoRoot, 'ofsl/idl/platform/platform.json'), 'utf8'));
+  const hardwareIdl = JSON.parse(readFileSync(join(repoRoot, 'ofsl/idl/hardware/hardware.json'), 'utf8'));
   const funcs = platformIdl.services.Platform.functions;
+  const hwFuncs = hardwareIdl.services.Hardware.functions;
   const expectedReasons = {
     signalOpen: funcs.signalWatchOpen.attributes.targetSupport.webReason,
     signalNext: funcs.signalWatchNext.attributes.targetSupport.webReason,
     signalClose: funcs.signalWatchClose.attributes.targetSupport.webReason,
     osRuntimeStats: funcs.osRuntimeStats.attributes.targetSupport.webReason,
-    powerInfo: funcs.powerInfo.attributes.targetSupport.webReason,
+    powerInfo: hwFuncs.powerInfo.attributes.targetSupport.webReason,
   };
 
-  buildPlatformThreeSlotPackage(workspace, platformIdl);
+  buildThreeSlotPackage(workspace, {
+    moduleName: 'platform',
+    packageName: '@openfsn/ofsl-platform',
+    entryName: 'Platform',
+    typesName: 'PlatformTypes',
+    idl: platformIdl,
+  });
+  buildThreeSlotPackage(workspace, {
+    moduleName: 'hardware',
+    packageName: '@openfsn/ofsl-hardware',
+    entryName: 'Hardware',
+    typesName: 'HardwareTypes',
+    idl: hardwareIdl,
+  });
   writeText(join(workspace, 'package.json'), JSON.stringify({ name: 'platform-signals-runtime-web-consumer', private: true, type: 'module' }));
 
   const unsupportedConsumer = join(workspace, 'consumer-signals-runtime-unsupported.ts');
   writeText(unsupportedConsumer, [
     'import type { OfslContext } from "@openfsn/ofsl-runtime";',
-    'import { Power, Runtime, SignalWatch } from "@openfsn/ofsl-platform";',
+    'import { Runtime, SignalWatch } from "@openfsn/ofsl-platform";',
+    'import { Power } from "@openfsn/ofsl-hardware";',
     '',
     'export async function callSignalsRuntimeUnsupported(ctx: OfslContext, existingWatch: SignalWatch) {',
     '  await SignalWatch.open(ctx, 1);',

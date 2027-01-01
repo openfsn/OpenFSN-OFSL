@@ -5,8 +5,8 @@ protocol: aiep@1.0
 template: ProgressV1
 status: active
 module: root
-version: "2.63"
-datetime: "2026-12-29T15:05:00+08:00"
+version: "2.64"
+datetime: "2026-12-31T12:40:00+08:00"
 ---
 
 # title [OFSL 根级共享进度索引、Plan0042 八项状态与完整历史入口]
@@ -20,7 +20,7 @@ datetime: "2026-12-29T15:05:00+08:00"
 ### purpose [目的]
 > 要求：说明本文档为何存在，需要解决、记录或约束什么问题。
 
-本文档是 OFSL 根级共享进度索引，摘要 Plan0042 featureList 的8项历史状态（6 pending、2 partial，详情见[当前摘要分片](./root-progress.md)，rawSHA256=220f337e84c7ea7c7cf9d21bbfbfda62d2e3151808cab61dea1b8b17440d300b），并同步记录：历史冻结固定槽 `2.10.1`/`2.15.0`/`2.19.0`/`2.20.0`（140 包）与 `2.25.0`（`RG-Tech` 三端 179 包，`sourceCommit=d72717b33`）完好未改；方案 A 零新库（22 库/21 生产 SBOM，重型多媒体移出且跳过 `RFC-0062`）全仓达 81 单元 / 954 方法 / 41 `activeProfiles`（`ofstd` 14 单元）。`2.25.1` 已完成本地合规提交（`d24640f3b1a6bc460b5d2a4e6964ebafe4d69d17`）、原独立只读终审 `VERDICT: PASS`（11/11 CLOSED）及三端 41-profile `--mode release` 正式固定槽封印（179 包全量 SHA-256 读回 0 误差：Win 59 / Linux 59 / Web 61，详见 `reconciliation` 三份 `delivery-receipt.json` SHA-256）；仍未执行 `RG-Public`、`check:post-publish` 与 `git push deploy main`。
+本文档是 OFSL 根级共享进度索引，摘要 Plan0042 featureList 的8项历史状态（6 pending、2 partial，详情见[当前摘要分片](./root-progress.md)，rawSHA256=220f337e84c7ea7c7cf9d21bbfbfda62d2e3151808cab61dea1b8b17440d300b），并同步记录：历史冻结固定槽 `2.10.1`/`2.15.0`/`2.19.0`/`2.20.0`（140 包）、`2.25.0`（179 包，`d72717b33`）与 `2.25.1`（179 包固定槽，`d24640f3b1a6bc460b5d2a4e6964ebafe4d69d17`）均只读完好；全仓 81 单元 / 954 方法 / 41 `activeProfiles`（方案 A 零新库，22 库/21 SBOM）。当前按 `RFC-0064`/`Plan0052` 推进 `3.0.0`：Batch 1–4 与 Win/Linux/Web `dev-3.0.0` 全绿（59 原生包纯 C ABI `1.0.0` + 零 STL/零异常 Header-Only C++ SDK + API v2 + 7 网络包闭包 + Win 四 CRT / Linux `-fno-exceptions`，61 Web 包纯净三槽）且已产出 OFSC 指南，待独审 PASS 与 `dist/*/3.0.0/` 封印；`RG-Public` 与 `git push deploy main` 仍未执行。
 
 ### background [背景]
 > 要求：说明文档产生的上下文、触发条件或已有事实基础。
@@ -39,10 +39,11 @@ datetime: "2026-12-29T15:05:00+08:00"
 ## reconciliation [最近对账]
 > 要求：记录最近一次对账：写明对账日期（YYYY-MM-DD 格式）、核对方式与结论。对账指逐项核对工作项状态与当前实际产出是否一致。多次对账按时间倒序排列（最新在上），过旧的对账记录移出至同模板的归档文档。
 
-- 2026-12-29（2.25.1 本地合规提交、终审 PASS 与三端 179 包正式固定槽封印）：提交 `d24640f3b1a6bc460b5d2a4e6964ebafe4d69d17`，原独立只读终审 `VERDICT: PASS`（11/11 CLOSED），`dist/*/2.25.0/` 冻结槽完好未改。完成三端 41-profile `--mode release` 179 包封印与全量 SHA-256 读回 0 误差：`dist/windows-x64/2.25.1/` 59 包/2,562 组件文件（`v2251-win-final`，`delivery-receipt.json` SHA-256=`cd70d26a3ca13e5f7d801fe94bd45e98ff3abaaf89c074716f70a24949200b39`）；`dist/linux-x64/2.25.1/` 59 包/2,472 清单文件（`v2251-linux-final`，WSL ext4 两轮完全比特可复现，`delivery-receipt.json` SHA-256=`f26d39fa3a36fd58ca68809ca2105a26a483728e2028833713bdce8b3ea85b6d`）；`dist/web/2.25.1/` 61 包/5,639 组件文件/84 `.wasm` 全过 `WebAssembly.validate`（含 `@openfsn/ofsl-filesystem` OPFS 双产物与 `check:sdk-purity` PASS，`v2251-web-final`，`delivery-receipt.json` SHA-256=`967eb3fc06c985768fb93cc391b5ff7d4beadfa67caaa0118acd2bf8017e3822`）。仍未执行 `RG-Public`、`check:post-publish` 与 `git push deploy main`；历史 `baseline/release/` 缺失与无宿主机扩展平台仍 `pending`。
-- 2026-12-28（2.25.1 全仓硬化与三端验收全绿）：授权升版 `2.25.1`，完成 SSOT/硬编码/5 处依赖漂移清零与 54 条新 `vectors/`、`network_http` 真 HTTP/2 与 `ofsn_context` 并发锁修复、Win/Linux 硬件持久化与安全 PAL（CNG/TPM2/AEAD/`TPM2_Quote`/`webauthn.dll`）、`app_deeplink` 四端真深链、Browser OPFS 双变体（Chromium 8/8）及 CI 54 阶段（Win/WSL/WASM 与 4 套 `clang-cl` + 3 套 GCC 13.3 Sanitizer 全绿）。
-- 2026-12-27（v2.25.0 RG-Tech 封版）：Plan0017 1.0.0/RFC-0063 1.2.0 方案 A 零新库（81 单元/954 方法/41 profiles，ofstd 14 单元，22 库/21 SBOM），三端 179 包（d72717b33）读回 0 误差、ci 48/48 与独审 PASS。
-- 2026-12-21..26（v2.20.0–v2.24 逐版交付与独审 PASS）：v2.20.0（140 包，0cbe51754）与 v2.21–v2.24（54→64→72→79 单元）均零新库通过三端验证、Fuzz、Sanitizer 与独审。
+- 2026-12-31（3.0.0 Batch 1–4、三端 dev-3.0.0 全绿与收口）：按 `RFC-0064`/`Plan0052` 交付 `package-config@2.0.0`+API v2（含 `foundation` 5 符号/11 全局错误码）、零 STL/零异常 Header-Only C++ SDK（`ofsn_cpp_sdk_base.hpp`+`ofsn_cpp_json.hpp`，废除 `*_cpp_sdk_static` 与 `OFSLError`）、59 原生包纯 C ABI `1.0.0` 与 7 网络包闭包（零 `ofstd_canonical_json.h` 泄漏）；Win（59 包 C11+C++20 `/EHs-c-`+四 CRT）、Linux WSL（59 包 `-fno-exceptions`）与 Web（61 包纯净三槽）`dev-3.0.0` 全绿，`2.25.1` 及历史冻结槽只读完好；已产出 OFSC 指南 `docs/_tooling/universal/0002-ofsc-v3-c-abi-consumer-guide.md`，待独审 PASS 与 `dist/*/3.0.0/` 封印。
+- 2026-12-29（2.25.1 提交、终审 PASS 与三端 179 包封印）：提交 `d24640f3b1a6bc460b5d2a4e6964ebafe4d69d17`，独审 PASS（11/11 CLOSED），`2.25.0` 冻结槽未改。三端 `--mode release` 179 包 SHA-256 读回 0 误差：Win `dist/windows-x64/2.25.1/` 59 包/2,562 文件（`v2251-win-final`，`cd70d26a3ca13e5f7d801fe94bd45e98ff3abaaf89c074716f70a24949200b39`）；Linux `dist/linux-x64/2.25.1/` 59 包/2,472 文件（`v2251-linux-final`，`f26d39fa3a36fd58ca68809ca2105a26a483728e2028833713bdce8b3ea85b6d`）；Web `dist/web/2.25.1/` 61 包/5,639 文件/84 `.wasm`（`v2251-web-final`，`967eb3fc06c985768fb93cc391b5ff7d4beadfa67caaa0118acd2bf8017e3822`）。`RG-Public`/`git push deploy main`/无宿主机平台仍 `pending`。
+- 2026-12-28（2.25.1 硬化与三端全绿）：升版 `2.25.1`，清零 SSOT/硬编码/5 处依赖漂移+54 向量、HTTP/2 与并发锁修复、Win/Linux 安全 PAL、`app_deeplink`、OPFS 双变体及 CI 54 阶段+Sanitizer 全绿。
+- 2026-12-27（v2.25.0 RG-Tech 封版）：Plan0017/RFC-0063 方案 A 零新库（81 单元/954 方法/41 profiles，22 库/21 SBOM），三端 179 包（`d72717b33`）读回 0 误差、ci 48/48 与独审 PASS。
+- 2026-12-21..26（v2.20.0–v2.24）：v2.20.0（140 包，`0cbe51754`）与 v2.21–v2.24（54→79 单元）均零新库通过三端验证、Fuzz、Sanitizer 与独审。
 - 2026-10-08/20：S48 本机双根通过；下表八项及分片为 2026-10-08 Plan0042 历史快照（6 pending、2 partial），完整旧索引见附录备份。
 ## statusLegend [状态图例]
 > 要求：声明状态符号图例，四个符号必须齐备：✅ 已落地、🟡 简化形态、❌ 未实现、📋 后续项。工作项状态表的状态列只使用这四个符号。

@@ -13,11 +13,12 @@ export function declaredResourceCloseErrors(fn, cAbi, context) {
   });
 }
 
-export function cppResourceCloseStatusCheck(fn, cAbi, context, destroyed) {
+export function cppResourceCloseStatusCheck(fn, cAbi, context, destroyed, failReturn = null) {
   const errors = declaredResourceCloseErrors(fn, cAbi, context);
+  const fail = failReturn ?? `return R_::failure(${JSON.stringify(context.moduleName)}, ofsl_status_);`;
   return errors.length && destroyed
-    ? `    if (status != OFSN_OK) {\n      if (${errors.map((error) => `status == ${error.cpp}`).join(' || ')}) ${destroyed}\n      throw OFSLError(status);\n    }`
-    : '    if (status != OFSN_OK) throw OFSLError(status);';
+    ? `  if (ofsl_status_ != OFSN_OK) {\n    if (${errors.map((error) => `ofsl_status_ == ${error.cpp}`).join(' || ')}) ${destroyed}\n    ${fail}\n  }`
+    : `  if (ofsl_status_ != OFSN_OK) ${fail}`;
 }
 
 export function tsResourceCloseCall(fn, cAbi, context, destroy) {

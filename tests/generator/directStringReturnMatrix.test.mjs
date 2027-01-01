@@ -130,9 +130,9 @@ function checkCpp(fn, authorized) {
   const source = fn.cAbi.sdk.cppBody;
   const checks = [
     ...commonChecks(source, cFunctionName(fn)),
-    ['C++ C 调用必须传 const char* carrier', () => assert.match(source, /reinterpret_cast<const char\*>\(text_buf\),\s*text_len/)],
+    ['C++ C 调用必须经 copyInString 传 const char* carrier', () => assert.match(source, /copyInString\(text, &ofsl_text_buf_, &ofsl_text_len_\)[\s\S]*ofsl_text_buf_,\s*ofsl_text_len_/)],
   ];
-  addOptionalCheck(checks, fn, 'C++', source, /out_present/);
+  addOptionalCheck(checks, fn, 'C++', source, /callOptionalBytesOutput|ofsl_out_present_/);
   addAuthCheck(checks, authorized, 'C++', source, /context\.(?:nativeHandle|native)\(\)/);
   return collectChecks(checks);
 }

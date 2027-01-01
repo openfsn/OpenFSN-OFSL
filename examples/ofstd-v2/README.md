@@ -1,6 +1,6 @@
 # OFSTD v2 逐包消费者示例
 
-本目录演示如何从正式 consumer artifact 独立消费 OFSTD 的 11 个 contract unit。每个正式包对应 `packages/@openfsn/<package>` 一个目录，目录内分别提供 TypeScript/WASM、Web 与 C++/Native 示例；每个 C++ target 只链接本包 public headers、预编译 C++ SDK wrapper archive 和 C ABI Native 库。
+本目录演示如何从正式 consumer artifact 独立消费 OFSTD 的 11 个 contract unit。每个正式包对应 `packages/@openfsn/<package>` 一个目录，目录内分别提供 TypeScript/WASM、Web 与 C++/Native 示例；每个 C++ target 只消费本包 Header-Only public headers（含 `ofsn_cpp_sdk_base.hpp`）并链接纯 C ABI Native 库。
 
 ## 应用使用者先读
 
@@ -40,11 +40,11 @@ C++ 构建和运行入口默认使用当前绑定布局的 Windows x64 `paths.sd
 
 - TypeScript 必须从正式 tgz 安装 public package 与 runtime，并加载真实 WASM；禁止 workspace/source fallback、mock 或重新打包。
 - C++ CMake 输入只有本包示例 `main.cpp`；禁止 `add_subdirectory` OFSL、编译 Core/C API/wrapper `.cpp` 或把 `dist/**/src` 放入输入。
-- `foundation` 的 C++ SDK 是 header-only public surface；其余 unit 需要 `ofsl_<unit>_cpp_sdk_static` 预编译 wrapper archive。缺包、缺 DLL、缺 WASM 或 source-free wrapper 交付时必须 fail-closed，退出码为 `3`。
+- 所有单元的 C++ SDK 均为零 STL / 零异常 Header-Only public surface，只需包含公开头并链接纯 C ABI Native 库。缺包、缺 DLL、缺 WASM 或头文件/C ABI 交付时必须 fail-closed，退出码为 `3`。
 - C++/TypeScript 可只完成当前包；稳定 observation、status 与公开错误语义由独立验收比较。随机字节、墙钟时间、地址、句柄和调度顺序不进入 parity。
 
 ## 交付缺失时的判据
 
-若 formal package assembly 没有输出 aggregate owner dependency closure，TypeScript consumer 会在离线安装或 module resolution 阶段退出 `3`。若 Native 交付没有输出 `ofsl_<unit>_cpp_sdk_static`，C++ consumer 不会编译 wrapper 源，而是保留 source-free link blocker。上述问题属于 OFSL producer 交付，不在示例中用 fallback 掩盖。
+若 formal package assembly 没有输出 aggregate owner dependency closure，TypeScript consumer 会在离线安装或 module resolution 阶段退出 `3`。若 Native 交付缺失 Header-Only public headers 或纯 C ABI 库，C++ consumer 不会编译源码，而是保留 source-free link blocker。上述问题属于 OFSL producer 交付，不在示例中用 fallback 掩盖。
 
 这是条件失败的说明，不表示当前 S48 仍缺少这些制品。S48/F 和 B5 本机验收以[本轮权威记录](../../docs/_tooling/plan/0045-plan0042-batched-closure-goal-plan.md#acceptancerecords-验收记录)为准；跨平台、OFSC 接收和正式 release 分列。新消费者先核对实际收到的包与 manifest，不把历史 runner 或旧失败描述当作当前发布状态。

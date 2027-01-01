@@ -1,0 +1,359 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfsn.org/schema/package-api.v2.schema.json",
+  "title": "OpenFSN 包公开 API catalog v2",
+  "description": "描述包内实际交付的公开 API binding、符号及内联 C ABI、权限、资源生命周期与错误码契约；分类 fragment 只承载符号。",
+  "oneOf": [
+    { "$ref": "#/$defs/catalog" },
+    { "$ref": "#/$defs/fragment" }
+  ],
+  "$defs": {
+    "schemaVersion": { "const": 2 },
+    "nonBlankText": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "language": { "type": "string", "minLength": 1, "pattern": "\\S", "not": { "const": "wasm" } },
+    "relativePath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?![A-Za-z]:)(?!.*(?:^|/)\\.\\.?(?:/|$))(?!.*(?:^|/)[^/]*[. ](?:/|$))(?!.*(?:^|/)(?:[cC][oO][nN]|[pP][rR][nN]|[aA][uU][xX]|[nN][uU][lL]|[cC][oO][mM][1-9]|[lL][pP][tT][1-9])(?:\\.[^/]*)?(?:/|$))(?!.*[\\\\:*?\"<>|\\u0000-\\u001f])[^/]+(?:/[^/]+)*$"
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "format", "entry"],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonBlankText" },
+        "language": { "$ref": "#/$defs/language" },
+        "format": { "$ref": "#/$defs/nonBlankText" },
+        "runtime": { "$ref": "#/$defs/nonBlankText" },
+        "entry": { "$ref": "#/$defs/relativePath" }
+      }
+    },
+    "symbolBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonBlankText" },
+        "name": { "$ref": "#/$defs/nonBlankText" },
+        "declaration": { "$ref": "#/$defs/relativePath" }
+      }
+    },
+    "targetSupport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["web"],
+      "properties": {
+        "windows": { "enum": ["supported", "degraded", "gateway", "unsupported"] },
+        "linux": { "enum": ["supported", "degraded", "gateway", "unsupported"] },
+        "macos": { "enum": ["supported", "degraded", "gateway", "unsupported"] },
+        "web": { "enum": ["supported", "degraded", "gateway", "unsupported"] },
+        "android": { "enum": ["supported", "degraded", "gateway", "unsupported"] },
+        "ios": { "enum": ["supported", "degraded", "gateway", "unsupported"] },
+        "windowsReason": { "type": "string", "minLength": 1, "maxLength": 256, "pattern": "\\S" },
+        "linuxReason": { "type": "string", "minLength": 1, "maxLength": 256, "pattern": "\\S" },
+        "macosReason": { "type": "string", "minLength": 1, "maxLength": 256, "pattern": "\\S" },
+        "webReason": { "type": "string", "minLength": 1, "maxLength": 256, "pattern": "\\S" },
+        "androidReason": { "type": "string", "minLength": 1, "maxLength": 256, "pattern": "\\S" },
+        "iosReason": { "type": "string", "minLength": 1, "maxLength": 256, "pattern": "\\S" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "windows": { "enum": ["degraded", "gateway", "unsupported"] } }, "required": ["windows"] },
+          "then": { "required": ["windowsReason"] }
+        },
+        {
+          "if": { "properties": { "linux": { "enum": ["degraded", "gateway", "unsupported"] } }, "required": ["linux"] },
+          "then": { "required": ["linuxReason"] }
+        },
+        {
+          "if": { "properties": { "macos": { "enum": ["degraded", "gateway", "unsupported"] } }, "required": ["macos"] },
+          "then": { "required": ["macosReason"] }
+        },
+        {
+          "if": { "properties": { "web": { "enum": ["degraded", "gateway", "unsupported"] } }, "required": ["web"] },
+          "then": { "required": ["webReason"] }
+        },
+        {
+          "if": { "properties": { "android": { "enum": ["degraded", "gateway", "unsupported"] } }, "required": ["android"] },
+          "then": { "required": ["androidReason"] }
+        },
+        {
+          "if": { "properties": { "ios": { "enum": ["degraded", "gateway", "unsupported"] } }, "required": ["ios"] },
+          "then": { "required": ["iosReason"] }
+        }
+      ]
+    },
+    "cAbiParameter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "cName", "direction", "cDecls", "abiKind"],
+      "properties": {
+        "name": { "$ref": "#/$defs/nonBlankText" },
+        "cName": { "$ref": "#/$defs/nonBlankText" },
+        "direction": { "enum": ["in", "out"] },
+        "cDecls": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/nonBlankText" }
+        },
+        "abiKind": { "enum": ["string", "scalar", "bytes", "resource", "utf8_json", "callback", "union", "pointer"] },
+        "marshalKind": { "enum": ["string", "scalar", "buffer", "resource", "callback", "union", "pointer"] },
+        "logicalType": { "$ref": "#/$defs/nonBlankText" }
+      }
+    },
+    "cAbiReturns": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["abiKind", "cDecls"],
+      "properties": {
+        "abiKind": { "enum": ["void", "scalar", "string", "bytes", "utf8_json", "resource", "union"] },
+        "cDecls": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/nonBlankText" }
+        },
+        "isOptional": { "type": "boolean" },
+        "probeEmptyOutput": { "type": "boolean" }
+      }
+    },
+    "cAbiDeferredSymbols": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "requestTake", "complete", "poll", "take", "cancel", "destroy"],
+      "properties": {
+        "start": { "$ref": "#/$defs/nonBlankText" },
+        "requestTake": { "$ref": "#/$defs/nonBlankText" },
+        "complete": { "$ref": "#/$defs/nonBlankText" },
+        "poll": { "$ref": "#/$defs/nonBlankText" },
+        "take": { "$ref": "#/$defs/nonBlankText" },
+        "cancel": { "$ref": "#/$defs/nonBlankText" },
+        "destroy": { "$ref": "#/$defs/nonBlankText" }
+      }
+    },
+    "cAbiOperationSymbols": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["handleType", "stateType", "poll", "take", "cancel", "destroy", "resultKind"],
+      "properties": {
+        "handleType": { "$ref": "#/$defs/nonBlankText" },
+        "stateType": { "$ref": "#/$defs/nonBlankText" },
+        "poll": { "$ref": "#/$defs/nonBlankText" },
+        "take": { "$ref": "#/$defs/nonBlankText" },
+        "payloadTake": { "$ref": "#/$defs/nonBlankText" },
+        "cancel": { "$ref": "#/$defs/nonBlankText" },
+        "destroy": { "$ref": "#/$defs/nonBlankText" },
+        "resultKind": {
+          "enum": ["void", "bytes", "string", "json", "nullable_json", "scalar", "resource", "metadata_payload"]
+        },
+        "nullableJson": { "type": "boolean" }
+      }
+    },
+    "cAbiResourceLifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "resource", "cType"],
+      "properties": {
+        "role": { "enum": ["create", "destroy", "use"] },
+        "resource": { "$ref": "#/$defs/nonBlankText" },
+        "cType": { "$ref": "#/$defs/nonBlankText" },
+        "destroyCSymbol": { "$ref": "#/$defs/nonBlankText" },
+        "ownerCleanupCSymbol": { "$ref": "#/$defs/nonBlankText" }
+      }
+    },
+    "cAbi": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cSymbol", "contextParameterIndex", "parameters", "returns", "asyncKind"],
+      "properties": {
+        "cSymbol": { "$ref": "#/$defs/nonBlankText" },
+        "header": { "$ref": "#/$defs/relativePath" },
+        "prototype": { "$ref": "#/$defs/nonBlankText" },
+        "contextParameterIndex": {
+          "oneOf": [
+            { "type": "integer", "minimum": 0 },
+            { "type": "null" }
+          ]
+        },
+        "parameters": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/cAbiParameter" }
+        },
+        "returns": { "$ref": "#/$defs/cAbiReturns" },
+        "asyncKind": { "enum": ["sync", "async", "deferred"] },
+        "operationSymbols": { "$ref": "#/$defs/cAbiOperationSymbols" },
+        "deferredSymbols": { "$ref": "#/$defs/cAbiDeferredSymbols" },
+        "resourceLifecycle": { "$ref": "#/$defs/cAbiResourceLifecycle" }
+      },
+      "if": { "properties": { "asyncKind": { "const": "async" } }, "required": ["asyncKind"] },
+      "then": {
+        "required": ["operationSymbols"],
+        "not": { "required": ["deferredSymbols"] }
+      },
+      "else": {
+        "if": { "properties": { "asyncKind": { "const": "deferred" } }, "required": ["asyncKind"] },
+        "then": {
+          "required": ["deferredSymbols"],
+          "not": { "required": ["operationSymbols"] }
+        },
+        "else": {
+          "not": {
+            "anyOf": [
+              { "required": ["operationSymbols"] },
+              { "required": ["deferredSymbols"] }
+            ]
+          }
+        }
+      }
+    },
+    "permissionSelectCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "all"],
+      "properties": {
+        "value": { "$ref": "#/$defs/nonBlankText" },
+        "all": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/nonBlankText" }
+        }
+      }
+    },
+    "permissionSelect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["parameter", "field", "cases"],
+      "properties": {
+        "parameter": { "$ref": "#/$defs/nonBlankText" },
+        "field": { "$ref": "#/$defs/nonBlankText" },
+        "cases": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/permissionSelectCase" }
+        }
+      }
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requires"],
+      "properties": {
+        "authorizationRoute": { "$ref": "#/$defs/nonBlankText" },
+        "requires": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["all"],
+          "properties": {
+            "all": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/nonBlankText" }
+            },
+            "select": { "$ref": "#/$defs/permissionSelect" }
+          }
+        }
+      }
+    },
+    "resourceMetadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cType", "createCSymbols"],
+      "properties": {
+        "cType": { "$ref": "#/$defs/nonBlankText" },
+        "cTag": { "$ref": "#/$defs/nonBlankText" },
+        "createCSymbols": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/nonBlankText" }
+        },
+        "destroyCSymbol": { "$ref": "#/$defs/nonBlankText" },
+        "ownerCleanupCSymbol": { "$ref": "#/$defs/nonBlankText" }
+      }
+    },
+    "errorMetadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["module", "cMacro", "code"],
+      "properties": {
+        "module": { "$ref": "#/$defs/nonBlankText" },
+        "cMacro": { "$ref": "#/$defs/nonBlankText" },
+        "code": { "type": "integer" }
+      }
+    },
+    "symbol": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "name", "bindings"],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonBlankText" },
+        "kind": { "$ref": "#/$defs/nonBlankText" },
+        "name": { "$ref": "#/$defs/nonBlankText" },
+        "owner": { "$ref": "#/$defs/nonBlankText" },
+        "summary": { "$ref": "#/$defs/nonBlankText" },
+        "targetSupport": { "$ref": "#/$defs/targetSupport" },
+        "cAbi": { "$ref": "#/$defs/cAbi" },
+        "permissions": { "$ref": "#/$defs/permissions" },
+        "resource": { "$ref": "#/$defs/resourceMetadata" },
+        "error": { "$ref": "#/$defs/errorMetadata" },
+        "bindings": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/symbolBinding" }
+        }
+      },
+      "not": {
+        "anyOf": [
+          { "required": ["cAbi"], "properties": { "kind": { "not": { "enum": ["method", "function"] } } } },
+          { "required": ["permissions"], "properties": { "kind": { "not": { "enum": ["method", "function"] } } } },
+          { "required": ["resource"], "properties": { "kind": { "not": { "const": "resource" } } } },
+          { "required": ["error"], "properties": { "kind": { "not": { "const": "error" } } } }
+        ]
+      }
+    },
+    "catalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "package", "bindings", "symbols", "includes"],
+      "properties": {
+        "schemaVersion": { "$ref": "#/$defs/schemaVersion" },
+        "package": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "version"],
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^@[a-z0-9][a-z0-9._-]*/[a-z0-9][a-z0-9._-]*$"
+            },
+            "version": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-((?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*))?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$"
+            }
+          }
+        },
+        "bindings": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/binding" }
+        },
+        "symbols": { "type": "array", "items": { "$ref": "#/$defs/symbol" } },
+        "includes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["category", "file"],
+            "properties": {
+              "category": { "$ref": "#/$defs/nonBlankText" },
+              "file": { "$ref": "#/$defs/relativePath" }
+            }
+          }
+        }
+      }
+    },
+    "fragment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "symbols"],
+      "properties": {
+        "schemaVersion": { "$ref": "#/$defs/schemaVersion" },
+        "symbols": { "type": "array", "items": { "$ref": "#/$defs/symbol" } }
+      }
+    }
+  }
+}

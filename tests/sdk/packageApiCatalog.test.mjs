@@ -497,6 +497,26 @@ test('API producer 按真实 C header 声明区分 Foundation binding', (context
   assert.deepEqual(referenceIds('ofsn_capability_query'), ['c:abi']);
   assert.deepEqual(referenceIds('ofsn_random_fill'), ['c:runtime']);
   assert.deepEqual(referenceIds('ofsn_status_message_get'), ['c:runtime']);
+
+  const statusPath = join(packageRoot, 'c/include/ofsn_status.h');
+  writeFileSync(statusPath, 'const char* ofsn_status_message_get(int32_t status);\nconst char* ofsn_status_name_get(int32_t status);\n', 'utf8');
+  writeFileSync(abiPath, '#include "ofsn_status.h"\nvoid ofsn_version_get(void);\nvoid ofsn_capability_query(void);\n', 'utf8');
+  const exactHeaderOut = writePackageApiCatalog({
+    packageRoot,
+    surfaceKind: 'module-delivery',
+    packageIdentity,
+    emitContext: makeContext('foundation'),
+    bindings: [
+      { id: 'c:foundation:ofsn_abi.h', language: 'c', format: 'header', entry: 'c/include/ofsn_abi.h', moduleName: 'foundation' },
+      { id: 'c:foundation:ofsn_random.h', language: 'c', format: 'header', entry: 'c/include/ofsn_random.h', moduleName: 'foundation' },
+      { id: 'c:foundation:ofsn_status.h', language: 'c', format: 'header', entry: 'c/include/ofsn_status.h', moduleName: 'foundation' },
+    ],
+  });
+  const byC = new Map(exactHeaderOut.symbols.filter((s) => s.kind === 'method').map((s) => [s.cAbi?.cSymbol, s.cAbi?.header]));
+  assert.equal(byC.get('ofsn_status_message_get'), 'c/include/ofsn_status.h');
+  assert.equal(byC.get('ofsn_status_name_get'), 'c/include/ofsn_status.h');
+  assert.equal(byC.get('ofsn_random_fill'), 'c/include/ofsn_random.h');
+  assert.equal(byC.get('ofsn_version_get'), 'c/include/ofsn_abi.h');
 });
 
 test('API producer 合并 OFSTD 真实单元上下文并按公开导出拆分分类文件', (context) => {

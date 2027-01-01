@@ -89,7 +89,7 @@ test('Generator context 应在 ABI transport 之外保留复合 logical type 与
   });
   assert.deepEqual(fn.cAbi.params[0].publicTypes, {
     ts: 'Array<Profile>',
-    cpp_sdk: 'std::vector<Profile>',
+    cpp_sdk: '::openfsn::Array<Profile>',
   });
   assert.deepEqual(fn.cAbi.returns.logicalType, {
     type: 'optional',
@@ -97,7 +97,7 @@ test('Generator context 应在 ABI transport 之外保留复合 logical type 与
   });
   assert.deepEqual(fn.cAbi.returns.publicTypes, {
     ts: 'Profile | null',
-    cpp_sdk: 'std::optional<Profile>',
+    cpp_sdk: '::openfsn::Optional<Profile>',
   });
   assert.equal(
     emitContext.cFunctionPrototype(fn),
@@ -115,7 +115,7 @@ test('Generator context 应在 ABI transport 之外保留复合 logical type 与
         logicalType: { type: 'string' },
         publicTypes: {
           ts: 'string',
-          cpp_sdk: 'std::string',
+          cpp_sdk: '::openfsn::String',
         },
       },
       {
@@ -123,7 +123,7 @@ test('Generator context 应在 ABI transport 之外保留复合 logical type 与
         logicalType: { type: 'array', items: { type: 'string' } },
         publicTypes: {
           ts: 'Array<string>',
-          cpp_sdk: 'std::vector<std::string>',
+          cpp_sdk: '::openfsn::Array<::openfsn::String>',
         },
       },
       {
@@ -135,7 +135,7 @@ test('Generator context 应在 ABI transport 之外保留复合 logical type 与
         },
         publicTypes: {
           ts: 'Record<string, bigint>',
-          cpp_sdk: 'std::map<std::string, std::uint64_t>',
+          cpp_sdk: '::openfsn::Map<uint64_t>',
         },
       },
       {
@@ -143,7 +143,7 @@ test('Generator context 应在 ABI transport 之外保留复合 logical type 与
         logicalType: { type: 'optional', item: { type: 'string' } },
         publicTypes: {
           ts: 'string | null',
-          cpp_sdk: 'std::optional<std::string>',
+          cpp_sdk: '::openfsn::Optional<::openfsn::String>',
         },
       },
       {
@@ -151,12 +151,12 @@ test('Generator context 应在 ABI transport 之外保留复合 logical type 与
         logicalType: { type: 'optional', item: { type: 'uint64' } },
         publicTypes: {
           ts: 'bigint | null',
-          cpp_sdk: 'std::optional<std::uint64_t>',
+          cpp_sdk: '::openfsn::Optional<uint64_t>',
         },
       },
     ],
   );
-  assert.equal(directCounter.cAbi.returns.publicTypes.cpp_sdk, 'std::uint64_t');
+  assert.equal(directCounter.cAbi.returns.publicTypes.cpp_sdk, 'uint64_t');
   assert.deepEqual(projectProfile.cAbi.params.map((param) => param.abiKind), [
     'utf8_json',
     'utf8_json',
@@ -174,7 +174,7 @@ test('Generator context 应在 ABI transport 之外保留复合 logical type 与
   assert.equal(projectProfile.cAbi.sdk.wasmReturnType, 'Profile');
   assert.equal(
     projectProfile.cAbi.sdk.cppParamList,
-    'Profile profile, std::vector<std::string> tags, std::map<std::string, std::uint64_t> scores, std::optional<std::string> note',
+    'const Profile& profile, const ::openfsn::Array<::openfsn::String>& tags, const ::openfsn::Map<uint64_t>& scores, const ::openfsn::Optional<::openfsn::String>& note',
   );
   assert.equal(projectProfile.cAbi.sdk.cppReturnType, 'Profile');
 });

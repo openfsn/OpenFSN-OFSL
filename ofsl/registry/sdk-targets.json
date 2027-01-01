@@ -29,8 +29,7 @@
       "generator/templates/foundation/SecureRandom.hpp.ejs",
       "generator/templates/foundation/Version.hpp.ejs",
       "generator/templates/foundation/Capability.hpp.ejs",
-      "generator/templates/foundation/Status.hpp.ejs",
-      "generator/templates/foundation/OFSLError.hpp.ejs"
+      "generator/templates/foundation/Status.hpp.ejs"
     ],
     "core_c_api": [
       "generator/templates/c_api/header.ejs",
@@ -54,7 +53,6 @@
     "cpp_sdk": [
       "generator/templates/cpp_sdk/dto.hpp.ejs",
       "generator/templates/cpp_sdk/sdk.hpp.ejs",
-      "generator/templates/cpp_sdk/sdk.cpp.ejs",
       "generator/templates/cpp_sdk/MatrixMain.cpp.ejs"
     ]
   },

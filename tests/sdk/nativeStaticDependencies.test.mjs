@@ -15,10 +15,9 @@ import { captureVcvarsEnvironment } from '../../scripts/native/run-with-vcvars.m
 const rootDir = resolve(import.meta.dirname, '../..');
 const parent = resolve(rootDir, 'temp/p42-resume-native-20261017/static-dependencies');
 
-test('依赖 archive 不能占用 Core、import library 或成员薄 wrapper 的扁平化交付名', () => {
+test('依赖 archive 不能占用纯 C ABI Core 或 import library 的扁平化交付名', () => {
   const library = { id: 'security', units: ['crypto', 'logger'], linkage: 'both' };
-  for (const filename of ['ofsl_security_static.lib', 'libofsl_security_static.a', 'OFSL_SECURITY.lib',
-    'ofsl_crypto_cpp_sdk_static.lib', 'libofsl_logger_cpp_sdk_static.a']) {
+  for (const filename of ['ofsl_security_static.lib', 'libofsl_security_static.a', 'OFSL_SECURITY.lib']) {
     const closure = { format: 'ofsl.native-static-link.v1', library: 'security', units: library.units,
       archives: [{ target: 'backend', path: `dependencies/backend/${filename}` }], systemLibraries: [] };
     assert.throws(() => validateNativeStaticLinkClosure(closure, library), /交付文件名冲突/u, filename);
@@ -56,13 +55,13 @@ test('Native 计划事实采集保留 loader 的依赖源 unit 与本次请求�
   const config = JSON.parse(readFileSync(resolve(rootDir, 'openfsn.package.json'), 'utf8'));
   const options = config.extensions['openfsn.ofsl'].options;
   options.native = { defaultLinkage: 'shared', libraryGroups: [] };
-  options.packages = { 'unit:crypto': { dependencies: { 'unit:binary': { kinds: ['static', 'build'], range: '^2.0.0' } } } };
+  options.packages = { 'unit:crypto_primitives': { dependencies: { 'unit:binary': { kinds: ['static', 'build'], range: '^3.0.0' } } } };
   let captured;
   loadNativeLibraryPlan({ rootDir, config, moduleNames: ['numeric'], nativeFactsFactory: (input) => {
     captured = input.moduleNames;
-    return { units: { crypto: { platform: process.platform, dependencies: [{ id: 'unit:binary', kinds: ['static', 'build'] }] } } };
+    return { units: { crypto_primitives: { platform: process.platform, dependencies: [{ id: 'unit:binary', kinds: ['static', 'build'] }] } } };
   } });
-  assert.deepEqual(new Set(captured), new Set(['crypto', 'numeric']));
+  assert.deepEqual(new Set(captured), new Set(['crypto_primitives', 'numeric']));
 });
 
 test('原 CMake target 闭包经隔离物化后，C 源真实链接 C++ 外部 archive 并拒绝缺失 metadata/archive', (t) => {
@@ -86,6 +85,7 @@ test('原 CMake target 闭包经隔离物化后，C 源真实链接 C++ 外部 a
   writeFileSync(resolve(sandbox, 'CMakeLists.txt'), `cmake_minimum_required(VERSION 3.20)
 project(static_closure LANGUAGES C CXX)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded")
+set(OFSL_ROOT "${posix(rootDir)}")
 set(OFSL_NATIVE_OUTPUT_ROOT "${posix(nativeRoot)}")
 include("${posix(resolve(rootDir, 'cmake/ofsl-native-plan.cmake'))}")
 add_library(backend STATIC backend.cpp)
@@ -98,8 +98,10 @@ ofsl_export_native_static_link_closure(security ofsl_security_static "crypto;log
 `);
   mkdirSync(resolve(build, '.cmake/api/v1/query'), { recursive: true });
   writeFileSync(resolve(build, '.cmake/api/v1/query/codemodel-v2'), '');
-  assert.equal(invoke(['-S', sandbox, '-B', build, '-G', 'Ninja', `-DCMAKE_MAKE_PROGRAM=${tools.ninja}`, '-DCMAKE_BUILD_TYPE=Release']).status, 0);
-  assert.equal(invoke(['--build', build, '--target', 'ofsl_security_static']).status, 0);
+  const configured = invoke(['-S', sandbox, '-B', build, '-G', 'Ninja', `-DCMAKE_MAKE_PROGRAM=${tools.ninja}`, '-DCMAKE_BUILD_TYPE=Release']);
+  assert.equal(configured.status, 0, `${configured.stdout}\n${configured.stderr}`);
+  const built = invoke(['--build', build, '--target', 'ofsl_security_static']);
+  assert.equal(built.status, 0, `${built.stdout}\n${built.stderr}`);
   const artifacts = readNativeCmakeArtifacts({ nativeBuildDir: build, sourceRoot: sandbox, nativeOutputRoot: nativeRoot,
     requestedTargets: ['ofsl_security_static'], libraries: [library] });
   materializeNativeCmakeArtifacts({ artifacts, nativeOutputRoots: { build: nativeRoot, canonical } });

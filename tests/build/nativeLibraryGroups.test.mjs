@@ -149,15 +149,15 @@ test('直接 cmake --build 在原配置改变后重跑全组预检并更新库�
   assert.doesNotMatch(invalid.stdout, /OFSL_CONFIG_WATCH_EXECUTED/u);
 });
 
-test('默认 Native 每 unit 只产生一个共享 Core 库与平台配套', () => {
+test('默认 Native 每 unit 只产生纯 C ABI 共享 Core 库与平台配套，无 cpp_sdk_static 包装库', () => {
   const specs = nativeBinaryArtifactSpecs({ unit: 'logger', platform: 'win32', arch: 'x64' });
-  assert.deepEqual(specs.map((item) => item.role), ['shared-library', 'import-library', 'cpp-sdk-static-library']);
+  assert.deepEqual(specs.map((item) => item.role), ['shared-library', 'import-library']);
 });
 
-test('显式 static 与 both 完整保留用户请求的 Core 库类型', () => {
+test('显式 static 与 both 完整保留用户请求的纯 C ABI Core 库类型', () => {
   const roles = (linkage) => nativeBinaryArtifactSpecs({ unit: 'logger', platform: 'linux', arch: 'x64', linkage }).map((item) => item.role);
-  assert.deepEqual(roles('static'), ['static-library', 'runtime-static-library', 'cpp-sdk-static-library']);
-  assert.deepEqual(roles('both'), ['shared-library', 'static-library', 'runtime-static-library', 'cpp-sdk-static-library']);
+  assert.deepEqual(roles('static'), ['static-library', 'runtime-static-library']);
+  assert.deepEqual(roles('both'), ['shared-library', 'static-library', 'runtime-static-library']);
 });
 
 test('真实 CMake 源事实保留 logger 的 binary 归属，合法跨版本合库只投影一个真实库', () => {

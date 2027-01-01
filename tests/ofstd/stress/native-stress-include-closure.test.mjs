@@ -10,31 +10,29 @@ import * as nativeStress from './native-stress-runner.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 
-test('两组 Native stress 的 SDK include 必须解析到唯一 canonical JSON 头', async (t) => {
+test('两组 Native stress 的 SDK include 必须解析到唯一共享零 STL JSON 底座头', async (t) => {
   const fixtureRoot = mkRepoTempDir(repoRoot, ['tests', 'ofstd', 'stress'], 'native-include-closure');
   t.after(() => cleanupRepoTempDir(repoRoot, fixtureRoot));
   writeFileSync(resolve(fixtureRoot, 'README.md'), '# Native stress include 闭包夹具\n\n本回归独占，结束时由原临时目录 owner 清理。\n', 'utf8');
   const layout = resolveOfslOutputLayout({ sourceRoot: repoRoot, outputBaseRoot: fixtureRoot, mode: 'development' });
   for (const [moduleName, surface] of Object.entries({ memory_buffer: 'MemoryBuffer', collections: 'Collections', synchronization: 'Synchronization', execution: 'Execution' })) {
     const directory = resolve(layout.paths.generated, 'cpp_sdk', moduleName);
-    mkdirSync(directory, { recursive: true });
-    writeFileSync(resolve(directory, `${surface}.cpp`), '#include "ofstd_canonical_json.h"\n', 'utf8');
-    writeFileSync(resolve(directory, `${surface}.sources.json`), `${JSON.stringify({
-      format: 'ofsl.cpp-sdk-sources.v1', module: moduleName, surface,
-      sources: [`${surface}.cpp`], privateSupport: [],
-    })}\n`, 'utf8');
+    const ownersDir = resolve(directory, 'owners');
+    mkdirSync(ownersDir, { recursive: true });
+    writeFileSync(resolve(directory, `${surface}.hpp`), `#include "ofsn_cpp_json.hpp"\n#include "owners/${surface}.hpp"\n`, 'utf8');
+    writeFileSync(resolve(ownersDir, `${surface}.hpp`), '#include "ofsn_cpp_sdk_base.hpp"\n', 'utf8');
   }
 
   const groups = nativeStress.resolveNativeStressGroups(repoRoot, layout);
   assert.deepEqual(groups.map(({ id }) => id), ['resources', 'execution']);
-  const canonicalHeader = realpathSync(resolve(repoRoot, 'cpp/core/ofstd/ofstd_canonical_json.h'));
+  const sharedJsonHeader = realpathSync(resolve(repoRoot, 'cpp/runtime/ofsn_cpp_json.hpp'));
   for (const group of groups) {
     await t.test(group.id, () => {
       const resolvedHeaders = group.includePaths
-        .map((directory) => resolve(directory, 'ofstd_canonical_json.h'))
+        .map((directory) => resolve(directory, 'ofsn_cpp_json.hpp'))
         .filter(existsSync)
         .map((path) => realpathSync(path));
-      assert.deepEqual(resolvedHeaders, [canonicalHeader], `${group.id} 必须从真实 include 搜索路径解析到源码 owner 的唯一头文件`);
+      assert.deepEqual(resolvedHeaders, [sharedJsonHeader], `${group.id} 必须从真实 include 搜索路径解析到 cpp/runtime 的唯一共享零 STL JSON 头`);
     });
   }
 });

@@ -473,9 +473,6 @@ export function buildNativeTargets({
 export function planNativeBuildTargets({ moduleNames, libraries, generatedRoot = resolve(root, 'dist'), enableNetworkNativeProviderMigration = false }) {
   const targets = libraries ? libraries.flatMap((library) => Object.values(library.targets)) : moduleNames.map((unit) => `ofsl_${unit}_shared`);
   for (const moduleName of moduleNames) {
-    if (moduleName !== 'foundation' && !moduleName.startsWith('network_')) {
-      targets.push(`ofsl_${moduleName}_cpp_sdk_static`);
-    }
     if (resolveNativeCppTestMain(moduleName, generatedRoot, libraries) !== null) targets.push(`ofsl_${moduleName}_cpp_test`);
     if (resolveNativeTypedTestMain(moduleName) !== null) targets.push(`ofsl_${moduleName}_typed_test`);
     if (existsSync(resolve(root, 'tests', moduleName, 'native', 'resource_sdk_smoke.cpp'))) {

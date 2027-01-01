@@ -8,11 +8,7 @@ import {
   resolveModuleSdkTargetIds,
 } from '../generator/load-sdk-targets.mjs';
 import { readV2TsSdkRuntimeArtifactPlan } from '../generator/lib/tsSdkRuntimeArtifacts.mjs';
-import { readCppSdkSourceManifest } from '../generator/lib/cpp-sdk-sharding.mjs';
-import {
-  materializedNativeArtifactPaths,
-  resolveNativeCppSdkMode,
-} from '../native/native-artifact-specs.mjs';
+import { materializedNativeArtifactPaths } from '../native/native-artifact-specs.mjs';
 import { expectedOfstdPackageMaterializedPaths, listFoundationTypeScriptArtifacts } from './materialize-ofstd-package.mjs';
 import { resolveOfslOutputLayout } from '../lib/ofsl-output-layout.mjs';
 import {
@@ -25,21 +21,11 @@ import { getOfslNativeLibraryPlan } from '../lib/ofsl-package-plan.mjs';
 import { ofslCmakeConfigFiles } from './materialize-cmake-config.mjs';
 import { permissionCatalogEntries } from './permission-catalog-delivery.mjs';
 
-export function listModuleCppSupportHeaders(moduleName) {
-  if (moduleName !== 'language') return [];
-  return [
-    ...[
-      'ofstd_canonical_json.h',
-      'ofstd_canonical_json_value.h',
-      'ofstd_canonical_json_object_raise.h',
-      'ofstd_storage.h',
-      'ofstd_utf8.h',
-    ].map((header) => ({
-      source: `cpp/core/ofstd/${header}`,
-      destination: `modules/${moduleName}/cpp/include/${header}`,
-    })),
-    { source: 'cpp/runtime/ofsn_alloc.h', destination: `modules/${moduleName}/runtime/ofsn_alloc.h` },
-  ];
+const SHARED_CPP_RUNTIME_HEADERS = new Set(['ofsn_cpp_sdk_base.hpp', 'ofsn_cpp_json.hpp']);
+
+// v3 零 STL 共享底座头 ofsn_cpp_json.hpp 已统一替代内部 ofstd_canonical_json*.h，不再存在任何按模块泄漏的内部支撑头。
+export function listModuleCppSupportHeaders() {
+  return [];
 }
 
 export function expectedMaterializedPaths({
@@ -80,7 +66,6 @@ export function expectedMaterializedPaths({
       if (resolvedDeliverySurface === 'full' && targets.has('ts')) paths.push(`${prefix}/js/${path}`);
     }
     if (resolvedDeliverySurface !== 'wasm-ts') {
-      const cppSdkMode = resolveNativeCppSdkMode({ unit: moduleName, family: profile.family });
       const [library] = getOfslNativeLibraryPlan(packagePlan, [`unit:${moduleName}`]);
       if (moduleName === 'foundation') {
         for (const header of ['ofsn_alloc.h', 'ofsn_abi.h', 'ofsn_authority.h', 'ofsn_context.h', 'ofsn_runtime_debug.h', 'ofsn_policy.h', 'ofsn_runtime.h', 'ofsn_random.h', 'ofsn_security_limits.h', 'ofsn_status.h']) {
@@ -98,23 +83,22 @@ export function expectedMaterializedPaths({
           for (const header of listCppSdkOwnerHeaderClosure(moduleName, surface, generatedRoot, rootDir)) {
             paths.push(`${prefix}/cpp/include/${header}`);
           }
+          for (const header of [...SHARED_CPP_RUNTIME_HEADERS]) {
+            paths.push(`${prefix}/cpp/include/${header}`);
+          }
           for (const header of ['ofsn_alloc.h', 'ofsn_abi.h', 'ofsn_authority.h', 'ofsn_context.h', 'ofsn_runtime_debug.h', 'ofsn_policy.h', 'ofsn_runtime.h', 'ofsn_random.h', 'ofsn_security_limits.h', 'ofsn_status.h']) {
             paths.push(`${prefix}/cpp/include/${header}`);
           }
         } else {
-          const cppSourcePlan = requireCppSdkSourcePlan(moduleName, surface, sourceRoot, generatedRoot);
           paths.push(`${prefix}/cpp/include/${surface}.hpp`, `${prefix}/cpp/include/${surface}Types.hpp`, `${prefix}/cpp/include/ofsn_${moduleName}.h`);
           for (const ownerHeader of listCppSdkOwnerHeaderClosure(moduleName, surface, generatedRoot, rootDir)) {
             paths.push(`${prefix}/cpp/include/${ownerHeader}`);
           }
-          for (const header of ['ofsn_authority.h', 'ofsn_context.h', 'ofsn_runtime_debug.h', 'ofsn_policy.h', 'ofsn_random.h', 'ofsn_runtime.h', 'ofsn_alloc.h', 'ofsn_security_limits.h', 'ofsn_status.h']) {
+          for (const header of [...SHARED_CPP_RUNTIME_HEADERS]) {
             paths.push(`${prefix}/cpp/include/${header}`);
           }
-          for (const { destination } of listModuleCppSupportHeaders(moduleName)) {
-            paths.push(destination);
-          }
-          for (const artifact of [...cppSourcePlan.sources, ...cppSourcePlan.privateSupport, `${surface}.sources.json`]) {
-            paths.push(`${prefix}/cpp/src/${artifact}`);
+          for (const header of ['ofsn_authority.h', 'ofsn_context.h', 'ofsn_runtime_debug.h', 'ofsn_policy.h', 'ofsn_random.h', 'ofsn_runtime.h', 'ofsn_alloc.h', 'ofsn_security_limits.h', 'ofsn_status.h']) {
+            paths.push(`${prefix}/cpp/include/${header}`);
           }
         }
         paths.push(...materializedNativeArtifactPaths({
@@ -122,7 +106,6 @@ export function expectedMaterializedPaths({
           scope: `${prefix}/cpp`,
           platform: process.platform,
           arch: process.arch,
-          cppSdkMode,
           library,
           nativeRoot,
         }));
@@ -226,23 +209,6 @@ export function expectedMaterializedPaths({
   return [...new Set(paths)].sort();
 }
 
-export function requireCppSdkSourcePlan(
-  moduleName,
-  sdkSurface,
-  sourceRoot = repoRoot,
-  generatedRoot = resolveOfslOutputLayout({ sourceRoot, outputBaseRoot: sourceRoot }).paths.generated,
-) {
-  const failures = [];
-  const plan = readCppSdkSourceManifest(resolve(generatedRoot, 'cpp_sdk', moduleName), {
-    moduleName,
-    surface: sdkSurface,
-    failures,
-    checkExactSet: true,
-  });
-  if (!plan) throw new Error(failures.join('; '));
-  return plan;
-}
-
 export function listV2OwnerArtifacts(
   moduleName,
   rootDir,
@@ -298,6 +264,10 @@ function listCppSdkModuleHeaderClosure(
     publicOwners.set(header, binding.ownerUnit);
   }
   const pending = [rootHeader];
+  const typesHeader = `${sdkSurface}Types.hpp`;
+  if (moduleName !== 'foundation' && hasCppSdkHeader(moduleRoot, typesHeader, moduleName, rootHeader, typesHeader, false)) {
+    pending.push(typesHeader);
+  }
   const visited = new Set();
   const ownerHeaders = new Set();
   while (pending.length > 0) {
@@ -319,22 +289,32 @@ function listCppSdkModuleHeaderClosure(
       if (parts.some((part) => part.toLowerCase() === 'owners' && part !== 'owners')) {
         throw new Error(`C++ SDK owners 路径大小写不规范：${moduleName}/${current} -> ${includePath}`);
       }
-      if (!target.endsWith('.hpp')) continue;
+      if (!target.endsWith('.hpp') && !target.endsWith('.inl')) continue;
+      // 共享零 STL C++ SDK 底座头由 cpp/runtime/ 统一复制到各 Native 包 include/，不在模块生成目录内。
+      if ((!includePath.includes('/') && SHARED_CPP_RUNTIME_HEADERS.has(includePath))
+          || SHARED_CPP_RUNTIME_HEADERS.has(target)) {
+        continue;
+      }
       // family 公开值类型由注册表中的原 owner 提供，不归入 consumer 的本地头清单。
-      if (!includePath.includes('/') && publicOwners.has(includePath)) {
-        const ownerUnit = publicOwners.get(includePath);
+      const publicOwnerCandidate = !includePath.includes('/') ? includePath : target;
+      if (publicOwners.has(publicOwnerCandidate)) {
+        const ownerUnit = publicOwners.get(publicOwnerCandidate);
         listCppSdkModuleHeaderClosure(ownerUnit, registry.modules[ownerUnit].sdkSurface,
-          generatedRoot, registry, visitedModules, includePath);
+          generatedRoot, registry, visitedModules, publicOwnerCandidate);
         continue;
       }
       if (parts[0] === 'owners') {
-        if (current.startsWith('owners/') && !includePath.includes('/')
+        if (current.includes('/') && !includePath.includes('/')
             && !hasCppSdkHeader(moduleRoot, target, moduleName, current, includePath, true)) {
           target = includePath;
           assertCppSdkRootHeader(moduleRoot, target, moduleName, current, includePath);
         } else {
           assertCppSdkOwnerHeader(moduleRoot, target, moduleName, current, includePath);
         }
+      } else if (current.includes('/') && !includePath.includes('/')
+          && !hasCppSdkHeader(moduleRoot, target, moduleName, current, includePath, false)) {
+        target = includePath;
+        assertCppSdkRootHeader(moduleRoot, target, moduleName, current, includePath);
       } else {
         assertCppSdkRootHeader(moduleRoot, target, moduleName, current, includePath);
       }

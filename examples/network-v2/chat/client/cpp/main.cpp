@@ -363,33 +363,39 @@ RunResult runHttp(const Arguments& arguments, const Projection& projection) {
   }
   const auto endpoint = endpointWithRoute(arguments.httpEndpoint, projection.route);
   openfsn::network_http::HTTPRequest request;
-  request.method = projection.method;
-  request.url = endpoint;
+  request.method = openfsn::String(projection.method.data(), projection.method.size());
+  request.url = openfsn::String(endpoint.data(), endpoint.size());
   request.headers = openfsn::network_capability::NetworkHeaders{};
-  for (const auto& [name, value] : projection.headers) request.headers->entries.push_back({name, value});
-  openfsn::network_capability::NetworkBytes body;
+  for (const auto& [name, value] : projection.headers) {
+    request.headers->entries.push({openfsn::String(name.data(), name.size()), openfsn::String(value.data(), value.size())});
+  }
+  openfsn::Bytes body;
   if (projection.method == "POST") {
     const auto wire = projection.frames.empty() ? std::string{} : projection.frames.front();
-    body.assign(wire.begin(), wire.end());
-    request.body = openfsn::network_http::HTTPBody{openfsn::network_http::HTTPBodyKind::BYTES, std::nullopt};
+    body = openfsn::Bytes::fromCopy(reinterpret_cast<const uint8_t*>(wire.data()), wire.size());
+    request.body = openfsn::network_http::HTTPBody{openfsn::network_http::HTTPBodyKind::BYTES, openfsn::nullopt};
   }
   openfsn::network_http::HTTPExecuteOptions options;
   options.timeoutMs = 5000;
   options.maxResponseBytes = 65536;
   options.redirect = openfsn::network_http::HTTPRedirectMode::MANUAL;
   options.provider = openfsn::network_capability::NetworkProviderMode::NATIVE;
-  const auto response = openfsn::network_http::HTTP::execute(
-      openfsn::network_http::OfslContext(context.handle), std::move(request), std::move(body), options);
-      const std::string responseBody(response.body.begin(), response.body.end());
-      result.transcript.emplace_back("HTTP RESPONSE " + std::to_string(response.head.status) + " " + responseBody);
-      appendApplicationError(result, responseBody);
-      return result;
+  const auto responseRes = openfsn::network_http::HTTP::execute(
+      openfsn::network_http::OfslContext(context.handle), request, body.view(), options);
+  if (!responseRes.ok()) {
+    throw ClientInputError(static_cast<std::int32_t>(responseRes.code()), responseRes.name(), responseRes.message());
+  }
+  const auto& response = responseRes.value();
+  const std::string responseBody(reinterpret_cast<const char*>(response.body.data()), response.body.size());
+  result.transcript.emplace_back("HTTP RESPONSE " + std::to_string(response.head.status) + " " + responseBody);
+  appendApplicationError(result, responseBody);
+  return result;
 }
 
 std::string textMessage(const openfsn::network_capability::NetworkMessage& message) {
-  const auto* text = std::get_if<openfsn::network_capability::NetworkMessageText>(&message);
+  const auto* text = openfsn::get_if<openfsn::network_capability::NetworkMessageText>(&message);
   if (text == nullptr) throw ClientInputError(-2, "OFSN_ERR_INVALID_ARG", "只支持 WebSocket text frame");
-  return text->text;
+  return std::string(text->text.data(), text->text.size());
 }
 
 bool frameNeedsResponse(std::string_view frame, bool joined) {
@@ -404,19 +410,28 @@ RunResult runWebSocket(const Arguments& arguments, const Projection& projection)
   }
   const auto endpoint = endpointWithRoute(arguments.wsEndpoint, projection.route);
   Context context(projection.permissionsJson);
+  const auto wsContext = openfsn::network_websocket::OfslContext(context.handle);
   openfsn::network_websocket::WebSocketConnectOptions options;
   options.timeoutMs = 5000;
   options.maxMessageBytes = 65536;
   options.provider = openfsn::network_capability::NetworkProviderMode::NATIVE;
-  auto connection = openfsn::network_websocket::WebSocket::connect(
-      openfsn::network_websocket::OfslContext(context.handle), endpoint, options);
+  auto connectionRes = openfsn::network_websocket::WebSocket::connect(
+      wsContext, openfsn::StringView(endpoint.data(), endpoint.size()), options);
+  if (!connectionRes.ok()) {
+    throw ClientInputError(static_cast<std::int32_t>(connectionRes.code()), connectionRes.name(), connectionRes.message());
+  }
+  auto& connection = connectionRes.value();
   result.state = "open";
   bool joined = false;
   for (const auto& frame : projection.frames) {
     result.transcript.emplace_back("WS SEND " + frame);
-    connection.write(openfsn::network_capability::NetworkMessage{
-        openfsn::network_capability::NetworkMessageText{frame}},
+    const auto writeRes = connection.write(wsContext, openfsn::network_capability::NetworkMessage{
+        openfsn::network_capability::NetworkMessageText{openfsn::String(frame.data(), frame.size())}},
         openfsn::network_capability::NetworkOperationOptions{5000, openfsn::network_capability::NetworkProviderMode::NATIVE});
+    if (!writeRes.ok()) {
+      connection.dispose();
+      throw ClientInputError(static_cast<std::int32_t>(writeRes.code()), writeRes.name(), writeRes.message());
+    }
     if (projection.delayMsAfterFrame != 0) {
       std::this_thread::sleep_for(std::chrono::milliseconds(projection.delayMsAfterFrame));
     }
@@ -429,33 +444,43 @@ RunResult runWebSocket(const Arguments& arguments, const Projection& projection)
         const auto deadline = std::chrono::steady_clock::now()
             + std::chrono::milliseconds(projection.holdMsAfterJoin);
         while (std::chrono::steady_clock::now() < deadline) {
-          try {
-                const auto held = textMessage(connection.read(
-                    openfsn::network_websocket::WebSocketReadOptions{100, 65536}));
-                result.transcript.emplace_back("WS RECV " + held);
-                appendApplicationError(result, held);
-          } catch (const openfsn::network_websocket::OFSLError& error) {
-            if (error.code != OFSN_ERR_TIMEOUT) throw;
+          const auto readRes = connection.read(
+              wsContext, openfsn::network_websocket::WebSocketReadOptions{100, 65536});
+          if (!readRes.ok()) {
+            if (readRes.code() == OFSN_ERR_TIMEOUT) continue;
+            connection.dispose();
+            throw ClientInputError(static_cast<std::int32_t>(readRes.code()), readRes.name(), readRes.message());
           }
+          const auto held = textMessage(readRes.value());
+          result.transcript.emplace_back("WS RECV " + held);
+          appendApplicationError(result, held);
         }
       }
     }
     if (!frameNeedsResponse(frame, joined) && !invalidJoin) continue;
     const auto responseCount = startsWith(frame, "MSG ") ? std::size_t{2} : std::size_t{1};
     for (std::size_t responseIndex = 0; responseIndex < responseCount; ++responseIndex) {
-          const auto received = textMessage(connection.read(openfsn::network_websocket::WebSocketReadOptions{5000, 65536}));
-          result.transcript.emplace_back("WS RECV " + received);
-          if (startsWith(received, "ERROR ")) {
-            appendApplicationError(result, received);
-            break;
-          }
+      const auto readRes = connection.read(
+          wsContext, openfsn::network_websocket::WebSocketReadOptions{5000, 65536});
+      if (!readRes.ok()) {
+        connection.dispose();
+        throw ClientInputError(static_cast<std::int32_t>(readRes.code()), readRes.name(), readRes.message());
+      }
+      const auto received = textMessage(readRes.value());
+      result.transcript.emplace_back("WS RECV " + received);
+      if (startsWith(received, "ERROR ")) {
+        appendApplicationError(result, received);
+        break;
+      }
     }
   }
   const auto closeConnection = [&](std::uint16_t code, std::string_view reason) {
-    try {
-      connection.close(code, std::string(reason));
-    } catch (const openfsn::network_websocket::OFSLError& error) {
-      if (error.code != OFSN_ERR_NOT_INITIALIZED) throw;
+    const auto closeRes = connection.close(wsContext, code, openfsn::String(reason.data(), reason.size()));
+    if (!closeRes.ok()) {
+      if (closeRes.code() != OFSN_ERR_NOT_INITIALIZED) {
+        connection.dispose();
+        throw ClientInputError(static_cast<std::int32_t>(closeRes.code()), closeRes.name(), closeRes.message());
+      }
       // WHY：服务端可能已完成 peer close，示例收尾必须保持幂等并记录 closed 证据。
       result.transcript.emplace_back("WS CLOSE peer-already-closed");
     }
@@ -527,10 +552,6 @@ int main(int argc, char** argv) {
         result = projection.transport == "http" ? runHttp(arguments, projection) : runWebSocket(arguments, projection);
       } catch (const ClientInputError& error) {
         appendError(result, error.code, error.name, error.what());
-      } catch (const openfsn::network_http::OFSLError& error) {
-        appendError(result, static_cast<std::int32_t>(error.code), error.name, error.message);
-      } catch (const openfsn::network_websocket::OFSLError& error) {
-        appendError(result, static_cast<std::int32_t>(error.code), error.name, error.message);
       }
     }
     std::cout << resultJson(arguments, result, 0) << '\n';

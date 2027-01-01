@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import test from 'node:test';
+
+import { runReleaseProcess } from '../../scripts/release/lib/release-utils.mjs';
 
 const consumers = [
   ['../collections/checkRuntimeMatrix.mjs', 'runCollectionsRuntimeMatrix'],
@@ -24,8 +25,8 @@ for (const [path, entry] of consumers) {
       await assert.rejects(consumer.${entry}(options), /缺少本次正式 producer 成功来源/u);
       await assert.rejects(consumer.${entry}({ deadline: 0 }), /deadline/u);
     `;
-    const child = spawnSync(process.execPath, ['--experimental-test-module-mocks', '--input-type=module', '-e', source], {
-      cwd: new URL('../..', import.meta.url), encoding: 'utf8', shell: false, timeout: 30_000,
+    const child = runReleaseProcess(process.execPath, ['--experimental-test-module-mocks', '--input-type=module', '-e', source], {
+      cwd: new URL('../..', import.meta.url), timeout: 30_000,
     });
     assert.equal(child.error, undefined);
     assert.equal(child.status, 0, `${child.stdout}\n${child.stderr}`);
@@ -40,7 +41,9 @@ test('Execution 同进程 Native 失败保留 stdout/stderr，独立入口保持
     import { mock } from 'node:test';
     mock.module('node:fs', { namedExports: { ...fs, existsSync: () => true } });
     const calls = [];
+    // 为 run-with-vcvars 的静态命名导入提供隔离占位，仅覆写受测同步接口。
     mock.module('node:child_process', { namedExports: {
+      spawn: () => { throw new Error('测试夹具禁止调用未受测异步进程接口'); },
       spawnSync(command, args, options) {
         calls.push(options);
         return options.stdio === 'inherit' ? { status: 0 } :
@@ -63,8 +66,8 @@ test('Execution 同进程 Native 失败保留 stdout/stderr，独立入口保持
     assert.equal(await runExecutionRuntime(options), 1);
     assert.equal(calls[1].stdio, 'inherit');
   `;
-  const child = spawnSync(process.execPath, ['--experimental-test-module-mocks', '--input-type=module', '-e', source], {
-    cwd: new URL('../..', import.meta.url), encoding: 'utf8', shell: false, timeout: 30_000,
+  const child = runReleaseProcess(process.execPath, ['--experimental-test-module-mocks', '--input-type=module', '-e', source], {
+    cwd: new URL('../..', import.meta.url), timeout: 30_000,
   });
   assert.equal(child.error, undefined);
   assert.equal(child.status, 0, `${child.stdout}\n${child.stderr}`);

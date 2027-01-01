@@ -28,10 +28,8 @@ function ensurePosixTestHarness() {
   const nativeProcessDir = resolve(layout.paths.libraries, 'native/process');
   const genSdkIncludeDir = resolve(layout.paths.generated, 'cpp_sdk/process');
   const processSo = resolve(nativeProcessDir, 'libofsl_process.so');
-  const processSdkStaticLib = resolve(nativeProcessDir, 'libofsl_process_cpp_sdk_static.a');
 
   assert.equal(existsSync(processSo), true, `缺少已构建 libofsl_process.so：${processSo}`);
-  assert.equal(existsSync(processSdkStaticLib), true, `缺少已构建 libofsl_process_cpp_sdk_static.a：${processSdkStaticLib}`);
   assert.equal(existsSync(resolve(genSdkIncludeDir, 'Process.hpp')), true, `缺少生成的 Process.hpp：${genSdkIncludeDir}`);
 
   mkdirSync(tempBase, { recursive: true });
@@ -49,7 +47,6 @@ function ensurePosixTestHarness() {
       `-I${resolve(repoRoot, 'cpp/c_api')}`,
       `-I${resolve(repoRoot, 'cpp/runtime')}`,
       testSource,
-      processSdkStaticLib,
       join(workDir, 'libofsl_process.so'),
       '-Wl,-rpath,$ORIGIN',
       '-lpthread',

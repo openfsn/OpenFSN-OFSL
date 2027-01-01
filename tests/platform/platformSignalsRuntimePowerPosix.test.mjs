@@ -25,13 +25,16 @@ test('Linux Native：链接真实 libofsl_platform.so 验证 SignalWatch、OsRun
 
   const layout = resolveOfslOutputLayout({ sourceRoot: repoRoot, outputTarget: 'linux-x64' });
   const nativePlatformDir = resolve(layout.paths.libraries, 'native/platform');
+  const nativeHardwareDir = resolve(layout.paths.libraries, 'native/hardware');
   const genSdkIncludeDir = resolve(layout.paths.generated, 'cpp_sdk/platform');
+  const genHardwareSdkIncludeDir = resolve(layout.paths.generated, 'cpp_sdk/hardware');
   const platformSo = resolve(nativePlatformDir, 'libofsl_platform.so');
-  const platformSdkStaticLib = resolve(nativePlatformDir, 'libofsl_platform_cpp_sdk_static.a');
+  const hardwareSo = resolve(nativeHardwareDir, 'libofsl_hardware.so');
 
   assert.equal(existsSync(platformSo), true, `缺少已构建 libofsl_platform.so：${platformSo}`);
-  assert.equal(existsSync(platformSdkStaticLib), true, `缺少已构建 libofsl_platform_cpp_sdk_static.a：${platformSdkStaticLib}`);
+  assert.equal(existsSync(hardwareSo), true, `缺少已构建 libofsl_hardware.so：${hardwareSo}`);
   assert.equal(existsSync(resolve(genSdkIncludeDir, 'Platform.hpp')), true, `缺少生成的 Platform.hpp：${genSdkIncludeDir}`);
+  assert.equal(existsSync(resolve(genHardwareSdkIncludeDir, 'Hardware.hpp')), true, `缺少生成的 Hardware.hpp：${genHardwareSdkIncludeDir}`);
 
   mkdirSync(tempBase, { recursive: true });
   const workDir = mkdtempSync(join(tempBase, 'platform-signals-runtime-linux-'));
@@ -39,6 +42,7 @@ test('Linux Native：链接真实 libofsl_platform.so 验证 SignalWatch、OsRun
   context.after(() => rmSync(workDir, { recursive: true, force: true }));
 
   copyFileSync(platformSo, join(workDir, 'libofsl_platform.so'));
+  copyFileSync(hardwareSo, join(workDir, 'libofsl_hardware.so'));
   const exePath = join(workDir, 'platform_signals_runtime_test');
 
   const compileResult = runCommandResult(
@@ -47,11 +51,12 @@ test('Linux Native：链接真实 libofsl_platform.so 验证 SignalWatch、OsRun
       '-std=c++20',
       '-O2',
       `-I${genSdkIncludeDir}`,
+      `-I${genHardwareSdkIncludeDir}`,
       `-I${resolve(repoRoot, 'cpp/c_api')}`,
       `-I${resolve(repoRoot, 'cpp/runtime')}`,
       testSource,
-      platformSdkStaticLib,
       join(workDir, 'libofsl_platform.so'),
+      join(workDir, 'libofsl_hardware.so'),
       '-Wl,-rpath,$ORIGIN',
       '-lpthread',
       '-o',

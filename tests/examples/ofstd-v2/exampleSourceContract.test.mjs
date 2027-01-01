@@ -179,7 +179,8 @@ test('C++ host 把 UNSUPPORTED 视为允许结果且不把内部异常文本冒�
   assert.match(hostSource, /result\.status != "PASS" && result\.status != "UNSUPPORTED"/);
   const packageCppSources = packageRows.map((row) => read(`${row.packageDirectory}/cpp/src/main.cpp`)).join('\n');
   assert.doesNotMatch(packageCppSources, /PublicErrorCode\s*\{[^}]*error\.what\(\)/s);
-  assert.match(packageCppSources, /OFSLError/);
+  assert.doesNotMatch(packageCppSources, /\bOFSLError\b/);
+  assert.match(packageCppSources, /\.error\(\)|\.code\(\)/);
 });
 
 export { caseIds };

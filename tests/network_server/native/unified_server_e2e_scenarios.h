@@ -145,7 +145,7 @@ std::string fromBytes(const std::vector<std::byte>& bytes) {
 
 void verifySamePortMultiProtocol(
     ofsn_context_t* rawCtx,
-    const openfsn::network_server::OfslContext& sdkCtx,
+    const openfsn::OfslContext& sdkCtx,
     const std::string& caPath) {
 #if !defined(OFSL_SERVER_TEST_HAS_LIBCURL)
   (void)rawCtx;
@@ -156,70 +156,67 @@ void verifySamePortMultiProtocol(
   namespace sdk = openfsn::network_server;
   sdk::NetworkListenOptions opts{};
   opts.protocol = sdk::NetworkServerProtocol::HTTP;
-  opts.endpoint = {{openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", std::nullopt}, 0};
+  opts.endpoint = {{openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", openfsn::nullopt}, 0};
   opts.placement = sdk::NetworkServerPlacement::LOCAL;
   opts.tls = sdk::ServerTLSOptions{
       sdk::ServerTLSMode::TERMINATE,
-      "e2e-server-cert", "e2e-server-key",
-      std::nullopt, std::nullopt,
-      std::vector<std::string>{"h2", "http/1.1"},
+      openfsn::String("e2e-server-cert"), openfsn::String("e2e-server-key"),
+      openfsn::nullopt, openfsn::nullopt,
+      openfsn::Array<openfsn::String>{"h2", "http/1.1"},
       true, true};
   opts.limits = sdk::NetworkServerLimits{
-      32U, 65536U, 5000U, 5000U, 3000U, 3000U, 5000U, 10U, 16384U, 65536U};
+      32U, 65536ULL, 5000U, 5000U, 3000U, 3000U, 5000U, 10U, 16384U, 65536ULL};
 
-  auto listener = sdk::Server::listen(sdkCtx, opts);
-  const auto info = listener.info(sdkCtx);
+  auto listener = requireServerListenOk(sdk::Server::listen(sdkCtx, opts), "SamePortMultiProtocol");
+  const auto info = requireServerSdkOk(listener.info(sdkCtx), "SamePortMultiProtocol info");
   const auto port = info.endpoint.port;
 
   std::mutex workersMutex;
   std::vector<std::thread> workers;
   std::thread acceptThread = std::thread([&]() {
     for (;;) {
-      std::shared_ptr<sdk::NetworkSession> sessPtr;
-      try {
-        auto s = listener.accept(sdkCtx, openfsn::network_capability::NetworkOperationOptions{5000U, std::nullopt});
-        sessPtr = std::make_shared<sdk::NetworkSession>(std::move(s));
-      } catch (...) {
-        break;
-      }
+      auto accepted = listener.accept(sdkCtx, openfsn::network_capability::NetworkOperationOptions{5000U, openfsn::nullopt});
+      if (!accepted.ok()) break;
+      auto sessPtr = std::make_shared<sdk::NetworkSession>(std::move(accepted.value()));
       std::lock_guard lock(workersMutex);
       workers.push_back(std::thread([&sdkCtx, sess = std::move(sessPtr)]() {
-        try {
-          for (;;) {
-            const auto frame = sess->read(sdkCtx, {16384U, 4000U});
-            if (std::holds_alternative<sdk::NetworkServerFrameHttpRequest>(frame)) {
-              const auto& req = std::get<sdk::NetworkServerFrameHttpRequest>(frame);
-              std::string payload = "unknown";
-              if (req.target == "/h1") payload = "h1-ok";
-              else if (req.target == "/h2") payload = "h2-ok";
-              else if (req.target == "/h3") payload = "h3-ok";
-              sess->write(sdkCtx, sdk::NetworkServerFrameHttpResponse{
-                  req.requestId, 200U,
-                  {{{"Content-Type", "text/plain"}}},
-                  std::vector<std::uint8_t>(payload.begin(), payload.end()), true}, std::nullopt);
-            } else if (std::holds_alternative<sdk::NetworkServerFrameWebsocket>(frame)) {
-              const auto& ws = std::get<sdk::NetworkServerFrameWebsocket>(frame).message;
-              if (std::holds_alternative<openfsn::network_capability::NetworkMessageText>(ws)) {
-                const auto& txt = std::get<openfsn::network_capability::NetworkMessageText>(ws).text;
-                if (txt == "ws-text") {
-                  sess->write(sdkCtx, sdk::NetworkServerFrameWebsocket{
-                      openfsn::network_capability::NetworkMessageText{"ws-text-ack"}}, std::nullopt);
-                }
-              } else if (std::holds_alternative<openfsn::network_capability::NetworkMessageBinary>(ws)) {
-                const auto& bin = std::get<openfsn::network_capability::NetworkMessageBinary>(ws).data;
-                if (bin == std::vector<std::uint8_t>{0x11U, 0x22U}) {
-                  sess->write(sdkCtx, sdk::NetworkServerFrameWebsocket{
-                      openfsn::network_capability::NetworkMessageBinary{{0x22U, 0x11U}}}, std::nullopt);
+        for (;;) {
+          const auto frameRes = sess->read(sdkCtx, {16384U, 4000U});
+          if (!frameRes.ok()) break;
+          const auto& frame = frameRes.value();
+          if (const auto* req = frame.get_if<sdk::NetworkServerFrameHttpRequest>()) {
+            openfsn::StringView payload("unknown");
+            if (req->target == "/h1") payload = "h1-ok";
+            else if (req->target == "/h2") payload = "h2-ok";
+            else if (req->target == "/h3") payload = "h3-ok";
+            if (!sess->write(sdkCtx, sdk::NetworkServerFrameHttpResponse{
+                req->requestId, 200U,
+                {{{"Content-Type", "text/plain"}}},
+                openfsn::Bytes::fromSpan(openfsn::ByteSpan(payload)), true}, openfsn::nullopt).ok()) {
+              break;
+            }
+          } else if (const auto* wsFrame = frame.get_if<sdk::NetworkServerFrameWebsocket>()) {
+            const auto& ws = wsFrame->message;
+            if (const auto* txtMsg = ws.get_if<openfsn::network_capability::NetworkMessageText>()) {
+              if (txtMsg->text == "ws-text") {
+                if (!sess->write(sdkCtx, sdk::NetworkServerFrameWebsocket{
+                    openfsn::network_capability::NetworkMessageText{"ws-text-ack"}}, openfsn::nullopt).ok()) {
                   break;
                 }
               }
-            } else {
-              break;
+            } else if (const auto* binMsg = ws.get_if<openfsn::network_capability::NetworkMessageBinary>()) {
+              if (binMsg->data == openfsn::Bytes{0x11U, 0x22U}) {
+                static_cast<void>(sess->write(sdkCtx, sdk::NetworkServerFrameWebsocket{
+                    openfsn::network_capability::NetworkMessageBinary{{0x22U, 0x11U}}}, openfsn::nullopt));
+                break;
+              }
             }
+          } else {
+            break;
           }
-        } catch (...) {}
-        try { sess->close(sdkCtx, std::nullopt, std::nullopt); } catch (...) {}
-        try { sess->dispose(); } catch (...) {}
+        }
+        static_cast<void>(sess->close(sdkCtx, openfsn::nullopt, openfsn::nullopt));
+        sess->dispose();
       }));
     }
   });
@@ -288,34 +285,37 @@ void verifySamePortMultiProtocol(
 
 void verifyTcpMtls(
     ofsn_context_t* rawCtx,
-    const openfsn::network_server::OfslContext& sdkCtx) {
+    const openfsn::OfslContext& sdkCtx) {
   namespace sdk = openfsn::network_server;
   sdk::NetworkListenOptions opts{};
   opts.protocol = sdk::NetworkServerProtocol::TCP;
-  opts.endpoint = {{openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", std::nullopt}, 0};
+  opts.endpoint = {{openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", openfsn::nullopt}, 0};
   opts.placement = sdk::NetworkServerPlacement::LOCAL;
   opts.tls = sdk::ServerTLSOptions{
       sdk::ServerTLSMode::TERMINATE,
-      "e2e-server-cert", "e2e-server-key",
-      "e2e-ca", true,
-      std::nullopt, false, false};
+      openfsn::String("e2e-server-cert"), openfsn::String("e2e-server-key"),
+      openfsn::String("e2e-ca"), true,
+      openfsn::nullopt, false, false};
 
-  auto listener = sdk::Server::listen(sdkCtx, opts);
-  const auto port = listener.info(sdkCtx).endpoint.port;
+  auto listener = requireServerListenOk(sdk::Server::listen(sdkCtx, opts), "TcpMtls");
+  const auto port = requireServerSdkOk(listener.info(sdkCtx), "TcpMtls info").endpoint.port;
 
   TestThread serverThread([&] {
-    auto session = listener.accept(sdkCtx, openfsn::network_capability::NetworkOperationOptions{5000U, std::nullopt});
-    const auto frame = session.read(sdkCtx, {1024U, 5000U});
-    if (!std::holds_alternative<sdk::NetworkServerFrameTcp>(frame)) {
+    auto session = requireServerSdkOk(
+        listener.accept(sdkCtx, openfsn::network_capability::NetworkOperationOptions{5000U, openfsn::nullopt}),
+        "TcpMtls accept");
+    const auto frame = requireServerSdkOk(session.read(sdkCtx, {1024U, 5000U}), "TcpMtls read");
+    const auto* tcpFrame = frame.get_if<sdk::NetworkServerFrameTcp>();
+    if (tcpFrame == nullptr) {
       throw std::runtime_error("TCP mTLS frame 类型错误");
     }
-    const auto& bytes = std::get<sdk::NetworkServerFrameTcp>(frame).data;
+    const auto& bytes = tcpFrame->data;
     if (std::string(reinterpret_cast<const char*>(bytes.data()), bytes.size()) != "mtls-ping") {
       throw std::runtime_error("TCP mTLS 请求荷载错误");
     }
-    session.write(sdkCtx, sdk::NetworkServerFrameTcp{
-        std::vector<std::uint8_t>{'m', 't', 'l', 's', '-', 'p', 'o', 'n', 'g'}}, std::nullopt);
-    session.close(sdkCtx, std::nullopt, std::nullopt);
+    requireServerSdkOk(session.write(sdkCtx, sdk::NetworkServerFrameTcp{
+        openfsn::Bytes{'m', 't', 'l', 's', '-', 'p', 'o', 'n', 'g'}}, openfsn::nullopt), "TcpMtls write");
+    requireServerSdkOk(session.close(sdkCtx, openfsn::nullopt, openfsn::nullopt), "TcpMtls close");
     session.dispose();
   });
 
@@ -372,7 +372,7 @@ void verifyTcpMtls(
 
 void verifyUdsServerAndClient(
     ofsn_context_t* rawCtx,
-    const openfsn::network_server::OfslContext& sdkCtx) {
+    const openfsn::OfslContext& sdkCtx) {
   namespace sdk = openfsn::network_server;
   const auto tick = std::to_string(
       std::chrono::steady_clock::now().time_since_epoch().count());
@@ -388,24 +388,27 @@ void verifyUdsServerAndClient(
   {
     sdk::NetworkListenOptions opts{};
     opts.protocol = sdk::NetworkServerProtocol::UDS;
-    opts.endpoint = {{openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", std::nullopt}, 0};
+    opts.endpoint = {{openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", openfsn::nullopt}, 0};
     opts.placement = sdk::NetworkServerPlacement::LOCAL;
-    opts.udsPath = rawPipe;
-    auto listener = sdk::Server::listen(sdkCtx, opts);
+    opts.udsPath = openfsn::String(rawPipe.data(), rawPipe.size());
+    auto listener = requireServerListenOk(sdk::Server::listen(sdkCtx, opts), "UdsRaw");
 
     TestThread serverThread([&] {
-      auto session = listener.accept(sdkCtx, openfsn::network_capability::NetworkOperationOptions{5000U, std::nullopt});
-      const auto frame = session.read(sdkCtx, {1024U, 5000U});
-      if (!std::holds_alternative<sdk::NetworkServerFrameTcp>(frame)) {
+      auto session = requireServerSdkOk(
+          listener.accept(sdkCtx, openfsn::network_capability::NetworkOperationOptions{5000U, openfsn::nullopt}),
+          "UdsRaw accept");
+      const auto frame = requireServerSdkOk(session.read(sdkCtx, {1024U, 5000U}), "UdsRaw read");
+      const auto* tcpFrame = frame.get_if<sdk::NetworkServerFrameTcp>();
+      if (tcpFrame == nullptr) {
         throw std::runtime_error("UDS raw frame 类型错误");
       }
-      const auto& d = std::get<sdk::NetworkServerFrameTcp>(frame).data;
+      const auto& d = tcpFrame->data;
       if (std::string(reinterpret_cast<const char*>(d.data()), d.size()) != "uds-raw") {
         throw std::runtime_error("UDS raw 荷载错误");
       }
-      session.write(sdkCtx, sdk::NetworkServerFrameTcp{
-          std::vector<std::uint8_t>{'u', 'd', 's', '-', 'a', 'c', 'k'}}, std::nullopt);
-      session.close(sdkCtx, std::nullopt, std::nullopt);
+      requireServerSdkOk(session.write(sdkCtx, sdk::NetworkServerFrameTcp{
+          openfsn::Bytes{'u', 'd', 's', '-', 'a', 'c', 'k'}}, openfsn::nullopt), "UdsRaw write");
+      requireServerSdkOk(session.close(sdkCtx, openfsn::nullopt, openfsn::nullopt), "UdsRaw close");
       session.dispose();
     });
 
@@ -426,24 +429,26 @@ void verifyUdsServerAndClient(
   {
     sdk::NetworkListenOptions opts{};
     opts.protocol = sdk::NetworkServerProtocol::HTTP;
-    opts.endpoint = {{openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", std::nullopt}, 0};
+    opts.endpoint = {{openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", openfsn::nullopt}, 0};
     opts.placement = sdk::NetworkServerPlacement::LOCAL;
-    opts.udsPath = httpPipe;
-    auto listener = sdk::Server::listen(sdkCtx, opts);
+    opts.udsPath = openfsn::String(httpPipe.data(), httpPipe.size());
+    auto listener = requireServerListenOk(sdk::Server::listen(sdkCtx, opts), "UdsHttp");
 
     TestThread serverThread([&] {
-      auto session = listener.accept(sdkCtx, openfsn::network_capability::NetworkOperationOptions{5000U, std::nullopt});
-      const auto frame = session.read(sdkCtx, {4096U, 5000U});
-      if (!std::holds_alternative<sdk::NetworkServerFrameHttpRequest>(frame)) {
+      auto session = requireServerSdkOk(
+          listener.accept(sdkCtx, openfsn::network_capability::NetworkOperationOptions{5000U, openfsn::nullopt}),
+          "UdsHttp accept");
+      const auto frame = requireServerSdkOk(session.read(sdkCtx, {4096U, 5000U}), "UdsHttp read");
+      const auto* req = frame.get_if<sdk::NetworkServerFrameHttpRequest>();
+      if (req == nullptr) {
         throw std::runtime_error("HTTP over UDS frame 类型错误");
       }
-      const auto& req = std::get<sdk::NetworkServerFrameHttpRequest>(frame);
-      if (req.target != "/uds-http") throw std::runtime_error("HTTP over UDS target 错误");
-      const std::string body = "uds-http-ok";
-      session.write(sdkCtx, sdk::NetworkServerFrameHttpResponse{
-          req.requestId, 200U, {{{"Content-Type", "text/plain"}}},
-          std::vector<std::uint8_t>(body.begin(), body.end()), true}, std::nullopt);
-      session.close(sdkCtx, std::nullopt, std::nullopt);
+      if (!(req->target == "/uds-http")) throw std::runtime_error("HTTP over UDS target 错误");
+      const openfsn::StringView body("uds-http-ok");
+      requireServerSdkOk(session.write(sdkCtx, sdk::NetworkServerFrameHttpResponse{
+          req->requestId, 200U, {{{"Content-Type", "text/plain"}}},
+          openfsn::Bytes::fromSpan(openfsn::ByteSpan(body)), true}, openfsn::nullopt), "UdsHttp write");
+      requireServerSdkOk(session.close(sdkCtx, openfsn::nullopt, openfsn::nullopt), "UdsHttp close");
       session.dispose();
     });
 
@@ -470,14 +475,14 @@ void verifyUdsServerAndClient(
   std::cout << "UNIFIED_UDS_GREEN\n" << std::flush;
 }
 
-void verifyGracefulDrain(const openfsn::network_server::OfslContext& sdkCtx) {
+void verifyGracefulDrain(const openfsn::OfslContext& sdkCtx) {
   namespace sdk = openfsn::network_server;
   sdk::NetworkListenOptions opts{};
   opts.protocol = sdk::NetworkServerProtocol::HTTP;
-  opts.endpoint = {{openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", std::nullopt}, 0};
+  opts.endpoint = {{openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", openfsn::nullopt}, 0};
   opts.placement = sdk::NetworkServerPlacement::LOCAL;
-  auto listener = sdk::Server::listen(sdkCtx, opts);
-  const auto port = listener.info(sdkCtx).endpoint.port;
+  auto listener = requireServerListenOk(sdk::Server::listen(sdkCtx, opts), "GracefulDrain");
+  const auto port = requireServerSdkOk(listener.info(sdkCtx), "GracefulDrain info").endpoint.port;
 
   std::atomic<bool> inFlightAccepted{false};
   std::atomic<bool> rejectVerified{false};
@@ -493,19 +498,21 @@ void verifyGracefulDrain(const openfsn::network_server::OfslContext& sdkCtx) {
   });
 
   TestThread worker([&] {
-    auto session = listener.accept(sdkCtx, openfsn::network_capability::NetworkOperationOptions{5000U, std::nullopt});
-    const auto frame = session.read(sdkCtx, {4096U, 5000U});
-    if (!std::holds_alternative<sdk::NetworkServerFrameHttpRequest>(frame)) {
+    auto session = requireServerSdkOk(
+        listener.accept(sdkCtx, openfsn::network_capability::NetworkOperationOptions{5000U, openfsn::nullopt}),
+        "GracefulDrain accept");
+    const auto frame = requireServerSdkOk(session.read(sdkCtx, {4096U, 5000U}), "GracefulDrain read");
+    const auto* req = frame.get_if<sdk::NetworkServerFrameHttpRequest>();
+    if (req == nullptr) {
       throw std::runtime_error("drain 在途请求 kind 错误");
     }
     inFlightAccepted.store(true);
     std::this_thread::sleep_for(std::chrono::milliseconds(160));
-    const auto& req = std::get<sdk::NetworkServerFrameHttpRequest>(frame);
-    const std::string body = "drained-ok";
-    session.write(sdkCtx, sdk::NetworkServerFrameHttpResponse{
-        req.requestId, 200U, {{{"Content-Type", "text/plain"}}},
-        std::vector<std::uint8_t>(body.begin(), body.end()), true}, std::nullopt);
-    session.close(sdkCtx, std::nullopt, std::nullopt);
+    const openfsn::StringView body("drained-ok");
+    requireServerSdkOk(session.write(sdkCtx, sdk::NetworkServerFrameHttpResponse{
+        req->requestId, 200U, {{{"Content-Type", "text/plain"}}},
+        openfsn::Bytes::fromSpan(openfsn::ByteSpan(body)), true}, openfsn::nullopt), "GracefulDrain write");
+    requireServerSdkOk(session.close(sdkCtx, openfsn::nullopt, openfsn::nullopt), "GracefulDrain close");
     session.dispose();
   });
 
@@ -526,7 +533,7 @@ void verifyGracefulDrain(const openfsn::network_server::OfslContext& sdkCtx) {
     rejectVerified.store(rejected);
   });
 
-  listener.drain(sdkCtx, 2000U);
+  requireServerSdkOk(listener.drain(sdkCtx, 2000U), "GracefulDrain drain");
   rejectProbe.join();
   worker.join();
   client1.join();
@@ -535,19 +542,19 @@ void verifyGracefulDrain(const openfsn::network_server::OfslContext& sdkCtx) {
   std::cout << "UNIFIED_DRAIN_GREEN\n" << std::flush;
 }
 
-void verifyAntiDosNegatives(const openfsn::network_server::OfslContext& sdkCtx) {
+void verifyAntiDosNegatives(const openfsn::OfslContext& sdkCtx) {
   namespace sdk = openfsn::network_server;
 
   // 1. Slowloris headerTimeoutMs = 120 强断。
   {
     sdk::NetworkListenOptions opts{};
     opts.protocol = sdk::NetworkServerProtocol::HTTP;
-    opts.endpoint = {{openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", std::nullopt}, 0};
+    opts.endpoint = {{openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", openfsn::nullopt}, 0};
     opts.placement = sdk::NetworkServerPlacement::LOCAL;
     opts.limits = sdk::NetworkServerLimits{
-        8U, 65536U, 5000U, 5000U, 120U, 3000U, 5000U, 10U, 16384U, 65536U};
-    auto listener = sdk::Server::listen(sdkCtx, opts);
-    const auto port = listener.info(sdkCtx).endpoint.port;
+        8U, 65536ULL, 5000U, 5000U, 120U, 3000U, 5000U, 10U, 16384U, 65536ULL};
+    auto listener = requireServerListenOk(sdk::Server::listen(sdkCtx, opts), "AntiDos slowloris");
+    const auto port = requireServerSdkOk(listener.info(sdkCtx), "AntiDos slowloris info").endpoint.port;
     const auto sock = connectLoopback(port);
     sendText(sock, "GET /slowloris HTTP/1.1\r\nHost: localhost\r\n");
     const auto start = std::chrono::steady_clock::now();
@@ -564,12 +571,12 @@ void verifyAntiDosNegatives(const openfsn::network_server::OfslContext& sdkCtx) 
   {
     sdk::NetworkListenOptions opts{};
     opts.protocol = sdk::NetworkServerProtocol::HTTP;
-    opts.endpoint = {{openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", std::nullopt}, 0};
+    opts.endpoint = {{openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", openfsn::nullopt}, 0};
     opts.placement = sdk::NetworkServerPlacement::LOCAL;
     opts.limits = sdk::NetworkServerLimits{
-        8U, 65536U, 5000U, 5000U, 3000U, 3000U, 5000U, 10U, 64U, 65536U};
-    auto listener = sdk::Server::listen(sdkCtx, opts);
-    const auto port = listener.info(sdkCtx).endpoint.port;
+        8U, 65536ULL, 5000U, 5000U, 3000U, 3000U, 5000U, 10U, 64U, 65536ULL};
+    auto listener = requireServerListenOk(sdk::Server::listen(sdkCtx, opts), "AntiDos maxHeaderBytes");
+    const auto port = requireServerSdkOk(listener.info(sdkCtx), "AntiDos maxHeaderBytes info").endpoint.port;
     const auto sock = connectLoopback(port);
     sendText(sock,
         "GET /big-header HTTP/1.1\r\nHost: localhost\r\n"
@@ -586,23 +593,25 @@ void verifyAntiDosNegatives(const openfsn::network_server::OfslContext& sdkCtx) 
   {
     sdk::NetworkListenOptions opts{};
     opts.protocol = sdk::NetworkServerProtocol::HTTP;
-    opts.endpoint = {{openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", std::nullopt}, 0};
+    opts.endpoint = {{openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", openfsn::nullopt}, 0};
     opts.placement = sdk::NetworkServerPlacement::LOCAL;
     opts.limits = sdk::NetworkServerLimits{
-        8U, 65536U, 5000U, 5000U, 3000U, 3000U, 5000U, 2U, 16384U, 65536U};
-    auto listener = sdk::Server::listen(sdkCtx, opts);
-    const auto port = listener.info(sdkCtx).endpoint.port;
+        8U, 65536ULL, 5000U, 5000U, 3000U, 3000U, 5000U, 2U, 16384U, 65536ULL};
+    auto listener = requireServerListenOk(sdk::Server::listen(sdkCtx, opts), "AntiDos maxReq");
+    const auto port = requireServerSdkOk(listener.info(sdkCtx), "AntiDos maxReq info").endpoint.port;
     TestThread serverThread([&] {
-      auto session = listener.accept(sdkCtx, openfsn::network_capability::NetworkOperationOptions{5000U, std::nullopt});
+      auto session = requireServerSdkOk(
+          listener.accept(sdkCtx, openfsn::network_capability::NetworkOperationOptions{5000U, openfsn::nullopt}),
+          "AntiDos maxReq accept");
       for (int i = 0; i < 2; ++i) {
-        const auto frame = session.read(sdkCtx, {4096U, 5000U});
-        const auto& req = std::get<sdk::NetworkServerFrameHttpRequest>(frame);
-        const std::string body = "ok";
-        session.write(sdkCtx, sdk::NetworkServerFrameHttpResponse{
-            req.requestId, 200U, {{{"Content-Type", "text/plain"}}},
-            std::vector<std::uint8_t>(body.begin(), body.end()), true}, std::nullopt);
+        const auto frame = requireServerSdkOk(session.read(sdkCtx, {4096U, 5000U}), "AntiDos maxReq read");
+        const auto* req = frame.get_if<sdk::NetworkServerFrameHttpRequest>();
+        if (req == nullptr) throw std::runtime_error("AntiDos maxReq frame 类型错误");
+        requireServerSdkOk(session.write(sdkCtx, sdk::NetworkServerFrameHttpResponse{
+            req->requestId, 200U, {{{"Content-Type", "text/plain"}}},
+            openfsn::Bytes{'o', 'k'}, true}, openfsn::nullopt), "AntiDos maxReq write");
       }
-      try { (void)session.read(sdkCtx, {4096U, 1500U}); } catch (...) {}
+      static_cast<void>(session.read(sdkCtx, {4096U, 1500U}));
       session.dispose();
     });
 
@@ -630,24 +639,27 @@ void verifyAntiDosNegatives(const openfsn::network_server::OfslContext& sdkCtx) 
 
 void verifyUnifiedDrainSessionDisposeRace(ofsn_context_t* rawCtx) {
   // 并发 drain + session dispose 生命周期验证，确保停服不会与会话清理竞态悬垂。
-  const openfsn::network_server::OfslContext sdkCtx(rawCtx);
+  const openfsn::OfslContext sdkCtx(rawCtx);
   openfsn::network_server::NetworkListenOptions lifecycleOpts{};
   lifecycleOpts.protocol = openfsn::network_server::NetworkServerProtocol::HTTP;
   lifecycleOpts.endpoint = {
-      {openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", std::nullopt}, 0};
+      {openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", openfsn::nullopt}, 0};
   lifecycleOpts.placement = openfsn::network_server::NetworkServerPlacement::LOCAL;
-  auto lifecycleListener = openfsn::network_server::Server::listen(sdkCtx, lifecycleOpts);
-  const auto lifecyclePort = lifecycleListener.info(sdkCtx).endpoint.port;
+  auto lifecycleListener = requireServerListenOk(
+      openfsn::network_server::Server::listen(sdkCtx, lifecycleOpts), "DrainDisposeRace");
+  const auto lifecyclePort = requireServerSdkOk(
+      lifecycleListener.info(sdkCtx), "DrainDisposeRace info").endpoint.port;
   TestThread lifecycleClient([&] {
     const auto s = connectLoopback(lifecyclePort);
     sendText(s, "GET /life HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n");
     (void)receiveHTTPResponseOrEOF(s, std::chrono::milliseconds(1500));
     closeSocket(s);
   });
-  auto lifecycleSess = lifecycleListener.accept(
-      sdkCtx, openfsn::network_capability::NetworkOperationOptions{3000U, std::nullopt});
+  auto lifecycleSess = requireServerSdkOk(lifecycleListener.accept(
+      sdkCtx, openfsn::network_capability::NetworkOperationOptions{3000U, openfsn::nullopt}),
+      "DrainDisposeRace accept");
   TestThread closer([&] { lifecycleSess.dispose(); });
-  lifecycleListener.drain(sdkCtx, 500U);
+  requireServerSdkOk(lifecycleListener.drain(sdkCtx, 500U), "DrainDisposeRace drain");
   closer.join();
   lifecycleClient.join();
   lifecycleListener.dispose();

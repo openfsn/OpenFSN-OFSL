@@ -1,4 +1,5 @@
-// Native 组件只物化当前宿主的已构建库、公开头与 CMake 链接闭包。
+// @aiep ofsl-tooling-plan-0052-v3-header-only-cpp-sdk-api-v2-and-native-closure#feature/native-c-abi-packaging-closure
+// Native 组件只物化当前宿主的纯 C ABI 已构建库、零 STL Header-Only 公开头与 CMake 链接闭包。
 import { basename, resolve } from 'node:path';
 import { preparePackageApiEmitContexts } from '../generator/generate-from-idl.mjs';
 import { getOfslNativeLibraryPlan } from '../lib/ofsl-package-plan.mjs';
@@ -19,6 +20,19 @@ import { copyComponentFile, exactDependencies } from './component-package-utils.
 
 const runtimeHeaders = ['ofsn_alloc.h', 'ofsn_abi.h', 'ofsn_authority.h', 'ofsn_context.h', 'ofsn_runtime_debug.h',
   'ofsn_policy.h', 'ofsn_runtime.h', 'ofsn_random.h', 'ofsn_status.h'];
+const cppRuntimeHeaders = ['ofsn_cpp_sdk_base.hpp', 'ofsn_cpp_json.hpp'];
+
+// 纯 C ABI 动态库交付不绑定静态 CRT；仅含 static-library 资产时保留构建 CRT 标识。
+function resolveComponentAbi(nativeIdentity, assets) {
+  if (!nativeIdentity) return null;
+  const hasStaticLibrary = [...assets.values()].some((asset) => asset.role === 'static-library');
+  const { crt, ...base } = nativeIdentity;
+  return {
+    ...base,
+    boundary: 'c-abi',
+    ...(hasStaticLibrary && crt ? { crt } : {}),
+  };
+}
 
 export function projectNativeComponent({ layout, packagePlan, registry, identity, units, profile, packageRoot, nativeIdentity, databaseNativeValidation = false }) {
   const { sourceRoot, generated, libraries, outputBaseRoot, mode, candidateId, outputTarget } = layout.paths;
@@ -34,6 +48,11 @@ export function projectNativeComponent({ layout, packagePlan, registry, identity
   const isCompactComposition = profile === 'ofstd' || units.length > 1;
   const compositionConfigName = isCompactComposition ? formatCompositionCmakeConfigName(profile) : null;
   for (const header of runtimeHeaders) copyComponentFile(resolve(sourceRoot, 'cpp/runtime', header), packageRoot, `${dirs.include}/${header}`);
+  for (const header of cppRuntimeHeaders) {
+    const path = `${dirs.include}/${header}`;
+    copyComponentFile(resolve(sourceRoot, 'cpp/runtime', header), packageRoot, path);
+    cppHeaders.add(path);
+  }
   for (const unit of units) {
     const descriptor = registry.modules[unit];
     const surface = descriptor?.sdkSurface;
@@ -47,8 +66,11 @@ export function projectNativeComponent({ layout, packagePlan, registry, identity
       cHeaders.add(path);
       bindings.push({ id: `c:${unit}:${header}`, language: 'c', format: 'header', entry: path, moduleName: unit });
     }
-    const ownerHeaders = listCppSdkOwnerHeaderClosure(unit, surface, generated, sourceRoot);
-    const publicHeaders = unit === 'foundation' ? [`${surface}.hpp`, 'SecureRandom.hpp'] : [`${surface}.hpp`, `${surface}Types.hpp`];
+    const ownerHeaders = listCppSdkOwnerHeaderClosure(unit, surface, generated, sourceRoot)
+      .filter((header) => header !== 'OFSLError.hpp');
+    const publicHeaders = unit === 'foundation'
+      ? [`${surface}.hpp`, 'SecureRandom.hpp', 'Version.hpp', 'Capability.hpp', 'Status.hpp']
+      : [`${surface}.hpp`, `${surface}Types.hpp`];
     for (const header of new Set([...publicHeaders, ...ownerHeaders])) {
       const path = `${dirs.include}/${header}`;
       copyComponentFile(resolve(generated, 'cpp_sdk', unit, ...header.split('/')), packageRoot, path);
@@ -71,7 +93,7 @@ export function projectNativeComponent({ layout, packagePlan, registry, identity
     const name = isCompactComposition && rawName === compositionConfigName ? `${rawName}Unit` : rawName;
     if (configNames.includes(name)) throw new Error(`Native CMake 名称冲突：${name}`);
     configNames.push(name);
-    materializeUnitCmakeConfig({ scopeRoot: packageRoot, unit, packagePlan, family: descriptor.family,
+    materializeUnitCmakeConfig({ scopeRoot: packageRoot, unit, packagePlan, registry, family: descriptor.family,
       sourceRoot, component: { name, directories: dirs, closure } });
   }
   const cmake = isCompactComposition
@@ -87,7 +109,7 @@ export function projectNativeComponent({ layout, packagePlan, registry, identity
     compositionName: isCompactComposition ? profile : null, nativeRoot, packagePlan,
     validationLayout: databaseNativeValidation && mode === 'release' && Boolean(candidateId)
       && outputTarget !== 'web' && profile === 'database' && units.length === 1 && units[0] === 'database' ? layout : null });
-  return { abi: nativeIdentity, dependencies: exactDependencies(packagePlan, identity), sdks: {
+  return { abi: resolveComponentAbi(nativeIdentity, assets), dependencies: exactDependencies(packagePlan, identity), sdks: {
     c: { headers: [...cHeaders].sort() }, cpp: { headers: [...cppHeaders].sort() },
     cmake: { config: cmake, targets: [...new Set([...units.map((unit) => `OFSL::${unit}`), ...(isCompactComposition ? [`OFSL::${profile}`] : [])])] },
     native: { assets: [...assets.values()].sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0) },
@@ -118,7 +140,7 @@ export function projectNativeSupport({ layout, packagePlan, identity, packageRoo
     directories: dirs,
   });
   return {
-    abi: nativeIdentity,
+    abi: resolveComponentAbi(nativeIdentity, assets),
     dependencies: exactDependencies(packagePlan, identity),
     sdks: {
       cmake: {

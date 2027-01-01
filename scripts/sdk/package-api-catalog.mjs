@@ -1,3 +1,4 @@
+// @aiep ofsl-tooling-plan-0052-v3-header-only-cpp-sdk-api-v2-and-native-closure#feature/package-api-v2
 import { createHash } from 'node:crypto';
 import {
   lstatSync,
@@ -22,10 +23,14 @@ import {
   loadPackageScriptBindings,
 } from './package-api-script-exports.mjs';
 import {
+  buildModuleErrorSymbols,
   collectExportTargets,
   escapeRegExp,
+  resolveMethodCAbi,
+  resolveMethodPermissions,
   resolveMethodTargetSupport,
   resolveOwnerTargetSupport,
+  resolveResourceMetadata,
   resolveServiceTargetSupport,
   validatePackageFiles,
 } from './package-api-target-support.mjs';
@@ -268,6 +273,9 @@ function collectPublicSymbols(contexts, bindings, wasmExports, headerSources, sc
       matchingBindings, headerHasCFunction, headerHasCppMember, isCppLanguage,
       requireScriptClassMember, buildReference, buildResultTypeSymbol, qualifyCppOwner,
     }));
+    symbols.push(...buildModuleErrorSymbols(context, bindings, headerSources, {
+      matchingBindings, buildReference,
+    }));
   }
   symbols.sort((left, right) => compareText(left.id, right.id));
   const ids = new Set();
@@ -319,12 +327,14 @@ function buildTypeSymbol(context, owner, bindings, headerSources, scriptBindings
     }
   }
   const targetSupport = resolveOwnerTargetSupport(context, owner);
+  const resource = kind === 'resource' ? resolveResourceMetadata(context, owner, model) : undefined;
   return references.length === 0 ? null : {
     id: `ofsl:${context.moduleName}:type:${name}`,
     kind,
     name,
     owner: owner.owner,
     ...(targetSupport ? { targetSupport } : {}),
+    ...(resource ? { resource } : {}),
     bindings: references,
   };
 }
@@ -419,12 +429,16 @@ function buildMethodSymbol(context, owner, fn, bindings, wasmExports, headerSour
   }
   if (references.length === 0) return null;
   const targetSupport = resolveMethodTargetSupport(context, fn);
+  const cAbi = resolveMethodCAbi(context, fn, references, bindings);
+  const permissions = resolveMethodPermissions(context, fn);
   return {
     id: `ofsl:${context.moduleName}:method:${owner.owner}:${fn.method}:${cSymbol ?? fn.name}`,
     kind: 'method',
     name: fn.method,
     owner: owner.owner,
     ...(targetSupport ? { targetSupport } : {}),
+    ...(cAbi ? { cAbi } : {}),
+    ...(permissions ? { permissions } : {}),
     bindings: references,
   };
 }
@@ -571,7 +585,7 @@ function readDocuments(identity, bindings, symbols) {
     ...(runtime === undefined ? {} : { runtime }),
     entry,
   }));
-  const root = { schemaVersion: 1, package: identity, bindings: rootBindings, symbols, includes: [] };
+  const root = { schemaVersion: 2, package: identity, bindings: rootBindings, symbols, includes: [] };
   if (jsonBytes(root).length <= MAX_API_DOCUMENT_BYTES) return [{ path: '', document: root }];
 
   const categories = new Map();
@@ -586,13 +600,13 @@ function readDocuments(identity, bindings, symbols) {
     let chunk = [];
     for (const symbol of categorySymbols) {
       const candidate = [...chunk, symbol];
-      if (chunk.length > 0 && jsonBytes({ schemaVersion: 1, symbols: candidate }).length > MAX_API_DOCUMENT_BYTES) {
+      if (chunk.length > 0 && jsonBytes({ schemaVersion: 2, symbols: candidate }).length > MAX_API_DOCUMENT_BYTES) {
         fragments.push({ category, symbols: chunk });
         chunk = [symbol];
       } else {
         chunk = candidate;
       }
-      if (jsonBytes({ schemaVersion: 1, symbols: chunk }).length > MAX_API_DOCUMENT_BYTES) {
+      if (jsonBytes({ schemaVersion: 2, symbols: chunk }).length > MAX_API_DOCUMENT_BYTES) {
         throw new TypeError(`单个 API 符号超过 catalog 文件上限：${symbol.id}`);
       }
     }
@@ -600,7 +614,7 @@ function readDocuments(identity, bindings, symbols) {
   }
   const included = fragments.map((fragment, index) => ({
     path: `fragments/part-${String(index + 1).padStart(4, '0')}.api.json`,
-    document: { schemaVersion: 1, symbols: fragment.symbols },
+    document: { schemaVersion: 2, symbols: fragment.symbols },
     category: `${fragment.category}-${String(index + 1).padStart(4, '0')}`,
   }));
   root.symbols = [];

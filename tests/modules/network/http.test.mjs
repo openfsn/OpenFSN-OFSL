@@ -124,7 +124,7 @@ test('network_http formal Generator 产物通过受管 TypeScript module compile
     .join('\n');
   assert.match(cApi, /ofsn_http_exchange_read_operation_take_info_json/);
   assert.match(cApi, /ofsn_http_exchange_read_operation_take_body_bytes/);
-  assert.match(cppSdk, /HTTPResponse execute\(/);
+  assert.match(cppSdk, /::openfsn::Result<::openfsn::network_http::HTTPResponse>\s+execute\(/);
   assert.match(ownerSource, /static async execute\(/);
   assert.equal(compile.outputRoot, outputRoot);
   assert.match(tsDeclaration, /static execute\(context: OfslContext,[\s\S]*Promise<HTTPResponse>/);

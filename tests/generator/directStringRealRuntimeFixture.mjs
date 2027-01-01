@@ -14,8 +14,11 @@ import ts from 'typescript';
 
 import { resolveCmakeTools } from '../../scripts/cmake/resolve-cmake-tools.mjs';
 import { resolveNativeTools } from '../../scripts/native/resolve-native-tools.mjs';
+import { renderCppSdkHeaderPlans } from '../../scripts/generator/lib/cpp-sdk-sharding.mjs';
+import { expandV2TsSdkOwnerPlans, renderV2TsSdkOwnerPlans } from '../../scripts/generator/lib/ts-sdk-sharding.mjs';
 import { mkRepoTempDir } from '../framework/temp-root.mjs';
 import { createDirectStringMatrix, renderMatrixTemplate } from './directStringFixture.mjs';
+import { renderTemplate } from '../../scripts/generator/lib/template-renderer.mjs';
 
 const repoRoot = resolve(import.meta.dirname, '..', '..');
 const moduleName = 'direct_string_matrix';
@@ -163,21 +166,51 @@ function writeFixtureFiles(tempDir, context) {
   writeFileSync(resolve(includeDir, `ofsn_${moduleName}.h`), renderMatrixTemplate(context, 'generator/templates/c_api/header.ejs'), 'utf8');
   copyFileSync(resolve(import.meta.dirname, 'fixtures', 'direct-string-runtime', 'stub.cpp'), resolve(tempDir, 'stub.cpp'));
 
-  writeFileSync(resolve(cppDir, `${className}.hpp`), renderMatrixTemplate(context, 'generator/templates/cpp_sdk/sdk.hpp.ejs'), 'utf8');
-  writeFileSync(resolve(cppDir, `${className}.cpp`), renderMatrixTemplate(context, 'generator/templates/cpp_sdk/sdk.cpp.ejs'), 'utf8');
+  const failures = [];
+  const cppPlans = renderCppSdkHeaderPlans({
+    templatePath: 'generator/templates/cpp_sdk/sdk.hpp.ejs',
+    relativeOutputPath: `dist/cpp_sdk/${moduleName}/${className}.hpp`,
+    outputPath: resolve(cppDir, `${className}.hpp`),
+  }, context, failures);
+  assert.deepEqual(failures, [], 'C++ Header-Only SDK 必须渲染成功');
+  for (const plan of cppPlans) {
+    mkdirSync(dirname(plan.outputPath), { recursive: true });
+    writeFileSync(plan.outputPath, plan.text, 'utf8');
+  }
   writeFileSync(resolve(cppDir, `${className}Types.hpp`), renderMatrixTemplate(context, 'generator/templates/cpp_sdk/dto.hpp.ejs'), 'utf8');
   writeFileSync(resolve(cppDir, 'main.cpp'), cppRunnerSource(), 'utf8');
 
   writeFileSync(resolve(tsDir, 'package.json'), '{"type":"module"}\n', 'utf8');
-  writeTsAsJs(resolve(tsDir, `${className}.js`), rewriteRuntimeImport(renderMatrixTemplate(context, 'generator/templates/ts_sdk/sdk.ejs')));
+  const tsBasePlan = {
+    templatePath: 'generator/templates/ts_sdk/sdk.ejs',
+    relativeOutputPath: `dist/ts/${moduleName}/${className}.ts`,
+    outputPath: resolve(tsDir, `${className}.ts`),
+    moduleName,
+    isV2: true,
+    deliveryProfile: 'test_fixture',
+  };
+  const tsPlans = expandV2TsSdkOwnerPlans([tsBasePlan], context, tsDir, failures, { generatedRoot: tsDir });
+  for (const plan of tsPlans) {
+    const artifacts = plan.templatePath === 'generator/templates/ts_sdk/sdk-owner.ejs'
+      ? renderV2TsSdkOwnerPlans(plan, context, failures, { generatedRoot: tsDir })
+      : [{ outputPath: plan.outputPath, text: renderTemplate(plan.templatePath, context, failures) }];
+    for (const artifact of artifacts) {
+      const outPath = artifact.outputPath.replace(/\.ts$/u, '.js');
+      mkdirSync(dirname(outPath), { recursive: true });
+      writeTsAsJs(outPath, rewriteRuntimeImport(artifact.text));
+    }
+  }
+  assert.deepEqual(failures, [], 'TS owner SDK 必须渲染成功');
   writeFileSync(resolve(tsDir, 'run.mjs'), jsRunnerSource(), 'utf8');
 
   writeFileSync(resolve(tempDir, 'CMakeLists.txt'), cmakeSource(tempDir), 'utf8');
 }
 
 function rewriteRuntimeImport(source) {
-  const runtimeUrl = pathToFileURL(resolve(repoRoot, 'packages', 'ofsl-runtime', 'src', 'index.js')).href;
-  return source.replaceAll("'@openfsn/ofsl-runtime'", JSON.stringify(runtimeUrl));
+  const runtimeUrl = pathToFileURL(resolve(repoRoot, 'packages', 'ofsl-runtime', 'dist', 'index.js')).href;
+  return source
+    .replaceAll("'@openfsn/ofsl-runtime'", JSON.stringify(runtimeUrl))
+    .replace(/from '(\.[^']+)'/gu, (_, specifier) => (specifier.endsWith('.js') ? `from '${specifier}'` : `from '${specifier}.js'`));
 }
 
 function writeTsAsJs(path, source) {
@@ -201,14 +234,13 @@ async function buildNative(tempDir, nativeTools, deadline) {
 }
 
 async function buildWasm(tempDir, emxx, deadline) {
-  const output = resolve(tempDir, 'wasm-sdk', `${moduleName}.js`);
+  const output = resolve(tempDir, 'wasm-sdk', `${moduleName}.wasm.js`);
   const exported = [
-    '_ofsn_alloc', '_ofsn_free', '_ofsn_status_name_get', '_ofsn_status_message_get',
+    '_ofsn_alloc', '_ofsn_realloc', '_ofsn_free', '_ofsn_status_name_get', '_ofsn_status_message_get',
     '_ofsn_context_create_from_json', '_ofsn_context_destroy', '_ofsn_context_has_permission',
-    '_ofsn_direct_string_matrix_create', '_ofsn_direct_string_matrix_destroy',
-    '_ofsn_direct_string_matrix_scalar', '_ofsn_direct_string_matrix_string',
-    '_ofsn_direct_string_matrix_optional_string', '_ofsn_direct_string_matrix_bytes',
-    '_ofsn_direct_string_matrix_json', '_malloc', '_free',
+    '_ofsn_direct_string_scalar_read', '_ofsn_direct_string_string_read',
+    '_ofsn_direct_string_optional_string_read', '_ofsn_direct_string_bytes_read',
+    '_ofsn_direct_string_json_read', '_malloc', '_free',
   ];
   const args = [
     resolve(tempDir, 'stub.cpp'), '-std=c++20', '-fexceptions',
@@ -254,7 +286,7 @@ set_target_properties(direct_string_runtime PROPERTIES
   LIBRARY_OUTPUT_DIRECTORY "\${RUNTIME_DIR}"
   ARCHIVE_OUTPUT_DIRECTORY "\${RUNTIME_DIR}")
 
-add_executable(direct_string_cpp cpp/${className}.cpp cpp/main.cpp)
+add_executable(direct_string_cpp cpp/main.cpp)
 target_compile_features(direct_string_cpp PRIVATE cxx_std_20)
 target_include_directories(direct_string_cpp PRIVATE cpp)
 target_link_libraries(direct_string_cpp PRIVATE direct_string_runtime)
@@ -262,9 +294,10 @@ set_target_properties(direct_string_cpp PROPERTIES RUNTIME_OUTPUT_DIRECTORY "\${
 ${cppRpathCommand}
 
 if(MSVC)
-  foreach(target direct_string_runtime direct_string_cpp)
-    target_compile_options(\${target} PRIVATE /utf-8 /EHsc)
-  endforeach()
+  target_compile_options(direct_string_runtime PRIVATE /utf-8 /EHsc)
+  target_compile_options(direct_string_cpp PRIVATE /utf-8 /EHs-c- /D_HAS_EXCEPTIONS=0)
+else()
+  target_compile_options(direct_string_cpp PRIVATE -fno-exceptions)
 endif()
 `;
 }
@@ -272,79 +305,85 @@ endif()
 function cppRunnerSource() {
   return String.raw`#include "DirectStringMatrix.hpp"
 
-#include <cstdint>
-#include <iostream>
-#include <stdexcept>
-#include <string>
-#include <vector>
+#include <stdio.h>
+#include <stdlib.h>
 
-using ofsl::direct_string_matrix::DirectStringMatrix;
+using openfsn::direct_string_matrix::DirectStringMatrix;
 
-void require(bool value, const char* message) {
-  if (!value) throw std::runtime_error(message);
+static int fail(const char* message) noexcept {
+  fprintf(stderr, "%s\n", message);
+  return 1;
 }
 
 int main() {
-  try {
-    DirectStringMatrix sdk;
-    std::vector<std::string> scenarios;
-    require(sdk.string("").empty(), "empty direct string");
-    scenarios.emplace_back("direct-string-empty");
-    const std::string embedded{"\xe6\xb1\x89\0A", 5};
-    require(sdk.string(embedded) == embedded, "UTF-8/NUL direct string");
-    scenarios.emplace_back("direct-string-unicode-nul");
-    require(sdk.bytes("retry") == std::vector<std::uint8_t>({0x00, 0xff, 0x41, 0x00}), "B2S retry");
-    scenarios.emplace_back("bytes-b2s-retry");
-    require(sdk.json("汉字").displayName == "汉字", "UTF-8 JSON");
-    scenarios.emplace_back("json-unicode");
-    require(!sdk.optionalString("absent").has_value(), "optional probe absent");
-    scenarios.emplace_back("optional-probe-absent");
-    require(!sdk.optionalString("final-absent").has_value(), "optional final absent");
-    scenarios.emplace_back("optional-final-absent");
-    const auto calls = sdk.scalar("metrics:calls");
-    const auto allocations = sdk.scalar("metrics:allocations");
-    std::cout << "{\"target\":\"cpp\",\"facade\":true,\"scenarios\":[";
-    for (std::size_t index = 0; index < scenarios.size(); ++index) {
-      if (index != 0) std::cout << ',';
-      std::cout << '\"' << scenarios[index] << '\"';
-    }
-    std::cout << "],\"calls\":" << calls << ",\"outstandingAllocations\":" << allocations << "}\n";
-    return 0;
-  } catch (const std::exception& error) {
-    std::cerr << error.what() << "\n";
-    return 1;
+  const char* scenarios[6]{};
+  size_t scenarioCount = 0U;
+
+  {
+    const auto emptyRes = DirectStringMatrix::string(::openfsn::StringView(""));
+    if (!emptyRes.ok() || !emptyRes.value().empty()) return fail("empty direct string");
+    scenarios[scenarioCount++] = "direct-string-empty";
+
+    const char embeddedRaw[] = {'\xe6', '\xb1', '\x89', '\0', 'A'};
+    const ::openfsn::StringView embedded(embeddedRaw, sizeof(embeddedRaw));
+    const auto embRes = DirectStringMatrix::string(embedded);
+    if (!embRes.ok() || !(embRes.value().view() == embedded)) return fail("UTF-8/NUL direct string");
+    scenarios[scenarioCount++] = "direct-string-unicode-nul";
+
+    const uint8_t expectedBytesRaw[] = {0x00, 0xff, 0x41, 0x00};
+    const auto bytesRes = DirectStringMatrix::bytes(::openfsn::StringView("retry"));
+    if (!bytesRes.ok() || !(bytesRes.value().view() == ::openfsn::ByteSpan(expectedBytesRaw))) return fail("B2S retry");
+    scenarios[scenarioCount++] = "bytes-b2s-retry";
+
+    const auto jsonRes = DirectStringMatrix::json(::openfsn::StringView("汉字"));
+    if (!jsonRes.ok() || !(jsonRes.value().displayName == "汉字")) return fail("UTF-8 JSON");
+    scenarios[scenarioCount++] = "json-unicode";
+
+    const auto optProbeRes = DirectStringMatrix::optionalString(::openfsn::StringView("absent"));
+    if (!optProbeRes.ok() || optProbeRes.value().has_value()) return fail("optional probe absent");
+    scenarios[scenarioCount++] = "optional-probe-absent";
+
+    const auto optFinalRes = DirectStringMatrix::optionalString(::openfsn::StringView("final-absent"));
+    if (!optFinalRes.ok() || optFinalRes.value().has_value()) return fail("optional final absent");
+    scenarios[scenarioCount++] = "optional-final-absent";
   }
+
+  const auto callsRes = DirectStringMatrix::scalar(::openfsn::StringView("metrics:calls"));
+  const auto allocsRes = DirectStringMatrix::scalar(::openfsn::StringView("metrics:allocations"));
+  if (!callsRes.ok() || !allocsRes.ok()) return fail("metrics scalar");
+
+  printf("{\"target\":\"cpp\",\"facade\":true,\"scenarios\":[");
+  for (size_t i = 0U; i < scenarioCount; ++i) {
+    if (i != 0U) putchar(',');
+    printf("\"%s\"", scenarios[i]);
+  }
+  printf("],\"calls\":%d,\"outstandingAllocations\":%d}\n", callsRes.value(), allocsRes.value());
+  return 0;
 }
 `;
 }
 
 function jsRunnerSource() {
-  const create = `await DirectStringMatrix.create({ moduleUrl: new URL('./${moduleName}.js', import.meta.url).href })`;
   return `import assert from 'node:assert/strict';
 import { ${className} } from './${className}.js';
 
-const sdk = ${create};
-try {
-  const scenarios = [];
-  assert.equal(await sdk.string(''), '');
-  scenarios.push('direct-string-empty');
-  const embedded = '汉\\u0000A'.replace('\\\\u0000', '\\u0000');
-  assert.equal(await sdk.string(embedded), embedded);
-  scenarios.push('direct-string-unicode-nul');
-  assert.deepEqual([...await sdk.bytes('retry')], [0, 255, 65, 0]);
-  scenarios.push('bytes-b2s-retry');
-  assert.equal((await sdk.json('汉字')).displayName, '汉字');
-  scenarios.push('json-unicode');
-  assert.equal(await sdk.optionalString('absent'), null);
-  scenarios.push('optional-probe-absent');
-  assert.equal(await sdk.optionalString('final-absent'), null);
-  scenarios.push('optional-final-absent');
-  const calls = await sdk.scalar('metrics:calls');
-  const outstandingAllocations = await sdk.scalar('metrics:allocations');
-  console.log(JSON.stringify({ target: ${JSON.stringify(kind)}, facade: true, scenarios, calls, outstandingAllocations }));
-} finally {
-  await sdk.destroy();
-}
+const scenarios = [];
+assert.equal(await ${className}.string(''), '');
+scenarios.push('direct-string-empty');
+const embedded = '汉\\u0000A'.replace('\\\\u0000', '\\u0000');
+assert.equal(await ${className}.string(embedded), embedded);
+scenarios.push('direct-string-unicode-nul');
+assert.deepEqual([...await ${className}.bytes('retry')], [0, 255, 65, 0]);
+scenarios.push('bytes-b2s-retry');
+assert.equal((await ${className}.json('汉字')).displayName, '汉字');
+scenarios.push('json-unicode');
+assert.equal(await ${className}.optionalString('absent'), null);
+scenarios.push('optional-probe-absent');
+assert.equal(await ${className}.optionalString('final-absent'), null);
+scenarios.push('optional-final-absent');
+const calls = await ${className}.scalar('metrics:calls');
+const outstandingAllocations = await ${className}.scalar('metrics:allocations');
+console.log(JSON.stringify({ target: 'wasm', facade: true, scenarios, calls, outstandingAllocations }));
 `;
 }
 

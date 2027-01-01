@@ -34,15 +34,25 @@ int main(int argc, char** argv) {
   }
   try {
     const Context allowed{"[\"network.server.listen\",\"network.server.accept\",\"network.server.read\",\"network.server.write\",\"network.server.close\"]"};
+    const auto context = openfsn::network_server::OfslContext(allowed.handle);
     openfsn::network_server::NetworkListenOptions options{};
     options.protocol = openfsn::network_server::NetworkServerProtocol::TCP;
-    options.endpoint = {{openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", std::nullopt}, 0};
+    options.endpoint = {{openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", openfsn::nullopt}, 0};
     options.placement = openfsn::network_server::NetworkServerPlacement::LOCAL;
-    options.limits = openfsn::network_server::NetworkServerLimits{8, 65536, std::nullopt, 1000};
-    auto listener = openfsn::network_server::Server::listen(
-        openfsn::network_server::OfslContext(allowed.handle), options);
-    const auto info = listener.info(openfsn::network_server::OfslContext(allowed.handle));
+    options.limits = openfsn::network_server::NetworkServerLimits{8, 65536, openfsn::nullopt, 1000};
+    auto listenerRes = openfsn::network_server::Server::listen(context, options);
+    if (!listenerRes.ok()) {
+      std::cerr << "Server 示例执行失败：" << listenerRes.name() << ": " << listenerRes.message() << '\n';
+      return 1;
+    }
+    auto& listener = listenerRes.value();
+    const auto infoRes = listener.info(context);
     listener.dispose();
+    if (!infoRes.ok()) {
+      std::cerr << "Server 示例执行失败：" << infoRes.name() << ": " << infoRes.message() << '\n';
+      return 1;
+    }
+    const auto& info = infoRes.value();
     const bool passed = info.state == openfsn::network_server::NetworkListenerState::LISTENING;
     std::cout << R"({"schemaVersion":"ofsl-network-example@1","unit":"network_server","runtime":"native-cpp","caseId":"NET-SRV-LISTEN-001","status":)"
               << (passed ? R"("pass")" : R"("fail")") << R"(,"port":)" << info.endpoint.port << "}\n";

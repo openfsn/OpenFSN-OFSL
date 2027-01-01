@@ -25,18 +25,23 @@ export const NATIVE_ACCEPTANCE_TESTS = Object.freeze([
 /**
  * 5 项 Native 验收测试所需的全部预建 Native 模块清单：
  * - `libraryDir`：落盘于 `<libraries>/native/<libraryDir>/` 的物理库目录
- * - `libraryName`：动态库/导入库基底名（如 `ofsl_hardware`）
+ * - `libraryName`：纯 C ABI 动态库/导入库基底名（如 `ofsl_hardware`）
  * - `buildModule`：缺失时传给 `scripts/native/build-module-native.mjs --module` 的单元名
- * - `requireCppSdkStatic`：Windows 下是否同时核验 `*_cpp_sdk_static.lib`
+ * - `generatedCppHeader`：可选，需要核验的 Header-Only 生成头文件（相对 `layout.paths.generated`）
  * - `generatedCapi`：需要校验已生成的 C API 源文件路径（相对 `layout.paths.generated`）
  * - `networkMigration`：Network 单元须显式传入 `--enable-network-native-provider-migration`
  */
+const HEADER_ONLY_RUNTIME_HEADERS = Object.freeze([
+  'cpp/runtime/ofsn_cpp_sdk_base.hpp',
+  'cpp/runtime/ofsn_cpp_json.hpp',
+]);
+
 export const REQUIRED_NATIVE_BUILDS = Object.freeze([
   Object.freeze({
     libraryDir: 'hardware',
     libraryName: 'ofsl_hardware',
     buildModule: 'hardware',
-    requireCppSdkStatic: true,
+    generatedCppHeader: 'cpp_sdk/hardware/Hardware.hpp',
     generatedCapi: 'cpp/hardware/hardware_c_api.cpp',
     networkMigration: false,
   }),
@@ -44,7 +49,7 @@ export const REQUIRED_NATIVE_BUILDS = Object.freeze([
     libraryDir: 'device_identity',
     libraryName: 'ofsl_device_identity',
     buildModule: 'device_identity',
-    requireCppSdkStatic: true,
+    generatedCppHeader: 'cpp_sdk/device_identity/DeviceIdentity.hpp',
     generatedCapi: 'cpp/device_identity/device_identity_c_api.cpp',
     networkMigration: false,
   }),
@@ -52,7 +57,7 @@ export const REQUIRED_NATIVE_BUILDS = Object.freeze([
     libraryDir: 'archive',
     libraryName: 'ofsl_archive',
     buildModule: 'archive',
-    requireCppSdkStatic: false,
+    generatedCppHeader: null,
     generatedCapi: null,
     networkMigration: false,
   }),
@@ -60,7 +65,7 @@ export const REQUIRED_NATIVE_BUILDS = Object.freeze([
     libraryDir: 'execution',
     libraryName: 'ofsl_execution',
     buildModule: 'execution',
-    requireCppSdkStatic: false,
+    generatedCppHeader: null,
     generatedCapi: null,
     networkMigration: false,
   }),
@@ -68,7 +73,7 @@ export const REQUIRED_NATIVE_BUILDS = Object.freeze([
     libraryDir: 'filesystem',
     libraryName: 'ofsl_filesystem',
     buildModule: 'filesystem_io',
-    requireCppSdkStatic: false,
+    generatedCppHeader: null,
     generatedCapi: null,
     networkMigration: false,
   }),
@@ -76,7 +81,7 @@ export const REQUIRED_NATIVE_BUILDS = Object.freeze([
     libraryDir: 'network_http',
     libraryName: 'ofsl_network_http',
     buildModule: 'network_http',
-    requireCppSdkStatic: false,
+    generatedCppHeader: null,
     generatedCapi: null,
     networkMigration: true,
   }),
@@ -84,7 +89,7 @@ export const REQUIRED_NATIVE_BUILDS = Object.freeze([
     libraryDir: 'network_tls',
     libraryName: 'ofsl_network_tls',
     buildModule: 'network_tls',
-    requireCppSdkStatic: false,
+    generatedCppHeader: null,
     generatedCapi: null,
     networkMigration: true,
   }),
@@ -92,7 +97,7 @@ export const REQUIRED_NATIVE_BUILDS = Object.freeze([
     libraryDir: 'numeric',
     libraryName: 'ofsl_numeric',
     buildModule: 'numeric',
-    requireCppSdkStatic: false,
+    generatedCppHeader: null,
     generatedCapi: null,
     networkMigration: false,
   }),
@@ -100,7 +105,7 @@ export const REQUIRED_NATIVE_BUILDS = Object.freeze([
     libraryDir: 'collections',
     libraryName: 'ofsl_collections',
     buildModule: 'collections',
-    requireCppSdkStatic: false,
+    generatedCppHeader: null,
     generatedCapi: null,
     networkMigration: false,
   }),
@@ -108,7 +113,7 @@ export const REQUIRED_NATIVE_BUILDS = Object.freeze([
     libraryDir: 'text_utils',
     libraryName: 'ofsl_text_utils',
     buildModule: 'text_utils',
-    requireCppSdkStatic: false,
+    generatedCppHeader: null,
     generatedCapi: null,
     networkMigration: false,
   }),
@@ -116,7 +121,7 @@ export const REQUIRED_NATIVE_BUILDS = Object.freeze([
     libraryDir: 'text_codec',
     libraryName: 'ofsl_text_codec',
     buildModule: 'text_codec',
-    requireCppSdkStatic: false,
+    generatedCppHeader: null,
     generatedCapi: null,
     networkMigration: false,
   }),
@@ -124,7 +129,7 @@ export const REQUIRED_NATIVE_BUILDS = Object.freeze([
     libraryDir: 'binary',
     libraryName: 'ofsl_binary',
     buildModule: 'binary',
-    requireCppSdkStatic: false,
+    generatedCppHeader: null,
     generatedCapi: null,
     networkMigration: false,
   }),
@@ -132,7 +137,7 @@ export const REQUIRED_NATIVE_BUILDS = Object.freeze([
     libraryDir: 'time',
     libraryName: 'ofsl_time',
     buildModule: 'time',
-    requireCppSdkStatic: false,
+    generatedCppHeader: null,
     generatedCapi: null,
     networkMigration: false,
   }),
@@ -140,7 +145,7 @@ export const REQUIRED_NATIVE_BUILDS = Object.freeze([
     libraryDir: 'crypto_otp',
     libraryName: 'ofsl_crypto_otp',
     buildModule: 'crypto_otp',
-    requireCppSdkStatic: false,
+    generatedCppHeader: null,
     generatedCapi: null,
     networkMigration: false,
   }),
@@ -148,7 +153,7 @@ export const REQUIRED_NATIVE_BUILDS = Object.freeze([
     libraryDir: 'crypto_jose',
     libraryName: 'ofsl_crypto_jose',
     buildModule: 'crypto_jose',
-    requireCppSdkStatic: false,
+    generatedCppHeader: null,
     generatedCapi: null,
     networkMigration: false,
   }),
@@ -161,8 +166,9 @@ export function resolveCurrentNativeTarget(platform = process.platform) {
   return null;
 }
 
-/** 计算单个 Native 预建条目在当前宿主平台下必须存在的产物路径列表。 */
+/** 计算单个 Native 预建条目在当前宿主平台下必须存在的纯 C ABI 库与 Header-Only 头文件列表。 */
 export function requiredFilesForNativeBuild(spec, { layout, platform = process.platform }) {
+  const sourceRoot = layout.paths.sourceRoot ?? repoRoot;
   const nativeDir = resolve(layout.paths.libraries, 'native', spec.libraryDir);
   const files = [];
   if (platform === 'win32') {
@@ -170,14 +176,19 @@ export function requiredFilesForNativeBuild(spec, { layout, platform = process.p
       resolve(nativeDir, `${spec.libraryName}.dll`),
       resolve(nativeDir, `${spec.libraryName}.lib`),
     );
-    if (spec.requireCppSdkStatic) {
-      files.push(resolve(nativeDir, `${spec.libraryName}_cpp_sdk_static.lib`));
-    }
     if (spec.generatedCapi) {
       files.push(resolve(layout.paths.generated, spec.generatedCapi));
     }
   } else if (platform === 'linux') {
     files.push(resolve(nativeDir, `lib${spec.libraryName}.so`));
+  }
+  if (platform === 'win32' || platform === 'linux') {
+    for (const header of HEADER_ONLY_RUNTIME_HEADERS) {
+      files.push(resolve(sourceRoot, header));
+    }
+    if (spec.generatedCppHeader) {
+      files.push(resolve(layout.paths.generated, spec.generatedCppHeader));
+    }
   }
   return files;
 }

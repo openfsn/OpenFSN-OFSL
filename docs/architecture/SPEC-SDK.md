@@ -89,7 +89,7 @@ OFSL SDK 按运行宿主严格分流，不互通运行时：
 | SDK | 后端 | Generator 关键产出 | 运行时依赖 |
 |---|---|---|---|
 | **TS SDK** `@openfsn/ofsl-<sdk-module>` | WASM（multi-wasm；按 `binaryUnit` 独立 `.wasm`） | 纯净三槽（`ts/`、`js/`、`types/{default,web}/`） | `@openfsn/ofsl-runtime`（线性内存/句柄/import 注入） |
-| **C++ SDK** | Native（链接单元 C API） | `<SdkSurface>.{hpp,cpp}` | 无（RAII 直接封装 C API） |
+| **C++ SDK** | Native（纯 C ABI 动态/导入库，废除 `*_cpp_sdk_static`） | 100% Header-Only `<SdkSurface>.hpp` + `ofsn_cpp_sdk_base.hpp` / `ofsn_cpp_json.hpp` | 无（零 STL / 全 `noexcept` RAII 直调纯 C ABI `1.0.0`） |
 
 active Generator target 仅为 `ts` / `cpp_sdk`；旧语言标识不得重新登记。
 
@@ -139,9 +139,9 @@ RFC-0014 的 fixed scalar、named enum 与显式 out 只做无损宿主载体转
 | 维度 | active target 规则 |
 |---|---|
 | owner identity | 同 owner 创建的 resource 共享按对象身份区分、单调 live→dead 的 owner token；不同 owner 不得共享 token |
-| owner close | 下穿前标 dead 并清空本地 handle；首个清理错抛 `OFSLError(first_error)`，owner 永久 dead，重复 close 幂等成功 |
-| resource close | 成功后标 closed 并清空 handle/token，重复 close 本地幂等；一般失败保 live；`resourceCompanion` destroy 按 DSL 显式 `throws` 终态错误原样抛出并永久 closed，鉴权/前置未声明全局错保 live；终态后不再下穿 |
-| 本地拒绝 | dead owner / closed resource / wrong-owner 统一抛 `OFSLError`（`code=-4`），owner dead 后 C 调用计数为 0 |
+| owner close | 下穿前标 dead 并清空本地 handle；TS 首个清理错抛 `OFSLError(first_error)`，C++ 返回 `openfsn::Status(first_error)`，owner 永久 dead，重复 close 幂等成功 |
+| resource close | 成功后标 closed 并清空 handle/token，重复 close 本地幂等；一般失败保 live；`resourceCompanion` destroy 按 DSL 显式 `throws` 终态错误由 TS 抛出或由 C++ `Status` 返回并永久 closed，鉴权/前置未声明全局错保 live；终态后不再下穿 |
+| 本地拒绝 | dead owner / closed resource / wrong-owner：TS 抛 `OFSLError`（`code=-4`），C++ 返回 `openfsn::Status`/`Result<T>`（`code=-4`），owner dead 后 C 调用计数为 0 |
 | 实例隔离 | Native 动态库与各 `binaryUnit` `.wasm` 实例独立 context/registry/token；同 `binaryUnit` 可受控共享，跨 `binaryUnit` 禁传 resource（`RFC-0055`） |
 
 C++ 用 `noexcept` RAII，TS resource 仅显式 destroy 与 `Symbol.asyncDispose`/`Symbol.dispose`（§13.9），无 SDK finalizer；`OfslWasmModule.teardown()` 见 RFC-0032。
@@ -176,13 +176,13 @@ Generator 须从 IDL 与 Runtime 需求产出 `dist/wasm/<module>/exports.cmake`
 - **红线与跨模块（13.6.5–13.6.6）**：可测红线见 `policy/wasm-redline`；跨模块仅通过值（`Uint8Array`/JSON）传递，不得共享线性内存或传句柄。
 - **异步 callback（13.6.7）**：v1 锁定 `attributes.async: false`；v2 由 `@openfsn/ofsl-runtime` 封装 `addFunction` 注册，JS 侧 `userdata` 为数字 ID（禁跨实例），callback 内须经 `mem.readUtf8(ptr, len)` 读结果。
 
-### cpp-sdk [13.6C C++ SDK（直接链接 Native 库）]
+### cpp-sdk [13.6C C++ SDK（100% Header-Only 零 STL 零异常，RFC-0064）]
 
-C++ SDK 由 Generator 产出 RAII 类并直接链接 `libofsl_<module>`：
+保留 `cpp_sdk` active target（`openfsn::<namespace>::<Class>` OOP/RAII 体验），依 `RFC-0064`（v3.0.0）全面重构为 **100% Header-Only、零 STL 容器、零 C++ 异常（全 `noexcept`）** 的纯 C ABI 封装，彻底废除全部 `*_cpp_sdk_static.{lib,a}` 静态包装库与 `OFSLError : std::runtime_error` 异常类（不留兼容层/alias/fallback）：
 
-- 非零 `ofsn_status_t` → `throw ofsl::OFSLError{module, code, name, message}`；析构/移动构造/移动赋值须 `noexcept`（析构吞错）。
-- 命名空间 `namespace ofsl::<module>`（v2 见 §13.8）；头文件须有 `#pragma once` 等守卫并与 `cpp/c_api/ofsn_<m>.h` 对接。
-- STL 仅出现在 SDK 公开类型（`std::span`/`std::vector`/`std::string`），禁穿越 C ABI；跨 ABI buffer 复制走 `ofsn_alloc`/`ofsn_free`，不依赖 `@openfsn/ofsl-runtime`。
+- **零异常与零 STL**：所有公开方法与 RAII 析构/移动均声明 `noexcept`（析构吞错），非零 `ofsn_status_t` 通过 `openfsn::Result<T>`/`openfsn::Status` 携带 `openfsn::Error` 返回，严禁 `throw` 及在公开签名中出现任何 STL 容器（`std::string`/`std::vector`/`std::map`/`std::optional`/`std::variant`/`std::shared_ptr`/`std::function`/`std::runtime_error`），兼容 `-fno-exceptions` 与 `/EHs-c-`。
+- **统一底座头（禁露内部头）**：底座头固定为 `ofsn_cpp_sdk_base.hpp`（`openfsn::Error` / `Result<T>` / `Status` / `String` / `Bytes` / `Array<T>` / `Map<V>` / `Optional<T>` / `Variant<Ts...>` / `StringView` / `ByteSpan`，动态内存全部基于 `ofsn_alloc`/`ofsn_free` 严守 P6）与 `ofsn_cpp_json.hpp`（零 STL Canonical JSON v2 + `openfsn::JsonValue`），**严禁暴露 `ofstd_canonical_json.h`**；头文件须带 `#pragma once` 守卫并对接 `cpp/c_api/ofsn_<m>.h`。
+- **纯 C ABI 唯一二进制边界**：全部 59 个原生包仅交付纯 C ABI `1.0.0` 动态/导入库（`OFSL::<unit>` 直连纯 C ABI 目标），解除 Windows `/MT`/`/MD` Debug/Release 与编译器 STL ABI 耦合，跨 ABI buffer 严守 `ofsn_alloc`/`ofsn_free`（P6），不依赖 `@openfsn/ofsl-runtime`。
 
 ### consistency-checklist [13.6D 注册表已启用路径一致性检查清单]
 
@@ -190,18 +190,18 @@ C++ SDK 由 Generator 产出 RAII 类并直接链接 `libofsl_<module>`：
 |---|---|
 | 类名/方法 | OpenFSN canonical `<SdkSurface>`；方法名、参数顺序与返回语义跨路径一致 |
 | 构造/析构 | TS `static async create()` / `destroy()` + §13.9 `dispose` 符号；C++ 构造 / `noexcept` RAII；禁 finalizer 或 `close` 别名 |
-| 错误/异步/内存 | 4 字段 `OFSLError`；TS 全 `async`，C++ 同步；跨 C ABI buffer 走 `ofsn_alloc`/`ofsn_free` |
+| 错误/异步/内存 | TS 维持 4 字段 `OFSLError` 零变化；C++ 零异常 `openfsn::Result<T>`/`Status` + 4 字段 `openfsn::Error`；TS 全 `async`，C++ 同步 `noexcept`；跨 C ABI buffer 走 `ofsn_alloc`/`ofsn_free` |
 | 注册表 | 路径须在 `sdk-targets.json` 登记且模块已启用，禁手写未登记路径 |
 
 ### sdk-source-organization [13.7 SDK 源码组织与注释规范]
 
-遵循 `SPEC-Repo §13` 与 `policy/sdk-class-file-first`：active TS/C++ 使用 PascalCase canonical 类、一类一文件（C++ `.hpp`/`.cpp` 成对）、简体中文注释。
+遵循 `SPEC-Repo §13` 与 `policy/sdk-class-file-first`：active TS/C++ 使用 PascalCase canonical 类、一类一文件（C++ 为 100% Header-Only 单 `.hpp`，不再生成 `.cpp` 与静态包装库）、简体中文注释。
 
 ### v2PublicProjection [13.8 v2 accepted public projection 与 target 边界]
 
 active target 为 `ts`/`cpp_sdk`，C ABI/Native/WASM always-emit，JS 由 TS 派生；RFC-0029 / Plan0041 已退役旧 target 与兼容入口，禁恢复 alias/fallback/`includeFrozen`。
 
-v2.0.0 公开投影来自同一 frozen IDL 与唯一 metadata：C++ namespace 为 `openfsn::<owner path>`，C symbol 由 `publicSubject`/`publicVerb` 机械生成（`ofsn_<subject>_<verb>`，subject-only 限 accepted one-shot），禁从目录/模块猜名或加兼容 shim。TS/JS 不暴露 allocator，WASM glue 仅 package-private 使用 `ofsn_malloc/calloc/realloc/free` quartet（禁留 `ofsn_alloc` alias）。`logger` 唯一可移植面为 `openfsn::logger::Logger::write(LogRecord)`（C 符号待 `RFC-0046` `LoggerSession` 零兼容替换），`ofsn_log_set_sink`/`ofsn_log_emit` 保持独立 `native_runtime_abi`。
+v2.0.0 起公开投影来自同一 frozen IDL 与唯一 metadata：C++ namespace 为 `openfsn::<owner path>`，C symbol 由 `publicSubject`/`publicVerb` 机械生成（`ofsn_<subject>_<verb>`，subject-only 限 accepted one-shot），禁从目录/模块猜名或加兼容 shim。依 `RFC-0064`（v3.0.0），C++ 表面切换为 100% Header-Only 零 STL 零异常并废除 `*_cpp_sdk_static` 与 C++ `OFSLError`；C ABI `1.0.0` 及 TS/WASM 侧 `OFSLError` 与公开接口保持零变化。TS/JS 不暴露 allocator，WASM glue 仅 package-private 使用 `ofsn_malloc/calloc/realloc/free` quartet（禁留 `ofsn_alloc` alias）。`logger` 唯一可移植面为 `openfsn::logger::Logger::write(LogRecord)`，`ofsn_log_set_sink`/`ofsn_log_emit` 保持独立 `native_runtime_abi`。
 
 ### threeSlotAndTargetSupport [13.9 纯净三槽、6 维平台诊断与 O2 dispose（RFC-0040/0042/0046/0056）]
 
@@ -209,7 +209,7 @@ v2.0.0 公开投影来自同一 frozen IDL 与唯一 metadata：C++ namespace �
    - **`ts/`**：纯 `.ts`（`moduleResolution: "Bundler"`），保持完整原始参数与真实 `Promise<T>` 返回类型（**不含** Web 锁死 `this` 约束，保护 `openfsn-src` Native/Node 直连消费者；WASM Core 返回 `-5` `OFSN_ERR_NOT_SUPPORTED` 兜底）；零相对 `.js` 导入（允许 `new (?:globalThis\.)?URL('.../*.wasm.js', import.meta.url)`）、零 `.d.ts`/`node:*`。`foundation/tsconfig.json.ejs` 须含 `"types": []`。
    - **`js/`**：纯 `.js` ESM（由 `tsc` 编译 `ts/` 仅重写相对 `.js` 派生），**保留 Emscripten `.wasm.js` glue**（供 `@openfsn/ofsl-runtime` `await import(moduleUrl.href)`，部分修订 `RFC-0033` 并同步 `relocateWasmUrls` 正则）；零 `.ts`/`.d.ts`/Node/CJS。
    - **`types/{default,web}/`**：纯 `.d.ts`；`types/default/` 由 `tsc` 产出，**`Assets.d.ts` 与 support `.d.ts` 统一归入 `types/{default,web}/`**（禁入 `ts/`/`js/`）；`types/web/` 确定性注入 `this: OfslWebUnsupported<"<module>.<method> 不支持 Web 目标：<webReason>">` 并**保留原返回类型**（TS `5.9.3` 对零参/多参均报 `TS2684` 且保 `Parameters<>`）。
-2. **6 维平台合同与 C++ 编译期诊断（RFC-0056 升级 RFC-0040）**：`@ofsl.target_support` 升级为 `windows`/`linux`/`macos`/`web`/`android`/`ios` × `supported`/`degraded`/`gateway`/`unsupported`（`package-api.v1.schema.json` + `check-target-support-matrix.mjs` 强 SSOT）。TS/Web 延续 `types/web/` `TS2684` 阻断；C++ SDK 基于平台宏（`_WIN32`/`__EMSCRIPTEN__`/`__ANDROID__`/`__APPLE__`+`TARGET_OS_IPHONE`/`__linux__` 或 `OFSL_TARGET_PLATFORM`）**默认仅对 `unsupported` API 标 `[[deprecated("unsupported on <target>: <reason>")]]`**（`degraded`/`gateway` 不加），提供 `OFSL_SUPPRESS_TARGET_WARNINGS` 防 `-Werror` 误杀与 `OFSL_STRICT_TARGET_CHECK` 升编译错误，全端运行时保留 `-5` 兜底。
+2. **6 维平台合同与 C++ 编译期诊断（RFC-0056 / RFC-0064）**：`@ofsl.target_support` 覆盖 `windows`/`linux`/`macos`/`web`/`android`/`ios` × `supported`/`degraded`/`gateway`/`unsupported`（`package-api.v2.schema.json` 双读兼容 v1/v2 并内联完整 C ABI 元数据 + `check-target-support-matrix.mjs` 强 SSOT）。TS/Web 延续 `types/web/` `TS2684` 阻断且 `OFSLError` 与公开接口零变化；C++ SDK 基于平台宏（`_WIN32`/`__EMSCRIPTEN__`/`__ANDROID__`/`__APPLE__`+`TARGET_OS_IPHONE`/`__linux__` 或 `OFSL_TARGET_PLATFORM`）**默认仅对 `unsupported` API 标 `[[deprecated("unsupported on <target>: <reason>")]]`**（`degraded`/`gateway` 不加），提供 `OFSL_SUPPRESS_TARGET_WARNINGS` 防 `-Werror` 误杀与 `OFSL_STRICT_TARGET_CHECK` 升编译错误，全端运行时保留 `-5` 兜底。
 3. **四条件 `exports` 与多单元路径（RFC-0040）**：单模块根入口 `<RootEntry>` 为 `<SdkSurface>.{d.ts,js,ts}`（仅组合包 `@openfsn/ofstd` 用 `index.{d.ts,js,ts}`）；组合包（`ofstd`/`network`）`./<unit>` 对齐 `./{types/web,types/default,ts,js}/units/<unit>/<SdkSurface>.{d.ts,ts,js}`，`./<unit>/types` 对齐 `./{types/web,types/default,ts,js}/units/<unit>/<SdkSurface>Types.{d.ts,ts,js}`（无 `*Types` 如 `foundation` 不生成）。`exports` 四条件固定：`"ofsl-web"` 与 `"browser"` → `{"types":"./types/web/...","default":"./js/..."}`；`"openfsn-src"` → `"./ts/..."`（同步 `tsSdkRuntimeArtifacts.mjs`）；`"default"` → `{"types":"./types/default/...","default":"./js/..."}`。`openfsn-package.v1` `directoryRoots` 增 `web.types`，`package-api.v1` `SYMBOL_FIELDS` 增可选 `targetSupport`；负向 `tsc` 覆盖锁定 `5.9.3`（`peerDependencies >=5.8.3`）。
 4. **O2 严格 `dispose` 分派（RFC-0046 / RFC-0042）**：废弃 `[Symbol.dispose ?? Symbol.for(...)]()`（触发 TS `5.9.3` `TS2850` 丢失 `.d.ts` `unique symbol` 签名）。按 `dispose()` 返回类型分派真实类方法——异步 `Promise<void>`（全 v2 WASM 资源类）生成 `async [Symbol.asyncDispose](): Promise<void>`，纯同步 `void` 生成 `[Symbol.dispose](): void`；并以类局部 `static {}` 在 `this.prototype` 定义 `Symbol.for(...)` fallback；`tsconfig` `lib` 仅配 `["ES2022", "ESNext.Disposable"]`（禁加 `DOM`）。
 ## structuredRules [约束规则]
@@ -240,9 +240,9 @@ v2.0.0 公开投影来自同一 frozen IDL 与唯一 metadata：C++ namespace �
 - policy/v2-public-projection: v2 C++ namespace 为 `openfsn`，C symbol 由 `publicSubject/publicVerb` 机械生成（subject-only 限 accepted one-shot），旧 surface 禁 alias/fallback/shim; bind=feature/v2-public-projection
 - policy/frozen-target-retirement: RFC-0029 / Plan0041 已退役历史 SDK target 与兼容入口；禁恢复退役 target、alias、fallback 或 `includeFrozen`; bind=feature/v2-public-projection,feature/path-split
 - policy/v2-logger-two-layer: portable `Logger.write(LogRecord)` 与 Runtime `ofsn_log_set_sink/emit` 分离，`native_runtime_abi` 不建第二 sink registry; bind=feature/v2-public-projection
-- policy/cpp-sdk-raii: C++ SDK 用 RAII、析构/移动 `noexcept` 且析构吞错、STL 禁穿越 C ABI、头文件守卫、内存走 `ofsn_alloc`/`ofsn_free`; bind=feature/cpp-sdk
+- policy/cpp-sdk-raii: C++ SDK 100% Header-Only 零 STL 零异常(全 noexcept 兼容 -fno-exceptions 与 /EHs-c-)、废除 *_cpp_sdk_static 与 C++ OFSLError、基于 ofsn_cpp_sdk_base.hpp 与 ofsn_cpp_json.hpp(禁露 ofstd_canonical_json.h)、RAII 析构吞错、内存走 ofsn_alloc/ofsn_free; bind=feature/cpp-sdk
 - policy/sdk-direct-string-carrier: direct IDL string 投影为 char 载体，bytes/JSON 保持 uint8 载体，禁 target 本地猜测; bind=feature/sdk-direct-string-carrier
-- policy/sdk-resource-owner-token: active TS/C++ resource 按对象身份共享 owner token；owner 下穿前标 dead，resource close 显式 throws 终态错永久 closed，dead/closed/wrong-owner 统一 OFSLError(-4) 且 dead 后 C 调用为 0; bind=feature/sdk-resource-owner-lifetime,feature/consistency-checklist
+- policy/sdk-resource-owner-token: active TS/C++ resource 按对象身份共享 owner token；owner 下穿前标 dead，resource close 终态错永久 closed，dead/closed/wrong-owner 由 TS 抛 OFSLError(-4) 或 C++ 返回 Status/Result(-4) 且 dead 后 C 调用为 0; bind=feature/sdk-resource-owner-lifetime,feature/consistency-checklist
 - policy/sdk-resource-finalizer-boundary: active C++ 用 noexcept RAII，TS 仅显式 destroy/dispose 符号，不生成 SDK finalizer，dead/closed 后禁下穿; bind=feature/sdk-resource-owner-lifetime,feature/cpp-sdk,feature/ts-sdk
 - policy/registry-path-consistency: 启用 sdk-targets 的类名/构造/析构/方法名/错误类/异步性/内存须符合一致性清单并登记; bind=feature/consistency-checklist
 - policy/sdk-class-file-first: 类语言 SDK 为 OpenFSN PascalCase 同名文件一类一文件（禁 `OFSL` 前缀或 `Sdk` 后缀），含中文注释; bind=feature/sdk-source-organization
@@ -301,10 +301,12 @@ v2.0.0 公开投影来自同一 frozen IDL 与唯一 metadata：C++ namespace �
 ### progressSummary [进度摘要]
 > 要求：概述已完成、进行中和待处理的关键状态。
 
-已同步 RFC-0040/0042/0046 的纯净三槽、OfslWebUnsupported this 约束、.wasm.js glue 与 O2 dispose 分派；RFC-0029/Plan0041 退役决策保留，代码与负向 tsc 验收待 Plan0050/Plan0051 落地。
+已同步 RFC-0064（v3.0.0）零 STL 零异常 Header-Only C++ SDK（`ofsn_cpp_sdk_base.hpp` + `ofsn_cpp_json.hpp`，废除 `*_cpp_sdk_static` 与 C++ `OFSLError`）与 `package-api` v2 元数据口径，保持 TS/WASM `OFSLError` 与纯净三槽零变化；实现与三端封版按 Plan0052 推进。
+
 ## versionHistory [版本记录]
 > 要求：按时间倒序记录版本号、日期（YYYY-MM-DD）和变更摘要。
 
+- 1.31 | 2026-12-30 | 生效落地 `RFC-0064`（v3.0.0）：修订 §13.5/§13.5.2/§13.6C/§13.6D/§13.7/§13.8/§13.9，将 `cpp_sdk` 转为 100% Header-Only、零 STL、零异常（全 `noexcept`），废除 `*_cpp_sdk_static` 与 C++ `OFSLError`，固定 `ofsn_cpp_sdk_base.hpp` 与 `ofsn_cpp_json.hpp` 底座头（禁露 `ofstd_canonical_json.h`），同步 `package-api` v2；保持 TS/WASM `OFSLError` 与公开接口零变化。
 - 1.30 | 2026-12-21 | 生效落地 `RFC-0055`/`0056`：修订 §13.6.0/§13.6.2 为按 `binaryUnit` 打包共享单 `.wasm`、合并 `exports.cmake` 与 `wasmAssetIdentity` 校验；扩展 §13.9 为 6 维 `@ofsl.target_support` 与 C++ `[[deprecated]]`/抑制/严格宏及 `-5` 兜底。
 - 1.29 (RFC-0040/0042/0046) | 2026-12-09 | 同步纯净三槽(ts/js/types/{default,web})、四条件 exports、Assets.d.ts 归位、保留 .wasm.js glue、OfslWebUnsupported this 约束与 O2 按 dispose() 分派 asyncDispose/dispose + static {}。
 1.29 | 2026-11-01 | 同版本补充文件关闭终态的既有 throws 投影与全局前置拒绝边界；本批验收归 filesystem Plan0005。

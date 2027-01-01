@@ -383,7 +383,9 @@ test('Binary 生产 metadata、唯一服务、local owner 与五方法必须同�
   assertBinaryV2Policy(ir, idl);
   assertWave1Allocation('binary', [
     'binary:type:ByteOrder', 'binary:type:Type',
-    ...Object.keys(idl.services.Binary.functions).map((name) => `binary:method:Binary.${name}`),
+    ...Object.entries(idl.services.Binary.functions)
+      .filter(([, fn]) => fn.action === 'move')
+      .map(([name]) => `binary:method:Binary.${name}`),
   ], { root: outputRoot });
 });
 
@@ -482,14 +484,21 @@ function assertBinaryPolicy(ir, idl) {
 }
 
 function assertBinaryV2Policy(ir, idl) {
+  const expectedV2Types = ['ByteOrder', 'Type', 'VarintDecodeResult', 'VarintSignedDecodeResult'];
+  const expectedV2Functions = [
+    ...Object.keys(expectedFunctions),
+    'adler32', 'bitsReadUnsigned', 'bitsWriteUnsigned', 'crc32',
+    'deflateCompress', 'deflateDecompress', 'gzipCompress', 'gzipDecompress',
+    'varintDecodeSigned', 'varintDecodeUnsigned', 'varintEncodeSigned', 'varintEncodeUnsigned',
+  ].sort();
   for (const contract of [ir, idl]) {
     assert.equal(contract.module, 'binary');
     assert.equal(contract.namespace, 'ofsl.binary');
     assert.deepEqual(contract.permissionDefinitions, []);
-    assert.deepEqual(Object.keys(contract.types).sort(), ['ByteOrder', 'Type']);
-    assert.deepEqual(Object.keys(contract.services.Binary.functions).sort(), Object.keys(expectedFunctions).sort());
-    for (const fn of Object.values(contract.services.Binary.functions)) {
-      assert.equal(fn.action, 'move');
+    assert.deepEqual(Object.keys(contract.types).sort(), expectedV2Types);
+    assert.deepEqual(Object.keys(contract.services.Binary.functions).sort(), expectedV2Functions);
+    for (const [name, fn] of Object.entries(contract.services.Binary.functions)) {
+      assert.equal(fn.action, Object.hasOwn(expectedFunctions, name) ? 'move' : 'add');
       assert.equal(fn.exposure, 'portable_api');
       assert.equal(fn.attributes.thread_safe, true);
       assert.deepEqual(fn.attributes.requires, { all: [] });
@@ -590,7 +599,10 @@ function assertGeneratorProjection(idl, coreBinding) {
 
   const functions = Object.fromEntries(context.functions.map((fn) => [fn.name, fn]));
   const sdkFunctions = context.publicOwnerModels.flatMap((owner) => owner.functions);
-  assert.deepEqual(Object.keys(functions).sort(), Object.keys(expectedFunctions).sort());
+  assert.deepEqual(Object.keys(functions).sort(), Object.keys(idl.services.Binary.functions).sort());
+  for (const coreName of Object.keys(expectedFunctions)) {
+    assert.ok(Object.hasOwn(functions, coreName), `缺少核心 Binary 方法：${coreName}`);
+  }
   const expectedPrototypes = {
     readNumeric: [
       'const uint8_t* input', 'uint64_t input_len', 'uint64_t offset',
@@ -693,20 +705,24 @@ function sdkInputType(typeName, target) {
   if (typeName !== 'bytes') return publicTypesFor(typeName)[target];
   return {
     ts: 'Uint8Array',
-    cpp_sdk: 'std::span<const std::uint8_t>',
+    cpp_sdk: '::openfsn::ByteSpan',
   }[target];
 }
 
 function sdkReturnType(name, expected, target) {
   const outCount = expected.params.filter((param) => param.direction === 'out').length;
-  if (outCount > 0) return `${name[0].toUpperCase()}${name.slice(1)}Result`;
+  if (outCount > 0) {
+    const structName = `${name[0].toUpperCase()}${name.slice(1)}Result`;
+    return target === 'cpp_sdk' ? `::openfsn::Result<${structName}>` : structName;
+  }
   if (expected.returns.type === 'bytes') {
     return {
       ts: 'Uint8Array',
-      cpp_sdk: 'std::vector<std::uint8_t>',
+      cpp_sdk: '::openfsn::Result<::openfsn::Bytes>',
     }[target];
   }
-  return publicTypesFor(expected.returns.type)[target];
+  const base = publicTypesFor(expected.returns.type)[target];
+  return target === 'cpp_sdk' ? `::openfsn::Result<${base}>` : base;
 }
 
 function assertNamedEnumModels(context) {

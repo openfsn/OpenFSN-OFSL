@@ -1,13 +1,15 @@
 import { createHash } from 'node:crypto';
-import { lstatSync, readFileSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { assertRegularFilePath, repoRoot } from './release-utils.mjs';
 import { RECEIPT_TYPES, receiptContractFailures, resolveTargetContract } from './receipt-contract.mjs';
-import { nativeBinaryArtifactSpecs, NATIVE_RELEASE_PLATFORMS, resolveNativeCppSdkMode } from '../../native/native-artifact-specs.mjs';
+import { nativeBinaryArtifactSpecs, NATIVE_RELEASE_PLATFORMS } from '../../native/native-artifact-specs.mjs';
+import { loadModulesRegistry } from '../../generator/load-sdk-targets.mjs';
 import { loadOfslPackagePlan } from '../../lib/ofsl-package-plan-loader.mjs';
 import { getOfslNativeLibraryPlan } from '../../lib/ofsl-package-plan.mjs';
 import { resolveOfslOutputLayout } from '../../lib/ofsl-output-layout.mjs';
+import { listCppSdkOwnerHeaderClosure } from '../../sdk/materialize-delivery-inventory.mjs';
 
 const SHA256_PATTERN = /^[0-9a-f]{64}$/;
 const COMMIT_PATTERN = /^[0-9a-f]{40}$/;
@@ -31,19 +33,24 @@ export function expectedNativeArtifactSpecs({
     ? requiredPlatforms
     : [{ platform, arch }];
   packagePlan ??= loadOfslPackagePlan({ rootDir: rootDir ?? repoRoot });
+  const registry = loadModulesRegistry({ rootDir });
+  const defaultGeneratedRoot = resolveOfslOutputLayout({ sourceRoot: rootDir, outputBaseRoot: rootDir }).paths.generated;
   const specs = targets.flatMap((target) => units.flatMap((unit) => [
     ...nativeBinaryArtifactSpecs({
       unit,
       platform: target.platform,
       arch: target.arch,
       releasePlatform: target.releasePlatform,
-      cppSdkMode: resolveNativeCppSdkMode({ unit }),
       library: getOfslNativeLibraryPlan(packagePlan, [`unit:${unit}`])[0],
       staticLinkClosure: staticLinkClosures[getOfslNativeLibraryPlan(packagePlan, [`unit:${unit}`])[0].id],
       nativeRoot: nativeRoot ?? (target.releasePlatform ? resolve(rootDir, 'dist/native', target.releasePlatform, 'build/native')
         : resolve(resolveOfslOutputLayout({ sourceRoot: rootDir, outputBaseRoot: rootDir }).paths.libraries, 'native')),
     }).map(({ deliveryKind: _deliveryKind, deliveryDirectory: _deliveryDirectory, ...spec }) => spec),
-    ...cppSdkSpecs(unit, target.platform, target.arch, target.releasePlatform),
+    ...cppSdkSpecs(unit, target.platform, target.arch, target.releasePlatform, {
+      rootDir,
+      registry,
+      generatedRoot: target.releasePlatform ? resolve(rootDir, 'dist/native', target.releasePlatform, 'dist') : defaultGeneratedRoot,
+    }),
   ]));
   return [...new Map(specs.map((spec) => [spec.path, spec])).values()];
 }
@@ -200,19 +207,27 @@ function normalizeReceiptLookup(receiptsByTarget) {
   return new Map();
 }
 
-function cppSdkSpecs(unit, platform, arch, releasePlatform = null) {
+// v3 全量 Header-Only 零 STL C++ SDK 仅校验 .hpp/.inl 头文件闭包与纯 C ABI 库，不再存在任何 dist/cpp_sdk/*/*.cpp 产物。
+function cppSdkSpecs(unit, platform, arch, releasePlatform = null, { rootDir = repoRoot, registry = null, generatedRoot = null } = {}) {
   const prefix = releasePlatform ? `dist/native/${releasePlatform}/` : '';
-  const name = pascalCase(unit);
-  const files = unit === 'foundation'
-    ? [`${name}.hpp`]
-    : [`${name}.cpp`, `${name}.hpp`, `${name}Types.hpp`];
-  return files.map((file) => ({
+  const surface = registry?.modules?.[unit]?.sdkSurface ?? pascalCase(unit);
+  const baseHeaders = unit === 'foundation'
+    ? [`${surface}.hpp`, 'SecureRandom.hpp', 'Version.hpp', 'Capability.hpp', 'Status.hpp']
+    : [`${surface}.hpp`, `${surface}Types.hpp`];
+  const headerSet = new Set(baseHeaders);
+  const resolvedGeneratedRoot = generatedRoot ?? resolve(rootDir, 'dist');
+  if (existsSync(resolve(resolvedGeneratedRoot, 'cpp_sdk', unit, `${surface}.hpp`))) {
+    for (const header of listCppSdkOwnerHeaderClosure(unit, surface, resolvedGeneratedRoot, rootDir)) {
+      if (header !== 'OFSLError.hpp') headerSet.add(header);
+    }
+  }
+  return [...headerSet].sort().map((file) => ({
     path: `${prefix}dist/cpp_sdk/${unit}/${file}`,
     kind: 'sdk',
     module: unit,
     platform,
     arch,
-    role: 'cpp-sdk-source',
+    role: 'cpp-sdk-header',
   }));
 }
 

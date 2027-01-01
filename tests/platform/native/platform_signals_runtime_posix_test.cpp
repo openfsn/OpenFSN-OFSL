@@ -1,8 +1,10 @@
 // @aiep ofsl-process-plan-0001-v2-19-ofsbt-system-layer-parity#feature/v219-platform-signals
-// Plan0010 P4.2：platform SignalWatch（含真实 POSIX SIGHUP/SIGINT 投递、SIGBREAK 拒绝）、OsRuntimeStats 与 Power.info Linux POSIX 实测。
+// Plan0010 P4.2：platform SignalWatch（含真实 POSIX SIGHUP/SIGINT 投递、SIGBREAK 拒绝）、OsRuntimeStats 与 hardware Power.info Linux POSIX 实测。
 
+#include "Hardware.hpp"
 #include "Platform.hpp"
 #include "ofsn_context.h"
+#include "ofsn_hardware.h"
 #include "ofsn_platform.h"
 
 #include <atomic>
@@ -14,6 +16,7 @@
 #include <string>
 #include <thread>
 #include <unistd.h>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -41,8 +44,8 @@ struct ContextGuard final {
   }
   ContextGuard(const ContextGuard&) = delete;
   ContextGuard& operator=(const ContextGuard&) = delete;
-  openfsn::platform::OfslContext sdk() const noexcept {
-    return openfsn::platform::OfslContext(raw);
+  openfsn::OfslContext sdk() const noexcept {
+    return openfsn::OfslContext(raw);
   }
 };
 
@@ -61,20 +64,27 @@ void expectStatus(ofsn_status_t actual, ofsn_status_t expected, const char* labe
   }
 }
 
-template <typename Fn>
-void expectOfslError(Fn&& fn, ofsn_status_t expectedCode, const char* label) {
-  try {
-    fn();
-  } catch (const openfsn::platform::OFSLError& error) {
-    expectStatus(error.code, expectedCode, label);
-    return;
+template <typename ResultT>
+void expectResultError(const ResultT& result, ofsn_status_t expectedCode, const char* label) {
+  if (result.ok()) {
+    throw std::runtime_error(std::string("未按预期返回错误 Result：") + label);
   }
-  throw std::runtime_error(std::string("未按预期抛出 OFSLError：") + label);
+  expectStatus(result.code(), expectedCode, label);
+}
+
+template <typename T>
+T requireOk(openfsn::Result<T>&& result, const char* label) {
+  if (!result.ok()) {
+    throw std::runtime_error(
+        std::string("Result 调用失败：") + label
+        + " code=" + std::to_string(result.code()));
+  }
+  if constexpr (!std::is_void_v<T>) return std::move(result.value());
 }
 
 void testZeroTrustPermissions(
-    const openfsn::platform::OfslContext& emptySdk,
-    const openfsn::platform::OfslContext& sigOnlySdk) {
+    const openfsn::OfslContext& emptySdk,
+    const openfsn::OfslContext& sigOnlySdk) {
   ofsn_platform_signal_watch_t* rawWatch = nullptr;
   std::uint64_t outLen = 0;
 
@@ -93,72 +103,72 @@ void testZeroTrustPermissions(
       OFSN_ERR_PERMISSION_DENIED,
       "power_info nullptr context");
 
-  expectOfslError(
-      [&]() { (void)openfsn::platform::SignalWatch::open(emptySdk, 1U); },
+  expectResultError(
+      openfsn::platform::SignalWatch::open(emptySdk, 1U),
       OFSN_ERR_PERMISSION_DENIED,
       "SignalWatch::open 无权限");
-  expectOfslError(
-      [&]() { (void)openfsn::platform::Runtime::osStats(emptySdk); },
+  expectResultError(
+      openfsn::platform::Runtime::osStats(emptySdk),
       OFSN_ERR_PERMISSION_DENIED,
       "Runtime::osStats 无权限");
-  expectOfslError(
-      [&]() { (void)openfsn::platform::Power::info(emptySdk); },
+  expectResultError(
+      openfsn::hardware::Power::info(emptySdk),
       OFSN_ERR_PERMISSION_DENIED,
       "Power::info 无权限");
 
-  expectOfslError(
-      [&]() { (void)openfsn::platform::Runtime::osStats(sigOnlySdk); },
+  expectResultError(
+      openfsn::platform::Runtime::osStats(sigOnlySdk),
       OFSN_ERR_PERMISSION_DENIED,
       "Runtime::osStats 跨权限越权");
-  expectOfslError(
-      [&]() { (void)openfsn::platform::Power::info(sigOnlySdk); },
+  expectResultError(
+      openfsn::hardware::Power::info(sigOnlySdk),
       OFSN_ERR_PERMISSION_DENIED,
       "Power::info 跨权限越权");
 }
 
 void testSignalWatchLifecyclePosix(
     const ContextGuard& sigGuard,
-    const openfsn::platform::OfslContext& emptySdk) {
+    const openfsn::OfslContext& emptySdk) {
   const auto sigSdk = sigGuard.sdk();
 
-  expectOfslError(
-      [&]() { (void)openfsn::platform::SignalWatch::open(sigSdk, 0U); },
+  expectResultError(
+      openfsn::platform::SignalWatch::open(sigSdk, 0U),
       OFSN_ERR_INVALID_ARG,
       "SignalWatch::open mask=0");
-  expectOfslError(
-      [&]() { (void)openfsn::platform::SignalWatch::open(sigSdk, 16U); },
+  expectResultError(
+      openfsn::platform::SignalWatch::open(sigSdk, 16U),
       OFSN_ERR_INVALID_ARG,
       "SignalWatch::open mask=16");
   // Linux 下 SIGBREAK (8U) 不支持，必须返回 NOT_SUPPORTED
-  expectOfslError(
-      [&]() { (void)openfsn::platform::SignalWatch::open(sigSdk, 8U); },
+  expectResultError(
+      openfsn::platform::SignalWatch::open(sigSdk, 8U),
       OFSN_ERR_NOT_SUPPORTED,
       "SignalWatch::open Linux SIGBREAK 不支持");
 
   // 合法 POSIX 掩码（SIGINT=1 | SIGTERM=2 | SIGHUP=4）
-  auto watch = openfsn::platform::SignalWatch::open(sigSdk, 1U | 2U | 4U);
-  check(watch.next(sigSdk, 0U) == 0, "无信号时 timeout=0 应返回 0");
-  check(watch.next(sigSdk, 20U) == 0, "无信号时 timeout=20ms 应超时返回 0");
+  auto watch = requireOk(openfsn::platform::SignalWatch::open(sigSdk, 1U | 2U | 4U), "SignalWatch::open");
+  check(requireOk(watch.next(sigSdk, 0U), "watch.next timeout=0") == 0, "无信号时 timeout=0 应返回 0");
+  check(requireOk(watch.next(sigSdk, 20U), "watch.next timeout=20") == 0, "无信号时 timeout=20ms 应超时返回 0");
 
   // 真实投递 SIGHUP (4U) 到当前进程并由 SignalWatch::next 捕获
   check(::kill(::getpid(), SIGHUP) == 0, "发送 SIGHUP 测试信号失败");
-  const std::int32_t caught = watch.next(sigSdk, 500U);
+  const std::int32_t caught = requireOk(watch.next(sigSdk, 500U), "watch.next SIGHUP");
   check(caught == 4, "SignalWatch::next 应精确捕获 SIGHUP (4)");
-  check(watch.next(sigSdk, 0U) == 0, "捕获后计数应消费完毕");
+  check(requireOk(watch.next(sigSdk, 0U), "watch.next after SIGHUP") == 0, "捕获后计数应消费完毕");
 
-  expectOfslError(
-      [&]() { (void)watch.next(emptySdk, 0U); },
+  expectResultError(
+      watch.next(emptySdk, 0U),
       OFSN_ERR_PERMISSION_DENIED,
       "SignalWatch::next 无权限复验");
-  expectOfslError(
-      [&]() { (void)watch.next(sigSdk, 60001U); },
+  expectResultError(
+      watch.next(sigSdk, 60001U),
       OFSN_ERR_INVALID_ARG,
       "SignalWatch::next timeout 超出 60000ms 上限");
 
   watch.dispose();
   watch.dispose();
-  expectOfslError(
-      [&]() { (void)watch.next(sigSdk, 0U); },
+  expectResultError(
+      watch.next(sigSdk, 0U),
       OFSN_ERR_NOT_INITIALIZED,
       "SignalWatch::next 在 dispose 后应报未初始化");
 
@@ -196,13 +206,13 @@ void testSignalWatchLifecyclePosix(
   check(busyNextSig == 0, "stopRequested 提前唤醒应返回 0");
   expectStatus(ofsn_platform_signal_watch_next(sigGuard.raw, w3, 0U, &sig), OFSN_ERR_NOT_INITIALIZED, "ownerCleanup 回收后 w3 必须失效");
 
-  auto w4 = openfsn::platform::SignalWatch::open(sigSdk, 1U | 4U);
-  check(w4.next(sigSdk, 0U) == 0, "ownerCleanup 后仍可重新创建并轮询 SignalWatch");
+  auto w4 = requireOk(openfsn::platform::SignalWatch::open(sigSdk, 1U | 4U), "ownerCleanup 后重建 SignalWatch");
+  check(requireOk(w4.next(sigSdk, 0U), "w4.next") == 0, "ownerCleanup 后仍可重新创建并轮询 SignalWatch");
   w4.dispose();
 }
 
 void testOsRuntimeStats(const ContextGuard& runtimeGuard) {
-  const auto stats = openfsn::platform::Runtime::osStats(runtimeGuard.sdk());
+  const auto stats = requireOk(openfsn::platform::Runtime::osStats(runtimeGuard.sdk()), "Runtime::osStats");
   check(stats.uptimeSeconds > 0.0, "uptimeSeconds 必须大于 0");
   check(stats.loadAvg1 >= 0.0 && stats.loadAvg5 >= 0.0 && stats.loadAvg15 >= 0.0, "loadAvg 不得为负");
   check(!stats.hostname.empty(), "hostname 不得为空");
@@ -227,7 +237,7 @@ void testOsRuntimeStats(const ContextGuard& runtimeGuard) {
 }
 
 void testPowerInfo(const ContextGuard& powerGuard) {
-  const auto power = openfsn::platform::Power::info(powerGuard.sdk());
+  const auto power = requireOk(openfsn::hardware::Power::info(powerGuard.sdk()), "Power::info");
   check(power.powerSource == "ac" || power.powerSource == "battery" || power.powerSource == "unknown",
       "powerSource 必须属于枚举值 ac/battery/unknown");
   if (power.powerSource == "ac") {
@@ -264,22 +274,22 @@ int main() {
     const ContextGuard emptyGuard("[]");
     const ContextGuard sigGuard("[\"platform.signal.watch\"]");
     const ContextGuard runtimeGuard("[\"platform.runtime.read\"]");
-    const ContextGuard powerGuard("[\"platform.power.read\"]");
-    const ContextGuard allGuard("[\"platform.signal.watch\",\"platform.runtime.read\",\"platform.power.read\"]");
+    const ContextGuard powerGuard("[\"hardware.power.read\"]");
+    const ContextGuard allGuard("[\"platform.signal.watch\",\"platform.runtime.read\",\"hardware.power.read\"]");
 
     testZeroTrustPermissions(emptyGuard.sdk(), sigGuard.sdk());
     testSignalWatchLifecyclePosix(sigGuard, emptyGuard.sdk());
     testOsRuntimeStats(runtimeGuard);
     testPowerInfo(powerGuard);
 
-    const auto stats = openfsn::platform::Runtime::osStats(allGuard.sdk());
-    const auto power = openfsn::platform::Power::info(allGuard.sdk());
+    const auto stats = requireOk(openfsn::platform::Runtime::osStats(allGuard.sdk()), "summary Runtime::osStats");
+    const auto power = requireOk(openfsn::hardware::Power::info(allGuard.sdk()), "summary Power::info");
     std::cout
         << "PLATFORM_SIGNALS_RUNTIME_POWER_POSIX_OK"
-        << " hostname=" << stats.hostname
+        << " hostname=" << stats.hostname.c_str()
         << " cpuCount=" << stats.cpuCount
         << " pid=" << stats.processId
-        << " powerSource=" << power.powerSource
+        << " powerSource=" << power.powerSource.c_str()
         << '\n';
     return 0;
   } catch (const std::exception& error) {

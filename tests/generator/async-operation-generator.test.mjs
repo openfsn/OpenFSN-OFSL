@@ -6,11 +6,20 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
 import { buildEmitContext } from '../../scripts/generator/lib/emit-context.mjs';
+import { renderCppSdkHeaderPlans } from '../../scripts/generator/lib/cpp-sdk-sharding.mjs';
 import { DEFAULT_OPERATION_OUTPUT_LIMIT_BYTES } from '../../scripts/generator/lib/operation-model.mjs';
 import { renderTemplate } from '../../scripts/generator/lib/template-renderer.mjs';
 import { OfslWasmModule } from '@openfsn/ofsl-runtime';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+
+function renderCppSdkText(context, failures) {
+  return renderCppSdkHeaderPlans({
+    templatePath: 'generator/templates/cpp_sdk/sdk.hpp.ejs',
+    relativeOutputPath: `dist/cpp_sdk/${context.moduleName}/${context.sdkSurface}.hpp`,
+    outputPath: resolve(repoRoot, 'temp', 'async-op-gen', context.moduleName, `${context.sdkSurface}.hpp`),
+  }, context, failures).map((plan) => plan.text).join('\n');
+}
 
 test('Generator projects a V2 deferred operation family with one canonical C symbol', () => {
   for (const functionName of ['resolve', 'execute']) {
@@ -52,7 +61,7 @@ test('nullable JSON Future projects presence through the shared C ABI, C++ and T
     { ...context, tsSdkOwnerPart: context.tsSdkOwnerParts[0] },
     failures,
   );
-  const cppSource = renderTemplate('generator/templates/cpp_sdk/sdk.cpp.ejs', context, failures);
+  const cppSource = renderCppSdkText(context, failures);
 
   assert.deepEqual(failures, []);
   assert.equal(context.operationModels[0].resultKind, 'nullable_json');
@@ -67,21 +76,21 @@ test('nullable JSON Future projects presence through the shared C ABI, C++ and T
   assert.match(tsOwner, /Promise<Uint8Array \| null>/u);
   assert.match(tsOwner, /callOptionalBytesVector\('ofsn_async_fixture_resolve_operation_take_json'/u);
   assert.doesNotMatch(tsOwner, /operation\.exports/u);
-  assert.match(cppSource, /std::optional<std::vector<std::uint8_t>>/u);
-  assert.match(cppSource, /output\.empty\(\) \? &emptyOutput : output\.data\(\)/u);
+  assert.match(cppSource, /::openfsn::Result<::openfsn::Optional<::openfsn::Bytes>>/u);
+  assert.match(cppSource, /ofsl_cap_ != 0U \? ofsl_buf_\.as<uint8_t>\(\) : &ofsl_empty_/u);
   const sdkMethod = context.functions[0].cAbi.sdk;
   assert.match(sdkMethod.v2WasmBody, /callOptionalBytesVector/u);
   assert.match(sdkMethod.v2WasmBody, /return null/u);
   assert.match(sdkMethod.v2WasmBody, /decodeOfslCanonicalJson/u);
   assert.doesNotMatch(sdkMethod.v2WasmBody, /rawOperation, outputPointer/u);
   assert.doesNotMatch(sdkMethod.v2WasmBody, /operation\.toError/u);
-  assert.match(sdkMethod.cppReturnType, /std::optional<.*AsyncResult>/u);
-  assert.match(sdkMethod.cppBody, /std::int32_t present = 0;/u);
-  assert.match(sdkMethod.cppBody, /return __V2_RETURN_TYPE__\{/u);
-  assert.match(sdkMethod.cppBody, /resolve_operation_take_json\(guard\.value, nullptr, 0, &length, &present\)/u);
-  assert.match(sdkMethod.cppBody, /if \(present == 0\)[\s\S]*resolve_operation_take_json\(guard\.value, &emptyOutput, 0, &length, &present\)/u);
-  assert.match(sdkMethod.cppBody, /if \(take_status != OFSN_OK\) throw OFSLError\(take_status\)/u);
-  assert.match(sdkMethod.cppBody, /decode<[^>]*AsyncResult>\(output\)/u);
+  assert.match(sdkMethod.cppReturnType, /::openfsn::Optional<.*AsyncResult>/u);
+  assert.match(sdkMethod.cppBody, /int32_t ofsl_present_ = 0;/u);
+  assert.match(sdkMethod.cppBody, /return R_::success\(::openfsn::nullopt\);/u);
+  assert.match(sdkMethod.cppBody, /resolve_operation_take_json\(ofsl_guard_\.value, nullptr, 0U, &ofsl_len_, &ofsl_present_\)/u);
+  assert.match(sdkMethod.cppBody, /if \(ofsl_present_ == 0\)[\s\S]*resolve_operation_take_json\(ofsl_guard_\.value, &ofsl_empty_, 0U, &ofsl_len_, &ofsl_present_\)/u);
+  assert.match(sdkMethod.cppBody, /if \(ofsl_take_status_ != OFSN_OK\) return R_::failure\("async_fixture", ofsl_take_status_\);/u);
+  assert.match(sdkMethod.cppBody, /::openfsn::decodeCanonicalJson<[^>]*AsyncResult>\(ofsl_raw_\.view\(\), ofsl_decoded_\)/u);
 });
 
 test('V2 deferred TS operation must forward the context descriptor first in canonical C ABI argument order', () => {
@@ -90,7 +99,7 @@ test('V2 deferred TS operation must forward the context descriptor first in cano
     idl: deferredAuthFixtureIdl(),
     requestedModuleName: 'deferred_auth_fixture',
     sdkSurface: 'DeferredAuthFixture',
-    sdkTargetIds: ['ts'],
+    sdkTargetIds: ['ts', 'cpp_sdk'],
     deliveryProfile: 'test_fixture',
     coreBinding: 'generated_core_anchor',
   }, failures);
@@ -101,7 +110,7 @@ test('V2 deferred TS operation must forward the context descriptor first in cano
   );
   const header = renderTemplate('generator/templates/c_api/header.ejs', context, failures);
   const glue = renderTemplate('generator/templates/cpp_core/c_api_glue.ejs', context, failures);
-  const cppSource = renderTemplate('generator/templates/cpp_sdk/sdk.cpp.ejs', context, failures);
+  const cppSource = renderCppSdkText(context, failures);
 
   assert.deepEqual(failures, []);
   assert.match(tsOwner, /static async execute\(context: OfslContext, payload: Uint8Array\): Promise<Uint8Array> \{\s*return this\.__ofslDeferredScope_ofsn_deferred_auth_fixture_execute\(null, context, payload\);\s*\}/u);
@@ -114,7 +123,7 @@ test('V2 deferred TS operation must forward the context descriptor first in cano
   const anchorIndex = startBody.indexOf('ofsl::deferred_auth_fixture::execute(&invocation)');
   assert.ok(startIndex >= 0 && permissionIndex >= 0 && insertionIndex > permissionIndex && anchorIndex > insertionIndex,
     'deferred start 必须先做 canonical context permission check，再建 operation 并调用唯一 Core anchor');
-  assert.match(cppSource, /execute_operation_start\(context\.nativeHandle\(\), 0, 0, 0, 0, payload_buf, payload_len/u);
+  assert.match(cppSource, /execute_operation_start\(context\.nativeHandle\(\), 0U, 0U, 0U, 0U, ofsl_payload_buf_, ofsl_payload_len_/u);
   assert.doesNotMatch(tsOwner, /auth\.handle/);
 });
 
@@ -189,8 +198,7 @@ test('真实 C API/glue/TS/C++ 模板 fixture 必须闭合 async operation surfa
   const glue = renderTemplate('generator/templates/cpp_core/c_api_glue.ejs', context, failures);
   const owner = context.tsSdkOwnerParts[0];
   const tsOwner = renderTemplate('generator/templates/ts_sdk/sdk-owner.ejs', { ...context, tsSdkOwnerPart: owner }, failures);
-  const cppHeader = renderTemplate('generator/templates/cpp_sdk/sdk.hpp.ejs', context, failures);
-  const cppSource = renderTemplate('generator/templates/cpp_sdk/sdk.cpp.ejs', context, failures);
+  const cppSdkText = renderCppSdkText(context, failures);
 
   assert.deepEqual(failures, []);
   assert.equal(DEFAULT_OPERATION_OUTPUT_LIMIT_BYTES, 1024 * 1024);
@@ -202,8 +210,8 @@ test('真实 C API/glue/TS/C++ 模板 fixture 必须闭合 async operation surfa
   assert.match(tsOwner, /private static async __ofslDeferredScope_ofsn_async_fixture_execute\(__ofslCallbackScope: \(OfslDeferredRequestTakeResult\['scope'\] & \{ readonly wasm: OfslWasmModule \}\) \| null, context: OfslContext, payload: Uint8Array\): Promise<Uint8Array> \{[\s\S]*?inputs: \[context, __ofslCallbackScope\?\.ownerToken \?\? 0n, __ofslCallbackScope\?\.generation \?\? 0n, __ofslCallbackScope\?\.requestToken \?\? 0n, __ofslCallbackScope\?\.causalToken \?\? 0n, payload\]/u);
   assert.doesNotMatch(tsOwner, /auth\.handle/);
   assert.doesNotMatch(tsOwner, /_with_auth/);
-  assert.match(cppHeader, /class ExecuteDeferredOperation final/);
-  assert.match(cppSource, /ExecuteDeferredOperation::destroy/);
+  assert.match(cppSdkText, /class ExecuteDeferredOperation final/);
+  assert.match(cppSdkText, /ExecuteDeferredOperation::destroy/);
 
   const compiler = findCompiler();
   if (!compiler) {
@@ -449,7 +457,7 @@ function asyncFixtureIdl() {
             errors: [],
             action: 'add',
             exposure: 'portable_api',
-            publicOwner: 'AsyncFixture',
+            publicOwner: 'async_fixture.AsyncFixture',
             publicSubject: 'async_fixture',
             publicVerb: 'resolve',
             cSymbol: 'ofsn_async_fixture_resolve',
@@ -463,7 +471,7 @@ function asyncFixtureIdl() {
             errors: [],
             action: 'add',
             exposure: 'portable_api',
-            publicOwner: 'AsyncFixture',
+            publicOwner: 'async_fixture.AsyncFixture',
             publicSubject: 'async_fixture',
             publicVerb: 'execute',
             cSymbol: 'ofsn_async_fixture_execute',
@@ -493,7 +501,7 @@ function asyncNullableJsonFixtureIdl() {
       fields: [{ name: 'id', type: { type: 'string' } }],
       exposure: 'value_type',
       action: 'add',
-      publicOwner: 'AsyncResult',
+      publicOwner: 'async_fixture.AsyncResult',
     },
   };
   const fn = idl.services.AsyncFixture.functions.resolve;
@@ -519,7 +527,7 @@ function deferredAuthFixtureIdl() {
             errors: [],
             action: 'add',
             exposure: 'portable_api',
-            publicOwner: 'DeferredAuthFixture',
+            publicOwner: 'deferred_auth_fixture.DeferredAuthFixture',
             publicSubject: 'deferred_auth_fixture',
             publicVerb: 'execute',
             cSymbol: 'ofsn_deferred_auth_fixture_execute',
@@ -549,14 +557,14 @@ function asyncCompositeFixtureIdl() {
       fields: [{ name: 'timeoutMs', type: { type: 'uint32' } }],
       exposure: 'value_type',
       action: 'add',
-      publicOwner: 'AsyncCompositeOptions',
+      publicOwner: 'async_fixture.AsyncCompositeOptions',
     },
     AsyncCompositeResult: {
       kind: 'struct',
       fields: [{ name: 'value', type: { type: 'string' } }],
       exposure: 'value_type',
       action: 'add',
-      publicOwner: 'AsyncCompositeResult',
+      publicOwner: 'async_fixture.AsyncCompositeResult',
     },
   };
   idl.services.AsyncFixture.functions = {

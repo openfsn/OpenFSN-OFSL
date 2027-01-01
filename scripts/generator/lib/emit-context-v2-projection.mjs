@@ -1,5 +1,5 @@
 // v2 公开面投影：复用中立 public-surface registry，Generator 只机械 lower，不解释 DSL 或实现 Runtime/Core 语义。
-import { buildTsUnionWireCodec, derivePublicTypes } from './logical-type-model.mjs';
+import { buildTsUnionWireCodec, derivePublicTypes, resolvePrimitiveAliasType } from './logical-type-model.mjs';
 import { generatorPrimitiveDescriptor } from './primitive-type-projection.mjs';
 import { resolveTsSdkDisposeKind } from './emit-context-v2-cabi-surface.mjs';
 export { buildTsSdkOwnerParts } from './ts-sdk-owner-parts.mjs';
@@ -105,6 +105,7 @@ export function buildPublicOwnerModels(functions = [], types = {}, options = {})
         requiresAuth: fn.cAbi?.requiresAuth === true,
         resourceLifecycle: fn.cAbi?.resourceLifecycle ?? null,
         isAsyncOperation: projection.isAsyncOperation,
+        isDeferredOperation: projection.isAsyncOperation === true && fn.isDeferredOperation === true,
         operationModel: projection.operationModel ?? null,
         operationSdkProjection: projection.operationSdkProjection ?? null,
       });
@@ -200,13 +201,19 @@ export function buildPublicOwnerModels(functions = [], types = {}, options = {})
         || (typeModel?.kind === 'struct' && !hasStaticStructMethods))
         ? `OPENFSN_OFSL_TYPE_${cppNamespace}_${className}_HPP`.replace(/[^A-Za-z0-9_]/gu, '_').toUpperCase()
         : null;
+      const cppCallbackTypedef = typeModel?.kind === 'callback'
+        ? buildCppCallbackTypedef(typeModel, types, cppNamedTypeNames, publicTypeBindings)
+        : null;
+      const usesCallbackScope = functions.some((fn) => fn.isDeferredOperation === true);
+      const isNetworkServerListenOwner = options.moduleName === 'network_server' && owner === 'network_server.Server';
       return {
         owner,
         className,
         cppNamespace,
-        emitUsingOfslError: cppNamespace !== options.moduleName && !SHARED_MULTI_UNIT_CPP_NAMESPACES.has(cppNamespace),
         cppTypeDefinitionGuard,
-        callbackScopeGuard: `OPENFSN_OFSL_NS_${cppNamespace}_CALLBACK_SCOPE_HPP`.replace(/[^A-Za-z0-9_]/gu, '_').toUpperCase(),
+        usesCallbackScope,
+        isNetworkServerListenOwner,
+        cppCallbackTypedef,
         packageExport: parts.join('/'),
         resource,
         resourceCompanion,
@@ -329,7 +336,7 @@ function buildSdkSignatureModel(fn, types, cppNamedTypeNames, tsNamedTypeNames, 
     ? options.moduleName
     : String(fn.publicOwner ?? '').split('.')[0];
   const cppContextDeclaration = requiresAuth
-    ? `const openfsn::${moduleName}::OfslContext& context`
+    ? 'const ::openfsn::OfslContext& context'
     : null;
   const tsContextDeclaration = requiresAuth ? 'context: OfslContext' : null;
   const resultModel = buildSdkResultModel(fn, types, cppNamedTypeNames, tsNamedTypeNames, publicTypeBindings);
@@ -339,13 +346,36 @@ function buildSdkSignatureModel(fn, types, cppNamedTypeNames, tsNamedTypeNames, 
   const isDestroy = fn.cAbi?.resourceLifecycle === 'destroy'
     && fn.publicMethod === 'dispose'
     && fn.cAbi?.requiresAuth !== true;
+  const isNetworkServerListen = moduleName === 'network_server'
+    && fn.publicOwner === 'network_server.Server' && fn.publicMethod === 'listen';
+  const cppOptionalItemType = !resultModel && fn.returns?.type === 'optional'
+    ? buildSdkTypeModel(fn.returns.item, types, cppNamedTypeNames, tsNamedTypeNames, { publicTypeBindings }).cpp
+    : directReturn.cpp;
+  const cppReturnType = formatCppSdkReturnType(directReturn.cpp, { isDestroy, isNetworkServerListen });
+  const callbackParam = parameters.find((param) => types[param.logicalType?.type]?.kind === 'callback') ?? null;
+  const isCallbackRegistration = callbackParam !== null
+    && fn.cAbi?.resourceLifecycle === 'create'
+    && fn.cAbi?.returns?.abiKind === 'resource';
+  const cppCallbackDecl = isCallbackRegistration
+    ? {
+      contextPrefix: cppContextDeclaration ? `${cppContextDeclaration}, ` : '',
+      callbackType: callbackParam.cppType,
+      releaseType: `${callbackParam.cppType}Release`,
+      paramName: callbackParam.name,
+    }
+    : null;
   const returnsOwner = ownerType !== null && fn.returns?.type === ownerType.name;
   const cppTargetDiagnostic = buildCppTargetDiagnostic(fn);
   return {
     parameters,
     cppParamList: [cppContextDeclaration, ...parameters.map((param) => param.cppDeclaration)].filter(Boolean).join(', '),
     tsParamList: [tsContextDeclaration, ...parameters.map((param) => param.tsDeclaration)].filter(Boolean).join(', '),
-    cppReturnType: directReturn.cpp,
+    cppReturnType,
+    cppValueType: directReturn.cpp,
+    cppOptionalItemType,
+    isNetworkServerListen,
+    isCallbackRegistration,
+    cppCallbackDecl,
     tsReturnType: directReturn.ts,
     resultModel,
     cppTargetDiagnostic,
@@ -359,11 +389,23 @@ function buildSdkSignatureModel(fn, types, cppNamedTypeNames, tsNamedTypeNames, 
   };
 }
 
+function formatCppSdkReturnType(valueType, { isDestroy = false, isNetworkServerListen = false } = {}) {
+  if (isDestroy) return 'void';
+  if (isNetworkServerListen) return 'NetworkServerListenResult';
+  if (valueType === 'void') return '::openfsn::Status';
+  return `::openfsn::Result<${valueType}>`;
+}
+
 function finalizeSdkSignatureModel(signature, projectedResult) {
   if (!projectedResult) return signature;
   return {
     ...signature,
-    cppReturnType: projectedResult.cppName,
+    cppValueType: projectedResult.cppName,
+    cppOptionalItemType: projectedResult.cppName,
+    cppReturnType: formatCppSdkReturnType(projectedResult.cppName, {
+      isDestroy: signature.isDestroy,
+      isNetworkServerListen: signature.isNetworkServerListen,
+    }),
     tsReturnType: projectedResult.name,
     resultModel: projectedResult,
   };
@@ -373,13 +415,43 @@ function buildSdkParameterModel(param, types, cppNamedTypeNames, tsNamedTypeName
   const logicalType = param.type ?? { type: 'invalid' };
   const type = buildSdkTypeModel(logicalType, types, cppNamedTypeNames, tsNamedTypeNames, { input: true, publicTypeBindings });
   const resource = types[logicalType.type]?.kind === 'resource';
+  const passByValue = isCppPassByValueInput(logicalType, types);
+  const cppDeclaration = resource
+    ? `${mutableResource ? '' : 'const '}${type.cpp}& ${param.name}`
+    : passByValue
+      ? `${type.cpp} ${param.name}`
+      : `const ${type.cpp}& ${param.name}`;
   return {
     name: param.name,
     logicalType,
     physicalType: logicalType.type,
     publicOwner: resource ? types[logicalType.type]?.publicOwner ?? null : null,
-    cppDeclaration: resource ? `${mutableResource ? '' : 'const '}${type.cpp}& ${param.name}` : `${type.cpp} ${param.name}`,
+    cppType: type.cpp,
+    cppDeclaration,
     tsDeclaration: `${param.name}: ${type.ts}`,
+  };
+}
+
+function isCppPassByValueInput(typeRef, types) {
+  const resolved = resolvePrimitiveAliasType(typeRef, types)?.type ?? typeRef?.type;
+  if (['bool', 'int8', 'uint8', 'int16', 'uint16', 'int32', 'uint32', 'int64', 'uint64', 'float32', 'float64', 'string', 'bytes'].includes(resolved)) {
+    return true;
+  }
+  const kind = types[resolved]?.kind;
+  return kind === 'enum' || kind === 'callback';
+}
+
+function buildCppCallbackTypedef(typeModel, types, cppNamedTypeNames, publicTypeBindings) {
+  const paramList = (typeModel.params ?? []).map((param) => {
+    const resolved = resolvePrimitiveAliasType(param.type, types)?.type ?? param.type?.type;
+    if (resolved === 'bytes') return `::openfsn::ByteSpan ${param.name}`;
+    if (resolved === 'string') return `::openfsn::StringView ${param.name}`;
+    const projected = buildSdkTypeModel(param.type, types, cppNamedTypeNames, new Map(), { input: true, publicTypeBindings });
+    return `${projected.cpp} ${param.name}`;
+  });
+  const returnProjected = buildSdkTypeModel(typeModel.returns, types, cppNamedTypeNames, new Map(), { publicTypeBindings });
+  return {
+    fnParams: ['void* user_data', ...paramList, `${returnProjected.cpp}* out_result`].join(', '),
   };
 }
 
@@ -403,8 +475,14 @@ function buildSdkResultModel(fn, types, cppNamedTypeNames, tsNamedTypeNames, pub
 
 function buildSdkTypeModel(typeRef, types, cppNamedTypeNames, tsNamedTypeNames, { input = false, publicTypeBindings = new Map() } = {}) {
   const type = typeRef?.type;
-  if (input && type === 'bytes') {
-    return { cpp: 'std::span<const std::uint8_t>', ts: 'Uint8Array' };
+  const resolvedPrimitive = resolvePrimitiveAliasType(typeRef, types)?.type ?? type;
+  if (input && resolvedPrimitive === 'bytes') {
+    const publicTs = publicTypeBindings.get(type)?.targets?.ts ?? 'Uint8Array';
+    return { cpp: '::openfsn::ByteSpan', ts: publicTs };
+  }
+  if (input && resolvedPrimitive === 'string') {
+    const publicTs = publicTypeBindings.get(type)?.targets?.ts ?? 'string';
+    return { cpp: '::openfsn::StringView', ts: publicTs };
   }
   const publicTypes = derivePublicTypes(typeRef, types, ['cpp_sdk', 'ts'], {
     compositeWire: true,

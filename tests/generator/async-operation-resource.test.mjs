@@ -20,7 +20,14 @@ import {
   buildDeferredOperationSdkProjection,
 } from '../../scripts/generator/lib/deferred-operation-model.mjs';
 import { buildEmitContext } from '../../scripts/generator/lib/emit-context.mjs';
+import { renderCppSdkHeaderPlans } from '../../scripts/generator/lib/cpp-sdk-sharding.mjs';
 import { renderTemplate } from '../../scripts/generator/lib/template-renderer.mjs';
+import {
+  resourceCAbi,
+  resourceOperationModel,
+  resourceOwnerFixtureIdl,
+  strictAsyncFixture,
+} from './asyncOperationResourceFixtures.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -427,11 +434,11 @@ test('public TS/C++ async resource method 必须返回 resource wrapper 而非�
   assert.match(tsBody, /return TCPSocket\.createFromOwner\(ownerToken, wasm, raw as OfslHandle, ownerToken\)/);
   assert.doesNotMatch(tsBody, /createFromOwner\([^;]*auth/);
   assert.doesNotMatch(tsBody, /return rawOperation/);
-  assert.match(cppBody, /ofsn_tcp_socket_t\* out_handle = nullptr/);
-  assert.match(cppBody, /ofsn_tcp_connect\(context\.nativeHandle\(\), &operation\)/);
-  assert.match(cppBody, /return __V2_RETURN_TYPE__\(out_handle, ::openfsn::network_tcp::moduleOwnerToken\(\)\)/);
-  assert.doesNotMatch(cppBody, /return __V2_RETURN_TYPE__\([^\n]*auth\.nativeHandle/);
-  assert.doesNotMatch(cppBody, /return guard\.value/);
+  assert.match(cppBody, /ofsn_tcp_socket_t\* ofsl_out_handle_ = nullptr/);
+  assert.match(cppBody, /ofsn_tcp_connect\(context\.nativeHandle\(\), &ofsl_op_\)/);
+  assert.match(cppBody, /return R_::success\(__V2_VALUE_TYPE__\(ofsl_out_handle_, ::openfsn::network_tcp::moduleOwnerTag\(\)\)\)/);
+  assert.doesNotMatch(cppBody, /return R_::success\([^\n]*auth\.nativeHandle/);
+  assert.doesNotMatch(cppBody, /return ofsl_guard_\.value/);
   assert.doesNotMatch(tsBody, /_with_auth/);
   assert.doesNotMatch(cppBody, /_with_auth/);
 });
@@ -450,8 +457,8 @@ test('deferred scalar/resource result 必须从 Store bytes carrier typed-decode
   const scalarAbi = {
     cName: 'ofsn_tcp_resolve_code', requiresAuth: false, requires: [], params: [], explicitOutParams: [],
     returns: {
-      abiKind: 'scalar', scalarDescriptor: { name: 'uint32', cType: 'std::uint32_t', width: 32, signed: false },
-      cDecls: ['uint32_t* out_value'], publicTypes: { ts: 'number', cpp_sdk: 'std::uint32_t' },
+      abiKind: 'scalar', scalarDescriptor: { name: 'uint32', cType: 'uint32_t', width: 32, signed: false },
+      cDecls: ['uint32_t* out_value'], publicTypes: { ts: 'number', cpp_sdk: 'uint32_t' },
     },
   };
   const scalarFn = {
@@ -463,9 +470,9 @@ test('deferred scalar/resource result 必须从 Store bytes carrier typed-decode
 
   assert.match(scalarTs, /deferredResult\.byteLength !== 4/u);
   assert.match(scalarTs, /view\.getUint32\(resultOffset, true\)/u);
-  assert.match(scalarCpp, /sizeof\(std::uint32_t\)/u);
-  assert.match(scalarCpp, /std::memcpy\(&out_value, output\.data\(\), sizeof\(out_value\)\)/u);
-  assert.doesNotMatch(scalarCpp, /operation_take\(guard\.value,\s*&out_value\)/u);
+  assert.match(scalarCpp, /sizeof\(uint32_t\)/u);
+  assert.match(scalarCpp, /::openfsn::detail::cpy\(&ofsl_val_, ofsl_slice_\.data\(\), sizeof\(ofsl_val_\)\)/u);
+  assert.doesNotMatch(scalarCpp, /operation_take\(ofsl_guard_\.value,\s*&ofsl_val_\)/u);
 
   const resourceModel = buildDeferredOperationModel({
     moduleName: 'network_tcp', functionName: 'connect_deferred', cSymbol: 'ofsn_tcp_connect_deferred',
@@ -484,11 +491,11 @@ test('deferred scalar/resource result 必须从 Store bytes carrier typed-decode
   assert.match(resourceTs, /wasm\.ptrSize === 8 \? view\.getBigUint64\(resultOffset, true\) : view\.getUint32\(resultOffset, true\)/u);
   assert.match(resourceTs, /TCP\.createFromOwner\(ownerToken, wasm, raw as OfslHandle, ownerToken\)/u);
   assert.match(resourceCpp, /sizeof\(ofsn_tcp_socket_t\*\)/u);
-  assert.match(resourceCpp, /std::memcpy\(&out_handle, output\.data\(\), sizeof\(out_handle\)\)/u);
-  assert.match(resourceCpp, /__V2_RETURN_TYPE__\(out_handle, ::openfsn::network_tcp::moduleOwnerToken\(\)\)/u);
+  assert.match(resourceCpp, /::openfsn::detail::cpy\(&ofsl_res_handle_, ofsl_slice_\.data\(\), sizeof\(ofsl_res_handle_\)\)/u);
+  assert.match(resourceCpp, /__V2_VALUE_TYPE__\(ofsl_res_handle_, ::openfsn::network_tcp::moduleOwnerTag\(\)\)/u);
 });
 
-test('operation 原始句柄仅允许 owner factory 构造，destroy 失败后保留所有权以便重试', (t) => {
+test('operation 原始句柄仅允许 owner factory 构造，destroy 失败后保留所有权以便重试（零异常编译）', (t) => {
   const compiler = findCompiler();
   if (!compiler) {
     t.skip('本机无可用 C++ 编译器，无法执行 operation destroy 失败注入');
@@ -502,41 +509,49 @@ test('operation 原始句柄仅允许 owner factory 构造，destroy 失败后�
   assert.match(projection.tsWrapperCode, /static createInternal\(/u);
   assert.match(projection.cppHeaderCode, /private:\s+friend class TCP;\s+explicit ConnectOperation\(/u);
   assert.doesNotMatch(projection.cppHeaderCode, /public:\s+explicit ConnectOperation\(/u);
-  assert.match(projection.cppSourceCode, /if \(status == OFSN_OK\) operation_ = nullptr;/u);
+  assert.match(projection.cppSourceCode, /if \(ofsl_status_ == OFSN_OK\) operation_ = nullptr;/u);
 
-  const source = `#include <cstdint>
-#include <stdexcept>
-using ofsn_status_t = std::int32_t;
-#define OFSN_OK 0
-#define OFSN_ERR_BUSY -7
-#define OFSN_ERR_INTERNAL -999
+  const source = `#include "ofsn_cpp_sdk_base.hpp"
+#include <stdlib.h>
 typedef struct ofsn_tcp_socket ofsn_tcp_socket_t;
 typedef struct ofsn_tcp_connect_operation_t ofsn_tcp_connect_operation_t;
 typedef enum ofsn_network_tcp_operation_state_t { OFSN_NETWORK_TCP_OPERATION_READY = 1 } ofsn_network_tcp_operation_state_t;
+extern "C" {
+void* ofsn_alloc(uint64_t size) { return malloc(static_cast<size_t>(size ? size : 1U)); }
+void* ofsn_realloc(void* ptr, uint64_t size) { return realloc(ptr, static_cast<size_t>(size ? size : 1U)); }
+void ofsn_free(void* ptr) { free(ptr); }
+const char* ofsn_status_name_get(ofsn_status_t) { return "OFSN_ERR_BUSY"; }
+const char* ofsn_status_message_get(ofsn_status_t) { return "busy"; }
 ofsn_status_t ofsn_tcp_connect_operation_poll(ofsn_tcp_connect_operation_t*, ofsn_network_tcp_operation_state_t*);
 ofsn_status_t ofsn_tcp_connect_operation_take_socket(ofsn_tcp_connect_operation_t*, ofsn_tcp_socket_t**);
 ofsn_status_t ofsn_tcp_connect_operation_cancel(ofsn_tcp_connect_operation_t*);
 ofsn_status_t ofsn_tcp_connect_operation_destroy(ofsn_tcp_connect_operation_t*);
+}
 namespace openfsn::network_tcp {
-class OFSLError final : public std::runtime_error { public: explicit OFSLError(ofsn_status_t) : std::runtime_error("status") {} };
 ${projection.cppHeaderCode}
-class TCP final { public: static ConnectOperation create(ofsn_tcp_connect_operation_t* value) { return ConnectOperation(value); } };
+class TCP final { public: static ConnectOperation create(ofsn_tcp_connect_operation_t* value) noexcept { return ConnectOperation(value); } };
 ${projection.cppSourceCode}
 }
 struct ofsn_tcp_socket {};
 struct ofsn_tcp_connect_operation_t {};
+static ofsn_tcp_connect_operation_t g_op{};
 static int destroy_calls = 0;
+extern "C" {
 ofsn_status_t ofsn_tcp_connect_operation_poll(ofsn_tcp_connect_operation_t*, ofsn_network_tcp_operation_state_t* state) { *state = OFSN_NETWORK_TCP_OPERATION_READY; return OFSN_OK; }
 ofsn_status_t ofsn_tcp_connect_operation_take_socket(ofsn_tcp_connect_operation_t*, ofsn_tcp_socket_t**) { return OFSN_ERR_BUSY; }
 ofsn_status_t ofsn_tcp_connect_operation_cancel(ofsn_tcp_connect_operation_t*) { return OFSN_OK; }
-ofsn_status_t ofsn_tcp_connect_operation_destroy(ofsn_tcp_connect_operation_t* value) {
+ofsn_status_t ofsn_tcp_connect_operation_destroy(ofsn_tcp_connect_operation_t*) {
   ++destroy_calls;
   if (destroy_calls == 1) return OFSN_ERR_BUSY;
-  delete value;
   return OFSN_OK;
 }
+}
 int main() {
-  auto operation = openfsn::network_tcp::TCP::create(new ofsn_tcp_connect_operation_t());
+  auto operation = openfsn::network_tcp::TCP::create(&g_op);
+  const auto polled = operation.poll();
+  if (!polled.ok() || polled.value() != OFSN_NETWORK_TCP_OPERATION_READY) return 8;
+  const auto taken = operation.take();
+  if (taken.ok() || taken.error().code != OFSN_ERR_BUSY) return 9;
   operation.destroy();
   if (destroy_calls != 1) return 10;
   operation.destroy();
@@ -544,7 +559,7 @@ int main() {
   return 0;
 }
 `;
-  compileAndRun(t, compiler, source, 'async-operation-destroy-retry');
+  compileAndRun(t, compiler, source, 'async-operation-destroy-retry', { noExceptions: true, includeRuntime: true });
 });
 
 test('async resource take noun 必须由 canonical C type stem 推导而非 Ref 类型尾缀', () => {
@@ -596,8 +611,12 @@ test('TCP/UDP C++ resource 仅授权真实 factory owner，且 dispose 声明定
       deliveryProfile: 'module',
       coreBinding: 'generated_core_anchor',
     }, failures);
-    const header = renderTemplate('generator/templates/cpp_sdk/sdk.hpp.ejs', context, failures);
-    const source = renderTemplate('generator/templates/cpp_sdk/sdk.cpp.ejs', context, failures);
+    const headerPlans = renderCppSdkHeaderPlans({
+      templatePath: 'generator/templates/cpp_sdk/sdk.hpp.ejs',
+      relativeOutputPath: `dist/cpp_sdk/${fixture.moduleName}/${fixture.sdkSurface}.hpp`,
+      outputPath: resolve(repoRoot, 'temp', 'async-op-res', fixture.moduleName, `${fixture.sdkSurface}.hpp`),
+    }, context, failures);
+    const header = headerPlans.map((plan) => plan.text).join('\n');
     const resourceOwner = context.cppSdkDeclarationModels.find((owner) => owner.className === fixture.resource);
     const resourceClass = header.match(new RegExp(`class ${fixture.resource} final \\{[\\s\\S]*?\\n\\};`))?.[0] ?? '';
 
@@ -606,7 +625,7 @@ test('TCP/UDP C++ resource 仅授权真实 factory owner，且 dispose 声明定
     assert.match(header, new RegExp(`friend class ${fixture.factory};`));
     assert.doesNotMatch(resourceClass, new RegExp(`friend class ${fixture.resource};`));
     assert.match(header, new RegExp(`void dispose\\(\\) noexcept;`));
-    assert.match(source, new RegExp(`void ${fixture.resource}::dispose\\(\\) noexcept`));
+    assert.match(header, new RegExp(`inline void ${fixture.resource}::dispose\\(\\) noexcept`));
   }
 });
 
@@ -626,81 +645,7 @@ test('resource owner fixture 仍对重复 canonical C symbol fail-fast', () => {
   }, []), /network_tcp module C symbol is duplicated: ofsn_tcp_connect/);
 });
 
-function strictAsyncFixture() {
-  const struct = (name, fields) => ({
-    action: 'add', exposure: 'value_type', kind: 'struct',
-    publicOwner: `nested_core_fixture.${name}`, rejectUnknownFields: true, fields,
-  });
-  return {
-    encoding: { composite: 'utf8_json' }, errors: { values: [] }, idlVersion: '2.1.0',
-    module: 'nested_core_fixture', namespace: 'ofsl.nested_core_fixture', permissionDefinitions: [],
-    types: {
-      Empty: struct('Empty', []),
-      Leaf: struct('Leaf', [
-        { name: 'id', type: { type: 'int64' } },
-        { name: 'payload', type: { type: 'bytes' } },
-        { name: 'value', type: { type: 'int32' } },
-      ]),
-      Envelope: struct('Envelope', [
-        { name: 'empty', type: { type: 'Empty' } },
-        { name: 'items', type: { type: 'array', items: { type: 'Leaf' } } },
-        { name: 'note', type: { type: 'optional', item: { type: 'string' } } },
-      ]),
-    },
-    services: { Inspector: { functions: { inspect: {
-      action: 'add', attributes: { async: true, canonical_input_max_bytes: 256, requires: { all: [] }, thread_safe: true },
-      cSymbol: 'ofsn_nested_info', errors: [], exposure: 'portable_api',
-      generatedCoreAnchor: 'ofsl::nested_core_fixture::inspect',
-      params: [{ name: 'options', type: { type: 'optional', item: { type: 'Envelope' } } }],
-      publicMethod: 'inspect', publicOwner: 'nested_core_fixture.Inspector',
-      publicSubject: 'nested', publicVerb: 'info', returns: { type: 'void' },
-    } } } },
-  };
-}
-
-function resourceOwnerFixtureIdl(fixture) {
-  const idl = JSON.parse(readFileSync(resolve(repoRoot, 'ofsl', 'idl', fixture.moduleName, `${fixture.moduleName}.json`), 'utf8'));
-  const service = idl.services[fixture.serviceName];
-  const functionNames = [fixture.factoryMethod, ...(fixture.additionalMethods ?? []), 'dispose'];
-  // WHY：此 fixture 只验 resource owner；async lifecycle 由单函数 V2 fixture 覆盖，避免把整份 IDL 的真实符号碰撞带入本测试。
-  service.functions = Object.fromEntries(functionNames.map((name) => {
-    const fn = service.functions[name];
-    return [name, { ...fn, attributes: { ...fn.attributes, async: false } }];
-  }));
-  return idl;
-}
-
-function resourceOperationModel() {
-  return buildOperationModel({
-    moduleName: 'network_tcp',
-    functionName: 'connect',
-    cSymbol: 'ofsn_tcp_connect',
-    resultKind: 'resource',
-    publicOwner: 'network_tcp.TCP',
-    generatedCoreAnchor: 'ofsl::network_tcp::connect',
-    resourceCType: 'ofsn_tcp_socket_t',
-    resourceDestroySymbol: 'ofsn_tcp_socket_destroy',
-    resourceName: 'TCPSocketRef',
-  });
-}
-
-function resourceCAbi() {
-  return {
-    cName: 'ofsn_tcp_connect',
-    requiresAuth: false,
-    requires: [],
-    params: [],
-    explicitOutParams: [],
-    returns: {
-      abiKind: 'resource',
-      resourceName: 'TCPSocket',
-      cDecls: ['ofsn_tcp_socket_t** out_handle'],
-      publicTypes: { ts: 'TCPSocket', cpp: 'TCPSocket' },
-    },
-  };
-}
-
-function compileAndRun(t, compiler, source, stem) {
+function compileAndRun(t, compiler, source, stem, { noExceptions = false, includeRuntime = false } = {}) {
   const tempParent = resolve(repoRoot, 'temp');
   mkdirSync(tempParent, { recursive: true });
   const tempDir = mkdtempSync(resolve(tempParent, `${stem}-`));
@@ -708,9 +653,12 @@ function compileAndRun(t, compiler, source, stem) {
     const sourcePath = resolve(tempDir, 'probe.cpp');
     const executablePath = resolve(tempDir, process.platform === 'win32' ? 'probe.exe' : 'probe');
     writeFileSync(sourcePath, source, 'utf8');
+    const runtimeIncludes = includeRuntime ? [resolve(repoRoot, 'cpp/runtime')] : [];
     const args = compiler.kind === 'cl'
-      ? ['/nologo', '/std:c++20', '/EHsc', '/W4', '/WX', '/utf-8', sourcePath, `/Fo:${resolve(tempDir, 'probe.obj')}`, `/Fe:${executablePath}`]
-      : ['-std=c++20', '-Wall', '-Wextra', '-Werror', sourcePath, '-o', executablePath];
+      ? ['/nologo', '/std:c++20', ...(noExceptions ? ['/EHs-c-', '/D_HAS_EXCEPTIONS=0'] : ['/EHsc']), '/W4', '/WX', '/utf-8',
+        ...runtimeIncludes.map((dir) => `/I${dir}`), sourcePath, `/Fo:${resolve(tempDir, 'probe.obj')}`, `/Fe:${executablePath}`]
+      : ['-std=c++20', ...(noExceptions ? ['-fno-exceptions'] : []), '-Wall', '-Wextra', '-Werror',
+        ...runtimeIncludes.flatMap((dir) => ['-I', dir]), sourcePath, '-o', executablePath];
     let build;
     if (compiler.kind === 'cl' && compiler.batchPath) {
       const script = resolve(tempDir, 'build.cmd');

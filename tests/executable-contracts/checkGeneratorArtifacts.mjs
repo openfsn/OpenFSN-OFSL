@@ -2,11 +2,12 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
 
 import { resolveModuleCoreBinding, resolveModuleIdlPath, resolveModuleSdkSurface, resolveModuleSdkTargetIds } from '../../scripts/generator/load-sdk-targets.mjs';
 import { loadIdl } from '../../scripts/generator/lib/load-idl.mjs';
+import { renderCppSdkHeaderPlans } from '../../scripts/generator/lib/cpp-sdk-sharding.mjs';
 import { buildEmitContext } from '../../scripts/generator/lib/emit-context.mjs';
 import { expandTemplates } from '../../scripts/generator/lib/expand-templates.mjs';
 import { planArtifacts } from '../../scripts/generator/lib/plan-artifacts.mjs';
@@ -19,6 +20,14 @@ import {
   buildSyntheticCompareContext,
   buildV2SyntheticContext,
 } from './lib/syntheticCryptoFixture.mjs';
+
+function renderCppAll(context, failures) {
+  return renderCppSdkHeaderPlans({
+    templatePath: 'generator/templates/cpp_sdk/sdk.hpp.ejs',
+    relativeOutputPath: `dist/cpp_sdk/${context.moduleName}/${context.sdkSurface}.hpp`,
+    outputPath: resolve(process.cwd(), `dist/cpp_sdk/${context.moduleName}/${context.sdkSurface}.hpp`),
+  }, context, failures).map((item) => item.text).join('\n');
+}
 
 function renderTsOwner(context, functionName, failures) {
   const ownerPart = context.tsSdkOwnerParts.find((part) =>
@@ -261,14 +270,13 @@ test('TypeScript WASM SDK 模板可按 adapter model 渲染多参数与 bool 返
 test('C++ SDK 模板可按 adapter model 渲染多 bytes 参数与 bool 返回', () => {
   const failures = [];
   const emitContext = buildSyntheticCompareContext(failures);
-  const hpp = renderTemplate('generator/templates/cpp_sdk/sdk.hpp.ejs', emitContext, failures);
-  const cpp = renderTemplate('generator/templates/cpp_sdk/sdk.cpp.ejs', emitContext, failures);
+  const cpp = renderCppAll(emitContext, failures);
 
   assert.equal(failures.length, 0);
-  assert.match(hpp, /bool compare\(std::span<const std::uint8_t> left, std::span<const std::uint8_t> right\)/);
-  assert.match(cpp, /bool ConstantTime::compare\(std::span<const std::uint8_t> left, std::span<const std::uint8_t> right\)/);
-  assert.match(cpp, /const auto status = ofsn_constant_time_equal\(left_buf, left_len, right_buf, right_len, &out_value\)/);
-  assert.match(cpp, /return \(out_value != 0\)/);
+  assert.match(cpp, /::openfsn::Result<bool> compare\(::openfsn::ByteSpan left, ::openfsn::ByteSpan right\) noexcept;/);
+  assert.match(cpp, /inline ::openfsn::Result<bool> ConstantTime::compare\(::openfsn::ByteSpan left, ::openfsn::ByteSpan right\) noexcept/);
+  assert.match(cpp, /const ofsn_status_t ofsl_status_ = ofsn_constant_time_equal\(ofsl_left_buf_, ofsl_left_len_, ofsl_right_buf_, ofsl_right_len_, &ofsl_out_val_\)/);
+  assert.match(cpp, /return R_::success\(\(ofsl_out_val_ != 0\)\)/);
 });
 
 test('TypeScript SDK 模板可按 adapter model 渲染多 bytes 参数与 int64 返回', () => {
@@ -290,16 +298,15 @@ test('TS/C++ SDK 模板可按 adapter model 渲染多 bytes 参数与 uint64 返
   const emitContext = buildSyntheticBinaryContext(failures, { name: 'totalSize', returnType: 'uint64' });
   const [fn] = emitContext.functions;
   const tsWasm = renderTsOwner(emitContext, 'totalSize', failures);
-  const cppHpp = renderTemplate('generator/templates/cpp_sdk/sdk.hpp.ejs', emitContext, failures);
-  const cppSdk = renderTemplate('generator/templates/cpp_sdk/sdk.cpp.ejs', emitContext, failures);
+  const cppSdk = renderCppAll(emitContext, failures);
   assert.equal(failures.length, 0);
   assert.equal(
     emitContext.cFunctionPrototype(fn),
     'ofsn_status_t ofsn_constant_time_equal(const uint8_t* left, uint64_t left_len, const uint8_t* right, uint64_t right_len, uint64_t* out_value);',
   );
   assert.match(tsWasm, /wasm\.callNoHandle\('ofsn_constant_time_equal', \[left, right\], \{ kind: 'uint64', optional: false \}\)/);
-  assert.match(cppSdk, /const auto status = ofsn_constant_time_equal\(left_buf, left_len, right_buf, right_len, &out_value\)/);
-  assert.match(cppSdk, /return out_value/);
+  assert.match(cppSdk, /const ofsn_status_t ofsl_status_ = ofsn_constant_time_equal\(ofsl_left_buf_, ofsl_left_len_, ofsl_right_buf_, ofsl_right_len_, &ofsl_out_val_\)/);
+  assert.match(cppSdk, /return R_::success\(ofsl_out_val_\)/);
 });
 
 test('TypeScript SDK 模板可按 adapter model 渲染多 bytes 参数与 UTF-8 JSON 返回', () => {
@@ -323,8 +330,7 @@ test('C++/TS SDK 模板可按 adapter model 渲染多 bytes 参数与 string 返
   const [fn] = emitContext.functions;
   const cppGlue = renderTemplate('generator/templates/cpp_core/c_api_glue.ejs', emitContext, failures);
   const tsWasm = renderTsOwner(emitContext, 'label', failures);
-  const cppHpp = renderTemplate('generator/templates/cpp_sdk/sdk.hpp.ejs', emitContext, failures);
-  const cppSdk = renderTemplate('generator/templates/cpp_sdk/sdk.cpp.ejs', emitContext, failures);
+  const cppSdk = renderCppAll(emitContext, failures);
   assert.equal(failures.length, 0);
   assert.equal(
     emitContext.cFunctionPrototype(fn),
@@ -333,9 +339,9 @@ test('C++/TS SDK 模板可按 adapter model 渲染多 bytes 参数与 string 返
   assert.match(cppGlue, /return ofsl::crypto::generatedCoreAnchorLabel\(left, left_len, right, right_len, out_buf, out_cap, out_len\)/);
   assert.match(tsWasm, /async label\(left: Uint8Array, right: Uint8Array\): Promise<string>/);
   assert.match(tsWasm, /wasm\.callNoHandle\('ofsn_constant_time_equal', \[left, right\], 'string'\)/);
-  assert.match(cppHpp, /std::string label\(std::span<const std::uint8_t> left, std::span<const std::uint8_t> right\)/);
-  assert.match(cppSdk, /std::string ConstantTime::label\(std::span<const std::uint8_t> left, std::span<const std::uint8_t> right\)/);
-  assert.match(cppSdk, /std::string out\(reinterpret_cast<const char\*>\(out_buf\), static_cast<std::size_t>\(out_len\)\)/);
+  assert.match(cppSdk, /::openfsn::Result<::openfsn::String> label\(::openfsn::ByteSpan left, ::openfsn::ByteSpan right\) noexcept;/);
+  assert.match(cppSdk, /inline ::openfsn::Result<::openfsn::String> ConstantTime::label\(::openfsn::ByteSpan left, ::openfsn::ByteSpan right\) noexcept/);
+  assert.match(cppSdk, /callStringOutput\("crypto_primitives",[\s\S]*ofsn_constant_time_equal\(ofsl_left_buf_, ofsl_left_len_, ofsl_right_buf_, ofsl_right_len_, b_, c_, l_\)/);
 });
 
 test('Generator adapter model 允许受管 carrier，并对未知类型 fail-fast', () => {
@@ -441,7 +447,7 @@ test('Generator adapter model 允许受管 carrier，并对未知类型 fail-fas
 
   const cApiHeader = renderTemplate('generator/templates/c_api/header.ejs', emitContext, failures);
   const cApiGlue = renderTemplate('generator/templates/cpp_core/c_api_glue.ejs', emitContext, failures);
-  const cppSdk = renderTemplate('generator/templates/cpp_sdk/sdk.cpp.ejs', emitContext, failures);
+  const cppSdk = renderCppAll(emitContext, failures);
   assert.match(cApiHeader, /ofsn_status_t ofsn_crypto_session_handle_destroy\(const ofsn_context_t\* context/);
   assert.match(cApiHeader, /ofsn_status_t ofsn_crypto_public_handle_destroy\(/);
   assert.match(cApiGlue, /ofsn_status_t ofsn_crypto_session_handle_destroy\(const ofsn_context_t\* context/);
@@ -455,7 +461,7 @@ test('Generator 模板必须经 adapter model 消费函数入参', () => {
   const templatePaths = [
     'generator/templates/ts_sdk/sdk.ejs',
     'generator/templates/cpp_sdk/sdk.hpp.ejs',
-    'generator/templates/cpp_sdk/sdk.cpp.ejs',
+    'generator/templates/cpp_sdk/sdk-owner.hpp.ejs',
     'generator/templates/cpp_core/c_api_glue.ejs',
   ];
 

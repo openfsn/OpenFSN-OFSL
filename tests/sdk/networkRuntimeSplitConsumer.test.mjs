@@ -51,11 +51,9 @@ function prepareIsolatedNativeBuild(sourceLayout, targetLayout, units) {
   const srcGen = sourceLayout.paths.generated;
   const dstGen = targetLayout.paths.generated;
   const required = [];
-  const genUnits = [...new Set(['network_capability', ...units])];
-  for (const unit of genUnits) {
+  const allUnits = [...new Set(['network_capability', ...units])];
+  for (const unit of allUnits) {
     required.push(resolve(srcGen, 'cpp_sdk', unit));
-  }
-  for (const unit of units) {
     required.push(resolve(srcGen, 'metadata/permission-catalog', `${unit}.json`));
     for (const spec of nativeBinaryArtifactSpecs({ unit, family: 'network' })) {
       required.push(resolveOfslLayoutPath(sourceLayout, spec.path));
@@ -65,10 +63,8 @@ function prepareIsolatedNativeBuild(sourceLayout, targetLayout, units) {
     required.push(resolveOfslLayoutPath(sourceLayout, spec.path));
   }
   if (required.every((item) => existsSync(item))) {
-    for (const unit of genUnits) {
+    for (const unit of allUnits) {
       cpSync(resolve(srcGen, 'cpp_sdk', unit), resolve(dstGen, 'cpp_sdk', unit), { recursive: true });
-    }
-    for (const unit of units) {
       const cHeaderRel = `cpp/c_api/ofsn_${unit}.h`;
       const cHeaderSrc = existsSync(resolveOfslLayoutPath(sourceLayout, cHeaderRel))
         ? resolveOfslLayoutPath(sourceLayout, cHeaderRel)
@@ -99,13 +95,13 @@ function prepareIsolatedNativeBuild(sourceLayout, targetLayout, units) {
     '--output-target', targetLayout.paths.outputTarget, '--candidate-id', targetLayout.paths.candidateId];
   const gen = runReleaseProcess(process.execPath, [
     resolve(repoRoot, 'scripts/generator/generate-from-idl.mjs'),
-    '--modules', ['network_capability', ...units].join(','), '--out-dir', targetLayout.paths.outputBaseRoot,
+    '--modules', allUnits.join(','), '--out-dir', targetLayout.paths.outputBaseRoot,
     '--mode', targetLayout.paths.mode, '--output-target', targetLayout.paths.outputTarget, '--candidate-id', targetLayout.paths.candidateId,
   ], { cwd: repoRoot, env, windowsHide: true });
   assert.equal(gen.status, 0, gen.stderr || gen.stdout);
   const native = runReleaseProcess(process.execPath, [
     resolve(repoRoot, 'scripts/native/build-module-native.mjs'),
-    '--modules', units.join(','), '--enable-network-native-provider-migration', ...common,
+    '--modules', allUnits.join(','), '--enable-network-native-provider-migration', ...common,
   ], { cwd: repoRoot, env, windowsHide: true });
   assert.equal(native.status, 0, native.stderr || native.stdout);
 }
@@ -300,7 +296,7 @@ test('Network 独立 runtime 拆包在 Windows 隔离安装、CMake 消费与构
     candidateId,
   });
   const installedNames = installed.packages.map((item) => item.name).sort();
-  assert.deepEqual(installedNames, ['@openfsn/ofsl-network-runtime', '@openfsn/ofsl-network_tcp']);
+  assert.deepEqual(installedNames, ['@openfsn/ofsl-network-runtime', '@openfsn/ofsl-network_capability', '@openfsn/ofsl-network_tcp']);
 
   const tcpPkgDir = resolve(consumerRoot, 'openfsn_modules/openfsn/ofsl-network_tcp');
   const runtimePkgDir = resolve(consumerRoot, 'openfsn_modules/openfsn/ofsl-network-runtime');

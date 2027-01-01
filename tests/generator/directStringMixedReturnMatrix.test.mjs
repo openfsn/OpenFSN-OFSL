@@ -351,7 +351,7 @@ function findFunction(name) {
 
 function targetHasStringCarrier(target, source) {
   if (target === 'ts') return source.includes('textUtf8');
-  if (target === 'cpp_sdk') return source.includes('reinterpret_cast<const char*>');
+  if (target === 'cpp_sdk') return source.includes('copyInString(text, &ofsl_text_buf_, &ofsl_text_len_)');
   return false;
 }
 

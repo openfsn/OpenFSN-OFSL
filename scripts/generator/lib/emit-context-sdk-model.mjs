@@ -53,14 +53,14 @@ export function cppParamTypeForSdk(param) {
   if (param?.abiKind === 'resource') return param.publicTypes?.cpp_sdk ?? 'void*';
   if (param?.abiKind === 'callback') return param.publicTypes?.cpp_sdk ?? 'void*';
   if (param?.abiKind === 'scalar') return param.publicTypes?.cpp_sdk ?? 'void';
-  if (param?.abiKind === 'string') return 'std::string';
-  if (param?.abiKind === 'utf8_json' && param.publicTypes?.cpp_sdk) return param.publicTypes.cpp_sdk;
-  return 'std::span<const std::uint8_t>';
+  if (param?.abiKind === 'string') return '::openfsn::StringView';
+  if (param?.abiKind === 'utf8_json' && param.publicTypes?.cpp_sdk) return `const ${param.publicTypes.cpp_sdk}&`;
+  return '::openfsn::ByteSpan';
 }
 
 export function cppTypeForAbiKind(abiKind) {
   if (abiKind === 'void') return 'void';
-  if (abiKind === 'string' || abiKind === 'utf8_json') return 'std::string';
+  if (abiKind === 'string' || abiKind === 'utf8_json') return '::openfsn::String';
   if (abiKind === 'resource') return 'void*';
-  return 'std::vector<std::uint8_t>';
+  return '::openfsn::Bytes';
 }

@@ -6,7 +6,7 @@ import test from 'node:test';
 import { runGenerator } from '../../scripts/generator/generate-from-idl.mjs';
 import { loadModulesRegistry } from '../../scripts/generator/load-sdk-targets.mjs';
 import { createOfslOutputLayoutEnvironment, resolveOfslLayoutPath, resolveOfslOutputLayout } from '../../scripts/lib/ofsl-output-layout.mjs';
-import { nativeBinaryArtifactSpecs, resolveNativeCppSdkMode } from '../../scripts/native/native-artifact-specs.mjs';
+import { nativeBinaryArtifactSpecs } from '../../scripts/native/native-artifact-specs.mjs';
 import { validateSdkImportClosure } from '../../scripts/release/lib/sdk-package-artifacts.mjs';
 import { compileTypeScriptSdkPackage, createPreferredTypeScriptEnvironment, createTypeScriptCompilationBatch, loadManagedTypeScript } from '../../scripts/sdk/build-sdk.mjs';
 import { expectedMaterializedPaths, runMaterialize } from '../../scripts/sdk/materialize-delivery.mjs';
@@ -53,8 +53,7 @@ test('真实 Foundation 物化的 TS 源码、运行与声明以及 JS 均包含
     const sdkPackage = tsPackage(moduleName, { rootDir: repoRoot, registryRoot: repoRoot, generatedRoot: layout.paths.generated });
     compileTypeScriptSdkPackage({ sourceRoot: sdkPackage.dir, outputRoot: sdkPackage.dir, entryTsFile: sdkPackage.tsEntry, root: repoRoot, generatedRoot: layout.paths.generated, toolchain, typescriptApi, compilationBatch });
     const family = registry.modules[moduleName].family;
-    const cppSdkMode = resolveNativeCppSdkMode({ unit: moduleName, family });
-    for (const spec of [...nativeBinaryArtifactSpecs({ unit: moduleName, cppSdkMode: 'none' }), ...nativeBinaryArtifactSpecs({ unit: moduleName, family, cppSdkMode })]) {
+    for (const spec of nativeBinaryArtifactSpecs({ unit: moduleName, family })) {
       write(resolveOfslLayoutPath(layout, spec.path), '仅用于物化测试的 Native 搬运载体\n');
     }
     write(resolveOfslLayoutPath(layout, `dist/wasm/${moduleName}/${moduleName}.wasm`), Buffer.from([0, 0x61, 0x73, 0x6d, 1, 0, 0, 0]));

@@ -22,6 +22,8 @@ export const runtimeHeaderInputs = [
   'cpp/runtime/ofsn_random.h',
   'cpp/runtime/ofsn_security_limits.h',
   'cpp/runtime/ofsn_status.h',
+  'cpp/runtime/ofsn_cpp_sdk_base.hpp',
+  'cpp/runtime/ofsn_cpp_json.hpp',
 ];
 
 export const foundationInputs = [
@@ -29,8 +31,6 @@ export const foundationInputs = [
   'cpp/runtime/ofsn_abi.h',
   'dist/cpp_sdk/foundation/Foundation.hpp',
   'dist/cpp_sdk/foundation/SecureRandom.hpp',
-  'dist/cpp_sdk/foundation/Foundation.cpp',
-  'dist/cpp_sdk/foundation/Foundation.sources.json',
   'dist/wasm/foundation/foundation.wasm',
   'dist/wasm/foundation/foundation.js',
   'dist/wasm/foundation/exports.cmake',
@@ -52,11 +52,6 @@ export const numericInputs = [
   ...runtimeHeaderInputs,
   'dist/cpp_sdk/numeric/Numeric.hpp',
   'dist/cpp_sdk/numeric/NumericTypes.hpp',
-  'dist/cpp_sdk/numeric/Numeric.cpp',
-  'dist/cpp_sdk/numeric/Numeric.part-000.cpp',
-  'dist/cpp_sdk/numeric/Numeric.support.hpp',
-  'dist/cpp_sdk/numeric/Numeric.support.part-000.inc',
-  'dist/cpp_sdk/numeric/Numeric.sources.json',
   'dist/wasm/numeric/numeric.wasm',
   'dist/wasm/numeric/numeric.js',
   'dist/wasm/numeric/exports.cmake',
@@ -69,7 +64,7 @@ export const numericInputs = [
   'dist/ts/numeric/package.json',
 ];
 
-export function nativeInputs(unit, cppSdkMode) {
+export function nativeInputs(unit, cppSdkMode = 'header-only') {
   return nativeBinaryArtifactSpecs({ unit, cppSdkMode }).map((spec) => spec.path);
 }
 
@@ -78,8 +73,6 @@ export const cryptoInputs = [
   ...runtimeHeaderInputs,
   'dist/cpp_sdk/crypto_primitives/CryptoPrimitives.hpp',
   'dist/cpp_sdk/crypto_primitives/CryptoPrimitivesTypes.hpp',
-  'dist/cpp_sdk/crypto_primitives/CryptoPrimitives.cpp',
-  'dist/cpp_sdk/crypto_primitives/CryptoPrimitives.sources.json',
   'dist/wasm/crypto_primitives/crypto_primitives.wasm',
   'dist/wasm/crypto_primitives/crypto_primitives.js',
   'dist/wasm/crypto_primitives/exports.cmake',

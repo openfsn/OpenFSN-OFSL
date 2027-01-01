@@ -9,7 +9,7 @@ import { assertReleaseVersion } from '../release/lib/release-utils.mjs';
 import { DEFAULT_ACTIVE_PROFILE_NAMES, loadModulesRegistry } from '../generator/load-sdk-targets.mjs';
 import { expectedMaterializedPaths } from '../sdk/materialize-delivery.mjs';
 import { npmArtifactFileName, resolveProjectNpmCacheEnvironment } from '../sdk/sdk-packages.mjs';
-import { nativeBinaryArtifactSpecs, resolveNativeCppSdkMode } from '../native/native-artifact-specs.mjs';
+import { nativeBinaryArtifactSpecs } from '../native/native-artifact-specs.mjs';
 import { loadOfslPackagePlan } from '../lib/ofsl-package-plan-loader.mjs';
 import { getOfslNativeLibraryPlan, getOfslPackage } from '../lib/ofsl-package-plan.mjs';
 import {
@@ -496,15 +496,16 @@ export function requiredNativeArtifactPaths(
   moduleName,
   platform = process.platform,
   arch = process.arch,
-  { cppSdkMode, family = null, library, nativeRoot, staticLinkClosure } = {},
+  { family = null, library, nativeRoot, staticLinkClosure } = {},
 ) {
   return nativeBinaryArtifactSpecs({
     unit: moduleName,
     platform,
     arch,
     family,
-    library, nativeRoot, staticLinkClosure,
-    cppSdkMode: cppSdkMode ?? resolveNativeCppSdkMode({ unit: moduleName, family }),
+    library,
+    nativeRoot,
+    staticLinkClosure,
   }).map((spec) => spec.path);
 }
 

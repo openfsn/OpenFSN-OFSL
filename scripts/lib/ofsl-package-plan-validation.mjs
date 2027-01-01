@@ -1,7 +1,7 @@
 import { isStrictSemVer, isSupportedSemVerRange } from './ofsl-semver.mjs';
 import { validateOfslDeliveryOptions } from './ofsl-delivery-components.mjs';
 
-export const dependencyKinds = new Set(['sdk', 'runtime', 'static', 'dynamic', 'build']);
+export const dependencyKinds = new Set(['sdk', 'runtime', 'static', 'dynamic', 'build', 'header']);
 export const linkages = new Set(['shared', 'static', 'both']);
 export const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 export const isQualifiedPackageId = (value) => typeof value === 'string'
@@ -39,7 +39,7 @@ export function validateOfslPackageOptions(options) {
         if (!isSupportedSemVerRange(edge.range)) error(`${edgePath}.range`, 'range 仅支持严格 SemVer 的精确、^ 或 ~ 范围');
         if (!Array.isArray(edge.kinds) || edge.kinds.length === 0
           || edge.kinds.some((kind) => !dependencyKinds.has(kind))
-          || new Set(edge.kinds).size !== edge.kinds.length) error(`${edgePath}.kinds`, 'kinds 必须非空、唯一且属于 sdk/runtime/static/dynamic/build');
+          || new Set(edge.kinds).size !== edge.kinds.length) error(`${edgePath}.kinds`, 'kinds 必须非空、唯一且属于 sdk/runtime/static/dynamic/build/header');
       }
     }
   }

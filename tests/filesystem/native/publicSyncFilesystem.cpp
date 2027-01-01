@@ -10,10 +10,11 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
-#include <optional>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <thread>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -28,6 +29,21 @@ std::size_t symlinkSuccessAssertionsSkipped = 0;
 void check(bool value, const char* message) { ++assertionCount; if (!value) throw std::runtime_error(message); }
 void ok(ofsn_status_t status) { check(status == OFSN_OK, "公开授权ABI返回成功"); }
 const uint8_t* bytes(const std::string& value) { return reinterpret_cast<const uint8_t*>(value.data()); }
+openfsn::String toOfsnString(const std::string& value) { return openfsn::String(value.data(), value.size()); }
+template <typename T>
+T requireOk(openfsn::Result<T>&& res, const char* label) {
+  if (!res.ok()) {
+    throw std::runtime_error(std::string(label) + ": code=" + std::to_string(res.code())
+        + " (" + res.name() + ")");
+  }
+  if constexpr (!std::is_void_v<T>) return std::move(res.value());
+}
+void requireOk(const openfsn::Status& status, const char* label) {
+  if (!status.ok()) {
+    throw std::runtime_error(std::string(label) + ": code=" + std::to_string(status.code())
+        + " (" + status.name() + ")");
+  }
+}
 enum class PublicApi : std::size_t { Lstat, RmRecursive, Mkdtemp, Symlink, Readlink, Realpath, Chmod, Utimes, WatchOpen, WatchPoll, WatchNext, WatchClose };
 constexpr std::array<const char*, 12> publicApiNames{
     "Metadata.lstat", "Path.rmRecursive", "Directory.mkdtemp", "Link.symlink", "Link.readlink",
@@ -49,21 +65,17 @@ std::string readFileText(const std::filesystem::path& path) {
   std::ifstream input(path, std::ios::binary);
   return std::string(std::istreambuf_iterator<char>(input), std::istreambuf_iterator<char>());
 }
-template<class Action> void fileError(ofsn_status_t expected, Action action) {
-  try { action(); throw std::runtime_error("预期公开SDK抛文件错误"); }
-  catch (const sdk::OFSLError& error) {
-    if (error.code != expected) std::fprintf(stderr,"公开错误码预期%d，实际%d（%s）\n",expected,error.code,error.name.c_str());
-    check(error.code == expected && error.module == "filesystem_io", "公开SDK原样保留模块和错误码");
-    check(error.name == ofsn_status_name_get(expected) && error.message == ofsn_status_message_get(expected), "公开SDK诊断来自同实例Runtime");
-  } catch (const meta_sdk::OFSLError& error) {
-    if (error.code != expected) std::fprintf(stderr,"公开错误码预期%d，实际%d（%s）\n",expected,error.code,error.name.c_str());
-    check(error.code == expected && error.module == "filesystem_meta", "公开SDK原样保留模块和错误码");
-    check(error.name == ofsn_status_name_get(expected) && error.message == ofsn_status_message_get(expected), "公开SDK诊断来自同实例Runtime");
-  } catch (const watch_sdk::OFSLError& error) {
-    if (error.code != expected) std::fprintf(stderr,"公开错误码预期%d，实际%d（%s）\n",expected,error.code,error.name.c_str());
-    check(error.code == expected && error.module == "filesystem_watch", "公开SDK原样保留模块和错误码");
-    check(error.name == ofsn_status_name_get(expected) && error.message == ofsn_status_message_get(expected), "公开SDK诊断来自同实例Runtime");
+template<class Action> void fileError(ofsn_status_t expected, const char* expectedModule, Action action) {
+  const auto res = action();
+  if (res.ok()) throw std::runtime_error("预期公开SDK返回文件错误");
+  if (res.code() != expected) {
+    std::fprintf(stderr, "公开错误码预期%d，实际%d（%s）\n", expected, res.code(), res.name());
   }
+  check(res.code() == expected && std::string_view(res.error().module) == expectedModule,
+        "公开SDK原样保留模块和错误码");
+  check(std::string_view(res.name()) == ofsn_status_name_get(expected)
+        && std::string_view(res.message()) == ofsn_status_message_get(expected),
+        "公开SDK诊断来自同实例Runtime");
 }
 std::string field(const std::string& json, const std::string& name) {
   const auto prefix = '"' + name + "\":\"";
@@ -108,35 +120,40 @@ int main(int argc, char** argv) {
     ok(ofsn_grant_issue_v1(authority.data(),32,owner.data(),32,"datafile://root",15,OFSN_GRANT_SCOPE_SUBTREE,bytes(actions),actions.size(),now+60000,grant.data(),32,&length,&generation));
     ofsn_context_t* context = nullptr; ok(ofsn_verified_context_bind_v1(authority.data(),32,owner.data(),32,grant.data(),32,generation,&context));
     {
-      const sdk::OfslContext wrapped(context);
-      const meta_sdk::OfslContext metaWrapped(context);
-      const watch_sdk::OfslContext watchWrapped(context);
+      const openfsn::OfslContext wrapped(context);
+      const openfsn::ByteSpan ownerSpan(owner.data(), owner.size());
       const sdk::SyncPathRequest request{"datafile://root/public.bin"};
       const meta_sdk::SyncPathRequest metaRequest{"datafile://root/public.bin"};
-      check(!meta_sdk::File::existsSync(metaWrapped,owner,metaRequest),"公开SDK missing=false");
-      const std::vector<uint8_t> data{'a','b','c','d','e','f'};
-      check(sdk::File::writeSync(wrapped,owner,request,data) == 6,"公开SDK整文件count");
-      check(sdk::File::readSync(wrapped,owner,request) == data && meta_sdk::File::existsSync(metaWrapped,owner,metaRequest),"公开SDK整文件内容及exists");
-      fileError(OFSN_FILESYSTEM_IO_ERR_OPEN_NOT_FOUND,[&] { sdk::File::readSync(wrapped,owner,{"datafile://root/missing.bin"}); });
-      fileError(OFSN_FILESYSTEM_IO_ERR_OPEN_NOT_FOUND,[&] { sdk::File::openSync(wrapped,owner,{"datafile://root/missing.bin","r"}); });
-      fileError(OFSN_FILESYSTEM_IO_ERR_OPEN_PARENT_NOT_DIRECTORY,[&] { sdk::File::readSync(wrapped,owner,{"datafile://root/public.bin/child"}); });
+      check(!requireOk(meta_sdk::File::existsSync(wrapped, ownerSpan, metaRequest), "existsSync missing"), "公开SDK missing=false");
+      const openfsn::Bytes data{'a','b','c','d','e','f'};
+      check(requireOk(sdk::File::writeSync(wrapped, ownerSpan, request, data), "writeSync") == 6, "公开SDK整文件count");
+      check(requireOk(sdk::File::readSync(wrapped, ownerSpan, request), "readSync") == data
+            && requireOk(meta_sdk::File::existsSync(wrapped, ownerSpan, metaRequest), "existsSync"),
+            "公开SDK整文件内容及exists");
+      fileError(OFSN_FILESYSTEM_IO_ERR_OPEN_NOT_FOUND, "filesystem_io", [&] { return sdk::File::readSync(wrapped, ownerSpan, {"datafile://root/missing.bin"}); });
+      fileError(OFSN_FILESYSTEM_IO_ERR_OPEN_NOT_FOUND, "filesystem_io", [&] { return sdk::File::openSync(wrapped, ownerSpan, {"datafile://root/missing.bin","r"}); });
+      fileError(OFSN_FILESYSTEM_IO_ERR_OPEN_PARENT_NOT_DIRECTORY, "filesystem_io", [&] { return sdk::File::readSync(wrapped, ownerSpan, {"datafile://root/public.bin/child"}); });
       std::filesystem::create_directory(std::filesystem::path(root) / "directory");
-      fileError(OFSN_FILESYSTEM_IO_ERR_READ_IS_DIRECTORY,[&] { sdk::File::readSync(wrapped,owner,{"datafile://root/directory"}); });
-      fileError(OFSN_FILESYSTEM_IO_ERR_OPEN_IS_DIRECTORY,[&] { sdk::File::openSync(wrapped,owner,{"datafile://root/directory","w"}); });
-      auto directory = sdk::File::openSync(wrapped,owner,{"datafile://root/directory","r"});
-      fileError(OFSN_FILESYSTEM_IO_ERR_READ_IS_DIRECTORY,[&] { directory.readSync(wrapped,0,1,1,std::nullopt); });
-      directory.close(wrapped); directory.close(wrapped);
-      auto readonly = sdk::File::openSync(wrapped,owner,{request.uri,"r"});
-      fileError(OFSN_ERR_INVALID_ARG,[&] { readonly.writeSync(wrapped,data,0,1,1,0); });
-      fileError(OFSN_FILESYSTEM_IO_ERR_WRITE_BAD_DESCRIPTOR,[&] { readonly.writeSync(wrapped,data,0,1,data.size(),0); });
-      readonly.close(wrapped); readonly.close(wrapped);
-      fileError(OFSN_ERR_NOT_INITIALIZED,[&] { readonly.readSync(wrapped,0,1,1,std::nullopt); });
-      auto handle = sdk::File::openSync(wrapped,owner,{request.uri,"w"});
-      check(handle.writeSync(wrapped,data,0,6,6,0) == 6,"公开SDK handle写");
-      check(handle.readSync(wrapped,0,2,2,std::nullopt) == std::vector<uint8_t>({'a','b'}),"公开SDK cursor读");
-      const std::vector<uint8_t> patch{'X','Y'}; check(handle.writeSync(wrapped,patch,0,2,2,0) == 2,"公开SDK绝对写");
-      check(handle.readSync(wrapped,0,2,2,std::nullopt) == std::vector<uint8_t>({'c','d'}),"公开SDK position不改cursor");
-      handle.close(wrapped); check(sdk::File::readSync(wrapped,owner,request) == std::vector<uint8_t>({'X','Y','c','d','e','f'}),"公开SDK真实Native最终内容");
+      fileError(OFSN_FILESYSTEM_IO_ERR_READ_IS_DIRECTORY, "filesystem_io", [&] { return sdk::File::readSync(wrapped, ownerSpan, {"datafile://root/directory"}); });
+      fileError(OFSN_FILESYSTEM_IO_ERR_OPEN_IS_DIRECTORY, "filesystem_io", [&] { return sdk::File::openSync(wrapped, ownerSpan, {"datafile://root/directory","w"}); });
+      auto directory = requireOk(sdk::File::openSync(wrapped, ownerSpan, {"datafile://root/directory","r"}), "openSync dir");
+      fileError(OFSN_FILESYSTEM_IO_ERR_READ_IS_DIRECTORY, "filesystem_io", [&] { return directory.readSync(wrapped, 0, 1, 1, openfsn::nullopt); });
+      requireOk(directory.close(wrapped), "directory close 1");
+      requireOk(directory.close(wrapped), "directory close 2");
+      auto readonly = requireOk(sdk::File::openSync(wrapped, ownerSpan, {request.uri, "r"}), "openSync r");
+      fileError(OFSN_ERR_INVALID_ARG, "filesystem_io", [&] { return readonly.writeSync(wrapped, data, 0, 1, 1, openfsn::Optional<uint64_t>(0U)); });
+      fileError(OFSN_FILESYSTEM_IO_ERR_WRITE_BAD_DESCRIPTOR, "filesystem_io", [&] { return readonly.writeSync(wrapped, data, 0, 1, data.size(), openfsn::Optional<uint64_t>(0U)); });
+      requireOk(readonly.close(wrapped), "readonly close 1");
+      requireOk(readonly.close(wrapped), "readonly close 2");
+      fileError(OFSN_ERR_NOT_INITIALIZED, "filesystem_io", [&] { return readonly.readSync(wrapped, 0, 1, 1, openfsn::nullopt); });
+      auto handle = requireOk(sdk::File::openSync(wrapped, ownerSpan, {request.uri, "w"}), "openSync w");
+      check(requireOk(handle.writeSync(wrapped, data, 0, 6, 6, openfsn::Optional<uint64_t>(0U)), "handle write") == 6, "公开SDK handle写");
+      check(requireOk(handle.readSync(wrapped, 0, 2, 2, openfsn::nullopt), "handle read 1") == openfsn::Bytes({'a','b'}), "公开SDK cursor读");
+      const openfsn::Bytes patch{'X','Y'};
+      check(requireOk(handle.writeSync(wrapped, patch, 0, 2, 2, openfsn::Optional<uint64_t>(0U)), "handle abs write") == 2, "公开SDK绝对写");
+      check(requireOk(handle.readSync(wrapped, 0, 2, 2, openfsn::nullopt), "handle read 2") == openfsn::Bytes({'c','d'}), "公开SDK position不改cursor");
+      requireOk(handle.close(wrapped), "handle close");
+      check(requireOk(sdk::File::readSync(wrapped, ownerSpan, request), "readSync final") == openfsn::Bytes({'X','Y','c','d','e','f'}), "公开SDK真实Native最终内容");
 
       stage = "Phase 3 递归删除与临时目录 API";
       const auto phase3Path = std::filesystem::path(root) / "phase3";
@@ -147,80 +164,83 @@ int main(int argc, char** argv) {
         check(static_cast<bool>(nested), "递归删除夹具写入成功");
       }
       stage = "Metadata.lstat 递归删除根目录探测";
-      const auto recursiveRootStat = meta_sdk::Metadata::lstat(
-          metaWrapped, owner, {"datafile://root/phase3/tree"});
+      const auto recursiveRootStat = requireOk(
+          meta_sdk::Metadata::lstat(wrapped, ownerSpan, {"datafile://root/phase3/tree"}), "lstat tree");
       check(recursiveRootStat.kind == "directory", "递归删除根目录元数据");
       reached(PublicApi::Lstat);
       stage = "Path.rmRecursive 实际目录树删除";
-      sdk::Path::rmRecursive(wrapped, owner, {"datafile://root/phase3/tree"});
+      requireOk(sdk::Path::rmRecursive(wrapped, ownerSpan, {"datafile://root/phase3/tree"}), "rmRecursive tree");
       check(!std::filesystem::exists(phase3Path / "tree"), "rmRecursive 删除目录树");
       reached(PublicApi::RmRecursive);
 
       stage = "Directory.mkdtemp 受管根临时目录创建";
-      const auto temporaryUri = sdk::Directory::mkdtemp(
-          wrapped, owner, {"datafile://root/phase3/temp-XXXXXX"});
-      const std::string temporaryPrefix = "datafile://root/phase3/temp-";
-      check(temporaryUri.compare(0, temporaryPrefix.size(), temporaryPrefix) == 0,
+      const auto temporaryUri = requireOk(
+          sdk::Directory::mkdtemp(wrapped, ownerSpan, {"datafile://root/phase3/temp-XXXXXX"}), "mkdtemp");
+      const std::string_view temporaryUriView(temporaryUri.data(), temporaryUri.size());
+      const std::string_view temporaryPrefix = "datafile://root/phase3/temp-";
+      check(temporaryUriView.compare(0, temporaryPrefix.size(), temporaryPrefix) == 0,
             "mkdtemp 返回沙箱内规范 URI");
-      const auto temporaryRelative = temporaryUri.substr(std::string("datafile://root/").size());
+      const std::string temporaryRelative(temporaryUriView.substr(std::string_view("datafile://root/").size()));
       check(std::filesystem::is_directory(std::filesystem::path(root) / temporaryRelative),
             "mkdtemp 在受管根内创建目录");
       reached(PublicApi::Mkdtemp);
 
-      const std::string phase3TargetUri = "datafile://root/phase3/target.txt";
-      const std::string phase3LinkUri = "datafile://root/phase3/link.txt";
-      const auto phase3Payload = std::vector<std::uint8_t>{'p','h','a','s','e','3'};
-      check(sdk::File::writeSync(wrapped, owner, {phase3TargetUri}, phase3Payload) == phase3Payload.size(),
+      const openfsn::String phase3TargetUri("datafile://root/phase3/target.txt");
+      const openfsn::String phase3LinkUri("datafile://root/phase3/link.txt");
+      const openfsn::Bytes phase3Payload{'p','h','a','s','e','3'};
+      check(requireOk(sdk::File::writeSync(wrapped, ownerSpan, {phase3TargetUri}, phase3Payload), "writeSync phase3") == phase3Payload.size(),
             "Phase 3 元数据目标写入");
-      const auto targetStat = meta_sdk::Metadata::lstat(metaWrapped, owner, {phase3TargetUri});
+      const auto targetStat = requireOk(meta_sdk::Metadata::lstat(wrapped, ownerSpan, {phase3TargetUri}), "lstat target");
       check(targetStat.kind == "file" && targetStat.size == static_cast<std::int64_t>(phase3Payload.size()),
             "lstat 返回目标文件元数据");
-      fileError(OFSN_ERR_INVALID_ARG, [&] { (void)meta_sdk::Link::readlink(metaWrapped, owner, {phase3TargetUri}); });
+      fileError(OFSN_ERR_INVALID_ARG, "filesystem_meta", [&] { return meta_sdk::Link::readlink(wrapped, ownerSpan, {phase3TargetUri}); });
       reached(PublicApi::Readlink);
-      check(meta_sdk::Path::realpath(metaWrapped, owner, {phase3TargetUri}) == phase3TargetUri,
+      check(requireOk(meta_sdk::Path::realpath(wrapped, ownerSpan, {phase3TargetUri}), "realpath target") == phase3TargetUri,
             "realpath 保留受管根内普通文件 URI");
       reached(PublicApi::Realpath);
 
-      meta_sdk::Metadata::chmod(metaWrapped, owner, {phase3TargetUri, 0644U});
+      requireOk(meta_sdk::Metadata::chmod(wrapped, ownerSpan, {phase3TargetUri, 0644U}), "chmod");
       reached(PublicApi::Chmod);
-      meta_sdk::Metadata::utimes(metaWrapped, owner, {phase3TargetUri, 1000, 2000});
+      requireOk(meta_sdk::Metadata::utimes(wrapped, ownerSpan, {phase3TargetUri, 1000, 2000}), "utimes");
       reached(PublicApi::Utimes);
 
       stage = "watch 拉取与消费队列 API";
-      const std::string watchUri = "datafile://root/phase3/watch";
+      const std::string watchUriStd = "datafile://root/phase3/watch";
+      const openfsn::String watchUri = toOfsnString(watchUriStd);
       std::filesystem::create_directories(phase3Path / "watch" / "nested");
-      auto watcher = watch_sdk::Watch::open(watchWrapped, owner, {watchUri, true});
+      auto watcher = requireOk(watch_sdk::Watch::open(wrapped, ownerSpan, {watchUri, true}), "Watch::open");
       reached(PublicApi::WatchOpen);
       struct WatchCloser final {
         watch_sdk::WatchHandle* handle;
         ~WatchCloser() noexcept {
           if (!handle) return;
-          try { watch_sdk::Watch::close(*handle); } catch (...) {}
+          static_cast<void>(watch_sdk::Watch::close(*handle));
         }
       } watchCloser{&watcher};
-      fileError(OFSN_FILESYSTEM_WATCH_ERR_OPEN_PARENT_NOT_DIRECTORY,
-          [&] { (void)watch_sdk::Watch::open(watchWrapped, owner, {phase3TargetUri, false}); });
-      const auto initialBatch = watch_sdk::Watch::poll(watchWrapped, owner, watcher);
+      fileError(OFSN_FILESYSTEM_WATCH_ERR_OPEN_PARENT_NOT_DIRECTORY, "filesystem_watch",
+          [&] { return watch_sdk::Watch::open(wrapped, ownerSpan, {phase3TargetUri, false}); });
+      const auto initialBatch = requireOk(watch_sdk::Watch::poll(wrapped, ownerSpan, watcher), "Watch::poll initial");
       reached(PublicApi::WatchPoll);
       check(initialBatch.events.empty() && !initialBatch.overflowed,
             "watchPoll 在无事件时返回空批次");
-      const auto watchFile = watchUri + "/nested/first.txt";
-      check(sdk::File::writeSync(wrapped, owner, {watchFile}, std::vector<std::uint8_t>{'1'}) == 1,
+      const auto watchFile = toOfsnString(watchUriStd + "/nested/first.txt");
+      check(requireOk(sdk::File::writeSync(wrapped, ownerSpan, {watchFile}, openfsn::Bytes{'1'}), "writeSync watchFile") == 1,
             "watchNext 嵌套目录事件夹具写入");
-      const auto next = watch_sdk::Watch::next(watchWrapped, owner, watcher, 2000);
+      const auto next = requireOk(watch_sdk::Watch::next(wrapped, ownerSpan, watcher, 2000), "Watch::next");
       reached(PublicApi::WatchNext);
       check(!next.events.empty(), "watchNext 在时限内返回事件");
       for (const auto& evt : next.events) {
-        check(evt.path.find('\\') == std::string::npos, "watch 事件子路径不得包含反斜杠");
+        const std::string_view evtPath(evt.path.data(), evt.path.size());
+        check(evtPath.find('\\') == std::string_view::npos, "watch 事件子路径不得包含反斜杠");
       }
-      const auto drained = watch_sdk::Watch::poll(watchWrapped, owner, watcher);
+      const auto drained = requireOk(watch_sdk::Watch::poll(wrapped, ownerSpan, watcher), "Watch::poll drained");
       check(drained.events.empty(), "watchNext 消费后队列不得残留已返回事件");
-      const auto watchFile2 = watchUri + "/second.txt";
-      check(sdk::File::writeSync(wrapped, owner, {watchFile2}, std::vector<std::uint8_t>{'2'}) == 1,
+      const auto watchFile2 = toOfsnString(watchUriStd + "/second.txt");
+      check(requireOk(sdk::File::writeSync(wrapped, ownerSpan, {watchFile2}, openfsn::Bytes{'2'}), "writeSync watchFile2") == 1,
             "watchPoll 消费夹具写入");
       bool polledNonEmpty = false;
       for (int attempt = 0; attempt < 40; ++attempt) {
-        const auto batch = watch_sdk::Watch::poll(watchWrapped, owner, watcher);
+        const auto batch = requireOk(watch_sdk::Watch::poll(wrapped, ownerSpan, watcher), "Watch::poll loop");
         if (!batch.events.empty()) {
           polledNonEmpty = true;
           break;
@@ -228,9 +248,9 @@ int main(int argc, char** argv) {
         std::this_thread::sleep_for(std::chrono::milliseconds(25));
       }
       check(polledNonEmpty, "watchPoll 返回新写入事件");
-      check(watch_sdk::Watch::poll(watchWrapped, owner, watcher).events.empty(),
+      check(requireOk(watch_sdk::Watch::poll(wrapped, ownerSpan, watcher), "Watch::poll empty").events.empty(),
             "watchPoll 必须消费并移除已返回事件");
-      watch_sdk::Watch::close(watcher);
+      requireOk(watch_sdk::Watch::close(watcher), "Watch::close");
       reached(PublicApi::WatchClose);
       watchCloser.handle = nullptr;
 
@@ -245,11 +265,7 @@ int main(int argc, char** argv) {
       ok(ofsn_verified_context_bind_v1(authority.data(), 32, owner.data(), 32,
                                        readOnlyGrant.data(), 32, readOnlyGeneration, &readOnlyContext));
       {
-        const sdk::OfslContext readOnly(readOnlyContext);
-        const meta_sdk::OfslContext readOnlyMeta(readOnlyContext);
-        const auto expectDenied = [&](auto action) {
-          fileError(OFSN_ERR_PERMISSION_DENIED, action);
-        };
+        const openfsn::OfslContext readOnly(readOnlyContext);
         std::filesystem::create_directories(phase3Path / "readonly-tree");
         const auto deniedTree = phase3Path / "readonly-tree";
         {
@@ -257,33 +273,37 @@ int main(int argc, char** argv) {
           sentinel << "preserved";
           check(static_cast<bool>(sentinel), "只读递归删除哨兵写入成功");
         }
-        expectDenied([&] { sdk::Path::rmRecursive(readOnly, owner, {"datafile://root/phase3/readonly-tree"}); });
+        fileError(OFSN_ERR_PERMISSION_DENIED, "filesystem_io",
+            [&] { return sdk::Path::rmRecursive(readOnly, ownerSpan, {"datafile://root/phase3/readonly-tree"}); });
         check(std::filesystem::is_directory(deniedTree)
                   && readFileText(deniedTree / "sentinel.txt") == "preserved",
               "只读grant拒绝rmRecursive且保留目录与内容");
         ++readonlyDeniedCount;
 
         const auto childrenBeforeMkdtemp = childNames(phase3Path);
-        expectDenied([&] { (void)sdk::Directory::mkdtemp(readOnly, owner, {"datafile://root/phase3/denied-XXXXXX"}); });
+        fileError(OFSN_ERR_PERMISSION_DENIED, "filesystem_io",
+            [&] { return sdk::Directory::mkdtemp(readOnly, ownerSpan, {"datafile://root/phase3/denied-XXXXXX"}); });
         check(childNames(phase3Path) == childrenBeforeMkdtemp, "只读grant拒绝mkdtemp且未新建目录");
         ++readonlyDeniedCount;
 
         const auto deniedLink = phase3Path / "denied-link.txt";
-        expectDenied([&] {
-          sdk::Link::symlink(readOnly, owner,
-              {phase3TargetUri, "datafile://root/phase3/denied-link.txt", std::optional<bool>{false}});
+        fileError(OFSN_ERR_PERMISSION_DENIED, "filesystem_io", [&] {
+          return sdk::Link::symlink(readOnly, ownerSpan,
+              {phase3TargetUri, "datafile://root/phase3/denied-link.txt", openfsn::Optional<bool>{false}});
         });
         check(!std::filesystem::exists(deniedLink), "只读grant拒绝symlink且未创建链接");
         ++readonlyDeniedCount;
 
         const auto targetPermissions = std::filesystem::status(phase3Path / "target.txt").permissions();
-        expectDenied([&] { meta_sdk::Metadata::chmod(readOnlyMeta, owner, {phase3TargetUri, 0600U}); });
+        fileError(OFSN_ERR_PERMISSION_DENIED, "filesystem_meta",
+            [&] { return meta_sdk::Metadata::chmod(readOnly, ownerSpan, {phase3TargetUri, 0600U}); });
         check(std::filesystem::status(phase3Path / "target.txt").permissions() == targetPermissions,
               "只读grant拒绝chmod且权限未改变");
         ++readonlyDeniedCount;
 
         const auto targetWriteTime = std::filesystem::last_write_time(phase3Path / "target.txt");
-        expectDenied([&] { meta_sdk::Metadata::utimes(readOnlyMeta, owner, {phase3TargetUri, 1000, 2000}); });
+        fileError(OFSN_ERR_PERMISSION_DENIED, "filesystem_meta",
+            [&] { return meta_sdk::Metadata::utimes(readOnly, ownerSpan, {phase3TargetUri, 1000, 2000}); });
         check(std::filesystem::last_write_time(phase3Path / "target.txt") == targetWriteTime,
               "只读grant拒绝utimes且时间戳未改变");
         ++readonlyDeniedCount;
@@ -294,30 +314,34 @@ int main(int argc, char** argv) {
       stage = "Phase 3 Link.symlink";
       reached(PublicApi::Symlink);
       bool symlinkCreated = false;
-      try {
-        sdk::Link::symlink(wrapped, owner,
-            {phase3TargetUri, phase3LinkUri, std::optional<bool>{false}});
+      const auto symlinkRes = sdk::Link::symlink(wrapped, ownerSpan,
+          {phase3TargetUri, phase3LinkUri, openfsn::Optional<bool>{false}});
+      if (symlinkRes.ok()) {
         symlinkCreated = true;
-      } catch (const sdk::OFSLError& error) {
+      } else {
 #ifdef _WIN32
-        if (error.code != OFSN_FILESYSTEM_IO_ERR_OPEN_OPERATION_NOT_PERMITTED
-            && error.code != OFSN_FILESYSTEM_IO_ERR_OPEN_ACCESS_DENIED) throw;
+        if (symlinkRes.code() != OFSN_FILESYSTEM_IO_ERR_OPEN_OPERATION_NOT_PERMITTED
+            && symlinkRes.code() != OFSN_FILESYSTEM_IO_ERR_OPEN_ACCESS_DENIED) {
+          throw std::runtime_error(std::string("Link::symlink 失败: code=")
+              + std::to_string(symlinkRes.code()) + " (" + symlinkRes.name() + ")");
+        }
         ++symlinkHostBlockedCount;
         symlinkSuccessAssertionsSkipped = 4;
         check(!std::filesystem::exists(phase3Path / "link.txt"),
               "Windows宿主拒绝符号链接时没有留下目录项");
 #else
-        throw;
+        throw std::runtime_error(std::string("Link::symlink 失败: code=")
+            + std::to_string(symlinkRes.code()) + " (" + symlinkRes.name() + ")");
 #endif
       }
       if (symlinkCreated) {
-        const auto linkStat = meta_sdk::Metadata::lstat(metaWrapped, owner, {phase3LinkUri});
+        const auto linkStat = requireOk(meta_sdk::Metadata::lstat(wrapped, ownerSpan, {phase3LinkUri}), "lstat link");
         check(linkStat.kind == "symlink", "lstat 不跟随符号链接");
-        check(meta_sdk::Link::readlink(metaWrapped, owner, {phase3LinkUri}) == phase3TargetUri,
+        check(requireOk(meta_sdk::Link::readlink(wrapped, ownerSpan, {phase3LinkUri}), "readlink") == phase3TargetUri,
               "readlink 返回沙箱 URI 目标");
-        check(meta_sdk::Path::realpath(metaWrapped, owner, {phase3LinkUri}) == phase3TargetUri,
+        check(requireOk(meta_sdk::Path::realpath(wrapped, ownerSpan, {phase3LinkUri}), "realpath link") == phase3TargetUri,
               "realpath 解析沙箱内链接目标");
-        sdk::Path::rmRecursive(wrapped, owner, {phase3LinkUri});
+        requireOk(sdk::Path::rmRecursive(wrapped, ownerSpan, {phase3LinkUri}), "rmRecursive link");
         check(std::filesystem::exists(phase3Path / "target.txt")
                   && !std::filesystem::exists(phase3Path / "link.txt"),
               "rmRecursive 仅删除链接本体并保留目标");
@@ -340,10 +364,6 @@ int main(int argc, char** argv) {
 #endif
     if (symlinkHostBlockedCount != 0) return 2;
     return 0;
-  } catch (const sdk::OFSLError& error) {
-    std::fprintf(stderr,"失败（%s，已完成%zu项断言，code=%d，name=%s）：%s\n",
-        stage, assertionCount, error.code, error.name.c_str(), error.what());
-    if (authority[0]) ofsn_host_authority_shutdown_v1(authority.data(),32); return 1;
   } catch (const std::exception& error) {
     std::fprintf(stderr,"失败（%s，已完成%zu项断言）：%s\n",stage,assertionCount,error.what());
     if (authority[0]) ofsn_host_authority_shutdown_v1(authority.data(),32); return 1;

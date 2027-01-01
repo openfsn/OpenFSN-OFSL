@@ -8,26 +8,24 @@ import { ofstdReleaseUnits } from '../../../scripts/release/module-profiles.mjs'
 const repoRoot = resolve(fileURLToPath(new URL('../../..', import.meta.url)));
 const rootCmake = readFileSync(resolve(repoRoot, 'CMakeLists.txt'), 'utf8');
 const moduleCmake = readFileSync(resolve(repoRoot, 'cmake/ofsl-module.cmake'), 'utf8');
+const moduleTargetsCmake = readFileSync(resolve(repoRoot, 'cmake/ofsl-module-targets.cmake'), 'utf8');
 const nativeModuleCmake = readFileSync(resolve(repoRoot, 'cmake/ofsl-native-module.cmake'), 'utf8');
 const nativePlanCmake = readFileSync(resolve(repoRoot, 'cmake/ofsl-native-plan.cmake'), 'utf8');
-const cmakeSource = `${rootCmake}\n${moduleCmake}\n${nativeModuleCmake}\n${nativePlanCmake}`;
+const cmakeSource = `${rootCmake}\n${moduleCmake}\n${moduleTargetsCmake}\n${nativeModuleCmake}\n${nativePlanCmake}`;
 const nativeBuildScript = readFileSync(resolve(repoRoot, 'scripts/native/build-module-native.mjs'), 'utf8');
 
 function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function targetBlock(targetName) {
-  const lines = cmakeSource.split(/\r?\n/);
-  const start = lines.findIndex((line) => new RegExp(`^\\s*(?:add_library|add_executable)\\(${escapeRegex(targetName)}(?=\\s|\\)|$)`).test(line));
-  assert.notEqual(start, -1, `missing CMake target ${targetName}`);
-  const end = lines.findIndex((line, index) => index > start && /^\s*(?:add_library|add_executable)\(/.test(line));
-  return lines.slice(start, end === -1 ? lines.length : end).join('\n');
-}
-
 function assertTargetCallsHelper(targetName) {
   assert.match(
-    targetBlock(targetName),
+    cmakeSource,
+    new RegExp(`^\\s*(?:add_library|add_executable)\\(${escapeRegex(targetName)}(?=\\s|\\)|$)`, 'm'),
+    `missing CMake target ${targetName}`,
+  );
+  assert.match(
+    cmakeSource,
     new RegExp(`ofsl_apply_(?:msvc_reproducible|module(?:_sdk)?_includes)\\(${escapeRegex(targetName)}(?=\\s|\\))`),
     `${targetName} 的 MSVC compile/link/archive rules 必须接入包含 /Brepro 的统一 helper`,
   );
@@ -53,7 +51,6 @@ test('root runtime、foundation 与 module native targets 均接入 MSVC reprodu
   assert.match(nativePlanCmake, /function\(ofsl_native_runtime_target out_var\)\s+set\(\$\{out_var\} ofsl_runtime PARENT_SCOPE\)/u);
   assert.match(rootCmake, /ofsl_native_runtime_target\(_ofsl_runtime_target\)[\s\S]*?add_library\(\$\{_ofsl_runtime_target\} STATIC[\s\S]*?ofsl_apply_msvc_reproducible\(ofsl_runtime\)/u);
   for (const targetName of [
-    '${_module_cpp_sdk_static_target}',
     '${_module_cpp_test_target}',
     '${_module_resource_test_target}',
     '${_module_typed_test_target}',
@@ -61,6 +58,7 @@ test('root runtime、foundation 与 module native targets 均接入 MSVC reprodu
   ]) {
     assertTargetCallsHelper(targetName);
   }
+  assert.doesNotMatch(cmakeSource, /_module_cpp_sdk_static_target|_cpp_sdk_static/u);
 });
 
 test('MSVC reproducible target graph 不包含 Node N-API addon', () => {

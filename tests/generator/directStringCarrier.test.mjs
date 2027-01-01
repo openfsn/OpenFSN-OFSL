@@ -186,28 +186,27 @@ test('TS/WASM 必须只对 direct string 执行 TextEncoder', () => {
   expectNoMatch(tsSdk, /OFSL_TEXT_ENCODER\.encode\(profile\)/, 'TS/WASM 不得跳过 canonical JSON 直接编码复合类型');
 });
 
-test('C++ SDK 必须公开 string 并以 char ABI 调用 direct string', () => {
+test('C++ SDK 必须公开 StringView 并以 char ABI + RAII OfsnAllocGuard 调用 direct string', () => {
   const { echoText, echoBytes, echoProfile } = fixtureModels();
 
-  expectMatch(echoText.cAbi.sdk.cppParamList, /std::string text/, 'C++ SDK 必须公开 std::string direct string 参数');
-  expectMatch(echoText.cAbi.sdk.cppBody, /reinterpret_cast<const char\*>\(text_buf\)/, 'C++ SDK 必须以 char carrier 调用 C ABI');
-  expectMatch(echoBytes.cAbi.sdk.cppBody, /data_buf, data_len/, 'C++ SDK 必须保持 bytes uint8 carrier');
-  expectMatch(echoProfile.cAbi.sdk.cppBody, /profile_buf, profile_len/, 'C++ SDK 必须保持 UTF-8 JSON uint8 carrier');
+  expectMatch(echoText.cAbi.sdk.cppParamList, /::openfsn::StringView text/, 'C++ SDK 必须公开 ::openfsn::StringView direct string 参数');
+  expectMatch(echoText.cAbi.sdk.cppBody, /::openfsn::detail::copyInString\(text, &ofsl_text_buf_, &ofsl_text_len_\)/, 'C++ SDK 必须经 copyInString 传入 char carrier');
+  expectMatch(echoText.cAbi.sdk.cppBody, /ofsl_text_buf_, ofsl_text_len_/, 'C++ SDK 必须以 char* + len 调用 C ABI');
+  expectMatch(echoBytes.cAbi.sdk.cppBody, /ofsl_data_buf_, ofsl_data_len_/, 'C++ SDK 必须保持 bytes uint8 carrier');
+  expectMatch(echoProfile.cAbi.sdk.cppBody, /::openfsn::encodeCanonicalJson\(profile, ofsl_profile_json_\)/, 'C++ SDK 必须经 encodeCanonicalJson 编码复合类型');
 });
 
-test('C++ acceptMixed 必须按 char、uint8、uint8 顺序调用并在 catch 中逆序释放', () => {
+test('C++ acceptMixed 必须按 char、uint8、uint8 顺序调用并经 OfsnAllocGuard RAII 自动逆序释放（零 catch）', () => {
   const { acceptMixed } = fixtureModels();
   const cppBody = acceptMixed.cAbi.sdk.cppBody;
-  const cCall = cppBody.match(new RegExp(`${escapeRegExp(acceptMixed.cAbi.cName)}\\(\\s*reinterpret_cast<const char\\*>\\(([^)]+)\\),\\s*([^,]+),\\s*([^,]+),\\s*([^,]+),\\s*([^,]+),\\s*([^)]+)\\)`));
-
+  assert.doesNotMatch(cppBody, /\bcatch\b|\bthrow\b/u, 'v3 Header-Only C++ SDK 不得包含 try/catch/throw');
+  const textGuardPos = cppBody.indexOf('::openfsn::detail::OfsnAllocGuard ofsl_text_guard_(ofsl_text_buf_);');
+  const dataGuardPos = cppBody.indexOf('::openfsn::detail::OfsnAllocGuard ofsl_data_guard_(ofsl_data_buf_);');
+  const jsonPos = cppBody.indexOf('::openfsn::encodeCanonicalJson(profile, ofsl_profile_json_);');
+  assert.ok(textGuardPos >= 0 && dataGuardPos > textGuardPos && jsonPos > dataGuardPos,
+    'C++ acceptMixed 必须按参数顺序构造 OfsnAllocGuard/Bytes RAII 守卫（作用域结束自动逆序释放）');
+  const cCall = cppBody.match(new RegExp(`${escapeRegExp(acceptMixed.cAbi.cName)}\\(\\s*ofsl_text_buf_,\\s*ofsl_text_len_,\\s*ofsl_data_buf_,\\s*ofsl_data_len_,\\s*ofsl_profile_json_\\.empty\\(\\) \\? nullptr : ofsl_profile_json_\\.data\\(\\),\\s*static_cast<uint64_t>\\(ofsl_profile_json_\\.size\\(\\)\\)\\)`));
   assert.ok(cCall, 'C++ acceptMixed 必须依次传入 char pointer+length、bytes pointer+length、JSON pointer+length');
-  const [, textPointer, , dataPointer, , profilePointer] = cCall.map((value) => value?.trim());
-  const catchBlock = cppBody.match(/catch\s*\(\s*\.\.\.\s*\)\s*\{([\s\S]*?)throw;/)?.[1];
-  assert.ok(catchBlock, 'C++ acceptMixed 必须在 catch 中释放已获得的输入 carrier');
-  const frees = [...catchBlock.matchAll(/ofsn_free\(([^)]+)\);/g)].map((match) => match[1].replace(/\s+/g, ''));
-
-  assert.deepEqual(frees.slice(0, 3), [profilePointer, dataPointer, textPointer].map((value) => value.replace(/\s+/g, '')),
-    'C++ acceptMixed catch 必须按 JSON、bytes、string 的逆序释放输入 carrier');
 });
 
 test('legacySingleBytes 必须保持 bytes-only', () => {

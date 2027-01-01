@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { test } from 'node:test';
 import vm from 'node:vm';
 import ts from 'typescript';
@@ -13,7 +14,7 @@ import { emitIr } from '../../scripts/compiler/lib/emit-ir.mjs';
 import { verifyIr } from '../../scripts/compiler/lib/verify-ir.mjs';
 import { emitIdl } from '../../scripts/compiler/lib/emit-idl.mjs';
 import { buildEmitContext } from '../../scripts/generator/lib/emit-context.mjs';
-import { buildCppSdkOwnerHeaderParts } from '../../scripts/generator/lib/cpp-sdk-sharding.mjs';
+import { buildCppSdkOwnerHeaderParts, renderCppSdkHeaderPlans } from '../../scripts/generator/lib/cpp-sdk-sharding.mjs';
 import { buildPublicOwnerModels } from '../../scripts/generator/lib/emit-context-v2-projection.mjs';
 import { renderTemplate } from '../../scripts/generator/lib/template-renderer.mjs';
 import { readJson } from '../../scripts/lib/ofsl-contract-utils.mjs';
@@ -34,7 +35,7 @@ const PACKAGE_PLAN = (() => {
 })();
 
 test('仅供 Native ABI 的资源销毁保留 C ABI 和 C++ RAII，不进入公开 SDK 方法', () => {
-  const { context, cHeader, cppHeader, cppSource, tsSource } = buildFixture({ nativeDestroy: true });
+  const { context, cHeader, cppAll, tsSource } = buildFixture({ nativeDestroy: true });
   const owner = context.publicOwnerModels.find((entry) => entry.owner === 'deterministic_random.RandomSequence');
   assert.ok(context.functions.some((fn) => fn.name === 'engineDestroy'));
   assert.deepEqual(owner.functions.map((fn) => fn.method).sort(), ['algorithm', 'create', 'fillBytes', 'next']);
@@ -43,23 +44,23 @@ test('仅供 Native ABI 的资源销毁保留 C ABI 和 C++ RAII，不进入公�
   assert.equal(owner.usesExternalResourceDestructor, true);
   assert.equal(owner.resourceDestroyCName, 'ofsn_random_sequence_destroy');
   assert.ok(cHeader.includes(`ofsn_random_sequence_destroy(${owner.resourceCType}* sequence)`));
-  assert.match(cppHeader, /~RandomSequence\(\) noexcept;/u);
-  assert.doesNotMatch(cppHeader, /void (?:destroy|dispose)\(/u);
-  assert.match(cppSource, /RandomSequence::~RandomSequence\(\) noexcept \{[\s\S]*?ofsn_random_sequence_destroy\(handle_\)/u);
+  assert.match(cppAll, /~RandomSequence\(\) noexcept;/u);
+  assert.doesNotMatch(cppAll, /void (?:destroy|dispose)\(/u);
+  assert.match(cppAll, /inline RandomSequence::~RandomSequence\(\) noexcept \{[\s\S]*?ofsn_random_sequence_destroy\(handle_\)/u);
   const tsOwner = context.tsSdkOwnerParts.find((entry) => entry.owner === owner.owner);
   assert.deepEqual(tsOwner.functions.map((fn) => fn.method).sort(), ['algorithm', 'create', 'fillBytes', 'next']);
   assert.doesNotMatch(tsSource, /(?:async )?(?:destroy|dispose)\(/u);
 });
 
 test('portable 资源 dispose 继续公开并承担既有 C++ RAII 清理', () => {
-  const { context, cppHeader, cppSource } = buildFixture();
+  const { context, cppAll } = buildFixture();
   const owner = context.publicOwnerModels.find((entry) => entry.owner === 'deterministic_random.RandomSequence');
   assert.ok(owner.functions.some((fn) => fn.method === 'dispose'));
   assert.equal(owner.hasDispose, true);
   assert.equal(owner.hasResourceDestructor, true);
   assert.equal(owner.usesExternalResourceDestructor, false);
-  assert.match(cppHeader, /void dispose\(\) noexcept;/u);
-  assert.match(cppSource, /RandomSequence::~RandomSequence\(\) noexcept \{ dispose\(\); \}/u);
+  assert.match(cppAll, /void dispose\(\) noexcept;/u);
+  assert.match(cppAll, /inline RandomSequence::~RandomSequence\(\) noexcept \{ dispose\(\); \}/u);
 });
 
 test('生成 TS 资源关闭失败可重试，成功后重复关闭不再下穿 C ABI', async () => {
@@ -94,12 +95,12 @@ test('生成 TS 资源关闭失败可重试，成功后重复关闭不再下穿 
 });
 
 for (const nativeDestroy of [false, true]) {
-  test(`${nativeDestroy ? '内部销毁' : 'portable dispose'}资源在两类 C++ 头中转移所有权并复用原析构`, () => {
-    const { context, cppHeader } = buildFixture({ nativeDestroy });
-    for (const header of resourceHeaders(context, cppHeader)) {
-      assert.match(header, /RandomSequence\(RandomSequence&& other\) noexcept\s*:\s*handle_\(std::exchange\(other\.handle_, nullptr\)\)/u);
+  test(`${nativeDestroy ? '内部销毁' : 'portable dispose'}资源在 C++ owner 头中以零 STL move 转移所有权并复用原析构`, () => {
+    const { context } = buildFixture({ nativeDestroy });
+    for (const header of resourceHeaders(context)) {
+      assert.match(header, /RandomSequence\(RandomSequence&& other\) noexcept\s*:\s*handle_\(::openfsn::detail::xchg\(other\.handle_, nullptr\)\)/u);
       assert.match(header, /operator=\(RandomSequence&& other\) noexcept \{\s*if \(this == &other\) return \*this;/u);
-      assert.match(header, /RandomSequence previous\(std::move\(\*this\)\);/u);
+      assert.match(header, /RandomSequence previous\(::openfsn::detail::mv\(\*this\)\);/u);
       assert.doesNotMatch(header, /operator=\(RandomSequence&&\) noexcept = default;/u);
     }
   });
@@ -118,7 +119,6 @@ test('需要授权的内部资源销毁不被错误投影为免授权 RAII 清�
   const owner = models.find((entry) => entry.owner === 'deterministic_random.RandomSequence');
   assert.equal(owner.hasResourceDestructor, false);
   assert.equal(owner.usesExternalResourceDestructor, false);
-  const failures = [];
   const restrictedContext = {
     ...context,
     cppSdkDeclarationModels: context.cppSdkDeclarationModels.map((model) => model.owner === owner.owner ? {
@@ -127,12 +127,10 @@ test('需要授权的内部资源销毁不被错误投影为免授权 RAII 清�
       usesExternalResourceDestructor: owner.usesExternalResourceDestructor,
     } : model),
   };
-  const cppHeader = renderTemplate('generator/templates/cpp_sdk/sdk.hpp.ejs', restrictedContext, failures);
-  for (const header of resourceHeaders(restrictedContext, cppHeader)) {
-    assert.match(header, /operator=\(RandomSequence&&\) noexcept = default;/u);
+  for (const header of resourceHeaders(restrictedContext)) {
+    assert.match(header, /handle_ = ::openfsn::detail::xchg\(other\.handle_, nullptr\);/u);
     assert.doesNotMatch(header, /~RandomSequence\(\)/u);
   }
-  assert.deepEqual(failures, []);
 });
 
 const SYNTHETIC_SAMPLE_DSL = `/**
@@ -197,7 +195,7 @@ test('显式 ownerCleanup 保留机器生成 C ABI，不增加公开资源方法
   assert.deepEqual(failures, []);
 });
 
-function resourceHeaders(context, cppHeader) {
+function resourceHeaders(context) {
   const failures = [];
   const part = buildCppSdkOwnerHeaderParts(context, failures)
     .find((owner) => owner.owner === 'deterministic_random.RandomSequence');
@@ -206,7 +204,7 @@ function resourceHeaders(context, cppHeader) {
     cppSdkOwnerHeaderPart: part,
   }, failures);
   assert.deepEqual(failures, []);
-  return [cppHeader, ownerHeader];
+  return [ownerHeader];
 }
 
 function buildFixture({ nativeDestroy = false, nativeMethod = false } = {}) {
@@ -230,12 +228,15 @@ function buildFixture({ nativeDestroy = false, nativeMethod = false } = {}) {
     packagePlan: PACKAGE_PLAN,
   }, failures);
   const cHeader = renderTemplate('generator/templates/c_api/header.ejs', context, failures);
-  const cppHeader = renderTemplate('generator/templates/cpp_sdk/sdk.hpp.ejs', context, failures);
-  const cppSource = renderTemplate('generator/templates/cpp_sdk/sdk.cpp.ejs', context, failures);
+  const cppAll = renderCppSdkHeaderPlans({
+    templatePath: 'generator/templates/cpp_sdk/sdk.hpp.ejs',
+    relativeOutputPath: 'dist/cpp_sdk/deterministic_random/DeterministicRandom.hpp',
+    outputPath: resolve(process.cwd(), 'dist/cpp_sdk/deterministic_random/DeterministicRandom.hpp'),
+  }, context, failures).map((item) => item.text).join('\n');
   const tsSource = renderTemplate('generator/templates/ts_sdk/sdk-owner.ejs', {
     ...context,
     tsSdkOwnerPart: context.tsSdkOwnerParts.find((entry) => entry.owner === 'deterministic_random.RandomSequence'),
   }, failures);
   assert.deepEqual(failures, []);
-  return { context, cHeader, cppHeader, cppSource, tsSource };
+  return { context, cHeader, cppAll, tsSource };
 }

@@ -115,11 +115,6 @@
       "reads_fields": ["contract.globalSymbols"]
     },
     {
-      "path": "generator/templates/foundation/OFSLError.hpp.ejs",
-      "output": "dist/cpp_sdk/foundation/OFSLError.hpp",
-      "reads_fields": []
-    },
-    {
       "path": "generator/templates/foundation/abi.h.ejs",
       "output": "cpp/runtime/ofsn_abi.h",
       "reads_fields": [
@@ -202,14 +197,6 @@
       "reads_fields": [
         "module",
         "types.*",
-        "services.*.functions"
-      ]
-    },
-    {
-      "path": "generator/templates/cpp_sdk/sdk.cpp.ejs",
-      "output": "dist/cpp_sdk/<module>/<SdkSurface>.cpp",
-      "reads_fields": [
-        "module",
         "services.*.functions"
       ]
     },

@@ -153,24 +153,24 @@ test('原 Native-only 示例入口拒绝交付身份错误与消费文件篡改�
   } finally { rmSync(sandbox, { recursive: true, force: true }); }
 });
 
-test('默认 shared consumer 只要求实际动态 Core 与薄 wrapper，不要求 Core static', () => {
+test('默认 shared consumer 只要求实际动态纯 C ABI Core，不要求 Core static 或 cpp_sdk_static', () => {
   const [plan] = buildNativeConsumerUnitPlans({ deliveryRoot: resolve(rootDir, 'temp/consumer-delivery'),
     units: ['numeric'], platform: 'windows-x64', packagePlan: packagePlan('shared', false) });
-  assert.equal(plan.requiredArtifacts.length, 5);
-  assert.ok(plan.requiredArtifacts.every((item) => !item.path.endsWith('ofsl_numeric_static.lib')));
+  assert.equal(plan.requiredArtifacts.length, 4);
+  assert.ok(plan.requiredArtifacts.every((item) => !item.path.endsWith('ofsl_numeric_static.lib') && !item.path.includes('cpp_sdk_static')));
 });
 
-test('显式跨模块合库 consumer 精确链接组库，wrapper 保留 unit 归属', () => {
+test('显式跨模块合库 consumer 精确链接组库，Header-Only 模式不含 cpp_sdk_static', () => {
   const plans = buildNativeConsumerUnitPlans({ deliveryRoot: resolve(rootDir, 'temp/consumer-delivery'),
     units: ['logger', 'numeric'], platform: 'windows-x64', packagePlan: packagePlan() });
   for (const plan of plans) {
     assert.match(plan.cppCAbiLibrary, /ofsl_logging_numbers\.lib$/u);
     assert.match(plan.cppDynamic, /ofsl_logging_numbers\.dll$/u);
-    assert.match(plan.cppSdkStaticLibrary, new RegExp(`ofsl_${plan.unit}_cpp_sdk_static\\.lib$`, 'u'));
+    assert.equal(plan.cppSdkStaticLibrary ?? null, null);
   }
   const cmake = buildNativeConsumerCMake({ unitPlans: plans });
   assert.match(cmake, /ofsl_logging_numbers\.lib/u);
-  assert.doesNotMatch(cmake, /ofsl_(?:logger|numeric)\.lib/u);
+  assert.doesNotMatch(cmake, /ofsl_(?:logger|numeric)\.lib|cpp_sdk_static/u);
   assert.doesNotMatch(cmake, /cpp[\\/](?:core|c_api)|cpp[\\/]src[\\/]/u);
 });
 
@@ -220,7 +220,7 @@ test('原 OFSTD copier 消费 shared/group/static 实际产物，不要求多余
       const id = grouped ? 'logging_numbers' : 'numeric';
       const deliveryRoot = resolve(sandbox, `${linkage}-${id}`, 'delivery');
       const scopeRoot = resolve(deliveryRoot, 'modules/numeric/cpp');
-      const files = ['include/Numeric.hpp', 'lib/windows-x64/ofsl_numeric_cpp_sdk_static.lib',
+      const files = ['include/Numeric.hpp',
         ...(linkage === 'shared' ? [`lib/windows-x64/ofsl_${id}.lib`, `bin/windows-x64/ofsl_${id}.dll`]
           : ['lib/windows-x64/ofsl_numeric_static.lib', 'lib/windows-x64/ofsl_runtime.lib', 'lib/windows-x64/ofsl_numeric_static.link.json'])];
       for (const file of files) {

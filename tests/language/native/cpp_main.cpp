@@ -7,23 +7,30 @@
 #include <cstdio>
 #include <stdexcept>
 #include <string_view>
+#include <utility>
 
 namespace {
+using openfsn::Array;
+using openfsn::JsonMember;
 using openfsn::JsonValue;
+using openfsn::Optional;
 using openfsn::language::Language;
-using openfsn::language::OFSLError;
 
-JsonValue object(std::initializer_list<std::pair<std::string, JsonValue>> members) {
-  return JsonValue::object(std::vector<std::pair<std::string, JsonValue>>(members));
+JsonValue object(std::initializer_list<JsonMember> members) {
+  return JsonValue::object(Array<JsonMember>(members));
+}
+
+JsonValue array(std::initializer_list<JsonValue> elements) {
+  return JsonValue::array(Array<JsonValue>(elements));
 }
 
 JsonValue catalog(const char* translation) {
-  return object({{"catalogs", JsonValue::array({object({
+  return object({{"catalogs", array({object({
       {"schemaVersion", JsonValue::unsignedInteger(1)},
       {"sourceLocale", JsonValue::string("en")},
       {"targetLocale", JsonValue::string("en-US")},
       {"revision", JsonValue{}},
-      {"entries", JsonValue::array({object({
+      {"entries", array({object({
           {"source", JsonValue::string("Hello :name")},
           {"context", JsonValue::string("")},
           {"translation", JsonValue::string(translation)},
@@ -45,52 +52,57 @@ void check(bool condition, const char* message) {
   std::printf("通过：%s\n", message);
 }
 
-void checkText(const JsonValue& value, const char* expected, const char* message) {
-  check(value.kind == JsonValue::Kind::string && value.stringValue == expected, message);
+template <typename T>
+T requireOk(openfsn::Result<T>&& res, const char* message) {
+  if (!res.ok()) throw std::runtime_error(message);
+  if constexpr (!std::is_void_v<T>) return std::move(res.value());
+}
+
+void requireOk(const openfsn::Status& status, const char* message) {
+  if (!status.ok()) throw std::runtime_error(message);
+}
+
+void checkText(const openfsn::Result<JsonValue>& res, const char* expected, const char* message) {
+  check(res.ok() && res.value().kind == JsonValue::Kind::string && res.value().stringValue == expected, message);
 }
 
 void checkError(ofsn_status_t code, const auto& action, const char* message) {
-  try {
-    action();
-  } catch (const OFSLError& error) {
-    check(error.code == code, message);
-    return;
-  }
-  throw std::runtime_error(message);
+  const auto res = action();
+  check(!res.ok() && res.code() == code, message);
 }
 
 int runNativeSmoke() {
   const auto input = JsonValue::string("Hello :name");
-  const auto callOptions = options();
-  auto language = Language::create();
-  language.configure(catalog("Hello :name"));
+  const Optional<JsonValue> callOptions(options());
+  auto language = requireOk(Language::create(), "创建 Language 实例");
+  requireOk(language.configure(catalog("Hello :name")), "配置默认词典");
   checkText(language.trans(input, callOptions), "Hello World", "同步翻译保留精确占位符语义");
   checkText(language.transAsync(input, callOptions), "Hello World", "无 process 的异步翻译即时完成且结果一致");
   checkError(OFSN_LANGUAGE_ERR_KEY_NOT_FOUND,
-      [&] { (void)language.trans(JsonValue::string("missing"), callOptions); },
+      [&] { return language.trans(JsonValue::string("missing"), callOptions); },
       "缺失词条返回 KEY_NOT_FOUND");
 
-  auto isolated = Language::create();
+  auto isolated = requireOk(Language::create(), "创建隔离 Language 实例");
   checkError(OFSN_LANGUAGE_ERR_KEY_NOT_FOUND,
-      [&] { (void)isolated.trans(input, callOptions); },
+      [&] { return isolated.trans(input, callOptions); },
       "新实例不继承其他实例词典");
-  isolated.configure(catalog("Welcome :name"));
+  requireOk(isolated.configure(catalog("Welcome :name")), "配置隔离实例词典");
   checkText(isolated.trans(input, callOptions), "Welcome World", "隔离实例使用自己的词典");
   checkText(language.trans(input, callOptions), "Hello World", "隔离配置不改变原实例");
 
   checkError(OFSN_LANGUAGE_ERR_INVALID_OPTIONS,
-      [&] { language.configure(object({{"process", JsonValue{}}})); },
+      [&] { return language.configure(object({{"process", JsonValue{}}})); },
       "当前未支持的 process 配置明确拒绝");
   checkText(language.trans(input, callOptions), "Hello World", "配置失败保留既有词典");
 
   language.dispose();
   language.dispose();
   checkError(OFSN_ERR_NOT_INITIALIZED,
-      [&] { (void)language.trans(input, callOptions); }, "dispose 后同步调用拒绝");
+      [&] { return language.trans(input, callOptions); }, "dispose 后同步调用拒绝");
   checkError(OFSN_ERR_NOT_INITIALIZED,
-      [&] { (void)language.transAsync(input, callOptions); }, "dispose 后异步调用拒绝");
+      [&] { return language.transAsync(input, callOptions); }, "dispose 后异步调用拒绝");
   checkError(OFSN_ERR_NOT_INITIALIZED,
-      [&] { language.configure(catalog("Hello :name")); }, "dispose 后配置拒绝");
+      [&] { return language.configure(catalog("Hello :name")); }, "dispose 后配置拒绝");
   checkText(isolated.trans(input, callOptions), "Welcome World", "销毁一个实例不影响其他实例");
   isolated.dispose();
   std::printf("Language C++ SDK Native V2 检查通过\n");

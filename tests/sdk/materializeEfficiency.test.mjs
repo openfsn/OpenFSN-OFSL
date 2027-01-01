@@ -7,7 +7,7 @@ import test from 'node:test';
 import { runGenerator } from '../../scripts/generator/generate-from-idl.mjs';
 import { loadModulesRegistry } from '../../scripts/generator/load-sdk-targets.mjs';
 import { createOfslOutputLayoutEnvironment, resolveOfslOutputLayout, resolveOfslLayoutPath } from '../../scripts/lib/ofsl-output-layout.mjs';
-import { nativeBinaryArtifactSpecs, resolveNativeCppSdkMode } from '../../scripts/native/native-artifact-specs.mjs';
+import { nativeBinaryArtifactSpecs } from '../../scripts/native/native-artifact-specs.mjs';
 import { compileTypeScriptSdkPackage, createPreferredTypeScriptEnvironment, createTypeScriptCompilationBatch, loadManagedTypeScript } from '../../scripts/sdk/build-sdk.mjs';
 import { runMaterialize } from '../../scripts/sdk/materialize-delivery.mjs';
 import { materializeOfstdPackageAssets } from '../../scripts/sdk/materialize-ofstd-package.mjs';
@@ -66,8 +66,7 @@ test('full 与 wasm-ts 物化当次 owner 闭包且重跑刷新旧交付字节',
     compilationBatch,
   });
   const profile = loadModulesRegistry({ rootDir: repoRoot }).modules.numeric;
-  const cppSdkMode = resolveNativeCppSdkMode({ unit: 'numeric', family: profile.family });
-  for (const spec of [...nativeBinaryArtifactSpecs({ unit: 'numeric', cppSdkMode: 'none' }), ...nativeBinaryArtifactSpecs({ unit: 'numeric', family: profile.family, cppSdkMode })]) {
+  for (const spec of nativeBinaryArtifactSpecs({ unit: 'numeric', family: profile.family })) {
     writeFixture(resolveOfslLayoutPath(layout, spec.path), Buffer.from('物化回归 Native 载体\n'));
   }
   for (const [suffix, bytes] of [['wasm', Buffer.from([0, 0x61, 0x73, 0x6d, 1, 0, 0, 0])], ['js', 'export default function createFixtureWasm() {}\n']]) {
@@ -199,7 +198,7 @@ test('full 与 wasm-ts 物化当次 owner 闭包且重跑刷新旧交付字节',
   } finally {
     fs.writeFileSync(packagePath, originalPackage);
   }
-  for (const path of new Set([...nativeBinaryArtifactSpecs({ unit: 'numeric', cppSdkMode: 'none' }), ...nativeBinaryArtifactSpecs({ unit: 'numeric', family: profile.family, cppSdkMode })].map((spec) => spec.path))) {
+  for (const path of new Set(nativeBinaryArtifactSpecs({ unit: 'numeric', family: profile.family }).map((spec) => spec.path))) {
     fs.rmSync(resolveOfslLayoutPath(layout, path));
   }
   const projectionRoot = resolve(outputRoot, 'wasm-ts');

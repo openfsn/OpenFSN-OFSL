@@ -218,7 +218,7 @@ SDK module manifest（显式 contractUnits 顺序）
 | **`binaryUnit` 物理隔离（RFC-0055）** | 按 `binaryUnit` 编译单 `.wasm`/原生库；同 `binaryUnit` 内共享受控句柄；跨 `binaryUnit` 禁传句柄 | OFSL-Core §C3 / SPEC-SDK §13.6.0 |
 | **零公开三方接口（RFC-0055）** | `ofsl_*` 仅作 Layer 0 私有静态目标；Native 动态库 `-fvisibility=hidden` 只导 `ofsn_*`，禁露三方头/符号 | SPEC-CAPI / SPEC-Repo §12.6 |
 | **6 维合同与强 SSOT（RFC-0053/0056）** | `@ofsl.target_support` 覆盖 6 维×4 态；`modules`/`errors`/`security-limits` 唯一 SSOT 动态派生 | SPEC-DSL §5.6.3 / SPEC-Repo |
-| **Native / WASM 双轨并行** | 同一 C++ Core 源码编译两条路径；TS/JS 宿主走 WASM，C++ 原生宿主走 Native | OFSL-Core §C6 / SPEC-SDK §13.5 |
+| **Native / WASM 双轨并行与零异常 C++ SDK（RFC-0064）** | 同源 C++ Core 编两轨；TS/JS 走 WASM（接口零破坏），`cpp_sdk` 转为 100% Header-Only 零 STL 零异常（全 `noexcept`）并废除 `*_cpp_sdk_static`，C ABI `1.0.0` 为唯一原生二进制边界零破坏，`package-api` v2 内联完整 C ABI 元数据 | OFSL-Core §C6 / SPEC-SDK §13.6C / SPEC-CAPI §14 / RFC-0064 |
 | **Zero Trust 权限模型** | `attributes.requires` 在 IDL 显式声明；运行时通过 `ofsn_context_t` 强制（network/storage/platform 模块时启用） | OFSL-Core §C9 / SPEC-IDL-IR §7.4 / SPEC-Runtime-PAL |
 | **v1 C ABI 稳定（only-add）** | v1 `ofsn_*` 与 IDL 只允许末尾新增，baseline 不被 v2 改写 | OFSL-Core §C5 / §C7 / META §18 |
 | **v2.0 C ABI breaking cutover** | 独立 baseline 的普通函数使用全局 subject+verb；仅 accepted one-shot 可 subject-only；旧 active surface 不保留，实施 pending | RFC-0020 / Plan0037 / META-Governance-Release |
@@ -465,6 +465,7 @@ OFSL 架构判断的外部参考均为本仓库内的下游 SPEC / META 文档�
 ## versionHistory [版本记录]
 > 要求：按时间倒序记录版本号、日期（YYYY-MM-DD）和变更摘要。
 
+- 1.28 | 2026-12-30 | 生效落地 `RFC-0064`（v3.0.0）：明确 `cpp_sdk` 转为 100% Header-Only 零 STL 零异常封装、彻底废除 `*_cpp_sdk_static`，确立纯 C ABI `1.0.0` 唯一原生二进制边界（零破坏）与 `package-api` v2 内联完整 C ABI 元数据契约。
 - 1.27 | 2026-12-26 | 生效落地 `RFC-0063`：修订 `businessModules`（L106）白名单，正式纳入零新库独立模块 `cache`（`@openfsn/ofsl-cache`）与 `observability`（`@openfsn/ofsl-observability`，禁入 `ofstd/debug`），ORM 等业务框架仍不在白名单内。
 - 1.26 | 2026-12-21 | 生效落地 `RFC-0053`/`0055`/`0056`：修订 H3/P9 与信任边界为 `binaryUnit` 隔离模型，补入零公开三方接口、强 SSOT 与 6 维 `@ofsl.target_support` 口径。
 - 1.25 | 2026-12-21 | 纯结构预拆：`specNavigation` 补登新建子文档路由，关键词索引、高频术语表与 `1.5–1.23` 早期版本记录无损迁入 [`spec-architecture/keyword-index-and-history.md`](spec-architecture/keyword-index-and-history.md)，拆分超长 `###` 子节消除预警；H1–H5 与 P1–P15 现行语义零变更。

@@ -51,8 +51,8 @@ test('公开C++ SDK七API经本轮物化Native库执行', { timeout: 120000 }, (
   const binary = linux ? 'libofsl_filesystem.so' : 'ofsl_filesystem.dll';
   copyFileSync(resolve(sdk, 'bin', platformDirectory, binary), resolve(evidence, binary));
   const libraries = linux
-    ? [resolve(sdk, 'lib', platformDirectory, 'libofsl_filesystem_cpp_sdk_static.a'), resolve(evidence, binary)]
-    : ['ofsl_filesystem_cpp_sdk_static.lib', 'ofsl_filesystem.lib'].map((name) => resolve(sdk, 'lib', platformDirectory, name));
+    ? [resolve(evidence, binary)]
+    : [resolve(sdk, 'lib', platformDirectory, 'ofsl_filesystem.lib')];
   const environment = linux ? { ...process.env, LD_LIBRARY_PATH: [evidence, process.env.LD_LIBRARY_PATH].filter(Boolean).join(':') } : process.env;
   const result = runNativeFixture({ cwd: evidence, sources: [resolve(root, 'tests/filesystem/native/publicSyncFilesystem.cpp')],
     includeDirectories: [resolve(sdk, 'include')], output: resolve(evidence, 'public.exe'),

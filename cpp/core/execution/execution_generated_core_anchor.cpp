@@ -640,17 +640,23 @@ ofsn_status_t callbackRegister(
   auto* handle = new (std::nothrow) ofsn_callback_t(
       &owner, &owner.core(), callback, callbackRelease, callbackUserData);
   if (handle == nullptr) return OFSN_ERR_RESOURCE_EXHAUSTED;
+  // 固化 C ABI 所有权契约：仅返回 OFSN_OK 时由 Core 接管 release；任何失败路径先 disarm 再释放句柄。
+  const auto discardUnownedHandle = [](ofsn_callback_t* rawHandle) noexcept {
+    if (rawHandle == nullptr) return;
+    if (rawHandle->callback) rawHandle->callback->disarm();
+    delete rawHandle;
+  };
   auto& registry = owner.registry();
   std::uint64_t token = 0;
   {
     std::lock_guard<std::mutex> lock(registry.mutex);
     if (!registry.active) {
-      delete handle;
+      discardUnownedHandle(handle);
       return OFSN_ERR_NOT_INITIALIZED;
     }
     token = registry.table.allocate(handle);
     if (token == 0) {
-      delete handle;
+      discardUnownedHandle(handle);
       return OFSN_ERR_RESOURCE_EXHAUSTED;
     }
     handle->lifecycle.token = token;
@@ -664,7 +670,7 @@ ofsn_status_t callbackRegister(
       std::lock_guard<std::mutex> lock(registry.mutex);
       registry.table.release(token);
     }
-    delete handle;
+    discardUnownedHandle(handle);
     return status;
   }
   {
@@ -686,7 +692,7 @@ ofsn_status_t callbackRegister(
     }
   }
   static_cast<void>(handle->closeCore(owner.core(), id));
-  delete handle;
+  discardUnownedHandle(handle);
   return OFSN_ERR_NOT_INITIALIZED;
 }
 

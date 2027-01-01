@@ -75,8 +75,7 @@ test('crypto Native 驱动不以旧 SDK alias 代替 v2 pending skeleton', () =>
   const groupFunction = extractFunction(nativePlan, 'ofsl_add_native_library_group id');
   const moduleFunction = extractFunction(moduleCmake, 'ofsl_add_module module_name');
   for (const [label, source] of [['cpp_main', cppMain], ['demo', demo], ['core suite', coreSuite]]) {
-    assert.doesNotMatch(source, /ofsl::crypto::Crypto\b/);
-    assert.doesNotMatch(source, /ofsl::crypto::OFSLError\b/);
+    assert.doesNotMatch(source, /ofsl::crypto::Crypto\b/, `${label} 不得使用旧聚合 Crypto 类`);
     assert.match(source, /ofsl::crypto_primitives::CryptoPrimitivesCore/);
   }
   assert.match(cppMain, /openfsn::crypto::hash::SHA256/);
@@ -91,8 +90,6 @@ test('crypto Native 驱动不以旧 SDK alias 代替 v2 pending skeleton', () =>
     '模块调度函数必须按 lane 委托 Native/WASM 公共函数');
   assert.doesNotMatch(moduleFunction, /\b(?:add_library|add_executable)\s*\(/u,
     '模块调度层不得重新声明 Native target');
-  assert.match(nativeFunction, /ofsl_collect_cpp_sdk_manifest_sources\(\$\{module_name\}\s+\$\{sdk_surface\}\s+_sdk_cpp_sources\)/u,
-    '公共 Native 函数必须从 C++ SDK manifest 取得 source set');
   for (const requiredCall of [
     'ofsl_collect_module_core_sources(${module_name} _core)',
     'ofsl_collect_module_family_sources(${module_name} _family)',
@@ -129,10 +126,8 @@ test('crypto Native 驱动不以旧 SDK alias 代替 v2 pending skeleton', () =>
   assert.match(nativeFunction, /set\(_module_core_target "\$\{OFSL_NATIVE_UNIT_\$\{module_name\}_TARGET\}"\)/u,
     '模块必须消费预检计划指定的物理库');
   assert.match(nativeFunction,
-    /add_library\(\$\{_module_cpp_sdk_static_target\} STATIC\s+\$\{_sdk_cpp_sources\}[\s\S]*target_link_libraries\(\$\{_module_cpp_sdk_static_target\} PUBLIC \$\{_module_core_target\}\)[\s\S]*set\(_module_sdk_target \$\{_module_cpp_sdk_static_target\}\)/u,
-    '公共 Native 函数必须以 manifest source 建立 C++ SDK 预编译库');
-  assert.match(nativeFunction, /get_target_property\(_module_harness_objects \$\{_module_core_target\} OFSL_NATIVE_HARNESS_OBJECT_TARGET\)[\s\S]*ofsl_native_harness_uses_private_objects\(\$\{module_name\} \$\{_kind\} _private\)[\s\S]*if\(_module_harness_objects AND _private\)[\s\S]*set\(_module_\$\{_kind\}_link_target \$\{_module_harness_objects\}\)/u,
-    '每个私有 baseline 角色必须复用物理库 producer 的对象');
+    /foreach\(_kind IN ITEMS cpp_test resource_test typed_test demo\)[\s\S]*set\(_module_\$\{_kind\}_link_target \$\{_module_core_target\}\)[\s\S]*ofsl_native_harness_uses_private_objects\(\$\{module_name\} \$\{_kind\} _private\)[\s\S]*if\(_module_harness_objects AND _private\)[\s\S]*set\(_module_\$\{_kind\}_link_target \$\{_module_harness_objects\}\)/u,
+    'Header-Only C++ SDK 下原生测试与 demo 必须直接链接纯 C ABI 目标或私有 Core 对象目标');
   assert.match(nativeFunction,
     /add_executable\(\$\{_module_cpp_test_target\}[\s\S]*target_link_libraries\(\$\{_module_cpp_test_target\} PRIVATE \$\{_module_cpp_test_link_target\}\)/u,
     '矩阵私有 baseline 必须链接其精确 harness target');

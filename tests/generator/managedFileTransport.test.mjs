@@ -80,7 +80,7 @@ test('新SDK保存owner/handle/companion并使用cleanup，旧close不作析构'
   assert.doesNotMatch(source, /dispose\(\)[\s\S]*?ofsn_file_close/);
   const create = fn('syncOpen').cAbi.sdk;
   assert.match(create.v2WasmBody, /kind: 'resource', companion: \{ name: 'companion', byteLength: 32 \}/);
-  assert.match(create.cppBody, /resource_companion.data\(\), static_cast<std::uint64_t>\(32\), &companion_length, &out_handle/);
+  assert.match(create.cppBody, /ofsl_res_comp_, static_cast<uint64_t>\(32\), &ofsl_comp_len_, &ofsl_out_handle_/);
   assert.match(fn('handleRead').cAbi.sdk.cppBody, /resource_owner_\.data\(\)/);
   assert.match(fn('handleRead').cAbi.sdk.v2WasmBody, /this.resourceCompanion!/);
   const owner = context.publicOwnerModels.find((part) => part.owner === 'filesystem_io.FileHandle');

@@ -47,18 +47,33 @@ void checkOk(ofsn_status_t status, const char* message) {
   }
 }
 
-template <class ErrorType, class Action>
+template <class Action>
 void expectError(ofsn_status_t expected, const char* label, Action action) {
-  try {
-    action();
-    std::fprintf(stderr, "%s: 预期错误 %d，实际未抛异常\n", label, expected);
+  const auto res = action();
+  if (res.ok()) {
+    std::fprintf(stderr, "%s: 预期错误 %d，实际成功返回\n", label, expected);
     throw std::runtime_error(label);
-  } catch (const ErrorType& error) {
-    if (error.code != expected) {
-      std::fprintf(stderr, "%s: 预期错误码 %d，实际 %d (%s)\n",
-          label, expected, error.code, error.name.c_str());
-      throw std::runtime_error(label);
-    }
+  }
+  if (res.code() != expected) {
+    std::fprintf(stderr, "%s: 预期错误码 %d，实际 %d (%s)\n",
+        label, expected, res.code(), res.name());
+    throw std::runtime_error(label);
+  }
+}
+
+template <typename T>
+T requireOk(openfsn::Result<T>&& res, const char* label) {
+  if (!res.ok()) {
+    std::fprintf(stderr, "%s: 失败 code=%d (%s)\n", label, res.code(), res.name());
+    throw std::runtime_error(label);
+  }
+  if constexpr (!std::is_void_v<T>) return std::move(res.value());
+}
+
+void requireOk(const openfsn::Status& status, const char* label) {
+  if (!status.ok()) {
+    std::fprintf(stderr, "%s: 失败 code=%d (%s)\n", label, status.code(), status.name());
+    throw std::runtime_error(label);
   }
 }
 
@@ -66,8 +81,12 @@ const uint8_t* bytes(const std::string& text) {
   return reinterpret_cast<const uint8_t*>(text.data());
 }
 
-std::vector<uint8_t> toBytes(const std::string& text) {
-  return std::vector<uint8_t>(text.begin(), text.end());
+openfsn::Bytes toBytes(const std::string& text) {
+  return openfsn::Bytes::fromCopy(reinterpret_cast<const uint8_t*>(text.data()), text.size());
+}
+
+openfsn::String toOfsnString(const std::string& text) {
+  return openfsn::String(text.data(), text.size());
 }
 
 std::string readFileText(const std::filesystem::path& path) {
@@ -245,7 +264,7 @@ int main(int argc, char** argv) {
     const auto ioCtx = fixture.ioCtx();
     const auto metaCtx = fixture.metaCtx();
     const auto lockCtx = fixture.lockCtx();
-    const auto owner = std::span<const uint8_t>(fixture.owner.data(), fixture.owner.size());
+    const openfsn::ByteSpan owner(fixture.owner.data(), fixture.owner.size());
     const auto& root = fixture.rootPath;
 
     // 1. 重解析点 / Junction 源目录复制拒绝
@@ -256,59 +275,59 @@ int main(int argc, char** argv) {
       out << "inside";
     }
     createDirectoryJunction(root / "junc_dir", root / "real_dir");
-    expectError<io::OFSLError>(OFSN_ERR_PERMISSION_DENIED, "cpRecursive 拒绝重解析点源目录", [&] {
-      io::Tree::cpRecursive(ioCtx, owner, {"datafile://root/junc_dir", "datafile://root/junc_copy", false});
+    expectError(OFSN_ERR_PERMISSION_DENIED, "cpRecursive 拒绝重解析点源目录", [&] {
+      return io::Tree::cpRecursive(ioCtx, owner, {"datafile://root/junc_dir", "datafile://root/junc_copy", false});
     });
 
     // 2. writeAtomic（含 Protected DACL）、fileStatEx、fsyncFile、fsyncDir、ftruncate、hardLink
-    const std::string targetUri = "datafile://root/work.bin";
-    io::File::writeAtomic(ioCtx, owner, {targetUri, false}, toBytes("0123456789ab"));
+    const openfsn::String targetUri("datafile://root/work.bin");
+    requireOk(io::File::writeAtomic(ioCtx, owner, {targetUri, false}, toBytes("0123456789ab")), "writeAtomic 初次");
     check(readFileText(root / "work.bin") == "0123456789ab", "writeAtomic 初次写入失败");
-    io::File::writeAtomic(ioCtx, owner, {targetUri, true}, toBytes("ABCDEFGHIJKL"));
+    requireOk(io::File::writeAtomic(ioCtx, owner, {targetUri, true}, toBytes("ABCDEFGHIJKL")), "writeAtomic 覆盖");
     check(readFileText(root / "work.bin") == "ABCDEFGHIJKL", "writeAtomic 原子覆盖失败");
     assertStrictPrivateWin32Acl(root / "work.bin");
 
-    const std::string nestedAtomicUri = "datafile://root/private/nested_atomic.bin";
-    io::File::writeAtomic(ioCtx, owner, {nestedAtomicUri, false}, toBytes("nested-v1"));
-    io::File::writeAtomic(ioCtx, owner, {nestedAtomicUri, true}, toBytes("nested-v2"));
+    const openfsn::String nestedAtomicUri("datafile://root/private/nested_atomic.bin");
+    requireOk(io::File::writeAtomic(ioCtx, owner, {nestedAtomicUri, false}, toBytes("nested-v1")), "子目录 writeAtomic v1");
+    requireOk(io::File::writeAtomic(ioCtx, owner, {nestedAtomicUri, true}, toBytes("nested-v2")), "子目录 writeAtomic v2");
     check(readFileText(root / "private" / "nested_atomic.bin") == "nested-v2", "子目录 writeAtomic 原子覆盖失败");
     assertStrictPrivateWin32Acl(root / "private" / "nested_atomic.bin");
 
-    const auto metaFile = meta::Metadata::statEx(metaCtx, owner, {targetUri, false});
+    const auto metaFile = requireOk(meta::Metadata::statEx(metaCtx, owner, {targetUri, false}), "statEx file");
     check(!metaFile.isDirectory && !metaFile.isSymlink, "fileStatEx 普通文件类型核验失败");
     check(metaFile.size == 12ULL && metaFile.nlink == 1ULL && metaFile.ino > 0ULL && metaFile.mtimeMs > 0LL,
         "fileStatEx 元信息字段核验失败");
-    const auto metaDir = meta::Metadata::statEx(metaCtx, owner, {"datafile://root/private", false});
+    const auto metaDir = requireOk(meta::Metadata::statEx(metaCtx, owner, {"datafile://root/private", false}), "statEx dir");
     check(metaDir.isDirectory && !metaDir.isSymlink, "fileStatEx 目录核验失败");
 
     if (CreateSymbolicLinkW((root / "sym_work.bin").c_str(), (root / "work.bin").c_str(),
             SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE) != FALSE) {
-      const auto symNoFollow = meta::Metadata::statEx(metaCtx, owner, {"datafile://root/sym_work.bin", false});
+      const auto symNoFollow = requireOk(meta::Metadata::statEx(metaCtx, owner, {"datafile://root/sym_work.bin", false}), "statEx sym nofollow");
       check(symNoFollow.isSymlink, "fileStatEx(followSymlinks=false) 必须识别 symlink");
-      const auto symFollow = meta::Metadata::statEx(metaCtx, owner, {"datafile://root/sym_work.bin", true});
+      const auto symFollow = requireOk(meta::Metadata::statEx(metaCtx, owner, {"datafile://root/sym_work.bin", true}), "statEx sym follow");
       check(!symFollow.isSymlink && symFollow.size == 12ULL, "fileStatEx(followSymlinks=true) 必须解析目标");
     }
 
-    io::File::fsyncFile(ioCtx, owner, {targetUri});
-    io::Directory::fsyncDir(ioCtx, owner, {"datafile://root/private"});
-    io::Directory::fsyncDir(ioCtx, owner, {"datafile://root"});
+    requireOk(io::File::fsyncFile(ioCtx, owner, {targetUri}), "fsyncFile");
+    requireOk(io::Directory::fsyncDir(ioCtx, owner, {"datafile://root/private"}), "fsyncDir private");
+    requireOk(io::Directory::fsyncDir(ioCtx, owner, {"datafile://root"}), "fsyncDir root");
 
-    io::File::ftruncate(ioCtx, owner, {targetUri, 5ULL});
+    requireOk(io::File::ftruncate(ioCtx, owner, {targetUri, 5ULL}), "ftruncate");
     check(readFileText(root / "work.bin") == "ABCDE", "ftruncate 截断内容失败");
-    check(meta::Metadata::statEx(metaCtx, owner, {targetUri, false}).size == 5ULL, "ftruncate 截断尺寸失败");
+    check(requireOk(meta::Metadata::statEx(metaCtx, owner, {targetUri, false}), "statEx after truncate").size == 5ULL, "ftruncate 截断尺寸失败");
 
-    io::Link::hardLink(ioCtx, owner, {targetUri, "datafile://root/work_link.bin"});
-    const auto linkedMeta = meta::Metadata::statEx(metaCtx, owner, {"datafile://root/work_link.bin", false});
+    requireOk(io::Link::hardLink(ioCtx, owner, {targetUri, "datafile://root/work_link.bin"}), "hardLink");
+    const auto linkedMeta = requireOk(meta::Metadata::statEx(metaCtx, owner, {"datafile://root/work_link.bin", false}), "statEx hardLink");
     check(linkedMeta.nlink == 2ULL && linkedMeta.ino == metaFile.ino && linkedMeta.dev == metaFile.dev,
         "hardLink 链接计数或 inode 不一致");
-    io::Link::hardLink(ioCtx, owner, {targetUri, "datafile://root/private/work_sub_link.bin"});
-    check(meta::Metadata::statEx(metaCtx, owner, {"datafile://root/private/work_sub_link.bin", false}).nlink == 3ULL,
+    requireOk(io::Link::hardLink(ioCtx, owner, {targetUri, "datafile://root/private/work_sub_link.bin"}), "hardLink sub");
+    check(requireOk(meta::Metadata::statEx(metaCtx, owner, {"datafile://root/private/work_sub_link.bin", false}), "statEx sub hardLink").nlink == 3ULL,
         "跨子目录句柄态 hardLink 失败");
-    expectError<io::OFSLError>(OFSN_FILESYSTEM_IO_ERR_ALREADY_EXISTS, "hardLink 目标已存在必须拒绝", [&] {
-      io::Link::hardLink(ioCtx, owner, {targetUri, "datafile://root/work_link.bin"});
+    expectError(OFSN_FILESYSTEM_IO_ERR_ALREADY_EXISTS, "hardLink 目标已存在必须拒绝", [&] {
+      return io::Link::hardLink(ioCtx, owner, {targetUri, "datafile://root/work_link.bin"});
     });
-    expectError<io::OFSLError>(OFSN_FILESYSTEM_IO_ERR_IS_DIRECTORY, "hardLink 拒绝目录", [&] {
-      io::Link::hardLink(ioCtx, owner, {"datafile://root/private", "datafile://root/private_link"});
+    expectError(OFSN_FILESYSTEM_IO_ERR_IS_DIRECTORY, "hardLink 拒绝目录", [&] {
+      return io::Link::hardLink(ioCtx, owner, {"datafile://root/private", "datafile://root/private_link"});
     });
 
     // 3. cpRecursive 与 statfs
@@ -319,52 +338,52 @@ int main(int argc, char** argv) {
       std::ofstream b(root / "src_tree" / "nested" / "leaf.txt", std::ios::binary);
       b << "leaf-v1";
     }
-    io::Tree::cpRecursive(ioCtx, owner, {"datafile://root/src_tree", "datafile://root/dst_tree", false});
+    requireOk(io::Tree::cpRecursive(ioCtx, owner, {"datafile://root/src_tree", "datafile://root/dst_tree", false}), "cpRecursive");
     check(readFileText(root / "dst_tree" / "top.txt") == "top-v1", "cpRecursive 顶层文件复制失败");
     check(readFileText(root / "dst_tree" / "nested" / "leaf.txt") == "leaf-v1", "cpRecursive 嵌套文件复制失败");
-    expectError<io::OFSLError>(OFSN_FILESYSTEM_IO_ERR_ALREADY_EXISTS, "cpRecursive overwrite=false 冲突失败", [&] {
-      io::Tree::cpRecursive(ioCtx, owner, {"datafile://root/src_tree", "datafile://root/dst_tree", false});
+    expectError(OFSN_FILESYSTEM_IO_ERR_ALREADY_EXISTS, "cpRecursive overwrite=false 冲突失败", [&] {
+      return io::Tree::cpRecursive(ioCtx, owner, {"datafile://root/src_tree", "datafile://root/dst_tree", false});
     });
     {
       std::ofstream a(root / "src_tree" / "top.txt", std::ios::binary | std::ios::trunc);
       a << "top-v2";
     }
-    io::Tree::cpRecursive(ioCtx, owner, {"datafile://root/src_tree", "datafile://root/dst_tree", true});
+    requireOk(io::Tree::cpRecursive(ioCtx, owner, {"datafile://root/src_tree", "datafile://root/dst_tree", true}), "cpRecursive overwrite");
     check(readFileText(root / "dst_tree" / "top.txt") == "top-v2", "cpRecursive overwrite=true 覆盖失败");
 
-    const auto fsStats = meta::Volume::statfs(metaCtx, owner, {"datafile://root"});
+    const auto fsStats = requireOk(meta::Volume::statfs(metaCtx, owner, {"datafile://root"}), "statfs root");
     check(fsStats.totalBytes > 0ULL && fsStats.freeBytes > 0ULL && fsStats.availableBytes > 0ULL
         && fsStats.blockSize > 0ULL && fsStats.totalBytes >= fsStats.freeBytes,
         "statfs 卷统计数值核验失败");
-    const auto subDirStats = meta::Volume::statfs(metaCtx, owner, {"datafile://root/private"});
+    const auto subDirStats = requireOk(meta::Volume::statfs(metaCtx, owner, {"datafile://root/private"}), "statfs private");
     check(subDirStats.totalBytes > 0ULL && subDirStats.blockSize > 0ULL, "子目录 statfs 核验失败");
-    const auto fileStats = meta::Volume::statfs(metaCtx, owner, {targetUri});
+    const auto fileStats = requireOk(meta::Volume::statfs(metaCtx, owner, {targetUri}), "statfs file");
     check(fileStats.totalBytes > 0ULL && fileStats.blockSize > 0ULL, "文件子路径 statfs 核验失败");
 
     // 4. LockHandle 独占锁竞争、句柄操作、解锁与撤权复验
-    const std::string lockUri = "datafile://root/lockable.bin";
-    io::File::writeAtomic(ioCtx, owner, {lockUri, false}, toBytes("lock-data"));
-    auto h1 = lock_sdk::LockHandle::openLockHandle(lockCtx, owner, {lockUri, true, true, true});
-    expectError<lock_sdk::OFSLError>(OFSN_FILESYSTEM_LOCK_ERR_LOCK_CONFLICT, "openLockHandle 非阻塞独占锁竞争冲突", [&] {
-      (void)lock_sdk::LockHandle::openLockHandle(lockCtx, owner, {lockUri, true, true, true});
+    const openfsn::String lockUri("datafile://root/lockable.bin");
+    requireOk(io::File::writeAtomic(ioCtx, owner, {lockUri, false}, toBytes("lock-data")), "writeAtomic lockable");
+    auto h1 = requireOk(lock_sdk::LockHandle::openLockHandle(lockCtx, owner, {lockUri, true, true, true}), "openLockHandle h1");
+    expectError(OFSN_FILESYSTEM_LOCK_ERR_LOCK_CONFLICT, "openLockHandle 非阻塞独占锁竞争冲突", [&] {
+      return lock_sdk::LockHandle::openLockHandle(lockCtx, owner, {lockUri, true, true, true});
     });
-    h1.ftruncate(lockCtx, owner, 4ULL);
-    h1.fsync(lockCtx, owner);
-    const auto hMeta = h1.fstat(lockCtx, owner);
+    requireOk(h1.ftruncate(lockCtx, owner, 4ULL), "h1.ftruncate");
+    requireOk(h1.fsync(lockCtx, owner), "h1.fsync");
+    const auto hMeta = requireOk(h1.fstat(lockCtx, owner), "h1.fstat");
     check(hMeta.size == 4ULL, "handleFstat 返回截断后尺寸不一致");
-    h1.unlockAndClose();
-    expectError<lock_sdk::OFSLError>(OFSN_ERR_NOT_INITIALIZED, "重复 unlockAndClose 必须安全拒绝", [&] {
-      h1.unlockAndClose();
+    requireOk(h1.unlockAndClose(), "h1.unlockAndClose");
+    expectError(OFSN_ERR_NOT_INITIALIZED, "重复 unlockAndClose 必须安全拒绝", [&] {
+      return h1.unlockAndClose();
     });
 
-    auto h2 = lock_sdk::LockHandle::openLockHandle(lockCtx, owner, {lockUri, true, true, true});
+    auto h2 = requireOk(lock_sdk::LockHandle::openLockHandle(lockCtx, owner, {lockUri, true, true, true}), "openLockHandle h2");
     uint64_t revokedGen = 0;
     checkOk(ofsn_grant_revoke_v1(fixture.authority.data(), 32, fixture.grant.data(), 32,
         fixture.grantGeneration, &revokedGen), "撤销 grant");
-    expectError<lock_sdk::OFSLError>(OFSN_ERR_PERMISSION_DENIED, "撤权后 LockHandle 句柄操作必须被拒绝", [&] {
-      (void)h2.fstat(lockCtx, owner);
+    expectError(OFSN_ERR_PERMISSION_DENIED, "撤权后 LockHandle 句柄操作必须被拒绝", [&] {
+      return h2.fstat(lockCtx, owner);
     });
-    h2.unlockAndClose();
+    requireOk(h2.unlockAndClose(), "h2.unlockAndClose");
     checkOk(ofsn_filesystem_lock_owner_cleanup(), "filesystem_lock ownerCleanup 清理");
     checkOk(ofsn_filesystem_io_owner_cleanup(), "filesystem_io ownerCleanup 清理");
 
@@ -373,14 +392,14 @@ int main(int argc, char** argv) {
       AuthorityFixture noPrivateAcl(root / "no_private_acl_root", argv[2], "filesystem-io-no-priv",
           "[\"filesystem.lock\",\"filesystem.metadata\",\"filesystem.read\",\"filesystem.write\"]");
       const auto noPrivCtx = noPrivateAcl.ioCtx();
-      const auto noPrivOwner = std::span<const uint8_t>(noPrivateAcl.owner.data(), noPrivateAcl.owner.size());
-      const std::string deniedUri = "datafile://root/denied_priv.bin";
-      expectError<io::OFSLError>(OFSN_ERR_PERMISSION_DENIED, "无 private_acl 权限调用 writeAtomic(privateAcl=true) 必须被拒绝", [&] {
-        io::File::writeAtomic(noPrivCtx, noPrivOwner, {deniedUri, true}, toBytes("secret"));
+      const openfsn::ByteSpan noPrivOwner(noPrivateAcl.owner.data(), noPrivateAcl.owner.size());
+      const openfsn::String deniedUri("datafile://root/denied_priv.bin");
+      expectError(OFSN_ERR_PERMISSION_DENIED, "无 private_acl 权限调用 writeAtomic(privateAcl=true) 必须被拒绝", [&] {
+        return io::File::writeAtomic(noPrivCtx, noPrivOwner, {deniedUri, true}, toBytes("secret"));
       });
       check(!std::filesystem::exists(noPrivateAcl.rootPath / "denied_priv.bin"),
           "writeAtomic(privateAcl=true) 缺权拒绝不得落盘产生文件");
-      io::File::writeAtomic(noPrivCtx, noPrivOwner, {"datafile://root/normal.bin", false}, toBytes("ok-public"));
+      requireOk(io::File::writeAtomic(noPrivCtx, noPrivOwner, {"datafile://root/normal.bin", false}, toBytes("ok-public")), "writeAtomic normal");
       check(readFileText(noPrivateAcl.rootPath / "normal.bin") == "ok-public",
           "无 private_acl 权限时 writeAtomic(privateAcl=false) 应正常成功");
     }
@@ -391,32 +410,32 @@ int main(int argc, char** argv) {
       AuthorityFixture ownerB(root / "lock_cap_b", argv[2], "filesystem-io-cap-b");
       const auto ioA = ownerA.ioCtx();
       const auto lockA = ownerA.lockCtx();
-      const auto spanA = std::span<const uint8_t>(ownerA.owner.data(), ownerA.owner.size());
+      const openfsn::ByteSpan spanA(ownerA.owner.data(), ownerA.owner.size());
       const auto ioB = ownerB.ioCtx();
       const auto lockB = ownerB.lockCtx();
-      const auto spanB = std::span<const uint8_t>(ownerB.owner.data(), ownerB.owner.size());
+      const openfsn::ByteSpan spanB(ownerB.owner.data(), ownerB.owner.size());
 
       std::vector<lock_sdk::LockHandle> heldA;
       std::vector<lock_sdk::LockHandle> heldB;
       heldA.reserve(64);
       heldB.reserve(64);
       for (int i = 0; i < 64; ++i) {
-        const std::string uriA = "datafile://root/lock_" + std::to_string(i) + ".bin";
-        const std::string uriB = "datafile://root/lock_" + std::to_string(i) + ".bin";
-        io::File::writeAtomic(ioA, spanA, {uriA, false}, toBytes("a"));
-        io::File::writeAtomic(ioB, spanB, {uriB, false}, toBytes("b"));
-        heldA.push_back(lock_sdk::LockHandle::openLockHandle(lockA, spanA, {uriA, true, true, true}));
-        heldB.push_back(lock_sdk::LockHandle::openLockHandle(lockB, spanB, {uriB, true, true, true}));
+        const auto uriA = toOfsnString("datafile://root/lock_" + std::to_string(i) + ".bin");
+        const auto uriB = toOfsnString("datafile://root/lock_" + std::to_string(i) + ".bin");
+        requireOk(io::File::writeAtomic(ioA, spanA, {uriA, false}, toBytes("a")), "writeAtomic lockA");
+        requireOk(io::File::writeAtomic(ioB, spanB, {uriB, false}, toBytes("b")), "writeAtomic lockB");
+        heldA.push_back(requireOk(lock_sdk::LockHandle::openLockHandle(lockA, spanA, {uriA, true, true, true}), "openLockHandle A"));
+        heldB.push_back(requireOk(lock_sdk::LockHandle::openLockHandle(lockB, spanB, {uriB, true, true, true}), "openLockHandle B"));
       }
-      const std::string overflowUri = "datafile://root/overflow.bin";
-      io::File::writeAtomic(ioB, spanB, {overflowUri, false}, toBytes("overflow"));
-      expectError<lock_sdk::OFSLError>(OFSN_ERR_RESOURCE_EXHAUSTED, "全局锁表 128 槽满时必须 fail-closed 返回 OFSN_ERR_RESOURCE_EXHAUSTED", [&] {
-        (void)lock_sdk::LockHandle::openLockHandle(lockB, spanB, {overflowUri, true, true, true});
+      const openfsn::String overflowUri("datafile://root/overflow.bin");
+      requireOk(io::File::writeAtomic(ioB, spanB, {overflowUri, false}, toBytes("overflow")), "writeAtomic overflow");
+      expectError(OFSN_ERR_RESOURCE_EXHAUSTED, "全局锁表 128 槽满时必须 fail-closed 返回 OFSN_ERR_RESOURCE_EXHAUSTED", [&] {
+        return lock_sdk::LockHandle::openLockHandle(lockB, spanB, {overflowUri, true, true, true});
       });
-      heldB.back().unlockAndClose();
+      requireOk(heldB.back().unlockAndClose(), "unlock B back");
       heldB.pop_back();
-      auto recovered = lock_sdk::LockHandle::openLockHandle(lockB, spanB, {overflowUri, true, true, true});
-      recovered.unlockAndClose();
+      auto recovered = requireOk(lock_sdk::LockHandle::openLockHandle(lockB, spanB, {overflowUri, true, true, true}), "openLockHandle recovered");
+      requireOk(recovered.unlockAndClose(), "unlock recovered");
     }
     checkOk(ofsn_filesystem_lock_owner_cleanup(), "最终 filesystem_lock ownerCleanup 幂等清理");
     checkOk(ofsn_filesystem_io_owner_cleanup(), "最终 filesystem_io ownerCleanup 幂等清理");

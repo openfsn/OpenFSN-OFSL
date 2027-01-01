@@ -23,7 +23,6 @@ test('Windows Native filesystem_acl Protected DACL 与 mkstemp 全链路实测',
   for (const required of [
     resolve(aclLibDir, 'ofsl_filesystem_acl.dll'),
     resolve(aclLibDir, 'ofsl_filesystem_acl.lib'),
-    resolve(aclLibDir, 'ofsl_filesystem_acl_cpp_sdk_static.lib'),
     resolve(aclSdkInclude, 'FilesystemAcl.hpp'),
     catalogPath,
   ]) {
@@ -48,7 +47,6 @@ test('Windows Native filesystem_acl Protected DACL 与 mkstemp 全链路实测',
     ],
     output: resolve(workDir, 'filesystem_acl_windows_suite.exe'),
     linkLibraries: [
-      resolve(aclLibDir, 'ofsl_filesystem_acl_cpp_sdk_static.lib'),
       resolve(aclLibDir, 'ofsl_filesystem_acl.lib'),
       'advapi32.lib',
     ],

@@ -10,6 +10,8 @@ import {
   resolveModuleSdkTargetIds,
 } from '../../scripts/generator/load-sdk-targets.mjs';
 import { loadIdl } from '../../scripts/generator/lib/load-idl.mjs';
+import { resolve } from 'node:path';
+import { renderCppSdkHeaderPlans } from '../../scripts/generator/lib/cpp-sdk-sharding.mjs';
 import { buildEmitContext } from '../../scripts/generator/lib/emit-context.mjs';
 import { renderTemplate } from '../../scripts/generator/lib/template-renderer.mjs';
 
@@ -279,24 +281,20 @@ test('空 requires 的 synthetic fixture 不得生成 context 参数', () => {
 test('cpp_sdk 对有 requires 的 storage 函数必须逐操作接收 context 且不得保存借用指针', () => {
   const emitContext = buildStorageEmitContext(storageFixture());
   const init = findFunction(emitContext, 'init');
-  const renderedHeader = renderTemplate(
-    'generator/templates/cpp_sdk/sdk.hpp.ejs',
-    emitContext,
-    [],
-  );
-  const renderedSource = renderTemplate(
-    'generator/templates/cpp_sdk/sdk.cpp.ejs',
-    emitContext,
-    [],
-  );
+  const failures = [];
+  const renderedAll = renderCppSdkHeaderPlans({
+    templatePath: 'generator/templates/cpp_sdk/sdk.hpp.ejs',
+    relativeOutputPath: 'dist/cpp_sdk/storage/Storage.hpp',
+    outputPath: resolve(process.cwd(), 'dist/cpp_sdk/storage/Storage.hpp'),
+  }, emitContext, failures).map((item) => item.text).join('\n');
+  assert.deepEqual(failures, []);
 
   assert.match(init.cAbi.sdk.cppParamList, /(?:OfslContext|ofsn_context_t)[^,]*\bcontext\b/u);
   assert.match(init.cAbi.sdk.cppBody, /ofsn_storage_open\(context\.nativeHandle\(\),\s*handle_,/u);
-  assert.match(renderedHeader, /init\([^)]*\bcontext\b[^)]*,/u);
-  assert.match(renderedHeader, /(?:OfslContext|ofsn_context_t)/u);
-  assert.doesNotMatch(renderedHeader, /setPermissionContext|auth_/u);
-  assert.doesNotMatch(renderedSource, /setPermissionContext|auth_|owner_state_->context/u);
-  assert.match(renderedSource, /ofsn_storage_open\(context\.nativeHandle\(\),\s*handle_,\s*payload_buf, payload_len, nullptr, 0, &out_len\)/u);
+  assert.match(renderedAll, /init\([^)]*\bcontext\b[^)]*,/u);
+  assert.match(renderedAll, /(?:OfslContext|ofsn_context_t)/u);
+  assert.doesNotMatch(renderedAll, /setPermissionContext|auth_|owner_state_->context/u);
+  assert.match(renderedAll, /callBytesOutput\("storage",[\s\S]*ofsn_storage_open\(context\.nativeHandle\(\),\s*handle_,\s*ofsl_payload_buf_, ofsl_payload_len_, b_, c_, l_\)/u);
 });
 
 test('ts_sdk 对 requires 的 storage 必须逐操作接收 OfslContext 并走 canonical C 入口', () => {

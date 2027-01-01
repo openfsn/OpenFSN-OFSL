@@ -112,10 +112,11 @@ export function resolveOfslPackagePlan({ config, modulesRegistry, supportPackage
     descriptor.version = overrides[descriptor.id]?.version ?? suiteVersion;
   }
 
+  const resolvedDependencyKinds = new Set([...dependencyKinds, 'header']);
   const edges = Object.fromEntries(Object.keys(packages).map((id) => [id, {}]));
   const addEdge = (from, to, kinds, source) => {
     if (!packages[from] || !packages[to] || !Array.isArray(kinds) || kinds.length === 0
-      || kinds.some((kind) => !dependencyKinds.has(kind))) {
+      || kinds.some((kind) => !resolvedDependencyKinds.has(kind))) {
       error('OFSL_PACKAGE_PLAN_INPUT_INVALID', source, '实际依赖事实必须引用真实包和明确 kinds');
       return;
     }
@@ -137,6 +138,8 @@ export function resolveOfslPackagePlan({ config, modulesRegistry, supportPackage
     if (binding.exposure !== 'sdk_only' || binding.ownerUnit === binding.consumerUnit) continue;
     const owner = selectOfslSdkComposition(modulesRegistry, binding.ownerUnit);
     addEdge(`unit:${binding.consumerUnit}`, owner?.id, ['sdk'], 'registry.familyValueBindings');
+    // Native Header-Only 依赖跨单元公开值类型头，必须显式声明到 ownerUnit 包的 header 依赖边以闭合组件安装与 CMake 链路。
+    addEdge(`unit:${binding.consumerUnit}`, `unit:${binding.ownerUnit}`, ['header'], 'registry.familyValueBindings');
   }
   for (const [key, manifest] of Object.entries(supportPackages)) {
     if (!supportNames[key]) continue;

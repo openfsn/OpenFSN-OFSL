@@ -143,29 +143,30 @@ void runResourceLifecycleSanitizerChecks() {
   for (auto* item : many) assert(ofsn_file_close(item) == OFSN_OK);
 
   {
-    const openfsn::filesystem_io::OfslContext context(auth);
+    const openfsn::OfslContext context(auth);
     const openfsn::filesystem_io::file::WriteRequest sdkWriteRequest{
-        "datafile://coverage/lifecycle.txt", bytes("lifecycle")};
+        "datafile://coverage/lifecycle.txt",
+        openfsn::Bytes::fromSpan(openfsn::ByteSpan(openfsn::StringView("lifecycle")))};
     const openfsn::filesystem_io::file::OpenRequest sdkOpenRequest{
         "datafile://coverage/lifecycle.txt"};
-    (void)openfsn::filesystem_io::File::writeAll(context, sdkWriteRequest);
-    auto resource = openfsn::filesystem_io::File::open(context, sdkOpenRequest);
-    openfsn::filesystem_io::File::close(resource);
-    bool repeatedCloseRejected = false;
-    try {
-      openfsn::filesystem_io::File::close(resource);
-    } catch (const openfsn::filesystem_io::OFSLError& error) {
-      repeatedCloseRejected = error.code == OFSN_ERR_NOT_INITIALIZED;
-    }
-    assert(repeatedCloseRejected);
+    assert(openfsn::filesystem_io::File::writeAll(context, sdkWriteRequest).ok());
+    auto opened = openfsn::filesystem_io::File::open(context, sdkOpenRequest);
+    assert(opened.ok());
+    auto resource = std::move(opened.value());
+    assert(openfsn::filesystem_io::File::close(resource).ok());
+    const auto repeatedClose = openfsn::filesystem_io::File::close(resource);
+    assert(!repeatedClose.ok() && repeatedClose.code() == OFSN_ERR_NOT_INITIALIZED);
   }
 
   {
-    const openfsn::filesystem_io::OfslContext context(auth);
-    auto explicitResource = openfsn::filesystem_io::File::open(
+    const openfsn::OfslContext context(auth);
+    auto opened = openfsn::filesystem_io::File::open(
         context, openfsn::filesystem_io::file::OpenRequest{"datafile://coverage/lifecycle.txt"});
-    assert(openfsn::filesystem_io::File::read(context, explicitResource, 4).size() == 4);
-    openfsn::filesystem_io::File::close(explicitResource);
+    assert(opened.ok());
+    auto explicitResource = std::move(opened.value());
+    const auto readRes = openfsn::filesystem_io::File::read(context, explicitResource, 4);
+    assert(readRes.ok() && readRes.value().size() == 4);
+    assert(openfsn::filesystem_io::File::close(explicitResource).ok());
   }
 
   assert(ofsn_context_destroy(auth) == OFSN_OK);

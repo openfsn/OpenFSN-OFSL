@@ -34,8 +34,13 @@ int main(int argc, char** argv) {
   }
   try {
     const Context allowed{"[\"network.dns.resolve\"]"};
-    const auto addresses = openfsn::network_dns::DNS::resolve(
-        openfsn::network_dns::OfslContext(allowed.handle), "localhost", std::nullopt);
+    const auto addressesRes = openfsn::network_dns::DNS::resolve(
+        openfsn::network_dns::OfslContext(allowed.handle), "localhost", openfsn::nullopt);
+    if (!addressesRes.ok()) {
+      std::cerr << "DNS 示例执行失败：" << addressesRes.name() << ": " << addressesRes.message() << '\n';
+      return 1;
+    }
+    const auto& addresses = addressesRes.value();
     const bool passed = !addresses.empty();
     std::cout << R"({"schemaVersion":"ofsl-network-example@1","unit":"network_dns","runtime":"native-cpp","caseId":"NET-DNS-RESOLVE-001","status":)"
               << (passed ? R"("pass")" : R"("fail")")

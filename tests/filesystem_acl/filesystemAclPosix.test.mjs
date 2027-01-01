@@ -23,8 +23,7 @@ test('Linux POSIX filesystem_acl 0600 私有文件与扩展 ACL 拒绝实测', {
   const catalogPath = resolve(layout.paths.generated, 'metadata', 'permission-catalog', 'filesystem_acl.json');
 
   const aclSo = resolve(aclLibDir, 'libofsl_filesystem_acl.so');
-  const aclSdkStatic = resolve(aclLibDir, 'libofsl_filesystem_acl_cpp_sdk_static.a');
-  for (const required of [aclSo, aclSdkStatic, resolve(aclSdkInclude, 'FilesystemAcl.hpp'), catalogPath]) {
+  for (const required of [aclSo, resolve(aclSdkInclude, 'FilesystemAcl.hpp'), catalogPath]) {
     assert.ok(existsSync(required), `缺少构建产物：${required}`);
   }
 
@@ -49,7 +48,6 @@ test('Linux POSIX filesystem_acl 0600 私有文件与扩展 ACL 拒绝实测', {
       `-I${resolve(repoRoot, 'cpp/c_api')}`,
       `-I${resolve(repoRoot, 'cpp/runtime')}`,
       resolve(repoRoot, 'tests/filesystem_acl/native/filesystem_acl_posix_suite.cpp'),
-      aclSdkStatic,
       resolve(workDir, 'libofsl_filesystem_acl.so'),
       '-Wl,-rpath,$ORIGIN',
       '-lpthread',

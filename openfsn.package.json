@@ -2,7 +2,7 @@
   "$schema": "./packages/package-config/schema/openfsn-package.v1.schema.json",
   "schemaVersion": 1,
   "name": "@openfsn/ofsl",
-  "version": "2.25.1",
+  "version": "3.0.0",
   "description": "OpenFSN Standard Library (OFSL) — Cross-platform C++20 & WebAssembly standard library with single TypeScript DSL contracts, stable C ABI, post-quantum cryptography, HTTP/2/3/QUIC, SQLite/OPFS, and zero-trust capability permissions.",
   "license": "Apache-2.0",
   "private": true,
@@ -42,7 +42,7 @@
   "dependencies": {},
   "buildDependencies": {
     "@openfsn/codegen-kit": "0.9.0",
-    "@openfsn/package-config": "1.1.0"
+    "@openfsn/package-config": "2.0.0"
   },
   "directories": {
     "source": [

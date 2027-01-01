@@ -136,8 +136,8 @@ test('合库保留的旧成员 consumer target 也必须预检冲突', () => {
   ] } }), 'OFSL_NATIVE_TARGET_CONFLICT');
 });
 
-test('库组不得占用原 CMake owner 的 Runtime 或 SDK wrapper target', () => {
-  for (const id of ['runtime', 'logger_cpp_sdk_static']) {
+test('库组不得占用原 CMake owner 的 Runtime 或内部对象保留 target', () => {
+  for (const id of ['runtime', 'logger_native_objects']) {
     assertInvalid(plan({ native: { libraryGroups: [{ id, packages: ['unit:logger'] }] } }, {
       nativeFacts: { reservedTargets: [{ target: `ofsl_${id}`, owner: '原 CMake owner' }] },
     }), 'OFSL_NATIVE_TARGET_CONFLICT');
@@ -204,51 +204,66 @@ test('HTTP family SDK 依赖真实 Network composition，独立 Core 版本仍�
   assert.deepEqual(failures, []);
   assert.ok(bindings.familyValueBindings.length > 0);
   assert.ok(bindings.familyValueBindings.every((binding) => binding.tsModuleSpecifier === networkName));
-  assert.deepEqual(http.dependencies['unit:network_capability'], { range: '7.0.0', kinds: ['static'], version: '7.0.0' });
+  assert.deepEqual(http.dependencies['unit:network_capability'], { range: '7.0.0', kinds: ['header', 'static'], version: '7.0.0' });
   assert.deepEqual(getOfslNativeLibraryPlan(result, ['unit:network_http'])[0].dependencies, [
     { id: 'support:network-runtime', kind: 'dynamic', version: result.suiteVersion, consumers: ['network_http'] },
     { id: 'unit:network_capability', kind: 'static', version: '7.0.0', consumers: ['network_http'] },
   ]);
 });
 
-test('support:network-runtime 仅对 7 个共享 runtime 网络单元生成 Native dynamic 边且不进入 Web npm 依赖', () => {
+test('support:network-runtime 与 unit:network_capability 仅对 7 个共享 runtime 网络单元生成 Native 闭合依赖且不进入 Web npm 依赖', () => {
   const result = plan();
   assert.equal(result.valid, true, JSON.stringify(result.diagnostics));
   const runtimePkg = getOfslPackage(result, 'support:network-runtime');
+  const capabilityPkg = getOfslPackage(result, 'unit:network_capability');
   assert.equal(runtimePkg.name, '@openfsn/ofsl-network-runtime');
   assert.equal(runtimePkg.kind, 'support');
   assert.equal(runtimePkg.version, result.suiteVersion);
+  assert.equal(capabilityPkg.name, '@openfsn/ofsl-network_capability');
   assert.deepEqual(getOfslNativeLibraryPlan(result, ['support:network-runtime']), []);
   for (const unit of ['network_dns', 'network_tcp', 'network_udp', 'network_http', 'network_websocket', 'network_server', 'network_quic']) {
     const unitPkg = getOfslPackage(result, `unit:${unit}`);
     assert.deepEqual(unitPkg.dependencies['support:network-runtime'], {
       range: runtimePkg.version, kinds: ['dynamic'], version: runtimePkg.version,
     });
-    assert.equal(Object.hasOwn(ofslNpmDependencies(result, unitPkg), '@openfsn/ofsl-network-runtime'), false);
+    assert.deepEqual(unitPkg.dependencies['unit:network_capability'], {
+      range: capabilityPkg.version, kinds: ['header'], version: capabilityPkg.version,
+    });
+    const npmDeps = ofslNpmDependencies(result, unitPkg);
+    assert.equal(Object.hasOwn(npmDeps, '@openfsn/ofsl-network-runtime'), false);
+    assert.equal(Object.hasOwn(npmDeps, '@openfsn/ofsl-network_capability'), false);
   }
   assert.deepEqual(getOfslPackage(result, 'composition:network').dependencies['support:network-runtime'], {
     range: runtimePkg.version, kinds: ['dynamic'], version: runtimePkg.version,
   });
+  assert.equal(getOfslPackage(result, 'composition:network').dependencies['unit:network_capability'], undefined);
   for (const unit of ['network_capability', 'crypto_primitives']) {
     assert.equal(getOfslPackage(result, `unit:${unit}`).dependencies['support:network-runtime'], undefined);
+    assert.equal(getOfslPackage(result, `unit:${unit}`).dependencies['unit:network_capability'], undefined);
   }
 });
 
-test('Network 内部 family 引用保留真实 npm 边，composition 不产生自依赖', () => {
+test('Network 内部 family 引用保留真实 npm 与 Native header 边，composition 不产生自依赖', () => {
   const result = plan({ packages: { 'composition:network': { version: '5.0.0' } } });
   assert.equal(result.valid, true, JSON.stringify(result.diagnostics));
   for (const unit of ['network_dns', 'network_tcp', 'network_udp']) {
     assert.deepEqual(getOfslPackage(result, `unit:${unit}`).dependencies['composition:network'], {
       range: '5.0.0', kinds: ['sdk'], version: '5.0.0',
     });
-    assert.equal(getOfslPackage(result, `unit:${unit}`).dependencies['unit:network_capability'], undefined);
+    assert.deepEqual(getOfslPackage(result, `unit:${unit}`).dependencies['unit:network_capability'], {
+      range: result.suiteVersion, kinds: ['header'], version: result.suiteVersion,
+    });
   }
   assert.equal(getOfslPackage(result, 'composition:network').dependencies['composition:network'], undefined);
+  assert.equal(getOfslPackage(result, 'composition:network').dependencies['unit:network_capability'], undefined);
 });
 
-test('family SDK 不接受伪 unit 边且不把非 sdk_only binding 当作实际 npm 依赖', () => {
+test('family SDK 拒绝在 header 边上伪造 sdk 种类或声明无事实边，且非 sdk_only 不生成依赖', () => {
   assertInvalid(plan({ packages: { 'composition:network_http': { dependencies: {
-    'unit:network_capability': { range: '^2.0.0', kinds: ['sdk'] },
+    'unit:network_capability': { range: '^3.0.0', kinds: ['sdk'] },
+  } } } }), 'OFSL_PACKAGE_DEPENDENCY_KIND_UNKNOWN');
+  assertInvalid(plan({ packages: { 'composition:network_http': { dependencies: {
+    'unit:network_dns': { range: '^3.0.0', kinds: ['sdk'] },
   } } } }), 'OFSL_PACKAGE_DEPENDENCY_EDGE_UNKNOWN');
   const modulesRegistry = structuredClone(registry);
   modulesRegistry.familyValueBindings = [{ ...registry.familyValueBindings.find((binding) => binding.consumerUnit === 'network_http'), exposure: 'internal' }];

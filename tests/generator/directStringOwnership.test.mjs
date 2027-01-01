@@ -10,6 +10,7 @@ import {
 const ownerPath = 'scripts/generator/lib/emit-context.mjs';
 const marshalPath = 'scripts/generator/lib/emit-context-sdk-input-marshal.mjs';
 const cppPath = 'scripts/generator/lib/emit-context-sdk-methods.mjs';
+const cppV2Path = 'scripts/generator/lib/emit-context-sdk-v2-cpp-methods.mjs';
 const modelPath = 'scripts/generator/lib/emit-context-sdk-model.mjs';
 const preamblePath = 'scripts/generator/lib/emit-context-sdk-preamble.mjs';
 const emitContextPath = 'scripts/generator/lib/emit-context.mjs';
@@ -27,8 +28,8 @@ test('marshalKind 与 C 输入指针类型必须只由共享 carrier owner 分�
 });
 
 test('C++ C 调用 carrier 不得绕过 marshalKind 再按 abiKind 猜测 string', async () => {
-  const source = await readFile(cppPath, 'utf8');
-  const body = functionBody(source, 'function buildCppSdkMethodBody');
+  const source = await readFile(cppV2Path, 'utf8');
+  const body = functionBody(source, 'function buildCppInputMarshalLines');
   assert.doesNotMatch(body, /param\.abiKind === 'string'\s*\?\s*`reinterpret_cast<const char\*>/);
   assert.match(body, /param\.(?:marshalKind|cInputPointerType)/);
 });

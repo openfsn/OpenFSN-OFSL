@@ -26,10 +26,8 @@ import {
 import {
   buildCppSdkOwnerHeaderParts,
   isCppSdkHeaderPlan,
-  isCppSdkImplementationPlan,
   reconcileCppSdkArtifacts,
   renderCppSdkHeaderPlans,
-  renderCppSdkImplementationPlans,
   validateCppSdkArtifactSizes,
 } from './lib/cpp-sdk-sharding.mjs';
 import {
@@ -425,7 +423,6 @@ function renderArtifactPlans(plans, emitContext, cli, failures) {
     if (isCppMatrixMainPlan(plan)) return renderCppMatrixMainPlans(plan, emitContext, failures, options);
     if (isCAbiGluePlan(plan)) return renderCAbiGluePlans(plan, emitContext, failures, options);
     if (isCppSdkHeaderPlan(plan)) return renderCppSdkHeaderPlans(plan, emitContext, failures, options);
-    if (isCppSdkImplementationPlan(plan)) return renderCppSdkImplementationPlans(plan, emitContext, failures, options);
     if (isV2TsSdkOwnerPlan(plan)) return renderV2TsSdkOwnerPlans(plan, emitContext, failures, options);
     const rendered = renderPlannedArtifact(plan, emitContext, failures, options);
     return rendered ? [rendered] : [];

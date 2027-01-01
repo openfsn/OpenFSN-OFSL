@@ -24,7 +24,6 @@ import {
 import {
   nativeBinaryArtifactSpecs,
   nativeDemoArtifactSpec,
-  resolveNativeCppSdkMode,
 } from '../native/native-artifact-specs.mjs';
 import { materializeUnitCmakeConfig } from './materialize-cmake-config.mjs';
 import { listFoundationTypeScriptArtifacts } from './materialize-ofstd-package.mjs';
@@ -33,10 +32,10 @@ import { copyPermissionCatalogs, permissionCatalogDirectory, permissionCatalogEn
 import {
   isTypeScriptSourceArtifact,
   listCppSdkOwnerHeaderClosure,
-  listModuleCppSupportHeaders,
   listV2OwnerArtifacts,
-  requireCppSdkSourcePlan,
 } from './materialize-delivery-inventory.mjs';
+
+const cppRuntimeHeaders = ['ofsn_cpp_sdk_base.hpp', 'ofsn_cpp_json.hpp'];
 
 export function copyModuleSurfaces(ctx) {
   const { moduleNames, sourceRoot, layout, deliverySurface, deliveryRoot, packagePlan } = ctx;
@@ -107,6 +106,9 @@ function copyFoundationCppSurface(ctx) {
   for (const header of listCppSdkOwnerHeaderClosure('foundation', sdkSurface, ctx.layout.paths.generated, ctx.sourceRoot)) {
     copyRequired(ctx, `dist/cpp_sdk/foundation/${header}`, `modules/foundation/cpp/include/${header}`);
   }
+  for (const header of cppRuntimeHeaders) {
+    copyRequired(ctx, `cpp/runtime/${header}`, `modules/foundation/cpp/include/${header}`);
+  }
   for (const header of ['ofsn_alloc.h', 'ofsn_abi.h', 'ofsn_authority.h', 'ofsn_context.h', 'ofsn_runtime_debug.h', 'ofsn_policy.h', 'ofsn_runtime.h', 'ofsn_random.h', 'ofsn_security_limits.h', 'ofsn_status.h']) {
     copyRequired(ctx, `cpp/runtime/${header}`, `modules/foundation/cpp/include/${header}`);
   }
@@ -135,7 +137,9 @@ function copyModuleCppSurface(ctx, moduleName) {
     if (ownerHeader === `${sdkSurface}Types.hpp`) continue;
     copyRequired(ctx, `dist/cpp_sdk/${moduleName}/${ownerHeader}`, `modules/${moduleName}/cpp/include/${ownerHeader}`);
   }
-  copyCppSdkSourcePlan(ctx, moduleName, sdkSurface, `modules/${moduleName}/cpp/src`);
+  for (const header of cppRuntimeHeaders) {
+    copyRequired(ctx, `cpp/runtime/${header}`, `modules/${moduleName}/cpp/include/${header}`);
+  }
   copyRequired(ctx, `cpp/c_api/ofsn_${moduleName}.h`, `modules/${moduleName}/cpp/include/ofsn_${moduleName}.h`);
   copyRequired(ctx, 'cpp/runtime/ofsn_authority.h', `modules/${moduleName}/cpp/include/ofsn_authority.h`);
   copyRequired(ctx, 'cpp/runtime/ofsn_context.h', `modules/${moduleName}/cpp/include/ofsn_context.h`);
@@ -146,17 +150,7 @@ function copyModuleCppSurface(ctx, moduleName) {
   copyRequired(ctx, 'cpp/runtime/ofsn_alloc.h', `modules/${moduleName}/cpp/include/ofsn_alloc.h`);
   copyRequired(ctx, 'cpp/runtime/ofsn_security_limits.h', `modules/${moduleName}/cpp/include/ofsn_security_limits.h`);
   copyRequired(ctx, 'cpp/runtime/ofsn_status.h', `modules/${moduleName}/cpp/include/ofsn_status.h`);
-  for (const { source, destination } of listModuleCppSupportHeaders(moduleName)) {
-    copyRequired(ctx, source, destination);
-  }
   copyModuleNativeLibs(ctx, moduleName, `modules/${moduleName}/cpp`);
-}
-
-function copyCppSdkSourcePlan(ctx, moduleName, sdkSurface, destination) {
-  const plan = requireCppSdkSourcePlan(moduleName, sdkSurface, ctx.sourceRoot, ctx.layout.paths.generated);
-  for (const artifact of [...plan.sources, ...plan.privateSupport, `${sdkSurface}.sources.json`]) {
-    copyRequired(ctx, `dist/cpp_sdk/${moduleName}/${artifact}`, `${destination}/${artifact}`);
-  }
 }
 
 function copyModuleWasmSurface(ctx, moduleName) {
@@ -241,20 +235,18 @@ function copyOwnerArtifacts(ctx, moduleName, surface, ownerArtifacts) {
 }
 
 function copyModuleNativeLibs(ctx, moduleName, scope) {
-  const profile = loadModulesRegistry({ rootDir: ctx.sourceRoot }).modules?.[moduleName];
+  const registry = loadModulesRegistry({ rootDir: ctx.sourceRoot });
+  const profile = registry.modules?.[moduleName];
   if (!profile) throw new Error(`未知 Native artifact 模块：${moduleName}`);
-  const cppSdkMode = scope === 'cpp' || scope.endsWith('/cpp')
-    ? resolveNativeCppSdkMode({ unit: moduleName, family: profile.family })
-    : 'none';
   const [library] = getOfslNativeLibraryPlan(ctx.packagePlan, [`unit:${moduleName}`]);
-  for (const spec of nativeBinaryArtifactSpecs({ unit: moduleName, cppSdkMode, library,
+  for (const spec of nativeBinaryArtifactSpecs({ unit: moduleName, library,
     nativeRoot: resolve(ctx.layout.paths.libraries, 'native') })) {
     const filename = spec.path.split('/').at(-1);
     copyRequiredNativeArtifact(ctx, spec.path, `${scope}/${spec.deliveryKind}/${spec.deliveryDirectory}/${filename}`);
   }
   if (ctx.deliverySurface === 'full' && scope.endsWith('/cpp') && profile.family !== 'network') {
     materializeUnitCmakeConfig({ scopeRoot: resolve(ctx.deliveryRoot, scope), unit: moduleName,
-      packagePlan: ctx.packagePlan, family: profile.family, sourceRoot: ctx.sourceRoot,
+      packagePlan: ctx.packagePlan, registry, family: profile.family, sourceRoot: ctx.sourceRoot,
       libraryScopeRoot: library.units.every((unit) => ctx.moduleNames.includes(unit))
         ? resolve(ctx.deliveryRoot, 'modules', library.units[0], 'cpp') : resolve(ctx.deliveryRoot, scope) });
   }

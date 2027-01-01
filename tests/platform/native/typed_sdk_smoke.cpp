@@ -5,14 +5,12 @@
 #include <TargetConditionals.h>
 #endif
 
-#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <iostream>
-#include <optional>
 #include <stdexcept>
 #include <string>
-#include <string_view>
+#include <utility>
 
 namespace {
 
@@ -46,38 +44,42 @@ ofsn_context_t* createContext(const std::string& permissions) {
   return context;
 }
 
+template <typename T>
+T requireOk(openfsn::Result<T>&& res, const char* label) {
+  if (!res.ok()) {
+    throw std::runtime_error(std::string(label) + " 失败 code=" + std::to_string(res.code()));
+  }
+  if constexpr (!std::is_void_v<T>) return std::move(res.value());
+}
+
 }  // namespace
 
 int main() {
   try {
     auto* denied = createContext("[]");
-    try {
+    {
       const openfsn::platform::OfslContext context(denied);
-      static_cast<void>(openfsn::platform::Runtime::info(context, std::nullopt));
-      throw std::runtime_error("platform typed SDK 错 scope 未拒绝");
-    } catch (const openfsn::platform::OFSLError& error) {
-      if (error.code != OFSN_ERR_PERMISSION_DENIED) throw;
-    }
-    try {
-      const openfsn::platform::OfslContext context(denied);
-      static_cast<void>(openfsn::platform::System::info(context, std::nullopt));
-      throw std::runtime_error("platform typed SDK System.info 错 scope 未拒绝");
-    } catch (const openfsn::platform::OFSLError& error) {
-      if (error.code != OFSN_ERR_PERMISSION_DENIED) throw;
-    }
-    try {
-      const openfsn::platform::OfslContext context(denied);
-      static_cast<void>(openfsn::platform::Capability::list(context, std::nullopt, std::nullopt));
-      throw std::runtime_error("platform typed SDK Capability.list 错 scope 未拒绝");
-    } catch (const openfsn::platform::OFSLError& error) {
-      if (error.code != OFSN_ERR_PERMISSION_DENIED) throw;
+      const auto rtRes = openfsn::platform::Runtime::info(context, openfsn::nullopt);
+      if (rtRes.ok() || rtRes.code() != OFSN_ERR_PERMISSION_DENIED) {
+        throw std::runtime_error("platform typed SDK 错 scope 未拒绝");
+      }
+      const auto sysRes = openfsn::platform::System::info(context, openfsn::nullopt);
+      if (sysRes.ok() || sysRes.code() != OFSN_ERR_PERMISSION_DENIED) {
+        throw std::runtime_error("platform typed SDK System.info 错 scope 未拒绝");
+      }
+      const auto capRes = openfsn::platform::Capability::list(context, openfsn::nullopt, openfsn::nullopt);
+      if (capRes.ok() || capRes.code() != OFSN_ERR_PERMISSION_DENIED) {
+        throw std::runtime_error("platform typed SDK Capability.list 错 scope 未拒绝");
+      }
     }
     ofsn_context_destroy(denied);
 
     auto* allowed = createContext("[\"platform.runtime.read\",\"platform.system.read\",\"platform.capability.read\"]");
     const openfsn::platform::OfslContext context(allowed);
-    const auto result = openfsn::platform::Runtime::info(
-        context, openfsn::platform::QueryOptions{60'000});
+    const auto result = requireOk(
+        openfsn::platform::Runtime::info(
+            context, openfsn::Optional<openfsn::platform::QueryOptions>(openfsn::platform::QueryOptions{60'000})),
+        "platform typed SDK Runtime.info");
     if (result.meta.source != expectedSource()
         || result.meta.visibility != openfsn::platform::Visibility::PUBLIC
         || result.meta.coverage != openfsn::platform::Coverage::COMPLETE
@@ -89,17 +91,21 @@ int main() {
         || *result.data.executionKind != "NATIVE"
         || !result.data.processArchitecture.has_value()
         || *result.data.processArchitecture != "X64"
-        || result.data.pointerBits != 64U
-        || result.data.byteOrder != "LITTLE") {
+        || !result.data.pointerBits.has_value()
+        || *result.data.pointerBits != 64U
+        || !result.data.byteOrder.has_value()
+        || *result.data.byteOrder != "LITTLE") {
       throw std::runtime_error("platform typed SDK RuntimeInfo 映射错误");
     }
     if (result.meta.observedAtUtc.size() != 24
-        || result.meta.observedAtUtc.back() != 'Z') {
+        || result.meta.observedAtUtc[result.meta.observedAtUtc.size() - 1U] != 'Z') {
       throw std::runtime_error("platform typed SDK UTC 时间格式错误");
     }
 
-    const auto systemResult = openfsn::platform::System::info(
-        context, openfsn::platform::QueryOptions{60'000});
+    const auto systemResult = requireOk(
+        openfsn::platform::System::info(
+            context, openfsn::Optional<openfsn::platform::QueryOptions>(openfsn::platform::QueryOptions{60'000})),
+        "platform typed SDK System.info");
     if (systemResult.meta.source != expectedSource()
         || systemResult.meta.visibility != openfsn::platform::Visibility::PUBLIC
         || systemResult.meta.coverage != openfsn::platform::Coverage::COMPLETE
@@ -107,7 +113,7 @@ int main() {
         || !systemResult.meta.issues.empty()) {
       throw std::runtime_error("platform typed SDK System.info meta 映射错误");
     }
-    const std::array<const std::optional<std::string>*, 6> systemFields = {
+    const std::array<const openfsn::Optional<openfsn::String>*, 6> systemFields = {
         &systemResult.data.family,
         &systemResult.data.name,
         &systemResult.data.version,
@@ -116,17 +122,18 @@ int main() {
         &systemResult.data.kernelVersion,
     };
     for (const auto* field : systemFields) {
-      if (!field->has_value() || field->value().empty()) {
+      if (!field->has_value() || (**field).empty()) {
         throw std::runtime_error("platform typed SDK System.info 字段缺失");
       }
     }
     if (systemResult.meta.observedAtUtc.size() != 24
-        || systemResult.meta.observedAtUtc.back() != 'Z') {
+        || systemResult.meta.observedAtUtc[systemResult.meta.observedAtUtc.size() - 1U] != 'Z') {
       throw std::runtime_error("platform typed SDK System.info UTC 时间格式错误");
     }
 
-    const auto capabilityResult = openfsn::platform::Capability::list(
-        context, std::nullopt, std::nullopt);
+    const auto capabilityResult = requireOk(
+        openfsn::platform::Capability::list(context, openfsn::nullopt, openfsn::nullopt),
+        "platform typed SDK Capability.list");
     if (capabilityResult.meta.source != expectedSource()
         || capabilityResult.meta.visibility != openfsn::platform::Visibility::PUBLIC
         || capabilityResult.meta.coverage != openfsn::platform::Coverage::COMPLETE
@@ -138,7 +145,7 @@ int main() {
         || capabilityResult.items.size() != 25U) {
       throw std::runtime_error("platform typed SDK Capability.list meta 或数量错误");
     }
-    constexpr std::array<std::pair<std::string_view, openfsn::platform::DeviceCategory>, 25> capabilities = {{
+    constexpr std::array<std::pair<const char*, openfsn::platform::DeviceCategory>, 25> capabilities = {{
         {"platform.System.info", openfsn::platform::DeviceCategory::OTHER},
         {"platform.Runtime.info", openfsn::platform::DeviceCategory::OTHER},
         {"platform.Machine.info", openfsn::platform::DeviceCategory::OTHER},
@@ -182,11 +189,15 @@ int main() {
       }
     }
     if (capabilityResult.meta.observedAtUtc.size() != 24
-        || capabilityResult.meta.observedAtUtc.back() != 'Z') {
+        || capabilityResult.meta.observedAtUtc[capabilityResult.meta.observedAtUtc.size() - 1U] != 'Z') {
       throw std::runtime_error("platform typed SDK Capability.list UTC 时间格式错误");
     }
-    const auto ramCapabilities = openfsn::platform::Capability::list(
-        context, openfsn::platform::DeviceCategory::RAM, std::nullopt);
+    const auto ramCapabilities = requireOk(
+        openfsn::platform::Capability::list(
+            context,
+            openfsn::Optional<openfsn::platform::DeviceCategory>(openfsn::platform::DeviceCategory::RAM),
+            openfsn::nullopt),
+        "platform typed SDK Capability.list RAM");
     if (ramCapabilities.items.size() != 2U
         || !ramCapabilities.totalCount.has_value()
         || *ramCapabilities.totalCount != 2U
@@ -196,10 +207,12 @@ int main() {
         || ramCapabilities.items[1].name != "platform.RAM.listModules") {
       throw std::runtime_error("platform typed SDK Capability.list 分类筛选错误");
     }
-    const auto limitedCapabilities = openfsn::platform::Capability::list(
-        context,
-        std::nullopt,
-        openfsn::platform::ListOptions{std::nullopt, 1U});
+    const auto limitedCapabilities = requireOk(
+        openfsn::platform::Capability::list(
+            context,
+            openfsn::nullopt,
+            openfsn::Optional<openfsn::platform::ListOptions>(openfsn::platform::ListOptions{openfsn::nullopt, 1U})),
+        "platform typed SDK Capability.list limited");
     if (limitedCapabilities.items.size() != 1U
         || !limitedCapabilities.truncated
         || !limitedCapabilities.totalCount.has_value()

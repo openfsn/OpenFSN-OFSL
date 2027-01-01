@@ -7,11 +7,11 @@ import { buildEmitContext } from '../../scripts/generator/lib/emit-context.mjs';
 import { renderTemplate } from '../../scripts/generator/lib/template-renderer.mjs';
 import {
   renderCppSdkHeaderPlans,
-  renderCppSdkImplementationPlans,
 } from '../../scripts/generator/lib/cpp-sdk-sharding.mjs';
-import { runNativeFixture, runNativeSyntaxCheck } from '../../scripts/native/run-with-vcvars.mjs';
+import { runNativeSyntaxCheck } from '../../scripts/native/run-with-vcvars.mjs';
 import { resolveOfslOutputLayout } from '../../scripts/lib/ofsl-output-layout.mjs';
-import { buildMultiOwnerFixtureContext } from './deferredCallbackFixtures.mjs';
+import { runCommandResult } from '../framework/run-command.mjs';
+import { buildMultiOwnerFixtureContext, findCompiler, runCompiler } from './deferredCallbackFixtures.mjs';
 
 const repoRoot = resolve(import.meta.dirname, '../..');
 const tempRoot = resolve(repoRoot, 'temp/p42-cpp-output-include-fix-20261016');
@@ -23,8 +23,8 @@ for (const moduleName of ['composite', 'language']) {
     writeFileSync(resolve(tempRoot, 'README.md'), '# C++ SDK 生成头依赖回归临时目录\n\n归属：Plan0042 C++ SDK 生成头依赖修复；仅存放本测试夹具与复核日志。\n', 'utf8');
     const workspace = mkdtempSync(resolve(tempRoot, `${moduleName}-`));
     try {
-      const { sdkRoot, sources, ownerHeaders } = generateFixture(moduleName, workspace);
-      const units = [...sources];
+      const { sdkRoot, ownerHeaders } = generateFixture(moduleName, workspace);
+      const units = [];
       for (const [index, header] of [`${registry.modules[moduleName].sdkSurface}.hpp`, ...ownerHeaders].entries()) {
         const unit = resolve(sdkRoot, `header-${index}.cpp`);
         writeFileSync(unit, `#include "${header}"\n`, 'utf8');
@@ -34,6 +34,7 @@ for (const moduleName of ['composite', 'language']) {
         cwd: workspace,
         sources: units,
         includeDirectories: fixtureIncludeDirectories(moduleName, workspace, sdkRoot),
+        extraArguments: process.platform === 'win32' ? ['/EHs-c-', '/D_HAS_EXCEPTIONS=0'] : ['-fno-exceptions'],
       });
       assert.equal(results.length, units.length, '每个独立编译单元都必须返回真实编译结果');
       for (const result of results) {
@@ -85,23 +86,20 @@ test('同 namespace 的多个 C++ deferred owner 分片须按任一 include 顺�
       const source = resolve(workspace, `include-order-${index}.cpp`);
       writeFileSync(source, `#include "${headers[0]}"
 #include "${headers[1]}"
-#include <cstdint>
-#include <span>
 #include <type_traits>
-#include <utility>
 
 using namespace openfsn::deferred_fixture;
-using AlphaScope = decltype(std::declval<ResolveDeferredOperation&>().requestTake());
-using BetaScope = decltype(std::declval<TranslateDeferredOperation&>().requestTake());
-static_assert(std::is_same_v<AlphaScope, CallbackScope>);
-static_assert(std::is_same_v<BetaScope, CallbackScope>);
-static_assert(!std::is_default_constructible_v<CallbackScope>);
+using AlphaScopeResult = decltype(::std::declval<ResolveDeferredOperation&>().requestTake());
+using BetaScopeResult = decltype(::std::declval<TranslateDeferredOperation&>().requestTake());
+static_assert(::std::is_same_v<AlphaScopeResult, ::openfsn::Result<CallbackScope>>);
+static_assert(::std::is_same_v<BetaScopeResult, ::openfsn::Result<CallbackScope>>);
+static_assert(!::std::is_default_constructible_v<CallbackScope>);
 
-void use_each_owner(ResolveDeferredOperation& alpha, TranslateDeferredOperation& beta) {
+void use_each_owner(ResolveDeferredOperation& alpha, TranslateDeferredOperation& beta) noexcept {
   const auto alphaScope = alpha.requestTake();
   const auto betaScope = beta.requestTake();
-  (void)ResolveDeferredOperation::start(std::span<const std::uint8_t>{}, alphaScope);
-  (void)TranslateDeferredOperation::start(std::span<const std::uint8_t>{}, betaScope);
+  if (alphaScope.ok()) (void)ResolveDeferredOperation::start(::openfsn::ByteSpan{}, alphaScope.value());
+  if (betaScope.ok()) (void)TranslateDeferredOperation::start(::openfsn::ByteSpan{}, betaScope.value());
 }
 `, 'utf8');
       return source;
@@ -119,10 +117,10 @@ openfsn::deferred_fixture::CallbackScope forge_default_scope() {
 #include "owners/Beta.hpp"
 
 void forge_scope(openfsn::deferred_fixture::CallbackScope& scope) {
-  scope.ownerToken = 1;
-  scope.generation = 2;
-  scope.requestToken = 3;
-  scope.causalToken = 4;
+  scope.owner_ = 1;
+  scope.gen_ = 2;
+  scope.req_ = 3;
+  scope.causal_ = 4;
 }
 `, 'utf8');
 
@@ -131,6 +129,7 @@ void forge_scope(openfsn::deferred_fixture::CallbackScope& scope) {
       cwd: workspace,
       sources: units,
       includeDirectories: [workspace, resolve(repoRoot, 'cpp/runtime'), sdkRoot],
+      extraArguments: process.platform === 'win32' ? ['/EHs-c-', '/D_HAS_EXCEPTIONS=0'] : ['-fno-exceptions'],
     });
     assert.equal(results.length, units.length, '两个 include 顺序和两个非法访问样例都必须返回真实编译结果');
     assert.equal(results[0].status, 0, `${results[0].source}\n${results[0].stdout ?? ''}\n${results[0].stderr ?? ''}`);
@@ -142,7 +141,7 @@ void forge_scope(openfsn::deferred_fixture::CallbackScope& scope) {
     const tokenDiagnostic = `${results[3].stdout ?? ''}\n${results[3].stderr ?? ''}`;
     assert.notEqual(results[3].status, 0, '外部代码不得写入 CallbackScope 的四个 token');
     assert.match(tokenDiagnostic, /private|inaccessible|C2248/iu);
-    for (const token of ['ownerToken', 'generation', 'requestToken', 'causalToken']) {
+    for (const token of ['owner_', 'gen_', 'req_', 'causal_']) {
       assert.ok(tokenDiagnostic.includes(token), `编译器诊断必须指出外部写入的 ${token} 不可访问：\n${tokenDiagnostic}`);
     }
   } finally {
@@ -150,13 +149,16 @@ void forge_scope(openfsn::deferred_fixture::CallbackScope& scope) {
   }
 });
 
-test('deferred start 必须传递 canonical resource 的真实 handle 并拒绝空或已失效资源', { timeout: 120_000 }, () => {
+test('deferred start 必须传递 canonical resource 的真实 handle 并拒绝空或已失效资源', { timeout: 120_000 }, (t) => {
+  const compiler = findCompiler();
+  if (!compiler) return t.skip('本机无可用 C++ 编译器');
   mkdirSync(tempRoot, { recursive: true });
   const workspace = mkdtempSync(resolve(tempRoot, 'resource-runtime-'));
   try {
-    const { sdkRoot, sources } = generateFixture('language', workspace);
+    const { sdkRoot } = generateFixture('language', workspace);
     const source = resolve(workspace, 'resource-runtime.cpp');
     writeFileSync(source, `#include "Language.hpp"
+#include <stdlib.h>
 struct ofsn_language { int value; };
 struct ofsn_language_trans_operation_t { int value; };
 static ofsn_language handle{7};
@@ -165,6 +167,11 @@ static int starts = 0;
 static int requestTakes = 0;
 static int destroyed = 0;
 extern "C" {
+void* ofsn_alloc(uint64_t size) { return malloc(static_cast<size_t>(size ? size : 1U)); }
+void* ofsn_realloc(void* ptr, uint64_t size) { return realloc(ptr, static_cast<size_t>(size ? size : 1U)); }
+void ofsn_free(void* ptr) { free(ptr); }
+const char* ofsn_status_name_get(ofsn_status_t) { return "OFSN_ERR_NOT_INITIALIZED"; }
+const char* ofsn_status_message_get(ofsn_status_t) { return "not initialized"; }
 ofsn_status_t ofsn_language_create(ofsn_language_t** output) { *output = &handle; return OFSN_OK; }
 ofsn_status_t ofsn_language_configure(ofsn_language_t*, const uint8_t*, uint64_t) { return OFSN_OK; }
 ofsn_status_t ofsn_language_trans(ofsn_language_t*, const uint8_t*, uint64_t, const uint8_t*, uint64_t, uint8_t*, uint64_t, uint64_t*) { return OFSN_ERR_INTERNAL; }
@@ -189,36 +196,49 @@ ofsn_status_t ofsn_language_trans_operation_destroy(ofsn_language_trans_operatio
 }
 int main() {
   using namespace openfsn::language;
-  const std::vector<std::uint8_t> input{15}, options{16};
+  const uint8_t inputRaw[] = {15};
+  const uint8_t optionsRaw[] = {16};
+  const ::openfsn::ByteSpan input(inputRaw);
+  const ::openfsn::ByteSpan options(optionsRaw);
   Language empty;
-  try { auto pending = TransDeferredOperation::start(empty, input, options); return 1; }
-  catch (const OFSLError& error) { if (error.code != OFSN_ERR_NOT_INITIALIZED || starts != 0) return 2; }
-  auto live = Language::create();
+  {
+    auto pending = TransDeferredOperation::start(empty, input, options);
+    if (pending.ok() || pending.error().code != OFSN_ERR_NOT_INITIALIZED || starts != 0) return 1;
+  }
+  auto liveRes = Language::create();
+  if (!liveRes.ok()) return 2;
+  Language live = ::openfsn::detail::mv(liveRes.value());
+  {
+    auto pendingRes = TransDeferredOperation::start(live, input, options);
+    if (!pendingRes.ok() || starts != 1) return 3;
+    auto scopeRes = pendingRes.value().requestTake();
+    if (!scopeRes.ok() || scopeRes.value().requestBytes.size() != 1 || scopeRes.value().requestBytes[0] != 17 || requestTakes != 2) return 4;
+    pendingRes.value().destroy();
+    {
+      auto scoped = TransDeferredOperation::start(live, input, options, scopeRes.value());
+      if (!scoped.ok()) return 5;
+    }
+  }
+  if (starts != 2 || destroyed != 2) return 6;
+  live.dispose();
   {
     auto pending = TransDeferredOperation::start(live, input, options);
-    if (starts != 1) return 3;
-    const auto scope = pending.requestTake();
-    if (scope.requestBytes != std::vector<std::uint8_t>{17} || requestTakes != 2) return 4;
-    pending.destroy();
-    { auto scoped = TransDeferredOperation::start(live, input, options, scope); }
+    if (pending.ok() || pending.error().code != OFSN_ERR_NOT_INITIALIZED || starts != 2 || destroyed != 2) return 7;
   }
-  if (starts != 2 || destroyed != 2) return 5;
-  live.dispose();
-  try { auto pending = TransDeferredOperation::start(live, input, options); return 6; }
-  catch (const OFSLError& error) { if (error.code != OFSN_ERR_NOT_INITIALIZED || starts != 2 || destroyed != 2) return 7; }
   return 0;
 }
 `, 'utf8');
-    const result = runNativeFixture({
-      cwd: workspace,
-      sources: [source, ...sources, resolve(repoRoot, 'cpp/runtime/ofsn_runtime.cpp')],
-      includeDirectories: fixtureIncludeDirectories('language', workspace, sdkRoot),
-      output: resolve(workspace, 'resource-runtime.exe'),
-      label: 'deferred canonical resource 投影',
-    });
-    assert.equal(result.compile.status, 0, `${result.compile.stdout ?? ''}\n${result.compile.stderr ?? ''}`);
-    assert.ok(result.run);
-    assert.equal(result.run.status, 0, `${result.run.stdout ?? ''}\n${result.run.stderr ?? ''}`);
+    const executable = resolve(workspace, process.platform === 'win32' ? 'resource-runtime.exe' : 'resource-runtime');
+    const includes = fixtureIncludeDirectories('language', workspace, sdkRoot);
+    const args = compiler.kind === 'cl'
+      ? ['/nologo', '/std:c++20', '/EHs-c-', '/D_HAS_EXCEPTIONS=0', '/W4', '/WX', '/utf-8',
+        ...includes.map((dir) => `/I${dir}`), source, `/Fo:${resolve(workspace, 'resource-runtime.obj')}`, `/Fe:${executable}`]
+      : ['-std=c++20', '-fno-exceptions', '-Wall', '-Wextra', '-Werror',
+        ...includes.flatMap((dir) => ['-I', dir]), source, '-o', executable];
+    const compiled = runCompiler(compiler, args, workspace);
+    assert.equal(compiled.status, 0, `${compiled.stdout ?? ''}\n${compiled.stderr ?? ''}`);
+    const executed = runCommandResult(executable, [], { cwd: workspace });
+    assert.equal(executed.status, 0, `${executed.stdout ?? ''}\n${executed.stderr ?? ''}`);
   } finally {
     rmSync(workspace, { recursive: true, force: true });
   }
@@ -237,25 +257,25 @@ function generateFixture(moduleName, workspace) {
   }, failures);
   const layout = resolveOfslOutputLayout({ sourceRoot: repoRoot, outputBaseRoot: workspace, mode: 'development' });
   const sdkRoot = resolve(layout.paths.generated, 'cpp_sdk', moduleName);
-  const plan = (extension) => ({
-    templatePath: `generator/templates/cpp_sdk/sdk.${extension}.ejs`,
-    relativeOutputPath: `dist/cpp_sdk/${moduleName}/${module.sdkSurface}.${extension}`,
-    outputPath: resolve(sdkRoot, `${module.sdkSurface}.${extension}`),
-  });
-  const headerPlans = renderCppSdkHeaderPlans(plan('hpp'), context, failures);
-  const sourcePlans = renderCppSdkImplementationPlans(plan('cpp'), context, failures);
+  const headerPlans = renderCppSdkHeaderPlans({
+    templatePath: 'generator/templates/cpp_sdk/sdk.hpp.ejs',
+    relativeOutputPath: `dist/cpp_sdk/${moduleName}/${module.sdkSurface}.hpp`,
+    outputPath: resolve(sdkRoot, `${module.sdkSurface}.hpp`),
+  }, context, failures);
   const capi = resolve(workspace, 'cpp/c_api', `ofsn_${moduleName}.h`);
   mkdirSync(dirname(capi), { recursive: true });
   writeFileSync(capi, renderTemplate('generator/templates/c_api/header.ejs', context, failures), 'utf8');
-  for (const artifact of [...headerPlans, ...sourcePlans]) {
+  for (const artifact of headerPlans) {
     mkdirSync(dirname(artifact.outputPath), { recursive: true });
     writeFileSync(artifact.outputPath, artifact.text, 'utf8');
   }
   assert.deepEqual(failures, []);
   return {
     sdkRoot,
-    sources: sourcePlans.filter((artifact) => artifact.outputPath.endsWith('.cpp')).map((artifact) => artifact.outputPath),
-    ownerHeaders: headerPlans.slice(1).map((artifact) => artifact.relativeOutputPath.split(`${moduleName}/`)[1]),
+    ownerHeaders: headerPlans
+      .slice(1)
+      .filter((artifact) => artifact.outputPath.endsWith('.hpp'))
+      .map((artifact) => artifact.relativeOutputPath.split(`${moduleName}/`)[1]),
   };
 }
 

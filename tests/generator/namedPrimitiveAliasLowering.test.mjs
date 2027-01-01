@@ -55,7 +55,7 @@ test('named bytes alias 直接 lowering 为 raw C buffer 与 canonical SDK bytes
   assert.deepEqual(output.cDecls, ['uint8_t* out_buf', 'uint64_t out_cap', 'uint64_t* out_len']);
   assert.deepEqual(input.publicTypes, {
     ts: 'Uint8Array',
-    cpp_sdk: 'std::vector<std::uint8_t>',
+    cpp_sdk: '::openfsn::Bytes',
   });
   assert.deepEqual(output.publicTypes, input.publicTypes);
 });
@@ -73,7 +73,7 @@ test('named primitive alias 在 composite 内仍按 primitive public type 投影
   assert.deepEqual(models.NetworkEnvelope.fields[0].logicalType, { type: 'bytes' });
   assert.deepEqual(models.NetworkEnvelope.fields[0].publicTypes, {
     ts: 'Uint8Array',
-    cpp_sdk: 'std::vector<std::uint8_t>',
+    cpp_sdk: '::openfsn::Bytes',
   });
   assert.deepEqual(
     derivePublicTypes({ type: 'NetworkBytes' }, types, targets),
@@ -95,7 +95,7 @@ test('named scalar alias 复用 primitive carrier，struct 与 enum 不受 alias
   assert.deepEqual(failures, []);
   assert.equal(resolveAbiKind({ type: 'NetworkCount' }, { types }), 'scalar');
   assert.deepEqual(count.cDecls, ['uint32_t count']);
-  assert.deepEqual(count.publicTypes, { ts: 'number', cpp_sdk: 'std::uint32_t' });
+  assert.deepEqual(count.publicTypes, { ts: 'number', cpp_sdk: 'uint32_t' });
   assert.equal(resolveAbiKind({ type: 'NetworkEnvelope' }, { types }), 'utf8_json');
   assert.equal(resolveAbiKind({ type: 'NetworkKind' }, { types }), 'scalar');
   assert.deepEqual(buildLogicalType({ type: 'NetworkEnvelope' }, { failures, types }), { type: 'NetworkEnvelope' });

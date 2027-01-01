@@ -34,14 +34,24 @@ int main(int argc, char** argv) {
   }
   try {
     const Context allowed{"[\"network.udp.bind\",\"network.udp.read\",\"network.udp.write\"]"};
+    const auto context = openfsn::network_udp::OfslContext(allowed.handle);
     const openfsn::network_capability::IPEndpoint endpoint{
-        {openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", std::nullopt}, 0};
+        {openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", openfsn::nullopt}, 0};
     const openfsn::network_udp::UDPBindOptions bindOptions{
-        30000, std::nullopt, true, std::nullopt};
-    auto socket = openfsn::network_udp::UDP::bind(
-        openfsn::network_udp::OfslContext(allowed.handle), endpoint, bindOptions);
-    const auto info = socket.info(openfsn::network_udp::OfslContext(allowed.handle));
+        30000, openfsn::nullopt, true, openfsn::nullopt};
+    auto socketRes = openfsn::network_udp::UDP::bind(context, endpoint, bindOptions);
+    if (!socketRes.ok()) {
+      std::cerr << "UDP 示例执行失败：" << socketRes.name() << ": " << socketRes.message() << '\n';
+      return 1;
+    }
+    auto& socket = socketRes.value();
+    const auto infoRes = socket.info(context);
     socket.dispose();
+    if (!infoRes.ok()) {
+      std::cerr << "UDP 示例执行失败：" << infoRes.name() << ": " << infoRes.message() << '\n';
+      return 1;
+    }
+    const auto& info = infoRes.value();
     const bool passed = info.state == openfsn::network_capability::NetworkResourceState::OPEN;
     std::cout << R"({"schemaVersion":"ofsl-network-example@1","unit":"network_udp","runtime":"native-cpp","caseId":"NET-UDP-BIND-001","status":)"
               << (passed ? R"("pass")" : R"("fail")") << R"(,"port":)" << info.local.port << "}\n";

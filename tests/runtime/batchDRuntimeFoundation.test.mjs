@@ -85,7 +85,8 @@ test('Batch D v2 Runtime fixture 只经唯一 Runtime 提供 allocator、POD 诊
   assert.match(cmake, /cpp\/runtime\/ofsn_runtime\.cpp/);
   assert.match(wasmModuleCmake, /ofsl_collect_native_unit_sources\(\$\{module_name\} _unused_native_sources _runtime_sources\)/);
   assert.match(wasmModuleCmake, /ofsl_reuse_module_runtime_objects\(\$\{_wasm_target\}/);
-  assert.match(moduleCmake, /target_link_libraries\(\$\{_module_cpp_sdk_static_target\} PUBLIC \$\{_module_core_target\}\)/);
+  assert.doesNotMatch(moduleCmake, /_cpp_sdk_static_target/);
+  assert.match(moduleCmake, /set\(_module_\$\{_kind\}_link_target \$\{_module_core_target\}\)/);
   assert.doesNotMatch(driver, /ofsn_alloc\s*\(/);
   assert.doesNotMatch(driver, /\b(?:malloc|calloc|realloc|free)\s*\(/);
   assert.equal(hasCppHeapExpression(driver), false);

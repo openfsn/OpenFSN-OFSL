@@ -9,7 +9,7 @@ import { loadPackageApi } from '@openfsn/package-config/api';
 import { loadModulesRegistry, resolveModuleBinaryUnit } from '../../scripts/generator/load-sdk-targets.mjs';
 import { findOfslPackage, loadOfslPackagePlan } from '../../scripts/lib/ofsl-package-plan-loader.mjs';
 import { resolveOfslOutputLayout, resolveOfslLayoutPath } from '../../scripts/lib/ofsl-output-layout.mjs';
-import { nativeBinaryArtifactSpecs, resolveNativeCppSdkMode } from '../../scripts/native/native-artifact-specs.mjs';
+import { nativeBinaryArtifactSpecs } from '../../scripts/native/native-artifact-specs.mjs';
 import { runMaterialize } from '../../scripts/sdk/materialize-delivery.mjs';
 import { writeConsumerDelivery } from '../../scripts/sdk/build-consumer-manifest.mjs';
 import { writeMaterializedPackageApiCatalogs } from '../../scripts/sdk/materialize-package-api.mjs';
@@ -192,11 +192,7 @@ test('OFSTD assembly 后按包计划物化 TS/JS 公开身份、完整 files 和
     // 本测试只验证物化元数据，receipt 绑定新建合成载体，不证明真实 WASM 可执行。
     writeWasmArtifactReceipt(moduleName, repoRoot, { generatedRoot: layout.paths.generated });
     const family = registry.modules[moduleName].family;
-    const cppSdkMode = resolveNativeCppSdkMode({ unit: moduleName, family });
-    const specs = [
-      ...nativeBinaryArtifactSpecs({ unit: moduleName, cppSdkMode: 'none' }),
-      ...nativeBinaryArtifactSpecs({ unit: moduleName, family, cppSdkMode }),
-    ];
+    const specs = nativeBinaryArtifactSpecs({ unit: moduleName, family });
     for (const spec of specs) {
       const artifactPath = resolveOfslLayoutPath(layout, spec.path);
       if (!existsSync(artifactPath)) writeLayoutFile(layout, spec.path, Buffer.from('仅用于物化测试的 Native 载体\n', 'utf8'));

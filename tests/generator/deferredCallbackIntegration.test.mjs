@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, relative, resolve } from 'node:path';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import test from 'node:test';
 
 import { runCommandResult } from '../framework/run-command.mjs';
@@ -20,10 +20,14 @@ import {
 } from '../../scripts/generator/lib/deferred-operation-model.mjs';
 import { renderTemplate } from '../../scripts/generator/lib/template-renderer.mjs';
 import {
-  buildCppSdkOwnerHeaderParts,
   renderCppSdkHeaderPlans,
-  renderCppSdkImplementationPlans,
 } from '../../scripts/generator/lib/cpp-sdk-sharding.mjs';
+import {
+  buildDeferredCoreAnchorStub,
+  buildJsonDeferredFixtureContext,
+  jsonValueFixtureIdl,
+  toSnakeCase,
+} from './deferredCallbackIntegrationSupport.mjs';
 
 const CALLBACK_SCOPE_FIELDS = ['ownerToken', 'generation', 'requestToken', 'causalToken'];
 
@@ -81,7 +85,7 @@ test('deferred operation header 只声明机械 C family，不保留 C++ compati
 
 test('public deferred 方法不得生成 start 后立即 poll/take/finally destroy 的同步假链', () => {
   const { context, failures } = buildFixtureContext();
-  const owner = context.tsSdkOwnerParts.find((part) => part.owner === 'DeferredFixture');
+  const owner = context.tsSdkOwnerParts.find((part) => part.owner === 'deferred_fixture.DeferredFixture');
   assert.ok(owner, '缺少 DeferredFixture owner 分片');
   const source = renderTemplate('generator/templates/ts_sdk/sdk-owner.ejs', {
     ...context,
@@ -120,8 +124,12 @@ test('json_value 生成面必须保持 canonical bytes，并在 C ABI 使用 poi
     coreBinding: 'generated_core_anchor',
   }, failures);
   const cHeader = renderTemplate('generator/templates/c_api/header.ejs', context, failures);
-  const cppHeader = renderTemplate('generator/templates/cpp_sdk/sdk.hpp.ejs', context, failures);
-  const cppSource = renderTemplate('generator/templates/cpp_sdk/sdk.cpp.ejs', context, failures);
+  const cppPlans = renderCppSdkHeaderPlans({
+    templatePath: 'generator/templates/cpp_sdk/sdk.hpp.ejs',
+    relativeOutputPath: 'dist/cpp_sdk/json_value_probe/JsonValueProbe.hpp',
+    outputPath: resolve(repoRoot, 'temp', 'deferred-json-probe', 'JsonValueProbe.hpp'),
+  }, context, failures);
+  const cppAll = cppPlans.map((plan) => plan.text).join('\n');
   const tsOwner = renderTemplate('generator/templates/ts_sdk/sdk-owner.ejs', {
     ...context,
     tsSdkOwnerPart: context.tsSdkOwnerParts[0],
@@ -130,10 +138,10 @@ test('json_value 生成面必须保持 canonical bytes，并在 C ABI 使用 poi
   assert.deepEqual(failures, []);
   assert.equal(context.functions[0].cAbi.params[0].abiKind, 'utf8_json');
   assert.equal(context.functions[0].cAbi.params[0].publicTypes.ts, 'JsonValue');
-  assert.equal(context.functions[0].cAbi.params[0].publicTypes.cpp_sdk, 'openfsn::JsonValue');
+  assert.equal(context.functions[0].cAbi.params[0].publicTypes.cpp_sdk, '::openfsn::JsonValue');
   assert.match(cHeader, /const uint8_t\s*\*\s*payload[^;]*uint64_t\s+payload_len/u);
-  assert.match(cppHeader, /openfsn::JsonValue/u);
-  assert.match(cppSource, /cppCanonicalSetCodec|CanonicalJson/u);
+  assert.match(cppAll, /::openfsn::JsonValue/u);
+  assert.match(cppAll, /::openfsn::encodeCanonicalJson|::openfsn::decodeCanonicalJson/u);
   assert.match(tsOwner, /encodeOfslCanonicalJson|decodeOfslCanonicalJson/u);
 });
 
@@ -149,24 +157,19 @@ test('standalone TS json_value deferred projection 必须先编码 canonical byt
   assert.match(projection.tsWrapperCode, /JsonValue/u);
 });
 
-test('C++ CallbackScope token 私有', () => {
-  const { context, failures } = buildFixtureContext();
-  const monolithicHeader = renderTemplate('generator/templates/cpp_sdk/sdk.hpp.ejs', {
-    ...context,
-    cppSdkDeclarationModels: context.cppSdkDeclarationModels.map((owner) => ({ ...owner, cppNamespace: 'deferred_fixture' })),
-  }, failures);
-  const scope = monolithicHeader.match(/class CallbackScope final \{([\s\S]*?)\n\};/u)?.[1] ?? '';
-  assert.match(scope, /public:[\s\S]*requestBytes;[\s\S]*private:[\s\S]*ownerToken[\s\S]*generation[\s\S]*requestToken[\s\S]*causalToken/u);
+test('C++ CallbackScope token 私有并仅由共享底座 CallbackScopeAccess 授权访问', () => {
+  const baseHeader = readFileSync(resolve(repoRoot, 'cpp/runtime/ofsn_cpp_sdk_base.hpp'), 'utf8');
+  const scope = baseHeader.match(/class CallbackScope final \{([\s\S]*?)\n\};/u)?.[1] ?? '';
+  assert.match(scope, /public:[\s\S]*requestBytes;[\s\S]*private:[\s\S]*owner_[\s\S]*gen_[\s\S]*req_[\s\S]*causal_/u);
+  assert.match(scope, /friend struct d_::CallbackScopeAccess;/u);
 
   const owners = sortPublicOwnerModelsForCpp(['Alpha', 'Beta'].map((className) => ({ owner: `deferred_fixture.${className}`, className, cppNamespace: 'deferred_fixture', functions: [{ isAsyncOperation: true, operationSdkProjection: { className: `${className}Op` } }] })));
   const expectedFriends = ['AlphaOp', 'BetaOp'];
   const friendNames = (model) => model.callbackScopeFriends.map(({ className }) => className);
   assert.deepEqual(owners.map(friendNames), [expectedFriends, expectedFriends]);
-  const ownerParts = buildCppSdkOwnerHeaderParts({ isV2: true, cppSdkDeclarationModels: owners }, []);
-  assert.deepEqual(ownerParts.map(friendNames), [expectedFriends, expectedFriends]);
 });
 
-test('生成的 bytes/json_value C++ deferred wrapper 必须真实编译并执行 pointer+length carrier', (t) => {
+test('生成的 bytes/json_value C++ deferred wrapper 在零异常模式下真实编译并执行 pointer+length carrier', (t) => {
   const compiler = findCompiler();
   if (!compiler) {
     t.skip('本机无可用 C++ 编译器，无法执行 generated C++ deferred wrapper fixture');
@@ -203,40 +206,30 @@ test('生成的 bytes/json_value C++ deferred wrapper 必须真实编译并执�
       relativeOutputPath: `dist/cpp_sdk/${bytesSdkContext.moduleName}/${bytesSdkContext.sdkSurface}.hpp`,
       outputPath: resolve(tempDir, `${bytesSdkContext.sdkSurface}.hpp`),
     }, bytesSdkContext, failures);
-    const bytesSourcePlans = renderCppSdkImplementationPlans({
-      templatePath: 'generator/templates/cpp_sdk/sdk.cpp.ejs',
-      relativeOutputPath: `dist/cpp_sdk/${bytesSdkContext.moduleName}/${bytesSdkContext.sdkSurface}.cpp`,
-      outputPath: resolve(tempDir, `${bytesSdkContext.sdkSurface}.cpp`),
-    }, bytesSdkContext, failures);
     assert.deepEqual(failures, []);
     writeFileSync(resolve(tempDir, `ofsn_${bytesSdkContext.moduleName}.h`), bytesCHeader, 'utf8');
     writeFileSync(resolve(tempDir, `ofsn_${jsonEntry.context.moduleName}.h`), jsonCHeader, 'utf8');
-    for (const artifact of [...bytesHeaderPlans, ...bytesSourcePlans]) {
+    for (const artifact of bytesHeaderPlans) {
       mkdirSync(dirname(artifact.outputPath), { recursive: true });
       writeFileSync(artifact.outputPath, artifact.text, 'utf8');
     }
-    const sourcePath = resolve(tempDir, 'generated_deferred.cpp');
+    const glueSourcePath = resolve(tempDir, 'generated_deferred_glue.cpp');
+    const sdkSourcePath = resolve(tempDir, 'generated_deferred_sdk.cpp');
+    const glueObjPath = resolve(tempDir, process.platform === 'win32' ? 'generated_deferred_glue.obj' : 'generated_deferred_glue.o');
+    const sdkObjPath = resolve(tempDir, process.platform === 'win32' ? 'generated_deferred_sdk.obj' : 'generated_deferred_sdk.o');
     const executablePath = resolve(tempDir, process.platform === 'win32' ? 'generated_deferred.exe' : 'generated_deferred');
     const bytesGlue = buildDeferredOperationGlue({ model: bytesModel, cAbi: bytesEntry.context.functions[0].cAbi });
     const jsonGlue = buildDeferredOperationGlue({ model: jsonModel, cAbi: jsonEntry.context.functions[0].cAbi });
-    const sdkSourceIncludes = bytesSourcePlans
-      .filter((plan) => plan.relativeOutputPath.endsWith('.cpp'))
-      .map((plan) => `#include "${relative(tempDir, plan.outputPath).replaceAll('\\', '/')}"`)
-      .join('\n');
-    writeFileSync(sourcePath, `#include "DeferredFixture.hpp"
-#include "ofsn_deferred_fixture.h"
+    writeFileSync(glueSourcePath, `#include "ofsn_deferred_fixture.h"
 #include "ofsn_json_value_probe.h"
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
-#include <future>
 #include <limits>
-#include <span>
-#include <stdexcept>
-#include <type_traits>
 #include <vector>
 
-extern "C" void* ofsn_alloc(std::uint64_t size) { return std::malloc(static_cast<std::size_t>(size)); }
+extern "C" void* ofsn_alloc(std::uint64_t size) { return std::malloc(static_cast<std::size_t>(size ? size : 1U)); }
+extern "C" void* ofsn_realloc(void* pointer, std::uint64_t size) { return std::realloc(pointer, static_cast<std::size_t>(size ? size : 1U)); }
 extern "C" void ofsn_free(void* pointer) { std::free(pointer); }
 extern "C" const char* ofsn_status_message_get(ofsn_status_t) { return "status"; }
 extern "C" const char* ofsn_status_name_get(ofsn_status_t) { return "OFSN_ERR_TEST"; }
@@ -247,14 +240,14 @@ ${buildDeferredCoreAnchorStub(jsonModel)}
 ${bytesEntry.context.functions[0].cAbi.glueBody}
 ${bytesGlue}
 ${jsonGlue}
-${sdkSourceIncludes}
+`, 'utf8');
+
+    writeFileSync(sdkSourcePath, `#include "DeferredFixture.hpp"
+#include "ofsn_deferred_fixture.h"
+#include "ofsn_json_value_probe.h"
+#include <type_traits>
 
 namespace openfsn::json_value_probe {
-class OFSLError final : public std::runtime_error {
-public:
-  explicit OFSLError(ofsn_status_t code) : std::runtime_error("status"), code(code) {}
-  ofsn_status_t code;
-};
 ${jsonProjection.cppHeaderCode}
 ${jsonProjection.cppSourceCode}
 }
@@ -263,40 +256,42 @@ template <typename T> concept HasOwnerToken = requires(const T& scope) { scope.o
 template <typename T> concept HasGeneration = requires(const T& scope) { scope.generation; };
 template <typename T> concept HasRequestToken = requires(const T& scope) { scope.requestToken; };
 template <typename T> concept HasCausalToken = requires(const T& scope) { scope.causalToken; };
-using BytesScope = openfsn::deferred_fixture::CallbackScope;
+using BytesScope = ::openfsn::CallbackScope;
 static_assert(!HasOwnerToken<BytesScope> && !HasGeneration<BytesScope>);
 static_assert(!HasRequestToken<BytesScope> && !HasCausalToken<BytesScope>);
-static_assert(!std::is_default_constructible_v<BytesScope>);
-static_assert(std::is_copy_constructible_v<BytesScope> && std::is_copy_assignable_v<BytesScope>);
+static_assert(!::std::is_default_constructible_v<BytesScope>);
+static_assert(::std::is_copy_constructible_v<BytesScope> && ::std::is_copy_assignable_v<BytesScope>);
 
 int main() {
-  const std::vector<std::uint8_t> bytesRequest = {'{', '"', 'q', '"', ':', '1', '}'};
-  const std::vector<std::uint8_t> bytesResponse = {'{', '"', 't', '"', ':', '1', '}'};
-  auto bytesOperation = openfsn::deferred_fixture::ResolveDeferredOperation::start(bytesRequest);
-  const auto bytesScope = bytesOperation.requestTake();
-  if (bytesScope.requestBytes != bytesRequest) return 10;
-  const auto reentryStatus = std::async(std::launch::async, [request = bytesRequest, scope = bytesScope]() {
-    try {
-      auto nested = openfsn::deferred_fixture::ResolveDeferredOperation::start(request, scope);
-      nested.destroy();
-      return OFSN_OK;
-    } catch (const openfsn::deferred_fixture::OFSLError& error) {
-      return error.code;
-    }
-  }).get();
-  if (reentryStatus != OFSN_ERR_BUSY) return 15;
-  bytesOperation.complete(bytesScope, std::span<const std::uint8_t>(bytesResponse.data(), bytesResponse.size()));
-  if (bytesOperation.take() != bytesResponse) return 11;
-  bytesOperation.destroy();
+  const uint8_t bytesReqRaw[] = {'{', '"', 'q', '"', ':', '1', '}'};
+  const uint8_t bytesRespRaw[] = {'{', '"', 't', '"', ':', '1', '}'};
+  const ::openfsn::ByteSpan bytesRequest(bytesReqRaw);
+  const ::openfsn::ByteSpan bytesResponse(bytesRespRaw);
+  auto bytesOpRes = openfsn::deferred_fixture::ResolveDeferredOperation::start(bytesRequest);
+  if (!bytesOpRes.ok()) return 9;
+  auto bytesScopeRes = bytesOpRes.value().requestTake();
+  if (!bytesScopeRes.ok() || !(bytesScopeRes.value().requestBytes.view() == bytesRequest)) return 10;
+  {
+    auto nested = openfsn::deferred_fixture::ResolveDeferredOperation::start(bytesRequest, bytesScopeRes.value());
+    if (nested.ok() || nested.error().code != OFSN_ERR_BUSY) return 15;
+  }
+  if (!bytesOpRes.value().complete(bytesScopeRes.value(), bytesResponse).ok()) return 16;
+  const auto bytesTaken = bytesOpRes.value().take();
+  if (!bytesTaken.ok() || !(bytesTaken.value().view() == bytesResponse)) return 11;
+  bytesOpRes.value().destroy();
 
-  const std::vector<std::uint8_t> jsonRequest = {'{', '"', 'a', '"', ':', '1', '}'};
-  const std::vector<std::uint8_t> jsonResponse = {'{', '"', 'b', '"', ':', '2', '}'};
-  auto jsonOperation = openfsn::json_value_probe::EchoDeferredOperation::start(jsonRequest);
-  const auto jsonScope = jsonOperation.requestTake();
-  if (jsonScope.requestBytes != jsonRequest) return 12;
-  jsonOperation.complete(jsonScope, std::span<const std::uint8_t>(jsonResponse.data(), jsonResponse.size()));
-  if (jsonOperation.take() != jsonResponse) return 13;
-  jsonOperation.destroy();
+  const uint8_t jsonReqRaw[] = {'{', '"', 'a', '"', ':', '1', '}'};
+  const uint8_t jsonRespRaw[] = {'{', '"', 'b', '"', ':', '2', '}'};
+  const ::openfsn::ByteSpan jsonRequest(jsonReqRaw);
+  const ::openfsn::ByteSpan jsonResponse(jsonRespRaw);
+  auto jsonOpRes = openfsn::json_value_probe::EchoDeferredOperation::start(jsonRequest);
+  if (!jsonOpRes.ok()) return 17;
+  auto jsonScopeRes = jsonOpRes.value().requestTake();
+  if (!jsonScopeRes.ok() || !(jsonScopeRes.value().requestBytes.view() == jsonRequest)) return 12;
+  if (!jsonOpRes.value().complete(jsonScopeRes.value(), jsonResponse).ok()) return 18;
+  const auto jsonTaken = jsonOpRes.value().take();
+  if (!jsonTaken.ok() || !(jsonTaken.value().view() == jsonResponse)) return 13;
+  jsonOpRes.value().destroy();
   return 0;
 }
 `, 'utf8');
@@ -305,11 +300,24 @@ int main() {
       resolve(repoRoot, 'cpp/runtime'),
       resolve(repoRoot, 'cpp/core/ofstd'),
     ];
-    const args = compiler.kind === 'cl'
-      ? ['/nologo', '/std:c++20', '/EHsc', '/W4', '/WX', '/utf-8', ...includeDirectories.map((directory) => `/I${directory}`), sourcePath, `/Fo:${resolve(tempDir, 'generated_deferred.obj')}`, `/Fe:${executablePath}`]
-      : ['-std=c++20', '-Wall', '-Wextra', '-Werror', ...includeDirectories.flatMap((directory) => ['-I', directory]), sourcePath, '-o', executablePath];
-    const compile = runCompiler(compiler, args, tempDir);
-    assert.equal(compile.status, 0, [compile.error?.message, compile.stdout, compile.stderr].filter(Boolean).join('\n'));
+    // C ABI glue 独立编译（Core/glue 侧允许内部捕获 std::bad_alloc），SDK 翻译单元强制零异常编译！
+    const compileGlueArgs = compiler.kind === 'cl'
+      ? ['/nologo', '/std:c++20', '/EHsc', '/W4', '/WX', '/utf-8', '/c',
+        ...includeDirectories.map((directory) => `/I${directory}`), glueSourcePath, `/Fo:${glueObjPath}`]
+      : ['-std=c++20', '-Wall', '-Wextra', '-Werror', '-c',
+        ...includeDirectories.flatMap((directory) => ['-I', directory]), glueSourcePath, '-o', glueObjPath];
+    const compileSdkArgs = compiler.kind === 'cl'
+      ? ['/nologo', '/std:c++20', '/EHs-c-', '/D_HAS_EXCEPTIONS=0', '/W4', '/WX', '/utf-8', '/c',
+        ...includeDirectories.map((directory) => `/I${directory}`), sdkSourcePath, `/Fo:${sdkObjPath}`]
+      : ['-std=c++20', '-fno-exceptions', '-Wall', '-Wextra', '-Werror', '-c',
+        ...includeDirectories.flatMap((directory) => ['-I', directory]), sdkSourcePath, '-o', sdkObjPath];
+    const linkArgs = compiler.kind === 'cl'
+      ? ['/nologo', glueObjPath, sdkObjPath, `/Fe:${executablePath}`]
+      : [glueObjPath, sdkObjPath, '-o', executablePath];
+    for (const args of [compileGlueArgs, compileSdkArgs, linkArgs]) {
+      const step = runCompiler(compiler, args, tempDir);
+      assert.equal(step.status, 0, [step.error?.message, step.stdout, step.stderr].filter(Boolean).join('\n'));
+    }
     const run = runCommandResult(executablePath, [], { cwd: repoRoot });
     assert.equal(run.status, 0, [run.error?.message, run.stdout, run.stderr].filter(Boolean).join('\n'));
   } finally {
@@ -736,93 +744,3 @@ int main() {
     rmSync(tempDir, { recursive: true, force: true });
   }
 });
-
-function buildDeferredCoreAnchorStub(model) {
-  const segments = String(model?.generatedCoreAnchor ?? '').split('::');
-  assert.equal(segments[0], 'ofsl', 'fixture anchor 必须属于 ofsl 命名空间');
-  const functionName = segments.pop();
-  const namespaceName = segments.join('::');
-  assert.ok(namespaceName.length > 0 && functionName, 'fixture 缺少 generatedCoreAnchor');
-  return `namespace ${namespaceName} {
-inline ofsn_status_t ${functionName}(ofsl::runtime::DeferredCoreInvocation* invocation) noexcept {
-  if (invocation == nullptr) return OFSN_ERR_NULL_PTR;
-  if (invocation->phase == ofsl::runtime::DeferredCorePhase::start) {
-    if (invocation->inputs.empty()) return OFSN_ERR_INVALID_ARG;
-    invocation->request = invocation->inputs.front().value;
-    invocation->continuation = {'c'};
-    invocation->pending = true;
-    return OFSN_OK;
-  }
-  if (invocation->phase == ofsl::runtime::DeferredCorePhase::complete) {
-    invocation->result = invocation->response;
-    return invocation->responseStatus;
-  }
-  invocation->result = invocation->inputs.empty() ? std::vector<std::uint8_t>{} : invocation->inputs.front().value;
-  return OFSN_OK;
-}
-}
-[[maybe_unused]] static ofsn_status_t deferredFixtureRequestTake(${model.handleType}* operation, ofsn_callback_scope_t* scope) {
-  std::uint64_t ignored_request_length = 0;
-  return ${model.requestTakeSymbol}(operation, nullptr, 0, &ignored_request_length,
-      &scope->owner_token, &scope->generation, &scope->request_token, &scope->causal_token);
-}
-[[maybe_unused]] static ofsn_status_t deferredFixtureComplete(
-    ${model.handleType}* operation,
-    const ofsn_callback_scope_t& scope,
-    const std::uint8_t* output,
-    std::uint64_t output_length,
-    ofsn_status_t completion_status) {
-  return ${model.completeSymbol}(operation, scope.owner_token, scope.generation,
-      scope.request_token, scope.causal_token, output, output_length, completion_status);
-}`;
-}
-
-function buildJsonDeferredFixtureContext() {
-  const idl = jsonValueFixtureIdl();
-  idl.services.Probe.functions.echo.attributes = { async: true, deferred: true, requires: [], thread_safe: true };
-  const failures = [];
-  const context = buildEmitContext({
-    idl,
-    requestedModuleName: 'json_value_probe',
-    sdkSurface: 'JsonValueProbe',
-    sdkTargetIds: ['ts', 'cpp_sdk'],
-    deliveryProfile: 'test_fixture',
-    coreBinding: 'generated_core_anchor',
-  }, failures);
-  return { context, failures };
-}
-
-function jsonValueFixtureIdl() {
-  return {
-    idlVersion: '2.0.0',
-    module: 'json_value_probe',
-    namespace: 'ofsl.json_value_probe',
-    types: {},
-    errors: { values: [] },
-    services: {
-      Probe: {
-        functions: {
-          echo: {
-            params: [{ name: 'payload', type: { type: 'json_value' } }],
-            returns: { type: 'json_value' },
-            errors: [],
-            action: 'move',
-            exposure: 'portable_api',
-            publicOwner: 'json_value_probe.Probe',
-            publicSubject: 'json_value_probe',
-            publicVerb: 'get',
-            publicMethod: 'echo',
-            cSymbol: 'ofsn_json_value_probe_get',
-            attributes: { async: false, requires: [], thread_safe: true },
-            generatedCoreAnchor: 'ofsl::json_value_probe::echo',
-          },
-        },
-      },
-    },
-    encoding: { composite: 'utf8_json' },
-  };
-}
-
-function toSnakeCase(value) {
-  return String(value).replace(/[A-Z]/g, (char) => `_${char.toLowerCase()}`);
-}

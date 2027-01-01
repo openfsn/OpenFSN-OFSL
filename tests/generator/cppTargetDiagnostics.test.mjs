@@ -116,8 +116,13 @@ test('C++ SDK 模板仅对 unsupported 生成条件诊断宏，degraded 与 gate
   }, failures);
   assert.deepEqual(failures, []);
 
-  const headerText = renderTemplate('generator/templates/cpp_sdk/sdk.hpp.ejs', context, failures);
+  const headerPlans = renderCppSdkHeaderPlans({
+    templatePath: 'generator/templates/cpp_sdk/sdk.hpp.ejs',
+    relativeOutputPath: 'dist/cpp_sdk/diag_fixture/DiagFixture.hpp',
+    outputPath: resolve(tempBase, 'cpp-target-diag-render', 'DiagFixture.hpp'),
+  }, context, failures);
   assert.deepEqual(failures, []);
+  const headerText = headerPlans.map((plan) => plan.text).join('\n');
   assert.match(headerText, /OFSL_TARGET_PLATFORM/);
   assert.match(headerText, /OFSL_SUPPRESS_TARGET_WARNINGS/);
   assert.match(headerText, /OFSL_STRICT_TARGET_CHECK/);
@@ -161,43 +166,44 @@ test('C++ 编译期诊断真实编译核验：默认警告、SUPPRESS 消告警�
     const callDegraded = resolve(workspace, 'call_degraded.cpp');
     writeFileSync(callDegraded, `#define OFSL_TARGET_PLATFORM OFSL_PLATFORM_WINDOWS
 #include "DiagFixture.hpp"
-std::uint32_t use_ok() { return openfsn::diag_fixture::DiagApi::degradedMethod(); }
+::openfsn::Result<uint32_t> use_ok() noexcept { return openfsn::diag_fixture::DiagApi::degradedMethod(); }
 `, 'utf8');
 
     const callWinDefault = resolve(workspace, 'call_win_default.cpp');
     writeFileSync(callWinDefault, `#define OFSL_TARGET_PLATFORM OFSL_PLATFORM_WINDOWS
 #include "DiagFixture.hpp"
-std::uint32_t use_win() { return openfsn::diag_fixture::DiagApi::winUnsupported(); }
+::openfsn::Result<uint32_t> use_win() noexcept { return openfsn::diag_fixture::DiagApi::winUnsupported(); }
 `, 'utf8');
 
     const callWinSuppress = resolve(workspace, 'call_win_suppress.cpp');
     writeFileSync(callWinSuppress, `#define OFSL_TARGET_PLATFORM OFSL_PLATFORM_WINDOWS
 #define OFSL_SUPPRESS_TARGET_WARNINGS 1
 #include "DiagFixture.hpp"
-std::uint32_t use_win_suppressed() { return openfsn::diag_fixture::DiagApi::winUnsupported(); }
+::openfsn::Result<uint32_t> use_win_suppressed() noexcept { return openfsn::diag_fixture::DiagApi::winUnsupported(); }
 `, 'utf8');
 
     const callWinStrict = resolve(workspace, 'call_win_strict.cpp');
     writeFileSync(callWinStrict, `#define OFSL_TARGET_PLATFORM OFSL_PLATFORM_WINDOWS
 #define OFSL_STRICT_TARGET_CHECK 1
 #include "DiagFixture.hpp"
-std::uint32_t use_win_strict() { return openfsn::diag_fixture::DiagApi::winUnsupported(); }
+::openfsn::Result<uint32_t> use_win_strict() noexcept { return openfsn::diag_fixture::DiagApi::winUnsupported(); }
 `, 'utf8');
 
     const callIosStrict = resolve(workspace, 'call_ios_strict.cpp');
     writeFileSync(callIosStrict, `#define OFSL_TARGET_PLATFORM OFSL_PLATFORM_IOS
 #define OFSL_STRICT_TARGET_CHECK 1
 #include "DiagFixture.hpp"
-std::uint32_t use_ios_strict() { return openfsn::diag_fixture::DiagApi::iosUnsupported(); }
+::openfsn::Result<uint32_t> use_ios_strict() noexcept { return openfsn::diag_fixture::DiagApi::iosUnsupported(); }
 `, 'utf8');
 
     const callSupportedUnderStrict = resolve(workspace, 'call_supported_strict.cpp');
     writeFileSync(callSupportedUnderStrict, `#define OFSL_TARGET_PLATFORM OFSL_PLATFORM_WINDOWS
 #define OFSL_STRICT_TARGET_CHECK 1
 #include "DiagFixture.hpp"
-std::uint32_t use_ok_strict() { return openfsn::diag_fixture::DiagApi::degradedMethod(); }
+::openfsn::Result<uint32_t> use_ok_strict() noexcept { return openfsn::diag_fixture::DiagApi::degradedMethod(); }
 `, 'utf8');
 
+    const noExFlags = process.platform === 'win32' ? ['/EHs-c-', '/D_HAS_EXCEPTIONS=0'] : ['-fno-exceptions'];
     const results = runNativeSyntaxCheck({
       cwd: workspace,
       sources: [
@@ -209,7 +215,7 @@ std::uint32_t use_ok_strict() { return openfsn::diag_fixture::DiagApi::degradedM
         callSupportedUnderStrict,
       ],
       includeDirectories: [workspace, resolve(repoRoot, 'cpp/runtime'), sdkRoot],
-      extraArguments: process.platform === 'win32' ? ['/W3'] : ['-Wdeprecated-declarations'],
+      extraArguments: [...noExFlags, process.platform === 'win32' ? '/W3' : '-Wdeprecated-declarations'],
     });
     assert.equal(results.length, 6);
     assert.equal(results[0].status, 0, `degraded/gateway 调用不得失败：${results[0].stdout}\n${results[0].stderr}`);

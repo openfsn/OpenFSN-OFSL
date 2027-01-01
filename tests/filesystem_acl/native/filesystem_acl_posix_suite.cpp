@@ -37,16 +37,31 @@ void checkOk(ofsn_status_t status, const char* message) {
 
 template <class Action>
 void expectError(ofsn_status_t expected, const char* label, Action action) {
-  try {
-    action();
-    std::fprintf(stderr, "%s: 预期错误 %d，实际未抛异常\n", label, expected);
+  const auto res = action();
+  if (res.ok()) {
+    std::fprintf(stderr, "%s: 预期错误 %d，实际成功返回\n", label, expected);
     throw std::runtime_error(label);
-  } catch (const sdk::OFSLError& error) {
-    if (error.code != expected) {
-      std::fprintf(stderr, "%s: 预期错误码 %d，实际 %d (%s)\n",
-          label, expected, error.code, error.name.c_str());
-      throw std::runtime_error(label);
-    }
+  }
+  if (res.code() != expected) {
+    std::fprintf(stderr, "%s: 预期错误码 %d，实际 %d (%s)\n",
+        label, expected, res.code(), res.name());
+    throw std::runtime_error(label);
+  }
+}
+
+template <typename T>
+T requireOk(openfsn::Result<T>&& res, const char* label) {
+  if (!res.ok()) {
+    std::fprintf(stderr, "%s: 失败 code=%d (%s)\n", label, res.code(), res.name());
+    throw std::runtime_error(label);
+  }
+  if constexpr (!std::is_void_v<T>) return std::move(res.value());
+}
+
+void requireOk(const openfsn::Status& status, const char* label) {
+  if (!status.ok()) {
+    std::fprintf(stderr, "%s: 失败 code=%d (%s)\n", label, status.code(), status.name());
+    throw std::runtime_error(label);
   }
 }
 
@@ -54,8 +69,8 @@ const uint8_t* bytes(const std::string& text) {
   return reinterpret_cast<const uint8_t*>(text.data());
 }
 
-std::vector<uint8_t> toBytes(const std::string& text) {
-  return std::vector<uint8_t>(text.begin(), text.end());
+openfsn::Bytes toBytes(const std::string& text) {
+  return openfsn::Bytes::fromCopy(reinterpret_cast<const uint8_t*>(text.data()), text.size());
 }
 
 std::string readFileText(const std::filesystem::path& path) {
@@ -194,20 +209,21 @@ int main(int argc, char** argv) {
     check(argc == 3, "需要传入 ext4 原生测试根目录和 filesystem_acl 权限目录路径");
     AuthorityFixture fixture(argv[1], argv[2]);
     const auto ctx = fixture.ctx();
-    const auto owner = std::span<const uint8_t>(fixture.owner.data(), fixture.owner.size());
+    const openfsn::ByteSpan owner(fixture.owner.data(), fixture.owner.size());
     const auto& root = fixture.rootPath;
 
     // 1. POSIX 0600 私有文件创建、校验与排他重复拒绝
     std::filesystem::create_directory(root / "private");
     check(::chmod((root / "private").c_str(), 0700) == 0, "设置 private 目录权限 0700 失败");
-    const std::string secretUri = "datafile://root/private/secret.txt";
+    const openfsn::String secretUri("datafile://root/private/secret.txt");
     const auto secretDisk = root / "private" / "secret.txt";
-    sdk::PrivateFile::createPrivateFile(ctx, owner, {secretUri}, toBytes("secret-payload"));
+    requireOk(sdk::PrivateFile::createPrivateFile(ctx, owner, {secretUri}, toBytes("secret-payload")),
+        "createPrivateFile 写入");
     check(readFileText(secretDisk) == "secret-payload", "createPrivateFile 写入内容核验失败");
-    sdk::PrivateAccess::verifyPrivateAccess(ctx, owner, {secretUri});
+    requireOk(sdk::PrivateAccess::verifyPrivateAccess(ctx, owner, {secretUri}), "verifyPrivateAccess 私有文件");
     assertStrictPosix0600(secretDisk);
     expectError(OFSN_FILESYSTEM_ACL_ERR_ALREADY_EXISTS, "createPrivateFile 排他重复创建", [&] {
-      sdk::PrivateFile::createPrivateFile(ctx, owner, {secretUri}, toBytes("dup"));
+      return sdk::PrivateFile::createPrivateFile(ctx, owner, {secretUri}, toBytes("dup"));
     });
 
     // 2. 宽松 mode (0644) 拒绝校验
@@ -218,7 +234,7 @@ int main(int argc, char** argv) {
     }
     check(::chmod(openModeDisk.c_str(), 0644) == 0, "设置 open_mode.txt 权限 0644 失败");
     expectError(OFSN_FILESYSTEM_ACL_ERR_PRIVATE_ACCESS_DENIED, "verifyPrivateAccess 拒绝 0644 宽松权限", [&] {
-      sdk::PrivateAccess::verifyPrivateAccess(ctx, owner, {"datafile://root/open_mode.txt"});
+      return sdk::PrivateAccess::verifyPrivateAccess(ctx, owner, {"datafile://root/open_mode.txt"});
     });
 
     // 3. 扩展 ACL (system.posix_acl_access) 负向拒绝校验
@@ -233,7 +249,7 @@ int main(int argc, char** argv) {
     check(::lstat(xattrAclDisk.c_str(), &xattrSt) == 0 && (xattrSt.st_mode & 0077U) == 0U,
         "xattr_acl.txt 保持 0077 位为 0，确保仅由 system.posix_acl_access 触发拒绝");
     expectError(OFSN_FILESYSTEM_ACL_ERR_PRIVATE_ACCESS_DENIED, "verifyPrivateAccess 拒绝 system.posix_acl_access 扩展 ACL", [&] {
-      sdk::PrivateAccess::verifyPrivateAccess(ctx, owner, {"datafile://root/xattr_acl.txt"});
+      return sdk::PrivateAccess::verifyPrivateAccess(ctx, owner, {"datafile://root/xattr_acl.txt"});
     });
 
     // 4. 符号链接与多硬链接拒绝校验
@@ -244,18 +260,20 @@ int main(int argc, char** argv) {
     }
     std::filesystem::create_directory_symlink(root / "real_dir", root / "sym_dir");
     expectError(OFSN_FILESYSTEM_ACL_ERR_PRIVATE_ACCESS_DENIED, "verifyPrivateAccess 拒绝符号链接目录", [&] {
-      sdk::PrivateAccess::verifyPrivateAccess(ctx, owner, {"datafile://root/sym_dir"});
+      return sdk::PrivateAccess::verifyPrivateAccess(ctx, owner, {"datafile://root/sym_dir"});
     });
     check(::link(secretDisk.c_str(), (root / "private" / "secret_link.txt").c_str()) == 0, "创建硬链接失败");
     expectError(OFSN_FILESYSTEM_ACL_ERR_PRIVATE_ACCESS_DENIED, "verifyPrivateAccess 拒绝多硬链接文件", [&] {
-      sdk::PrivateAccess::verifyPrivateAccess(ctx, owner, {secretUri});
+      return sdk::PrivateAccess::verifyPrivateAccess(ctx, owner, {secretUri});
     });
 
     // 5. mkstemp 与 0600 校验
-    const auto tmpRes = sdk::TempFile::mkstemp(ctx, owner, {"datafile://root/private/tmp-XXXXXX"});
-    check(tmpRes.uri.rfind("datafile://root/private/tmp-", 0) == 0, "mkstemp 返回 URI 前缀不匹配");
-    sdk::PrivateAccess::verifyPrivateAccess(ctx, owner, {tmpRes.uri});
-    const std::string tmpLeaf = tmpRes.uri.substr(std::string("datafile://root/private/").size());
+    const auto tmpRes = requireOk(sdk::TempFile::mkstemp(ctx, owner, {"datafile://root/private/tmp-XXXXXX"}),
+        "TempFile::mkstemp");
+    const std::string tmpUriStr(tmpRes.uri.data(), tmpRes.uri.size());
+    check(tmpUriStr.rfind("datafile://root/private/tmp-", 0) == 0, "mkstemp 返回 URI 前缀不匹配");
+    requireOk(sdk::PrivateAccess::verifyPrivateAccess(ctx, owner, {tmpRes.uri}), "verifyPrivateAccess mkstemp");
+    const std::string tmpLeaf = tmpUriStr.substr(std::string("datafile://root/private/").size());
     assertStrictPosix0600(root / "private" / tmpLeaf);
 
     std::printf("LINUX_POSIX_FILESYSTEM_ACL_OK\n");

@@ -94,8 +94,8 @@ test('network_tcp formal Generator 发射 async resource 与 exactly-once take �
   assert.match(cppSdkHeader, /#include "owners\/TCP\.hpp"/);
   assert.match(cppSdkHeader, /#include "owners\/TCPSocket\.hpp"/);
   assert.match(tcpOwnerHeader, /class ConnectOperation final/);
-  assert.match(tcpOwnerHeader, /ofsn_tcp_socket_t\* take\(\) const/);
-  assert.match(tcpOwnerHeader, /static ::openfsn::network_tcp::TCPSocket connect\(const openfsn::network_tcp::OfslContext& context,/);
+  assert.match(tcpOwnerHeader, /::openfsn::Result<ofsn_tcp_socket_t\*>\s+take\(\) const noexcept/);
+  assert.match(tcpOwnerHeader, /static ::openfsn::Result<::openfsn::network_tcp::TCPSocket>\s+connect\(const ::openfsn::OfslContext& context,/);
   assert.match(socketOwnerHeader, /class TCPSocket final/);
   assert.match(socketOwnerHeader, /~TCPSocket\(\) noexcept;/);
   assert.match(socketOwnerHeader, /TCPSocket\(const TCPSocket&\) = delete;/);

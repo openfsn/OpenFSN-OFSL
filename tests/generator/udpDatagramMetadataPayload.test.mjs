@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
+
+import { runReleaseProcess } from '../../scripts/release/lib/release-utils.mjs';
 
 import {
   buildOperationModel,
@@ -95,60 +96,60 @@ test('generic async operation model owns stable mechanical symbols and flat alia
 });
 
 test('单 raw bytes 字段 struct async return 通用投影为 metadata JSON + payload 双通道', { timeout: 60_000 }, () => {
-  const compile = spawnSync(process.execPath, [
-    resolve(repoRoot, 'scripts', 'compiler', 'compile-dsl.mjs'),
-    resolve(repoRoot, 'ofsl', 'dsl', 'modules', 'network_udp', 'network_udp.ofsl.ts'),
-    '--profile', 'v2',
-    '--out-dir', compileRoot,
-  ], { cwd: repoRoot, encoding: 'utf8', windowsHide: true });
-  assert.equal(compile.status, 0, outputOf(compile));
-  const idlPath = resolve(compileRoot, 'ofsl', 'idl', 'network_udp', 'network_udp.json');
-  const generate = spawnSync(process.execPath, [
-    resolve(repoRoot, 'scripts', 'generator', 'generate-from-idl.mjs'),
-    idlPath,
-    '--module', 'network_udp',
-    '--out-dir', generateRoot,
-  ], { cwd: repoRoot, encoding: 'utf8', windowsHide: true });
-  assert.equal(generate.status, 0, outputOf(generate));
+  rmSync(outputRoot, { recursive: true, force: true });
+  try {
+    const compile = runReleaseProcess(process.execPath, [
+      resolve(repoRoot, 'scripts', 'compiler', 'compile-dsl.mjs'),
+      resolve(repoRoot, 'ofsl', 'dsl', 'modules', 'network_udp', 'network_udp.ofsl.ts'),
+      '--profile', 'v2',
+      '--out-dir', compileRoot,
+    ], { cwd: repoRoot, windowsHide: true });
+    assert.equal(compile.status, 0, outputOf(compile));
+    const idlPath = resolve(compileRoot, 'ofsl', 'idl', 'network_udp', 'network_udp.json');
+    const generate = runReleaseProcess(process.execPath, [
+      resolve(repoRoot, 'scripts', 'generator', 'generate-from-idl.mjs'),
+      idlPath,
+      '--module', 'network_udp',
+      '--out-dir', generateRoot,
+    ], { cwd: repoRoot, windowsHide: true });
+    assert.equal(generate.status, 0, outputOf(generate));
 
-  const files = filesUnder(generateRoot);
-  const cHeader = readFileSync(files.find((path) => path.endsWith('ofsn_network_udp.h')), 'utf8');
-  const nativeDefPath = files.find((path) => path.endsWith('ofsn_network_udp.def'));
-  const wasmExportsPath = files.find((path) => /dist[\\/]wasm[\\/]network_udp[\\/]exports\.cmake$/u.test(path));
-  assert.ok(nativeDefPath, 'Generator 必须产出 UDP Native DEF');
-  assert.ok(wasmExportsPath, 'Generator 必须产出 UDP WASM exports');
-  const nativeDef = readFileSync(nativeDefPath, 'utf8');
-  const wasmExports = readFileSync(wasmExportsPath, 'utf8');
-  const generatedCore = files
-    .filter((path) => /dist[\\/]cpp[\\/]network_udp[\\/].*\.cpp$/u.test(path))
-    .map((path) => readFileSync(path, 'utf8')).join('\n');
-  const tsOwner = readFileSync(files.find((path) => /owners[\\/].*UDPSocket\.ts$/u.test(path)), 'utf8');
-  const cppSdk = files
-    .filter((path) => /dist[\\/]cpp_sdk[\\/]network_udp[\\/]UDP(?:\.part-\d{3})?\.cpp$/u.test(path))
-    .map((path) => readFileSync(path, 'utf8')).join('\n');
-  const cppSupportParts = files
-    .filter((path) => /dist[\\/]cpp_sdk[\\/]network_udp[\\/]UDP\.support\.part-\d{3}\.inc$/u.test(path))
-    .map((path) => readFileSync(path, 'utf8')).join('\n');
-  const cppSupport = `${cppSdk}\n${cppSupportParts}`;
-  const payloadTakeSymbol = 'ofsn_udp_socket_read_operation_take_payload_bytes';
+    const files = filesUnder(generateRoot);
+    const cHeader = readFileSync(files.find((path) => path.endsWith('ofsn_network_udp.h')), 'utf8');
+    const nativeDefPath = files.find((path) => path.endsWith('ofsn_network_udp.def'));
+    const wasmExportsPath = files.find((path) => /(?:dist|gen)[\\/]wasm[\\/]network_udp[\\/]exports\.cmake$/u.test(path));
+    assert.ok(nativeDefPath, 'Generator 必须产出 UDP Native DEF');
+    assert.ok(wasmExportsPath, 'Generator 必须产出 UDP WASM exports');
+    const nativeDef = readFileSync(nativeDefPath, 'utf8');
+    const wasmExports = readFileSync(wasmExportsPath, 'utf8');
+    const generatedCore = files
+      .filter((path) => /(?:dist|gen)[\\/]cpp[\\/]network_udp[\\/].*\.cpp$/u.test(path))
+      .map((path) => readFileSync(path, 'utf8')).join('\n');
+    const tsOwner = readFileSync(files.find((path) => /owners[\\/].*UDPSocket\.ts$/u.test(path)), 'utf8');
+    const cppSdk = files
+      .filter((path) => /(?:dist|gen)[\\/]cpp_sdk[\\/]network_udp[\\/]owners[\\/].*\.(?:hpp|inl)$/u.test(path))
+      .map((path) => readFileSync(path, 'utf8')).join('\n');
+    const payloadTakeSymbol = 'ofsn_udp_socket_read_operation_take_payload_bytes';
 
-  assert.match(cHeader, /ofsn_udp_socket_read_operation_take_info_json\(/u);
-  assert.match(cHeader, new RegExp(`\\b${payloadTakeSymbol}\\(`, 'u'));
-  assert.equal((nativeDef.match(new RegExp(`^${payloadTakeSymbol}$`, 'gmu')) ?? []).length, 1,
-    'Native export surface 必须精确包含 metadata-payload carrier');
-  assert.equal((wasmExports.match(new RegExp(`"_${payloadTakeSymbol}"`, 'gu')) ?? []).length, 1,
-    'WASM export surface 必须精确包含 metadata-payload carrier');
-  assert.doesNotMatch(cHeader, /ofsn_udp_socket_read_operation_take_json\(/u);
-  assert.doesNotMatch(cHeader, /base64/i);
-  assert.equal((generatedCore.match(/operation_status = ofsl::network_udp::read\(/gu) ?? []).length, 1);
-  assert.match(generatedCore, /operation->output\.data\(\)[\s\S]*operation->payload_output\.data\(\)/u);
+    assert.match(cHeader, /ofsn_udp_socket_read_operation_take_info_json\(/u);
+    assert.match(cHeader, new RegExp(`\\b${payloadTakeSymbol}\\(`, 'u'));
+    assert.equal((nativeDef.match(new RegExp(`^${payloadTakeSymbol}$`, 'gmu')) ?? []).length, 1,
+      'Native export surface 必须精确包含 metadata-payload carrier');
+    assert.equal((wasmExports.match(new RegExp(`"_${payloadTakeSymbol}"`, 'gu')) ?? []).length, 1,
+      'WASM export surface 必须精确包含 metadata-payload carrier');
+    assert.doesNotMatch(cHeader, /ofsn_udp_socket_read_operation_take_json\(/u);
+    assert.doesNotMatch(cHeader, /base64/i);
+    assert.equal((generatedCore.match(/operation_status = ofsl::network_udp::read\(/gu) ?? []).length, 1);
+    assert.match(generatedCore, /operation->output\.data\(\)[\s\S]*operation->payload_output\.data\(\)/u);
 
-  assert.match(tsOwner, /const metadata = JSON\.parse\([\s\S]*as Omit<UDPDatagram, 'payload'>;/u);
-  assert.match(tsOwner, /return \{ \.\.\.metadata, payload \} as UDPDatagram;/u);
-  assert.doesNotMatch(tsOwner, /Base64|base64/u);
-  assert.match(cppSdk, /decodeUDPDatagramWire\(info_json, payload\)/u);
-  assert.match(cppSupport, /UDPDatagramWireMetadata/u);
-  assert.match(cppSupport, /"peer"/u);
-  assert.match(cppSupport, /"truncated"/u);
-  assert.doesNotMatch(cppSupport, /\{"payload",/u, 'metadata descriptor/JSON 不得携带 raw payload');
+    assert.match(tsOwner, /const metadata = JSON\.parse\([\s\S]*as Omit<UDPDatagram, 'payload'>;/u);
+    assert.match(tsOwner, /return \{ \.\.\.metadata, payload \} as UDPDatagram;/u);
+    assert.doesNotMatch(tsOwner, /Base64|base64/u);
+    assert.match(cppSdk, /decodeUDPDatagramWire\(ofsl_info_\.view\(\), ::openfsn::detail::mv\(ofsl_payload_\), ofsl_decoded_\)/u);
+    assert.match(cppSdk, /decodeStructField\(ofsl_root_, "peer"/u);
+    assert.match(cppSdk, /decodeStructField\(ofsl_root_, "truncated"/u);
+    assert.doesNotMatch(cppSdk, /decodeStructField\(ofsl_root_, "payload"/u, 'metadata descriptor/JSON 不得携带 raw payload');
+  } finally {
+    rmSync(outputRoot, { recursive: true, force: true });
+  }
 });

@@ -59,7 +59,7 @@ export function exactDependencies(plan, identity, { web = false } = {}) {
   const result = {};
   for (const [id, edge] of Object.entries(identity.dependencies)) {
     if (web && !edge.kinds.some((kind) => kind === 'sdk' || kind === 'runtime')) continue;
-    if (!web && !edge.kinds.some((kind) => kind === 'static' || kind === 'dynamic')) continue;
+    if (!web && !edge.kinds.some((kind) => kind === 'static' || kind === 'dynamic' || kind === 'header')) continue;
     const dependency = findOfslPackage(plan, id);
     if (dependency.publish && dependency.name !== identity.name) result[dependency.name] = edge.version;
   }

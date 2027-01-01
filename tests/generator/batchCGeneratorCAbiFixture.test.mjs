@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { relative, resolve, sep } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -12,15 +12,29 @@ import { isCAbiStageArtifact } from '../../scripts/generator/lib/generation-obse
 import { renderCppSdkHeaderPlans } from '../../scripts/generator/lib/cpp-sdk-sharding.mjs';
 import { planArtifacts } from '../../scripts/generator/lib/plan-artifacts.mjs';
 import { inspectTemplateRendererSyntax, renderTemplate } from '../../scripts/generator/lib/template-renderer.mjs';
+import { resolveOfslLayoutPath, resolveOfslOutputLayoutBinding } from '../../scripts/lib/ofsl-output-layout.mjs';
 import { extractBracedDeclaration, extractCppFunction, extractCppOwnerMethod, extractTsOwnerMethod } from './lib/publicSdkMethodSelection.mjs';
+import {
+  assertCppLexicalSyntax,
+  assertInputBoundsBeforeCoreAnchor,
+  assertNoCppCoreBinding,
+  assertNoFrozenTargetArtifacts,
+  assertPendingCppCoreSkeleton,
+  assertPendingTsCoreSkeleton,
+  countOccurrences,
+  escapeRegex,
+  fixtureIdl,
+  fixtureIdlForModule,
+  v1FixtureIdl,
+} from './batchCGeneratorCAbiFixtureSupport.mjs';
 
 const repoRoot = resolve(fileURLToPath(new URL('../../', import.meta.url)));
+const outputLayout = resolveOfslOutputLayoutBinding({ sourceRoot: repoRoot });
 const reportsRoot = resolve(repoRoot, 'reports/migrations/v2');
 const cppTemplatePaths = [
   'generator/templates/cpp_sdk/dto.hpp.ejs',
   'generator/templates/cpp_sdk/sdk.hpp.ejs',
   'generator/templates/cpp_sdk/sdk-owner.hpp.ejs',
-  'generator/templates/cpp_sdk/sdk.cpp.ejs',
 ];
 
 test('Batch C C++ 模板复用共享受控 EJS AST 检查器', () => {
@@ -85,7 +99,6 @@ test('Batch F 受控 EJS 的 v2 if/else 分支只走同一渲染器', () => {
   const rendered = [
     'generator/templates/c_api/header.ejs',
     'generator/templates/cpp_core/c_api_glue.ejs',
-    'generator/templates/cpp_sdk/sdk.cpp.ejs',
     'generator/templates/wasm/exports.cmake.ejs',
   ].map((templatePath) => renderTemplate(templatePath, context, failures));
   const tsBarrel = renderTemplate('generator/templates/ts_sdk/sdk.ejs', context, failures);
@@ -94,7 +107,6 @@ test('Batch F 受控 EJS 的 v2 if/else 分支只走同一渲染器', () => {
   ));
 
   assert.equal(context.isV2, true);
-  assert.equal(context.cppSpanInclude, '\n#include <span>');
   assert.deepEqual(failures, []);
   assert.equal(cppHeaderPlans.length > 1, true);
   assert.equal(rendered.every((source) => source.length > 0), true);
@@ -102,7 +114,8 @@ test('Batch F 受控 EJS 的 v2 if/else 分支只走同一渲染器', () => {
   const aggregateHeader = cppHeaderPlans.find((plan) => plan.templatePath === 'generator/templates/cpp_sdk/sdk.hpp.ejs')?.text ?? '';
   const ownerHeaders = cppHeaderPlans.filter((plan) => plan.templatePath === 'generator/templates/cpp_sdk/sdk-owner.hpp.ejs');
   assert.match(aggregateHeader, /#include "owners\/session\/Session\.hpp"/);
-  assert.equal(ownerHeaders.some((plan) => plan.text.includes('#include <span>')), true);
+  assert.equal(ownerHeaders.some((plan) => plan.text.includes('#include "ofsn_cpp_sdk_base.hpp"') || plan.text.includes('#include "ofsn_cpp_json.hpp"')), true);
+  assert.equal(ownerHeaders.some((plan) => plan.text.includes('#include <span>')), false, 'v3 Header-Only C++ SDK 不得引入 <span>');
   assert.equal(ownerHeaders.some((plan) => /class Session final/.test(plan.text)), true);
   assert.match(tsBarrel, /export \{ Session/);
   assert.match(tsOwners.join('\n'), /class Session/);
@@ -137,11 +150,12 @@ test('Batch F Foundation C++ SDK 由同名 SecureRandom 头提供原类定义', 
   assert.match(aggregate, /#include "SecureRandom\.hpp"/);
   assert.doesNotMatch(aggregate, /class SecureRandom final/);
   assert.match(secureRandom, /class SecureRandom final/);
-  assert.match(secureRandom, /static void fill\(std::span<std::uint8_t> buffer\)/);
+  assert.match(secureRandom, /static ::openfsn::Status fill\(uint8_t\* data, size_t size\) noexcept/);
+  assert.match(secureRandom, /static ::openfsn::Status fill\(::openfsn::Bytes& out\) noexcept/);
   assert.match(secureRandom, /ofsn_random_fill/);
 });
 
-test('Batch F active14 C++ SDK 头与源保持可解析的结构和公开类型限定', () => {
+test('Batch F active14 C++ SDK Header-Only 产物保持可解析的结构和公开类型限定', () => {
   const observation = JSON.parse(readFileSync(resolve(reportsRoot, 'generator-artifacts.json'), 'utf8'));
   const modules = JSON.parse(readFileSync(resolve(repoRoot, 'ofsl/registry/modules.json'), 'utf8')).modules;
   const activeModules = observation.modules.map((entry) => entry.module).sort();
@@ -157,20 +171,24 @@ test('Batch F active14 C++ SDK 头与源保持可解析的结构和公开类型�
       sdkTargetIds: module.sdkTargets,
       deliveryProfile: 'module',
       failures,
-    }), repoRoot, failures).filter((plan) => /^dist[\\/]cpp_sdk[\\/]/.test(plan.relativeOutputPath));
+    }), repoRoot, failures).filter((plan) => /^dist[\\/]cpp_sdk[\\/]/.test(plan.relativeOutputPath) && plan.relativeOutputPath.endsWith('.hpp'));
     assert.deepEqual(failures, []);
     assert.equal(plans.length > 0, true, `${moduleName}: active C++ SDK artifact plan`);
     for (const plan of plans) {
-      assert.equal(existsSync(plan.outputPath), true, `${moduleName}: ${plan.relativeOutputPath}`);
-      assertCppLexicalSyntax(readFileSync(plan.outputPath, 'utf8'), plan.outputPath);
+      const physicalPath = resolveOfslLayoutPath(outputLayout, plan.relativeOutputPath);
+      assert.equal(existsSync(physicalPath), true, `${moduleName}: ${plan.relativeOutputPath}`);
+      assertCppLexicalSyntax(readFileSync(physicalPath, 'utf8'), plan.relativeOutputPath);
     }
   }
 
-  const numericHeader = readFileSync(resolve(repoRoot, 'dist/cpp_sdk/numeric/Numeric.hpp'), 'utf8');
-  assert.match(numericHeader, /::openfsn::numeric::NumericOperation operation/);
-  assert.match(numericHeader, /::openfsn::numeric::NumericType leftType/);
-  assert.match(numericHeader, /struct BinaryResult \{/);
-  assert.equal(numericHeader.indexOf('struct BinaryResult') < numericHeader.indexOf('class NumericArithmetic'), true);
+  const numericArithmeticHeader = readFileSync(
+    resolveOfslLayoutPath(outputLayout, 'dist/cpp_sdk/numeric/owners/NumericArithmetic.hpp'),
+    'utf8',
+  );
+  assert.match(numericArithmeticHeader, /::openfsn::numeric::NumericOperation operation/);
+  assert.match(numericArithmeticHeader, /::openfsn::numeric::NumericType leftType/);
+  assert.match(numericArithmeticHeader, /struct BinaryResult \{/);
+  assert.equal(numericArithmeticHeader.indexOf('struct BinaryResult') < numericArithmeticHeader.indexOf('class NumericArithmetic'), true);
 });
 
 test('Batch F v2 public owner projection 使用稳定 ordinal，乱序输入不得改变 owner 或成员顺序', () => {
@@ -454,10 +472,20 @@ function assertDeletedV2Surface(header, readback) {
   }
 }
 
+function readFixtureCppSdkAll(fixtureRoot) {
+  const rootDir = resolve(fixtureRoot, 'dist/cpp_sdk/batch_c_fixture');
+  const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = resolve(dir, entry.name);
+    if (entry.isDirectory()) return walk(full);
+    return entry.isFile() && /\.(?:hpp|inl)$/u.test(entry.name) ? [readFileSync(full, 'utf8')] : [];
+  });
+  return walk(rootDir).join('\n');
+}
+
 function assertResourceLifecycle(fixtureRoot, header, readback) {
   assert.match(header, /ofsn_session_create\([\s\S]*out_handle/);
   assert.match(header, /ofsn_session_destroy\(/);
-  const cpp = readFileSync(resolve(fixtureRoot, 'dist/cpp_sdk/batch_c_fixture/BatchCFixture.cpp'), 'utf8');
+  const cpp = readFixtureCppSdkAll(fixtureRoot);
   assertOperationalSessionProjection(cpp, readFixtureTsOwner(fixtureRoot, 'Session'));
   const glue = readFileSync(resolve(fixtureRoot, 'dist/cpp/batch_c_fixture/batch_c_fixture_c_api.cpp'), 'utf8');
   const sessionGetGlue = extractCppFunction(glue, 'ofsn_session_get');
@@ -498,7 +526,9 @@ function assertProjectionArtifacts(paths) {
 function assertActiveV2Projection(fixtureRoot, plans) {
   const paths = plans.map((item) => item.relativeOutputPath);
   assertNoFrozenTargetArtifacts(paths);
-  const cpp = readFileSync(resolve(fixtureRoot, 'dist/cpp_sdk/batch_c_fixture/BatchCFixture.cpp'), 'utf8');
+  assert.equal(existsSync(resolve(fixtureRoot, 'dist/cpp_sdk/batch_c_fixture/BatchCFixture.cpp')), false,
+    'v3 Header-Only 模式不得生成 BatchCFixture.cpp');
+  const cpp = readFixtureCppSdkAll(fixtureRoot);
   const tsSources = fixturePublicOwnerModels().map((owner) => readFixtureTsOwner(fixtureRoot, owner.className));
   assertOperationalSdkProjection(cpp, readFixtureTsOwner(fixtureRoot, 'Bridge'), 'Bridge', 'ofsn_bridge_read');
   assertOperationalSdkProjection(cpp, readFixtureTsOwner(fixtureRoot, 'Payload'), 'Payload', 'ofsn_payload_copy');
@@ -562,105 +592,6 @@ function assertNoDirectV2SdkBindings(cpp, ts, cSymbols) {
   }
 }
 
-function assertPendingCppCoreSkeleton(source, cSymbol) {
-  const escaped = escapeRegex(cSymbol);
-  assert.match(source, new RegExp(`throw std::logic_error\\("${escaped} requires the Plan0036 Core binding"\\);`));
-  assertNoCppCoreBinding(source, cSymbol);
-}
-
-function assertNoCppCoreBinding(source, label) {
-  assert.doesNotMatch(source, /\bofsn_[a-z0-9_]+\s*\(/, `${label}: 不得直连 C ABI`);
-  assert.doesNotMatch(source, /(?:->|\.)\s*(?:core|Core)\b|\b(?:core|Core)\s*(?:->|\.|::|\()/,
-    `${label}: 不得接入 Core binding`);
-}
-
-function assertPendingTsCoreSkeleton(source, cSymbol) {
-  const escaped = escapeRegex(cSymbol);
-  assert.match(source, new RegExp(`throw new Error\\('${escaped} requires the Plan0036 Core binding'\\);`));
-  assert.doesNotMatch(source, /\bthis\.wasm\b/, `${cSymbol}: TypeScript SDK 不得直连 WASM/C ABI`);
-}
-
-function escapeRegex(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-function assertNoFrozenTargetArtifacts(paths) {
-  assert.equal(paths.some((path) => /^dist[\\/](?:node|php|java|python)[\\/]/.test(path)), false);
-}
-
-function assertInputBoundsBeforeCoreAnchor(source, carrier, cSymbol) {
-  const escaped = escapeRegex(carrier);
-  const nullGuard = new RegExp(`if \\(${escaped} == nullptr && ${escaped}_len != 0\\) return OFSN_ERR_NULL_PTR;`);
-  const sizeGuard = new RegExp(`if \\(${escaped}_len > static_cast<std::uint64_t>\\(std::numeric_limits<std::size_t>::max\\(\\)\\)\\) return OFSN_ERR_RESOURCE_EXHAUSTED;`);
-  const coreName = cSymbol.slice('ofsn_'.length).replace(/_([a-z])/gu, (_, letter) => letter.toUpperCase());
-  const coreCall = source.indexOf(`ofsl::batch_c_fixture::${coreName}(`);
-  assert.notEqual(coreCall, -1, `${cSymbol} 必须只调用显式 Core anchor`);
-  assert.equal(source.search(nullGuard) < coreCall, true, `${cSymbol} 必须先校验空指针/长度组合`);
-  assert.equal(source.search(sizeGuard) < coreCall, true, `${cSymbol} 必须先校验 size_t 边界`);
-}
-
-function assertCppLexicalSyntax(source, label) {
-  assert.doesNotMatch(source, /<%[=#-]?|%>/, `${label}: 不得遗留 EJS 标记`);
-  const code = stripCppCommentsAndStrings(source);
-  const closers = { '}': '{', ')': '(', ']': '[' };
-  const stack = [];
-  for (let index = 0; index < code.length; index += 1) {
-    const token = code[index];
-    if ('{(['.includes(token)) {
-      stack.push({ token, index });
-    } else if (Object.hasOwn(closers, token)) {
-      const opener = stack.pop();
-      assert.equal(opener?.token, closers[token], `${label}: ${index} 处括号不匹配`);
-    }
-  }
-  assert.deepEqual(stack, [], `${label}: 存在未闭合括号`);
-
-  const declaration = /\b(?:class|struct|enum(?:\s+class)?)\s+[A-Za-z_][A-Za-z0-9_]*[^;{}]*\{/g;
-  for (const match of code.matchAll(declaration)) {
-    const opening = match.index + match[0].lastIndexOf('{');
-    const closing = findMatchingCppBrace(code, opening);
-    const tail = code.slice(closing + 1).match(/\S/);
-    assert.equal(tail?.[0], ';', `${label}: ${match[0].trim()} 必须以分号结束`);
-  }
-}
-
-function findMatchingCppBrace(source, opening) {
-  let depth = 0;
-  for (let index = opening; index < source.length; index += 1) {
-    if (source[index] === '{') depth += 1;
-    if (source[index] === '}' && --depth === 0) return index;
-  }
-  throw new Error(`C++ 声明在 ${opening} 处没有闭合`);
-}
-
-function stripCppCommentsAndStrings(source) {
-  const out = [...source];
-  for (let index = 0; index < source.length; index += 1) {
-    if (source[index] === '/' && source[index + 1] === '/') {
-      while (index < source.length && source[index] !== '\n') out[index++] = ' ';
-    } else if (source[index] === '/' && source[index + 1] === '*') {
-      out[index++] = out[index] = ' ';
-      while (index < source.length && !(source[index] === '*' && source[index + 1] === '/')) {
-        if (source[index] !== '\n') out[index] = ' ';
-        index += 1;
-      }
-      out[index] = out[index + 1] = ' ';
-    } else if (source[index] === '"' || source[index] === "'") {
-      const quote = source[index];
-      out[index] = ' ';
-      for (index += 1; index < source.length; index += 1) {
-        if (source[index] !== '\n') out[index] = ' ';
-        if (source[index] === '\\') {
-          out[++index] = ' ';
-        } else if (source[index] === quote) {
-          break;
-        }
-      }
-    }
-  }
-  return out.join('');
-}
-
 function assertReusableFixture(fixtureRoot, idlPath, digest) {
   const result = runFixture(fixtureRoot, idlPath, {
     checkOnly: true,
@@ -688,132 +619,9 @@ function isInside(root, path) {
   return relation !== '' && relation !== '..' && !relation.startsWith(`..${sep}`);
 }
 
-function countOccurrences(source, fragment) {
-  return source.split(fragment).length - 1;
-}
-
 function fixtureOwnerModel(ownerName) {
   const owner = fixturePublicOwnerModels()
     .find((candidate) => candidate.className === ownerName);
   assert.ok(owner, `missing fixture owner ${ownerName}`);
   return owner;
-}
-
-function v1FixtureIdl() {
-  return {
-    idlVersion: '1.0.0',
-    module: 'batch_c_v1_fixture',
-    namespace: 'ofsl.batch_c_v1_fixture',
-    encoding: { composite: 'utf8_json' },
-    errors: { values: [] },
-    types: {
-      Session: { kind: 'resource', lifecycle: { create: 'sessionCreate', destroy: 'sessionDestroy' } },
-    },
-    services: {
-      BatchCV1Fixture: {
-        lifecycle: { create: true, destroy: true },
-        functions: {
-          sessionCreate: {
-            params: [], returns: { type: 'Session' }, errors: [],
-            attributes: { async: false, requires: [] },
-            resource_result: { relation: 'independent', dependencies: [] },
-          },
-          sessionDestroy: {
-            params: [{ name: 'session', type: { type: 'Session' } }],
-            returns: { type: 'void' }, errors: [], attributes: { async: false, requires: [] },
-          },
-        },
-      },
-    },
-  };
-}
-
-function fixtureIdl() {
-  const attributes = (requires = []) => ({ async: false, requires, thread_safe: true });
-  const metadata = (publicOwner, publicSubject, publicVerb, cSymbol, exposure = 'portable_api') => ({
-    action: 'move', exposure,
-    publicOwner: publicOwner.includes('.') ? publicOwner : `batch_c_fixture.${publicOwner.toLowerCase()}.${publicOwner}`,
-    publicSubject, publicVerb, cSymbol,
-    publicMethod: publicVerb === 'destroy' ? 'dispose' : /^[a-z][A-Za-z0-9]*$/u.test(publicVerb) ? publicVerb : 'execute',
-    generatedCoreAnchor: `ofsl::batch_c_fixture::${cSymbol.slice('ofsn_'.length).replace(/_([a-z])/gu, (_, letter) => letter.toUpperCase())}`,
-  });
-  const method = (params, returns, owner, subject, verb, cSymbol, options = {}) => ({
-    params, returns, errors: [],
-    ...metadata(owner, subject, verb, cSymbol, options.exposure),
-    attributes: attributes(options.requires),
-    ...(options.resource_result ? { resource_result: options.resource_result } : {}),
-  });
-  const param = (name, type, ownership = 'borrow') => ({ name, type: { type, ownership } });
-  const deletedSurface = (coreName) => ({
-    action: 'delete', exposure: 'portable_api', publicOwner: null, publicSubject: null, publicVerb: null, cSymbol: null, publicMethod: null,
-    generatedCoreAnchor: `ofsl::batch_c_fixture::${coreName}`,
-  });
-  return {
-    idlVersion: '2.0.0',
-    module: 'batch_c_fixture',
-    namespace: 'ofsl.batch_c_fixture',
-    types: {
-      Payload: {
-        kind: 'struct',
-        action: 'move',
-        exposure: 'value_type',
-        publicOwner: 'batch_c_fixture.payload.Payload',
-        fields: [
-          { name: 'packets', type: { type: 'set', items: { type: 'bytes' } } },
-          { name: 'nested', type: { type: 'array', items: { type: 'map', key: { type: 'string' }, value: { type: 'optional', item: { type: 'bytes' } } } } },
-          { name: 'sequence', type: { type: 'uint64' } },
-          { name: 'enabled', type: { type: 'bool' } },
-        ],
-      },
-      Session: {
-        kind: 'resource',
-        action: 'move',
-        exposure: 'portable_api',
-        publicOwner: 'batch_c_fixture.session.Session',
-        resourceCapability: 'linearized',
-        threadSafe: true,
-        lifecycle: { create: 'sessionCreate', destroy: 'sessionDestroy' },
-      },
-    },
-    errors: { values: [] },
-    services: {
-      BatchCFixture: {
-        lifecycle: { create: true, destroy: true },
-        functions: {
-          valueEncode: method([param('payload', 'Payload')], { type: 'Payload', ownership: 'caller' }, 'Value', 'value', 'encode', 'ofsn_value_encode', { exposure: 'value_type' }),
-          valueFormat: method([param('text', 'string')], { type: 'void' }, 'Value', 'value', 'format', 'ofsn_value_format', { exposure: 'value_type' }),
-          payloadCopy: method([param('payload', 'Payload')], { type: 'Payload', ownership: 'caller' }, 'Payload', 'payload', 'copy', 'ofsn_payload_copy'),
-          payloadFree: method([param('payload', 'bytes', 'caller')], { type: 'void' }, 'Payload', 'payload', 'free', 'ofsn_payload_free'),
-          bridgeRead: method([param('payload', 'Payload')], { type: 'bytes', ownership: 'caller' }, 'Bridge', 'bridge', 'read', 'ofsn_bridge_read', { exposure: 'bridge', requires: ['fixture.read'] }),
-          runtimeInfo: method([], { type: 'Payload', ownership: 'caller' }, 'Runtime', 'runtime', 'info', 'ofsn_runtime_info', { exposure: 'native_runtime_abi' }),
-          sha256: method([param('payload', 'bytes')], { type: 'bytes', ownership: 'caller' }, 'crypto.hash.SHA256', 'sha256', '[]', 'ofsn_sha256'),
-          encrypt: { params: [param('payload', 'bytes')], returns: { type: 'bytes', ownership: 'caller' }, errors: [], ...deletedSurface('encrypt'), attributes: attributes(['fixture.encrypt']) },
-          decrypt: { params: [param('payload', 'bytes')], returns: { type: 'bytes', ownership: 'caller' }, errors: [], ...deletedSurface('decrypt'), attributes: attributes(['fixture.decrypt']) },
-          randomBytes: { params: [param('payload', 'bytes')], returns: { type: 'bytes', ownership: 'caller' }, errors: [], ...deletedSurface('randomBytes'), attributes: attributes(['fixture.random_bytes']) },
-          sessionCreate: method([], { type: 'Session' }, 'Session', 'session', 'create', 'ofsn_session_create', { resource_result: { relation: 'independent', dependencies: [] } }),
-          sessionDestroy: method([param('session', 'Session')], { type: 'void' }, 'Session', 'session', 'destroy', 'ofsn_session_destroy'),
-          sessionGet: method([param('source', 'Session')], { type: 'Session' }, 'Session', 'session', 'get', 'ofsn_session_get', { resource_result: { relation: 'dependent', dependencies: ['source'] } }),
-        },
-      },
-    },
-    encoding: { composite: 'utf8_json' },
-  };
-}
-
-function fixtureIdlForModule(moduleName) {
-  const idl = fixtureIdl();
-  const previousModule = idl.module;
-  idl.module = moduleName;
-  idl.namespace = `ofsl.${moduleName}`;
-  const updateOwner = (owner) => typeof owner === 'string' && owner.startsWith(`${previousModule}.`)
-    ? `${moduleName}${owner.slice(previousModule.length)}`
-    : owner;
-  for (const type of Object.values(idl.types)) type.publicOwner = updateOwner(type.publicOwner);
-  for (const fn of Object.values(idl.services.BatchCFixture.functions)) {
-    fn.publicOwner = updateOwner(fn.publicOwner);
-    if (typeof fn.generatedCoreAnchor === 'string') {
-      fn.generatedCoreAnchor = fn.generatedCoreAnchor.replace(`ofsl::${previousModule}::`, `ofsl::${moduleName}::`);
-    }
-  }
-  return idl;
 }

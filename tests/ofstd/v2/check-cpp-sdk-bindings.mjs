@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { loadOfslPackagePlan } from '../../../scripts/lib/ofsl-package-plan-loader.mjs';
 import { buildNativeLibraryConsumerPlan } from '../../../scripts/native/native-library-consumer-plan.mjs';
 import { resolveNativeTools } from '../../../scripts/native/resolve-native-tools.mjs';
-import { readCppSdkSourceManifest } from '../../../scripts/generator/lib/cpp-sdk-sharding.mjs';
+import { listCppSdkOwnerHeaderClosure } from '../../../scripts/sdk/materialize-delivery-inventory.mjs';
 import { resolveOfslLayoutPath } from '../../../scripts/lib/ofsl-output-layout.mjs';
 import { cleanupRepoTempDir, mkRepoTempDir } from '../../framework/temp-root.mjs';
 import { resolveRunnerLayout } from '../../framework/ofslRunnerLayout.mjs';
@@ -27,16 +27,15 @@ export function createCppSdkBindingLinkPlan({
 } = {}) {
   const registry = JSON.parse(readFileSync(resolve(root, 'ofsl/registry/modules.json'), 'utf8'));
   const units = registry.sdkCompositions.ofstd.contractUnits;
-  assert.equal(units.length, 13, 'C++ SDK binding必须覆盖OFSTD 13 units');
+  assert.equal(units.length, 14, 'C++ SDK binding必须覆盖OFSTD 14 units');
   const consumers = units.filter((unit) => unit !== 'foundation').map((unit) =>
     buildNativeLibraryConsumerPlan({ unit, rootDir: root, packagePlan, platform, arch,
       nativeRoot: resolve(outputLayout.paths.libraries, 'native'),
       staticLinkClosure: staticLinkClosures[unit] }));
   const artifactPaths = (artifacts) => [...new Set(artifacts.filter(Boolean)
     .map((artifact) => resolveOfslLayoutPath(outputLayout, artifact.path)))];
-  // 薄封装先于 Core；合库和 Runtime 依赖按正式 owner 投影后去重。
+  // v3 Header-Only C++ SDK 不再产出包装库；直接按正式 owner 投影链接 C ABI / Core 及静态依赖并去重。
   const libraries = artifactPaths([
-    ...consumers.map((consumer) => consumer.wrapperArtifact),
     ...consumers.map((consumer) => consumer.linkArtifact),
     ...consumers.flatMap((consumer) => consumer.dependencyArtifacts),
   ]);
@@ -87,25 +86,23 @@ export function cppSdkBindingCompileArguments(plan, { executable, platform = pro
 export function assertCppSdkBindingSourceClosure(plan) {
   const { root, outputLayout, units, driver } = plan;
   const registry = JSON.parse(readFileSync(resolve(root, 'ofsl/registry/modules.json'), 'utf8'));
-  const cppSdkSources = units.filter((unit) => unit !== 'foundation').flatMap((unit) => {
-    const failures = [];
-    const manifest = readCppSdkSourceManifest(resolve(outputLayout.paths.generated, 'cpp_sdk', unit), {
-      surface: registry.modules[unit].sdkSurface,
-      moduleName: unit,
-      failures,
-    });
-    assert.ok(manifest, `${unit}: C++ SDK source manifest无效：${failures.join('；')}`);
-    return manifest.sourcePaths;
+  const cppSdkHeaders = units.flatMap((unit) => {
+    const surface = registry.modules[unit].sdkSurface;
+    const unitDir = resolve(outputLayout.paths.generated, 'cpp_sdk', unit);
+    const ownerHeaders = listCppSdkOwnerHeaderClosure(unit, surface, outputLayout.paths.generated, root);
+    return [resolve(unitDir, `${surface}.hpp`), ...ownerHeaders.map((header) => resolve(unitDir, header))];
   });
   const sources = [
     resolve(root, 'cpp/runtime/ofsn_runtime.cpp'),
+    resolve(root, 'cpp/runtime/ofsn_cpp_sdk_base.hpp'),
+    resolve(root, 'cpp/runtime/ofsn_cpp_json.hpp'),
     ...units.filter((unit) => unit !== 'foundation').flatMap((unit) => [
       resolve(root, `cpp/core/${unit}/${unit}_core.cpp`),
       ...(unit === 'collections' ? [resolve(root, 'cpp/core/collections/collections_value_access.cpp')] : []),
       resolve(root, `cpp/core/${unit}/${unit}_generated_core_anchor.cpp`),
       resolveOfslLayoutPath(outputLayout, `dist/cpp/${unit}/${unit}_c_api.cpp`),
     ]),
-    ...cppSdkSources,
+    ...cppSdkHeaders,
   ];
   for (const path of [driver, ...sources]) {
     assert.equal(existsSync(path), true, `C++ SDK binding production source缺失：${path}`);
@@ -134,7 +131,7 @@ export function runCppSdkBinding(plan, { tempDir }) {
   assert.equal(run.status, 0, failure('OFSTD C++ SDK→C ABI→Core真实调用失败', run));
   const outputLines = run.stdout.trim().split(/\r?\n/u);
   assert.equal(outputLines.length, 2, 'C++ SDK binding应输出summary和Debug Console计时结果');
-  assert.match(outputLines[0], /^OFSTD_CPP_SDK_BINDING units=13 typedCollections=3 checks=15 failures=0$/u);
+  assert.match(outputLines[0], /^OFSTD_CPP_SDK_BINDING units=14 typedCollections=3 checks=15 failures=0$/u);
   assert.match(outputLines[1], /^ofstd-sdk-debug: [1-9]\d*ns$/u);
   return run;
 }

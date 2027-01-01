@@ -363,14 +363,14 @@ void waitServerOperation(Operation* operation, Poll&& poll, const char* label) {
 
 void verifyRequestQueue(ofsn_context_t* context) {
   namespace sdk = openfsn::network_server;
-  const sdk::OfslContext auth(context);
+  const openfsn::OfslContext auth(context);
   sdk::NetworkListenOptions options{};
   options.protocol = sdk::NetworkServerProtocol::HTTP;
-  options.endpoint = {{openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", std::nullopt}, 0};
+  options.endpoint = {{openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", openfsn::nullopt}, 0};
   options.placement = sdk::NetworkServerPlacement::LOCAL;
-  auto listener = sdk::Server::listen(auth, options);
-  const auto port = listener.info(auth).endpoint.port;
-  std::string requestId;
+  auto listener = requireServerListenOk(sdk::Server::listen(auth, options), "verifyRequestQueue");
+  const auto port = requireServerSdkOk(listener.info(auth), "verifyRequestQueue info").endpoint.port;
+  openfsn::String requestId;
   TestThread client([&] {
     auto socket = connectLoopback(port);
     std::string reply;
@@ -386,27 +386,26 @@ void verifyRequestQueue(ofsn_context_t* context) {
       throw std::runtime_error("请求级响应不匹配");
   });
   try {
-    const auto request = listener.nextRequest(auth, {4096, 5000});
-    if (request.method != "POST" || request.target != "/echo" || request.requestId.empty() ||
-        request.body != std::vector<uint8_t>{'a', 'b', 'c'} || request.rangeHeader)
+    const auto request = requireServerSdkOk(listener.nextRequest(auth, {4096, 5000}), "verifyRequestQueue nextRequest");
+    if (!(request.method == "POST") || !(request.target == "/echo") || request.requestId.empty() ||
+        !(request.body == openfsn::Bytes{'a', 'b', 'c'}) || request.rangeHeader.has_value())
       throw std::runtime_error("请求级元数据或负载不匹配");
     requestId = request.requestId;
-    sdk::NetworkHTTPResponse response{request.requestId, 201, std::nullopt, {'x', 'y', 'z'}};
-    listener.respond(auth, response, std::nullopt);
+    sdk::NetworkHTTPResponse response{request.requestId, 201, openfsn::nullopt, {'x', 'y', 'z'}};
+    requireServerSdkOk(listener.respond(auth, response, openfsn::nullopt), "verifyRequestQueue respond");
     client.join();
   } catch (...) {
     const auto failure = std::current_exception();
-    try { listener.dispose(); }
-    catch (...) { std::cerr << "network_server fixture cleanup failed: listener.dispose" << '\n'; }
+    listener.dispose();
     try { client.join(); }
     catch (...) { std::cerr << "network_server fixture cleanup failed: client.join" << '\n'; }
     std::rethrow_exception(failure);
   }
-  bool rejected = false;
-  sdk::NetworkHTTPResponse response{requestId, 201, std::nullopt, {'x', 'y', 'z'}};
-  try { listener.respond(auth, response, std::nullopt); }
-  catch (const sdk::OFSLError& error) { rejected = error.code == OFSN_ERR_INVALID_ARG; }
-  if (!rejected) throw std::runtime_error("终帧后仍可重复响应");
+  sdk::NetworkHTTPResponse response{requestId, 201, openfsn::nullopt, {'x', 'y', 'z'}};
+  const auto dupRes = listener.respond(auth, response, openfsn::nullopt);
+  if (dupRes.ok() || dupRes.code() != OFSN_ERR_INVALID_ARG) {
+    throw std::runtime_error("终帧后仍可重复响应");
+  }
   std::cout << "SERVER_HTTP_REQUEST_RESPONSE_ONCE_GREEN\n" << std::flush;
 
   constexpr std::size_t largeBodySize = 1024U * 1024U + 1U;
@@ -429,25 +428,22 @@ void verifyRequestQueue(ofsn_context_t* context) {
     }
   });
   try {
-    const auto largeRequest = [&] {
-      try {
-        return listener.nextRequest(auth, {static_cast<std::uint32_t>(largeBody.size() + 1U), 10000});
-      } catch (const sdk::OFSLError& error) {
-        throw std::runtime_error("大请求 nextRequest 失败 status="
-            + std::to_string(error.code) + ": " + error.what());
-      }
-    }();
+    const auto largeReqRes = listener.nextRequest(auth, {static_cast<std::uint32_t>(largeBody.size() + 1U), 10000});
+    if (!largeReqRes.ok()) {
+      throw std::runtime_error("大请求 nextRequest 失败 status="
+          + std::to_string(largeReqRes.code()) + ": " + largeReqRes.message());
+    }
+    const auto& largeRequest = largeReqRes.value();
     const bool requestBodyMatches = largeRequest.body.size() == largeBody.size()
         && std::all_of(largeRequest.body.begin(), largeRequest.body.end(), [](std::uint8_t value) {
              return value == static_cast<std::uint8_t>('n');
            });
     if (largeRequest.requestId.empty()) throw std::runtime_error("大请求 requestId 缺失");
-    try {
-      listener.respond(auth, sdk::NetworkHTTPResponse{
-          largeRequest.requestId, 200, std::nullopt, {'o', 'k'}}, std::nullopt);
-    } catch (const sdk::OFSLError& error) {
+    const auto largeRespRes = listener.respond(auth, sdk::NetworkHTTPResponse{
+        largeRequest.requestId, 200, openfsn::nullopt, {'o', 'k'}}, openfsn::nullopt);
+    if (!largeRespRes.ok()) {
       throw std::runtime_error("大请求 respond 失败 status="
-          + std::to_string(error.code) + ": " + error.what());
+          + std::to_string(largeRespRes.code()) + ": " + largeRespRes.message());
     }
     try {
       largeClient.join();
@@ -463,8 +459,7 @@ void verifyRequestQueue(ofsn_context_t* context) {
     std::cout << "SERVER_HTTP_REQUEST_OVER_1MIB_GREEN\n" << std::flush;
   } catch (...) {
     const auto failure = std::current_exception();
-    try { listener.dispose(); }
-    catch (...) { std::cerr << "network_server fixture cleanup failed: large listener.dispose" << '\n'; }
+    listener.dispose();
     try { largeClient.join(); }
     catch (...) { std::cerr << "network_server fixture cleanup failed: large client.join" << '\n'; }
     std::rethrow_exception(failure);
@@ -493,14 +488,17 @@ void verifyRequestQueue(ofsn_context_t* context) {
       throw std::runtime_error("事件分帧错误");
   });
   try {
-    const auto event = listener.nextRequest(auth, {4096, 5000});
-    listener.sendSseEvent(auth, {event.requestId, "state", "1", "a\r\nb", 100, false}, std::nullopt);
-    listener.sendSseEvent(auth, {event.requestId, {}, {}, "done", {}, true}, std::nullopt);
+    const auto event = requireServerSdkOk(listener.nextRequest(auth, {4096, 5000}), "SSE nextRequest");
+    requireServerSdkOk(listener.sendSseEvent(auth,
+        {event.requestId, openfsn::String("state"), openfsn::String("1"), "a\r\nb", 100U, false},
+        openfsn::nullopt), "SSE event 1");
+    requireServerSdkOk(listener.sendSseEvent(auth,
+        {event.requestId, openfsn::nullopt, openfsn::nullopt, "done", openfsn::nullopt, true},
+        openfsn::nullopt), "SSE event 2");
     events.join();
   } catch (...) {
     const auto failure = std::current_exception();
-    try { listener.dispose(); }
-    catch (...) { std::cerr << "network_server fixture cleanup failed: SSE listener.dispose" << '\n'; }
+    listener.dispose();
     try { events.join(); }
     catch (...) { std::cerr << "network_server fixture cleanup failed: SSE client.join" << '\n'; }
     std::rethrow_exception(failure);

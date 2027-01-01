@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
-import { dirname } from 'node:path';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { runCiProfile } from '@openfsn/codegen-kit';
-import { buildCppSdkOwnerHeaderParts, readCppSdkSourceManifest } from '../../scripts/generator/lib/cpp-sdk-sharding.mjs';
+import { buildCppSdkOwnerHeaderParts } from '../../scripts/generator/lib/cpp-sdk-sharding.mjs';
 import { buildEmitContext } from '../../scripts/generator/lib/emit-context.mjs';
 import { resolveOfslLayoutPath } from '../../scripts/lib/ofsl-output-layout.mjs';
 import { cAbiFunctionBody } from './lib/cAbiFunctionBody.mjs';
@@ -326,18 +326,19 @@ function assertUnitArtifacts(unit, expected) {
   }
   const cppSdkSourceDirectory = dirname(resolveOfslLayoutPath(
     outputLayout,
-    `dist/cpp_sdk/${unit}/${expected.service}.cpp`,
+    `dist/cpp_sdk/${unit}/${expected.service}.hpp`,
   ));
-  const cppSdkSourceFailures = [];
-  const cppSdkSourceManifest = readCppSdkSourceManifest(cppSdkSourceDirectory, {
-    surface: expected.service,
-    moduleName: unit,
-    failures: cppSdkSourceFailures,
-    checkExactSet: true,
-  });
-  assert.deepEqual(cppSdkSourceFailures, [], `${unit}/cpp_sdk source manifest 必须严格闭合`);
-  assert.ok(cppSdkSourceManifest, `${unit}/cpp_sdk source manifest 必须有效`);
-  const cppImplementation = cppSdkSourceManifest.sourcePaths.map((sourcePath) => readFileSync(sourcePath, 'utf8')).join('\n');
+  const cppSdkFiles = readdirSync(cppSdkSourceDirectory, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => resolve(entry.parentPath, entry.name));
+  assert.equal(cppSdkFiles.some((path) => path.endsWith('.sources.json')), false,
+    `${unit}/cpp_sdk v3 Header-Only 不得包含 .sources.json`);
+  assert.equal(cppSdkFiles.some((path) => new RegExp(`${escapeRegExp(expected.service)}(?:\\.part-\\d{3})?\\.cpp$`, 'u').test(path)), false,
+    `${unit}/cpp_sdk v3 Header-Only 不得包含 ${expected.service}.cpp`);
+  const cppImplementation = cppSdkFiles
+    .filter((path) => path.endsWith('.hpp') || path.endsWith('.inl'))
+    .map((sourcePath) => readFileSync(sourcePath, 'utf8'))
+    .join('\n');
   const cppTypes = sources.get(`dist/cpp_sdk/${unit}/${expected.service}Types.hpp`);
   for (const result of collectV2ResultModels(context)) {
     const ownerPart = context.tsSdkOwnerParts.find((part) => part.owner === result.owner);
@@ -392,7 +393,7 @@ function collectV2ResultModels(context) {
         tsName: fn.resultModel.name,
         cppName: cpp.fn.resultModel.cppName,
         fields: fn.resultModel.fields.map((field) => field.name),
-        cppSignature: `${cpp.fn.sdkSignatureModel.cppReturnType} ${cpp.owner.className}::${cpp.fn.method}(${cpp.fn.sdkSignatureModel.cppParamList})`,
+        cppSignature: `inline ${cpp.fn.sdkSignatureModel.cppReturnType} ${cpp.owner.className}::${cpp.fn.method}(${cpp.fn.sdkSignatureModel.cppParamList}) noexcept`,
       };
     }));
 }
@@ -440,7 +441,7 @@ function assertResultStructure(source, target, resultName, fields) {
   assert.ok(declaration, `${target}/${resultName} 缺少真实 DTO 声明边界`);
   const fieldPattern = target === 'ts'
     ? /^\s*(?:readonly\s+)?([A-Za-z_]\w*)\??\s*:/gm
-    : /^\s{2}[^;\n]+?\s+([A-Za-z_]\w*)\s*;\s*$/gm;
+    : /^\s{2}[^;\n]+?\s+([A-Za-z_]\w*)(?:\s*\{\})?\s*;\s*$/gm;
   const actualFields = [...declaration[1].matchAll(fieldPattern)].map((match) => match[1]);
   assert.deepEqual(actualFields, fields, `${target}/${resultName} 字段结构/顺序错误`);
 }
@@ -451,7 +452,7 @@ function artifactPaths(unit, surface, context, cppOwnerParts) {
     `dist/cpp/${unit}/${unit}_c_api.cpp`, `dist/wasm/${unit}/exports.cmake`,
     `dist/ts/${unit}/${surface}.ts`, `dist/ts/${unit}/${surface}Types.ts`,
     ...context.tsSdkOwnerParts.map((part) => `dist/ts/${unit}/${part.relativePath}`),
-    `dist/cpp_sdk/${unit}/${surface}.hpp`, `dist/cpp_sdk/${unit}/${surface}.cpp`, `dist/cpp_sdk/${unit}/${surface}Types.hpp`,
+    `dist/cpp_sdk/${unit}/${surface}.hpp`, `dist/cpp_sdk/${unit}/${surface}Types.hpp`,
     ...cppOwnerParts.map((part) => `dist/cpp_sdk/${unit}/${part.relativePath}`),
   ];
 }

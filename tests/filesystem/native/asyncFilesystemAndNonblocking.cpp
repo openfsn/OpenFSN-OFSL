@@ -41,12 +41,12 @@
 #if defined(OFSL_CONFIG_NATIVE_FILE_CONSUMER_AVAILABLE)
 namespace ofsl_config_native_consumer {
 void runAllowedReadAndReplacementCases(
-    const openfsn::filesystem_io::OfslContext& filesystemContext,
+    const openfsn::OfslContext& filesystemContext,
     const std::array<std::uint8_t, 32>& owner,
     openfsn::config::Config& config,
     const std::filesystem::path& managedRoot);
 void runDeniedReadCase(
-    const openfsn::filesystem_io::OfslContext& filesystemContext,
+    const openfsn::OfslContext& filesystemContext,
     const std::array<std::uint8_t, 32>& owner,
     openfsn::config::Config& config);
 }  // namespace ofsl_config_native_consumer
@@ -162,28 +162,33 @@ void runFilesystemAsyncDualRouteTests(const std::string& managedRootDir,
         "verified context 绑定失败");
 
   {
-    const sdk::OfslContext wrapped(managedContext);
+    auto requireSdkOk = [](auto&& res, const char* label) {
+      check(res.ok(), std::string(label) + " 失败 code=" + std::to_string(res.code()));
+      return std::move(res.value());
+    };
+    const openfsn::OfslContext wrapped(managedContext);
+    const openfsn::ByteSpan ownerSpan(owner.data(), owner.size());
 #if defined(OFSL_CONFIG_NATIVE_FILE_CONSUMER_AVAILABLE)
-    auto fileBackedConfig = openfsn::config::Config::create();
+    auto fileBackedConfig = requireSdkOk(openfsn::config::Config::create(), "Config::create");
     configConsumer::runAllowedReadAndReplacementCases(
         wrapped, owner, fileBackedConfig, managedPath);
 #endif
 
     // 1) 偏移读写 + truncate=false + 定长读 + EOF 短读（含 requestedLength=2 MiB > 1 MiB 内部缓冲）+ 越界零字节
-    const std::vector<std::uint8_t> initial{'0', '1', '2', '3', '4', '5', '6', '7', '8', '9'};
-    check(sdk::File::writeAsync(wrapped, owner, {"datafile://root/offset.bin", 0, true}, initial) == 10, "Managed 初始写失败");
-    const std::vector<std::uint8_t> patch{'A', 'B', 'C'};
-    check(sdk::File::writeAsync(wrapped, owner, {"datafile://root/offset.bin", 4, false}, patch) == 3, "Managed 偏移覆写失败");
-    const auto full = sdk::File::readAsync(wrapped, owner, {"datafile://root/offset.bin", 0, std::nullopt});
-    check(full == std::vector<std::uint8_t>({'0', '1', '2', '3', 'A', 'B', 'C', '7', '8', '9'}), "Managed 偏移覆写内容不符");
-    check(sdk::File::readAsync(wrapped, owner, {"datafile://root/offset.bin", 2, 5})
-          == std::vector<std::uint8_t>({'2', '3', 'A', 'B', 'C'}), "Managed 定长读不符");
-    check(sdk::File::readAsync(wrapped, owner, {"datafile://root/offset.bin", 7, 100})
-          == std::vector<std::uint8_t>({'7', '8', '9'}), "Managed EOF 短读不符");
+    const openfsn::Bytes initial{'0', '1', '2', '3', '4', '5', '6', '7', '8', '9'};
+    check(requireSdkOk(sdk::File::writeAsync(wrapped, ownerSpan, {"datafile://root/offset.bin", 0, true}, initial), "Managed 初始写") == 10, "Managed 初始写失败");
+    const openfsn::Bytes patch{'A', 'B', 'C'};
+    check(requireSdkOk(sdk::File::writeAsync(wrapped, ownerSpan, {"datafile://root/offset.bin", 4, false}, patch), "Managed 偏移覆写") == 3, "Managed 偏移覆写失败");
+    const auto full = requireSdkOk(sdk::File::readAsync(wrapped, ownerSpan, {"datafile://root/offset.bin", 0, openfsn::nullopt}), "Managed 全读");
+    check(full == openfsn::Bytes({'0', '1', '2', '3', 'A', 'B', 'C', '7', '8', '9'}), "Managed 偏移覆写内容不符");
+    check(requireSdkOk(sdk::File::readAsync(wrapped, ownerSpan, {"datafile://root/offset.bin", 2, openfsn::Optional<uint64_t>(5U)}), "Managed 定长读")
+          == openfsn::Bytes({'2', '3', 'A', 'B', 'C'}), "Managed 定长读不符");
+    check(requireSdkOk(sdk::File::readAsync(wrapped, ownerSpan, {"datafile://root/offset.bin", 7, openfsn::Optional<uint64_t>(100U)}), "Managed EOF 短读")
+          == openfsn::Bytes({'7', '8', '9'}), "Managed EOF 短读不符");
     // 请求 2 MiB（> 1 MiB 输出缓冲）读取 10 字节文件必须返回 10 字节 EOF 短读，不得误报 RESOURCE_EXHAUSTED。
-    check(sdk::File::readAsync(wrapped, owner, {"datafile://root/offset.bin", 0, 2ULL * 1024ULL * 1024ULL})
+    check(requireSdkOk(sdk::File::readAsync(wrapped, ownerSpan, {"datafile://root/offset.bin", 0, openfsn::Optional<uint64_t>(2ULL * 1024ULL * 1024ULL)}), "Managed 超缓冲 EOF")
           == full, "Managed 超缓冲 length 对小文件必须完成 EOF 短读");
-    check(sdk::File::readAsync(wrapped, owner, {"datafile://root/offset.bin", 1000, 10}).empty(), "Managed 越界读必须为空");
+    check(requireSdkOk(sdk::File::readAsync(wrapped, ownerSpan, {"datafile://root/offset.bin", 1000, openfsn::Optional<uint64_t>(10U)}), "Managed 越界读").empty(), "Managed 越界读必须为空");
 
     // 2) 大块数据（260 KiB）+ 6 路并发异步 C ABI 读写（验证释放全局仲裁锁后并发执行正常）
     constexpr std::size_t kBigBytes = 260U * 1024U + 37U;
@@ -227,37 +232,34 @@ void runFilesystemAsyncDualRouteTests(const std::string& managedRootDir,
 
     // 3) 负例：缺失文件、目录（含 length=0）拒绝、重解析点/Junction 读写逃逸拒绝、撤权拒绝
     auto expectFsError = [](ofsn_status_t expected, auto action, const char* label) {
-      try {
-        action();
-        throw std::runtime_error(std::string(label) + " 未抛出预期错误");
-      } catch (const sdk::OFSLError& error) {
-        check(error.code == expected, std::string(label) + " 错误码预期=" + std::to_string(expected)
-              + " 实际=" + std::to_string(error.code));
-      }
+      const auto res = action();
+      check(!res.ok(), std::string(label) + " 未返回预期错误");
+      check(res.code() == expected, std::string(label) + " 错误码预期=" + std::to_string(expected)
+            + " 实际=" + std::to_string(res.code()));
     };
     expectFsError(OFSN_FILESYSTEM_IO_ERR_OPEN_NOT_FOUND, [&] {
-      (void)sdk::File::readAsync(wrapped, owner, {"datafile://root/nonexistent.bin", 0, std::nullopt});
+      return sdk::File::readAsync(wrapped, ownerSpan, {"datafile://root/nonexistent.bin", 0, openfsn::nullopt});
     }, "Managed 缺失文件");
 
     std::filesystem::create_directory(managedPath / "subdir");
     expectFsError(OFSN_FILESYSTEM_IO_ERR_READ_IS_DIRECTORY, [&] {
-      (void)sdk::File::readAsync(wrapped, owner, {"datafile://root/subdir", 0, std::nullopt});
+      return sdk::File::readAsync(wrapped, ownerSpan, {"datafile://root/subdir", 0, openfsn::nullopt});
     }, "Managed 目录读拒绝");
     expectFsError(OFSN_FILESYSTEM_IO_ERR_READ_IS_DIRECTORY, [&] {
-      (void)sdk::File::readAsync(wrapped, owner, {"datafile://root/subdir", 0, 0});
+      return sdk::File::readAsync(wrapped, ownerSpan, {"datafile://root/subdir", 0, openfsn::Optional<uint64_t>(0U)});
     }, "Managed 目录 length=0 读拒绝");
     expectFsError(OFSN_ERR_PERMISSION_DENIED, [&] {
-      (void)sdk::File::readAsync(wrapped, owner, {"datafile://root/escape_link/secret.txt", 0, std::nullopt});
+      return sdk::File::readAsync(wrapped, ownerSpan, {"datafile://root/escape_link/secret.txt", 0, openfsn::nullopt});
     }, "Managed Junction/symlink 读逃逸拒绝");
     expectFsError(OFSN_ERR_PERMISSION_DENIED, [&] {
-      const std::vector<std::uint8_t> evil{'x'};
-      (void)sdk::File::writeAsync(wrapped, owner, {"datafile://root/escape_link/pwn.txt", 0, true}, evil);
+      const openfsn::Bytes evil{'x'};
+      return sdk::File::writeAsync(wrapped, ownerSpan, {"datafile://root/escape_link/pwn.txt", 0, true}, evil);
     }, "Managed Junction/symlink 写逃逸拒绝");
 
     std::uint64_t revokedGen = 0;
     check(ofsn_grant_revoke_v1(authority.data(), 32, grant.data(), 32, generation, &revokedGen) == OFSN_OK, "撤权失败");
     expectFsError(OFSN_ERR_PERMISSION_DENIED, [&] {
-      (void)sdk::File::readAsync(wrapped, owner, {"datafile://root/offset.bin", 0, std::nullopt});
+      return sdk::File::readAsync(wrapped, ownerSpan, {"datafile://root/offset.bin", 0, openfsn::nullopt});
     }, "Managed 撤权后拒绝");
 #if defined(OFSL_CONFIG_NATIVE_FILE_CONSUMER_AVAILABLE)
     configConsumer::runDeniedReadCase(wrapped, owner, fileBackedConfig);
@@ -273,6 +275,10 @@ void runFilesystemAsyncDualRouteTests(const std::string& managedRootDir,
 
   // ---------------- Part B：Legacy URI 路由（osfile://provider-smoke PAL 安全打开 + datafile 内存） ----------------
   {
+    auto requireSdkOk = [](auto&& res, const char* label) {
+      check(res.ok(), std::string(label) + " 失败 code=" + std::to_string(res.code()));
+      return std::move(res.value());
+    };
     auto* legacyAllowed = makeLegacyContextForModule(
         "ofsl_filesystem.dll",
         "[\"filesystem.grant_valid\",\"filesystem.read\",\"filesystem.write\","
@@ -284,72 +290,68 @@ void runFilesystemAsyncDualRouteTests(const std::string& managedRootDir,
         "\"filesystem.grant.osfile.write:osfile://provider-smoke;revoked=0;expiresAtMs=4102444800000\"]",
         nullptr);
     auto* legacyDenied = makeLegacyContextForModule("ofsl_filesystem.dll", "[\"filesystem.grant_valid\"]", nullptr);
-    const sdk::OfslContext wrappedAllowed(legacyAllowed);
-    const sdk::OfslContext wrappedDenied(legacyDenied);
+    const openfsn::OfslContext wrappedAllowed(legacyAllowed);
+    const openfsn::OfslContext wrappedDenied(legacyDenied);
 
-    const std::string osUri = "osfile://provider-smoke/data/legacy.bin";
-    const std::vector<std::uint8_t> init{'H', 'e', 'l', 'l', 'o', '_', 'W', 'o', 'r', 'l', 'd'};
-    check(sdk::File::writeAllAsync(wrappedAllowed, {osUri, 0, true}, init) == init.size(), "Legacy osfile 写入失败");
-    const std::vector<std::uint8_t> patch{'O', 'F', 'S', 'L', '!'};
-    check(sdk::File::writeAllAsync(wrappedAllowed, {osUri, 6, false}, patch) == patch.size(), "Legacy osfile 偏移写失败");
-    const auto full = sdk::File::readAllAsync(wrappedAllowed, {osUri, 0, std::nullopt});
+    const openfsn::String osUri("osfile://provider-smoke/data/legacy.bin");
+    const openfsn::Bytes init{'H', 'e', 'l', 'l', 'o', '_', 'W', 'o', 'r', 'l', 'd'};
+    check(requireSdkOk(sdk::File::writeAllAsync(wrappedAllowed, {osUri, 0, true}, init), "Legacy osfile 写入") == init.size(), "Legacy osfile 写入失败");
+    const openfsn::Bytes patch{'O', 'F', 'S', 'L', '!'};
+    check(requireSdkOk(sdk::File::writeAllAsync(wrappedAllowed, {osUri, 6, false}, patch), "Legacy osfile 偏移写") == patch.size(), "Legacy osfile 偏移写失败");
+    const auto full = requireSdkOk(sdk::File::readAllAsync(wrappedAllowed, {osUri, 0, openfsn::nullopt}), "Legacy osfile 全读");
     check(std::string(full.begin(), full.end()) == "Hello_OFSL!", "Legacy osfile 全读不符");
-    const auto shortRead = sdk::File::readAllAsync(wrappedAllowed, {osUri, 8, 50});
+    const auto shortRead = requireSdkOk(sdk::File::readAllAsync(wrappedAllowed, {osUri, 8, openfsn::Optional<uint64_t>(50U)}), "Legacy osfile 短读");
     check(std::string(shortRead.begin(), shortRead.end()) == "SL!", "Legacy osfile EOF 短读不符");
-    check(sdk::File::readAllAsync(wrappedAllowed, {osUri, 0, 2ULL * 1024ULL * 1024ULL}) == full,
+    check(requireSdkOk(sdk::File::readAllAsync(wrappedAllowed, {osUri, 0, openfsn::Optional<uint64_t>(2ULL * 1024ULL * 1024ULL)}), "Legacy osfile 超缓冲 EOF") == full,
           "Legacy osfile 超缓冲 length 必须完成 EOF 短读");
-    check(sdk::File::readAllAsync(wrappedAllowed, {osUri, 999, 10}).empty(), "Legacy osfile 越界读必须为空");
+    check(requireSdkOk(sdk::File::readAllAsync(wrappedAllowed, {osUri, 999, openfsn::Optional<uint64_t>(10U)}), "Legacy osfile 越界读").empty(), "Legacy osfile 越界读必须为空");
 
     // osfile 大块（260 KiB）
-    std::vector<std::uint8_t> big(260U * 1024U + 19U);
+    openfsn::Bytes big;
+    big.resize(260U * 1024U + 19U);
     for (std::size_t i = 0; i < big.size(); ++i) big[i] = static_cast<std::uint8_t>((i * 73U + 5U) & 0xffU);
-    const std::string osBigUri = "osfile://provider-smoke/data/big.bin";
-    check(sdk::File::writeAllAsync(wrappedAllowed, {osBigUri, 0, true}, big) == big.size(), "Legacy osfile 大块写失败");
-    check(sdk::File::readAllAsync(wrappedAllowed, {osBigUri, 0, std::nullopt}) == big, "Legacy osfile 大块读不符");
+    const openfsn::String osBigUri("osfile://provider-smoke/data/big.bin");
+    check(requireSdkOk(sdk::File::writeAllAsync(wrappedAllowed, {osBigUri, 0, true}, big), "Legacy osfile 大块写") == big.size(), "Legacy osfile 大块写失败");
+    check(requireSdkOk(sdk::File::readAllAsync(wrappedAllowed, {osBigUri, 0, openfsn::nullopt}), "Legacy osfile 大块读") == big, "Legacy osfile 大块读不符");
 
     // Legacy osfile Junction/symlink 中间目录逃逸必须被 PAL 句柄链拦截返回 PERMISSION_DENIED
     auto expectLegacyCode = [](ofsn_status_t expected, auto action, const char* label) {
-      try {
-        action();
-        throw std::runtime_error(std::string(label) + " 未抛出预期错误");
-      } catch (const sdk::OFSLError& error) {
-        check(error.code == expected, std::string(label) + " 预期=" + std::to_string(expected)
-              + " 实际=" + std::to_string(error.code));
-      }
+      const auto res = action();
+      check(!res.ok(), std::string(label) + " 未返回预期错误");
+      check(res.code() == expected, std::string(label) + " 预期=" + std::to_string(expected)
+            + " 实际=" + std::to_string(res.code()));
     };
     expectLegacyCode(OFSN_ERR_PERMISSION_DENIED, [&] {
-      (void)sdk::File::readAllAsync(wrappedAllowed, {"osfile://provider-smoke/escape_link/secret.txt", 0, std::nullopt});
+      return sdk::File::readAllAsync(wrappedAllowed, {"osfile://provider-smoke/escape_link/secret.txt", 0, openfsn::nullopt});
     }, "Legacy osfile Junction/symlink 读逃逸拒绝");
     expectLegacyCode(OFSN_ERR_PERMISSION_DENIED, [&] {
-      const std::vector<std::uint8_t> evil{'x'};
-      (void)sdk::File::writeAllAsync(wrappedAllowed, {"osfile://provider-smoke/escape_link/pwn.txt", 0, true}, evil);
+      const openfsn::Bytes evil{'x'};
+      return sdk::File::writeAllAsync(wrappedAllowed, {"osfile://provider-smoke/escape_link/pwn.txt", 0, true}, evil);
     }, "Legacy osfile Junction/symlink 写逃逸拒绝");
     expectLegacyCode(OFSN_ERR_PERMISSION_DENIED, [&] {
-      const std::vector<std::uint8_t> data{'r'};
-      (void)sdk::File::writeAllAsync(wrappedAllowed, {"appfile://app/readonly/test.txt", 0, true}, data);
+      const openfsn::Bytes data{'r'};
+      return sdk::File::writeAllAsync(wrappedAllowed, {"appfile://app/readonly/test.txt", 0, true}, data);
     }, "Legacy appfile 只读 scheme 写入拒绝");
 
     // 内存 URI datafile://app/private 偏移读写 + 超缓冲 EOF 短读 + 缺文件 + 权限拒绝
-    const std::string memUri = "datafile://app/private/mem-async.bin";
-    const std::vector<std::uint8_t> memInit{'a', 'b', 'c', 'd', 'e'};
-    const std::vector<std::uint8_t> memPatch{'X', 'Y'};
-    check(sdk::File::writeAllAsync(wrappedAllowed, {memUri, 0, true}, memInit) == 5, "Legacy 内存写失败");
-    check(sdk::File::writeAllAsync(wrappedAllowed, {memUri, 2, false}, memPatch) == 2, "Legacy 内存偏移写失败");
-    check(sdk::File::readAllAsync(wrappedAllowed, {memUri, 1, 3}) == std::vector<std::uint8_t>({'b', 'X', 'Y'}), "Legacy 内存定长读不符");
-    check(sdk::File::readAllAsync(wrappedAllowed, {memUri, 0, 2ULL * 1024ULL * 1024ULL})
-          == std::vector<std::uint8_t>({'a', 'b', 'X', 'Y', 'e'}), "Legacy 内存超缓冲 length EOF 短读不符");
-    check(sdk::File::readAllAsync(wrappedAllowed, {memUri, 50, 5}).empty(), "Legacy 内存越界读必须为空");
+    const openfsn::String memUri("datafile://app/private/mem-async.bin");
+    const openfsn::Bytes memInit{'a', 'b', 'c', 'd', 'e'};
+    const openfsn::Bytes memPatch{'X', 'Y'};
+    check(requireSdkOk(sdk::File::writeAllAsync(wrappedAllowed, {memUri, 0, true}, memInit), "Legacy 内存写") == 5, "Legacy 内存写失败");
+    check(requireSdkOk(sdk::File::writeAllAsync(wrappedAllowed, {memUri, 2, false}, memPatch), "Legacy 内存偏移写") == 2, "Legacy 内存偏移写失败");
+    check(requireSdkOk(sdk::File::readAllAsync(wrappedAllowed, {memUri, 1, openfsn::Optional<uint64_t>(3U)}), "Legacy 内存定长读") == openfsn::Bytes({'b', 'X', 'Y'}), "Legacy 内存定长读不符");
+    check(requireSdkOk(sdk::File::readAllAsync(wrappedAllowed, {memUri, 0, openfsn::Optional<uint64_t>(2ULL * 1024ULL * 1024ULL)}), "Legacy 内存超缓冲 EOF")
+          == openfsn::Bytes({'a', 'b', 'X', 'Y', 'e'}), "Legacy 内存超缓冲 length EOF 短读不符");
+    check(requireSdkOk(sdk::File::readAllAsync(wrappedAllowed, {memUri, 50, openfsn::Optional<uint64_t>(5U)}), "Legacy 内存越界读").empty(), "Legacy 内存越界读必须为空");
 
-    bool caughtMissing = false;
-    try {
-      (void)sdk::File::readAllAsync(wrappedAllowed, {"osfile://provider-smoke/data/no-such-file.bin", 0, std::nullopt});
-    } catch (const sdk::OFSLError& error) {
-      caughtMissing = (error.code == OFSN_FILESYSTEM_IO_ERR_NOT_FOUND || error.code == OFSN_FILESYSTEM_IO_ERR_OPEN_NOT_FOUND);
-    }
-    check(caughtMissing, "Legacy 缺失文件必须报错");
+    const auto missingRes = sdk::File::readAllAsync(wrappedAllowed, {"osfile://provider-smoke/data/no-such-file.bin", 0, openfsn::nullopt});
+    check(!missingRes.ok()
+          && (missingRes.code() == OFSN_FILESYSTEM_IO_ERR_NOT_FOUND
+              || missingRes.code() == OFSN_FILESYSTEM_IO_ERR_OPEN_NOT_FOUND),
+          "Legacy 缺失文件必须报错");
 
     expectLegacyCode(OFSN_ERR_PERMISSION_DENIED, [&] {
-      (void)sdk::File::readAllAsync(wrappedDenied, {osUri, 0, std::nullopt});
+      return sdk::File::readAllAsync(wrappedDenied, {osUri, 0, openfsn::nullopt});
     }, "Legacy 缺权限拒绝");
 
     ofsn_context_destroy(legacyAllowed);

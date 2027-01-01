@@ -58,25 +58,38 @@ DatabaseValue int64Value(std::int64_t value) {
 }
 EntityId entityId(std::int64_t value) {
   EntityId result{};
-  result.key.emplace("id", int64Value(value));
+  result.key.set("id", int64Value(value));
   return result;
 }
-void expectIntegerField(const std::map<std::string, DatabaseValue>& fields,
+template <typename T>
+T requireSdkOk(openfsn::Result<T>&& res, const char* label) {
+  if (!res.ok()) {
+    throw std::runtime_error(std::string(label) + ": " + std::to_string(res.code()) + " (" + res.name() + ")");
+  }
+  if constexpr (!std::is_void_v<T>) return std::move(res.value());
+}
+void requireSdkOk(const openfsn::Status& status, const char* label) {
+  if (!status.ok()) {
+    throw std::runtime_error(std::string(label) + ": " + std::to_string(status.code()) + " (" + status.name() + ")");
+  }
+}
+void expectIntegerField(const openfsn::Map<DatabaseValue>& fields,
     const char* fieldId, std::int64_t expected) {
-  const auto found = fields.find(fieldId);
-  if (found == fields.end() || found->second.tag != ValueTag::INT64
-      || !found->second.int64Value || *found->second.int64Value != expected)
+  const auto* found = fields.find(fieldId);
+  if (found == nullptr || found->tag != ValueTag::INT64
+      || !found->int64Value.has_value() || *found->int64Value != expected)
     throw std::runtime_error(std::string("实体整数值不匹配：") + fieldId);
 }
-void expectRow(const std::optional<EntityRow>& row, std::int64_t id, std::int64_t value) {
-  if (!row || row->fields.size() != 2) throw std::runtime_error("实体行缺失或字段数不符");
+void expectRow(const openfsn::Optional<EntityRow>& row, std::int64_t id, std::int64_t value) {
+  if (!row.has_value() || row->fields.size() != 2) throw std::runtime_error("实体行缺失或字段数不符");
   expectIntegerField(row->fields, "id", id);
   expectIntegerField(row->fields, "value", value);
 }
 void expectReceipt(const EntityMutationResult& receipt, CommitState expectedCommitState,
     std::int64_t id, const char* operation) {
   if (receipt.outcome != OperationOutcome::COMPLETED || receipt.commitState != expectedCommitState
-      || !receipt.affectedRows || *receipt.affectedRows != 1 || !receipt.id || receipt.id->key.size() != 1)
+      || !receipt.affectedRows.has_value() || *receipt.affectedRows != 1
+      || !receipt.id.has_value() || receipt.id->key.size() != 1)
     throw std::runtime_error(std::string(operation) + " 回执状态不符");
   expectIntegerField(receipt.id->key, "id", id);
 }
@@ -173,55 +186,70 @@ int main(int argc, char** argv) {
     ok(ofsn_context_has_permission(context,"filesystem.read",15,&filesystemAllowed),"检查 unit 隔离");
     if (filesystemAllowed != 0) throw std::runtime_error("database grant 不得授予 filesystem");
     const auto denied = [](auto&& action) {
-      try { action(); } catch (const OFSLError& error) { if (error.code == OFSN_ERR_PERMISSION_DENIED) return; throw; }
+      const auto res = action();
+      if (!res.ok() && res.code() == OFSN_ERR_PERMISSION_DENIED) return;
       throw std::runtime_error("操作未按权限拒绝");
     };
-    denied([&] { (void)Database::open(sdkContext,"missing",std::nullopt); });
-    auto session = Database::open(sdkContext,"main",std::nullopt);
-    auto repository = session.getRepository(sdkContext,"records");
+    denied([&] { return Database::open(sdkContext, "missing", openfsn::nullopt); });
+    auto session = requireSdkOk(Database::open(sdkContext, "main", openfsn::nullopt), "open");
+    auto repository = requireSdkOk(session.getRepository(sdkContext, "records"), "getRepository");
     Token other{}, otherGrant{}; uint64_t otherGeneration = 0;
     ok(ofsn_resource_owner_create_managed_v1(authority.data(),32,bytes(identity),identity.size(),other.data(),32,&length),"other owner");
     ok(ofsn_grant_issue_v1(authority.data(),32,other.data(),32,uri.data(),uri.size(),OFSN_GRANT_SCOPE_EXACT,
         bytes(actions),actions.size(),time+60000,otherGrant.data(),32,&length,&otherGeneration),"other grant");
     ofsn_context_t* otherContext = nullptr;
     ok(ofsn_verified_context_bind_v1(authority.data(),32,other.data(),32,otherGrant.data(),32,otherGeneration,&otherContext),"other context");
-    denied([&] { (void)repository.find(OfslContext(otherContext),entityId(kPersistentId)); });
+    denied([&] { return repository.find(OfslContext(otherContext), entityId(kPersistentId)); });
     ok(ofsn_verified_context_destroy_v1(other.data(),32,&otherContext),"destroy other context");
     ok(ofsn_resource_owner_shutdown_v1(other.data(),32),"shutdown other owner");
     if (mode == "write") {
-      session.begin(sdkContext);
-      EntityRecord firstRecord{{"id",int64Value(kPersistentId)}, {"value",int64Value(kInitialValue)}};
-      expectReceipt(repository.insert(sdkContext,std::move(firstRecord)),CommitState::UNCOMMITTED,kPersistentId,"事务插入");
-      EntityPatch update{{"value",int64Value(kPersistentValue)}};
-      expectReceipt(repository.update(sdkContext,entityId(kPersistentId),std::move(update)),
-          CommitState::UNCOMMITTED,kPersistentId,"事务更新");
-      expectRow(repository.find(sdkContext,entityId(kPersistentId)),kPersistentId,kPersistentValue);
-      session.commit(sdkContext);
-      expectRow(repository.find(sdkContext,entityId(kPersistentId)),kPersistentId,kPersistentValue);
+      requireSdkOk(session.begin(sdkContext), "begin");
+      EntityRecord firstRecord;
+      firstRecord.set("id", int64Value(kPersistentId));
+      firstRecord.set("value", int64Value(kInitialValue));
+      expectReceipt(requireSdkOk(repository.insert(sdkContext, firstRecord), "insert"),
+          CommitState::UNCOMMITTED, kPersistentId, "事务插入");
+      EntityPatch update;
+      update.set("value", int64Value(kPersistentValue));
+      expectReceipt(requireSdkOk(repository.update(sdkContext, entityId(kPersistentId), update), "update"),
+          CommitState::UNCOMMITTED, kPersistentId, "事务更新");
+      expectRow(requireSdkOk(repository.find(sdkContext, entityId(kPersistentId)), "find"),
+          kPersistentId, kPersistentValue);
+      requireSdkOk(session.commit(sdkContext), "commit");
+      expectRow(requireSdkOk(repository.find(sdkContext, entityId(kPersistentId)), "find after commit"),
+          kPersistentId, kPersistentValue);
 
-      EntityRecord secondRecord{{"id",int64Value(kTransientId)}, {"value",int64Value(kTransientValue)}};
-      expectReceipt(repository.insert(sdkContext,std::move(secondRecord)),
-          CommitState::COMMITTED,kTransientId,"自动提交插入");
-      session.begin(sdkContext);
-      expectReceipt(repository.remove(sdkContext,entityId(kTransientId)),
-          CommitState::UNCOMMITTED,kTransientId,"事务删除");
-      if (repository.find(sdkContext,entityId(kTransientId))) throw std::runtime_error("事务内删除后仍可读取");
-      session.rollback(sdkContext);
-      expectRow(repository.find(sdkContext,entityId(kTransientId)),kTransientId,kTransientValue);
-      expectReceipt(repository.remove(sdkContext,entityId(kTransientId)),
-          CommitState::COMMITTED,kTransientId,"自动提交删除");
-      if (repository.find(sdkContext,entityId(kTransientId))) throw std::runtime_error("删除后实体仍存在");
+      EntityRecord secondRecord;
+      secondRecord.set("id", int64Value(kTransientId));
+      secondRecord.set("value", int64Value(kTransientValue));
+      expectReceipt(requireSdkOk(repository.insert(sdkContext, secondRecord), "insert transient"),
+          CommitState::COMMITTED, kTransientId, "自动提交插入");
+      requireSdkOk(session.begin(sdkContext), "begin 2");
+      expectReceipt(requireSdkOk(repository.remove(sdkContext, entityId(kTransientId)), "remove tx"),
+          CommitState::UNCOMMITTED, kTransientId, "事务删除");
+      if (requireSdkOk(repository.find(sdkContext, entityId(kTransientId)), "find removed").has_value())
+        throw std::runtime_error("事务内删除后仍可读取");
+      requireSdkOk(session.rollback(sdkContext), "rollback");
+      expectRow(requireSdkOk(repository.find(sdkContext, entityId(kTransientId)), "find after rollback"),
+          kTransientId, kTransientValue);
+      expectReceipt(requireSdkOk(repository.remove(sdkContext, entityId(kTransientId)), "remove auto"),
+          CommitState::COMMITTED, kTransientId, "自动提交删除");
+      if (requireSdkOk(repository.find(sdkContext, entityId(kTransientId)), "find after remove").has_value())
+        throw std::runtime_error("删除后实体仍存在");
     } else {
-      expectRow(repository.find(sdkContext,entityId(kPersistentId)),kPersistentId,kPersistentValue);
-      EntityPatch unauthorizedUpdate{{"value",int64Value(kPersistentValue + 1)}};
-      denied([&] { (void)repository.update(sdkContext,entityId(kPersistentId),unauthorizedUpdate); });
+      expectRow(requireSdkOk(repository.find(sdkContext, entityId(kPersistentId)), "find read"),
+          kPersistentId, kPersistentValue);
+      EntityPatch unauthorizedUpdate;
+      unauthorizedUpdate.set("value", int64Value(kPersistentValue + 1));
+      denied([&] { return repository.update(sdkContext, entityId(kPersistentId), unauthorizedUpdate); });
     }
     uint64_t nextGeneration = 0;
     ok(ofsn_grant_revoke_v1(authority.data(),32,grant.data(),32,generation,&nextGeneration),"revoke");
     if (mode == "write") {
-      EntityPatch revokedUpdate{{"value",int64Value(kPersistentValue + 2)}};
-      denied([&] { (void)repository.update(sdkContext,entityId(kPersistentId),revokedUpdate); });
-    } else denied([&] { (void)repository.find(sdkContext,entityId(kPersistentId)); });
+      EntityPatch revokedUpdate;
+      revokedUpdate.set("value", int64Value(kPersistentValue + 2));
+      denied([&] { return repository.update(sdkContext, entityId(kPersistentId), revokedUpdate); });
+    } else denied([&] { return repository.find(sdkContext, entityId(kPersistentId)); });
     repository.dispose();
     session.dispose();
     ok(ofsn_verified_context_destroy_v1(owner.data(),32,&context),"destroy context");

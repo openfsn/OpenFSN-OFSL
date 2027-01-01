@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { buildEmitContext } from '../../scripts/generator/lib/emit-context.mjs';
+import { renderCppSdkHeaderPlans } from '../../scripts/generator/lib/cpp-sdk-sharding.mjs';
 import { generatorPrimitiveDescriptor } from '../../scripts/generator/lib/primitive-type-projection.mjs';
 import { renderTemplate } from '../../scripts/generator/lib/template-renderer.mjs';
 
@@ -27,10 +28,13 @@ export function createV2ModuleBuilder({ root, registry, productConfig, sharedPac
       apiPath: productConfig.api,
       packagePlan: sharedPackagePlan,
     }, failures);
-    context.hasCppSdkOwnerHeaders = false;
-    context.cppSdkOwnerHeaderParts = [];
-    const cppHeader = renderTemplate('generator/templates/cpp_sdk/sdk.hpp.ejs', context, failures);
-    const cppSource = renderTemplate('generator/templates/cpp_sdk/sdk.cpp.ejs', context, failures);
+    const cppPlans = renderCppSdkHeaderPlans({
+      templatePath: 'generator/templates/cpp_sdk/sdk.hpp.ejs',
+      relativeOutputPath: `dist/cpp_sdk/${moduleName}/${module.sdkSurface}.hpp`,
+      outputPath: resolve(root, 'dist', 'cpp_sdk', moduleName, `${module.sdkSurface}.hpp`),
+    }, context, failures);
+    const cppHeader = cppPlans.map((plan) => plan.text).join('\n');
+    const cppSource = cppHeader;
     const tsBarrel = renderTemplate('generator/templates/ts_sdk/sdk.ejs', context, failures);
     const tsSource = [tsBarrel, ...context.tsSdkOwnerParts.map((part) => renderTemplate(
       'generator/templates/ts_sdk/sdk-owner.ejs', { ...context, tsSdkOwnerPart: part }, failures,
@@ -57,7 +61,7 @@ export function assertResourceOwnerSignature(owner, cppHeader, cppSource, tsSour
       assert.equal(signature.cppParamList, '', `${owner.owner}.dispose: C++ dispose must not expose self`);
       assert.equal(signature.tsParamList, '', `${owner.owner}.dispose: TypeScript dispose must not expose self`);
       assert.match(cppHeader, new RegExp(`void dispose\\(\\) noexcept;`));
-      assert.match(cppSource, new RegExp(`void ${escapeRegExp(owner.className)}::dispose\\(\\) noexcept`));
+      assert.match(cppSource, new RegExp(`inline void ${escapeRegExp(owner.className)}::dispose\\(\\) noexcept`));
       assert.match(tsSource, /async dispose\(\): Promise<void>/);
       continue;
     }
@@ -67,16 +71,23 @@ export function assertResourceOwnerSignature(owner, cppHeader, cppSource, tsSour
     }
     if (signature.isResourceFactory) {
       assert.equal(signature.isStatic, true, `${owner.owner}.${fn.method}: resource factory must be static`);
-      assert.equal(signature.cppReturnType, `::openfsn::${owner.owner.split('.').join('::')}`,
-        `${owner.owner}.${fn.method}: factory must return public C++ owner`);
+      assert.equal(signature.cppReturnType, `::openfsn::Result<::openfsn::${owner.owner.split('.').join('::')}>`,
+        `${owner.owner}.${fn.method}: factory must return Result of public C++ owner`);
       assert.equal(signature.tsReturnType, owner.className,
         `${owner.owner}.${fn.method}: factory must return public TypeScript owner`);
     }
     const headerPrefix = signature.isStatic ? 'static ' : '';
-    assert.ok(cppHeader.includes(`${headerPrefix}${signature.cppReturnType} ${fn.cppMethod}(${signature.cppParamList});`),
-      `${owner.owner}.${fn.method}: C++ header signature drift`);
-    assert.ok(cppSource.includes(`${signature.cppReturnType} ${owner.className}::${fn.cppMethod}(${signature.cppParamList})`),
-      `${owner.owner}.${fn.method}: C++ source signature drift`);
+    if (signature.isCallbackRegistration === true) {
+      assert.ok(cppHeader.includes(`${headerPrefix}${signature.cppReturnType} ${fn.cppMethod}(${signature.cppCallbackDecl.contextPrefix}${signature.cppCallbackDecl.callbackType} ${signature.cppCallbackDecl.paramName}, void* user_data = nullptr, ${signature.cppCallbackDecl.releaseType} release = nullptr) noexcept;`),
+        `${owner.owner}.${fn.method}: C++ callback header signature drift`);
+      assert.ok(cppSource.includes(`inline ${signature.cppReturnType} ${owner.className}::${fn.cppMethod}(${signature.cppCallbackDecl.contextPrefix}${signature.cppCallbackDecl.callbackType} ${signature.cppCallbackDecl.paramName}, void* user_data, ${signature.cppCallbackDecl.releaseType} release) noexcept`),
+        `${owner.owner}.${fn.method}: C++ callback inline signature drift`);
+    } else {
+      assert.ok(cppHeader.includes(`${headerPrefix}${signature.cppReturnType} ${fn.cppMethod}(${signature.cppParamList}) noexcept;`),
+        `${owner.owner}.${fn.method}: C++ header signature drift`);
+      assert.ok(cppSource.includes(`inline ${signature.cppReturnType} ${owner.className}::${fn.cppMethod}(${signature.cppParamList}) noexcept`),
+        `${owner.owner}.${fn.method}: C++ inline signature drift`);
+    }
     const tsPrefix = signature.isStatic ? 'static ' : '';
     assert.ok(tsSource.includes(`${tsPrefix}async ${fn.method}(${signature.tsParamList}): Promise<${signature.tsReturnType}>`),
       `${owner.owner}.${fn.method}: TypeScript signature drift`);

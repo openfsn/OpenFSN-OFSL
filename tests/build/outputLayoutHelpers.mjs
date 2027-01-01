@@ -8,7 +8,6 @@ import {
   OFSL_OUTPUT_LAYOUT_BINDING_ENV,
   resolveOfslOutputLayout,
 } from '../../scripts/lib/ofsl-output-layout.mjs';
-import { CPP_SDK_SOURCE_MANIFEST_FORMAT } from '../../scripts/generator/lib/cpp-sdk-sharding.mjs';
 import { createCleanCandidateSource } from '../framework/cleanCandidateCliSource.mjs';
 
 export function createCandidateDirtyStateFixture(t, sourceRoot, prefix, candidateId = 'fixture-a') {
@@ -67,14 +66,6 @@ export function createEmptyGeneratedRootFixture(t, sourceRoot) {
   );
   writeFileSync(resolve(cppSdkRoot, 'CryptoPrimitivesTypes.hpp'), ['#pragma once', '#include "CryptoPrimitives.hpp"', ''].join('\n'), 'utf8');
   writeFileSync(resolve(cppSdkRoot, 'owners', 'hash', 'SHA256.hpp'), '#pragma once\n', 'utf8');
-  writeFileSync(resolve(cppSdkRoot, 'CryptoPrimitives.cpp'), '测试用 C++ SDK 源计划。\n', 'utf8');
-  writeFileSync(resolve(cppSdkRoot, 'CryptoPrimitives.sources.json'), `${JSON.stringify({
-    format: CPP_SDK_SOURCE_MANIFEST_FORMAT,
-    module: 'crypto_primitives',
-    surface: 'CryptoPrimitives',
-    sources: ['CryptoPrimitives.cpp'],
-    privateSupport: [],
-  })}\n`, 'utf8');
   return { fixtureSourceRoot, fixtureLayout, generatedRoot };
 }
 

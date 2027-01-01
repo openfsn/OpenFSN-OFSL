@@ -44,16 +44,31 @@ void checkOk(ofsn_status_t status, const char* message) {
 
 template <class Action>
 void expectError(ofsn_status_t expected, const char* label, Action action) {
-  try {
-    action();
-    std::fprintf(stderr, "%s: 预期错误 %d，实际未抛异常\n", label, expected);
+  const auto res = action();
+  if (res.ok()) {
+    std::fprintf(stderr, "%s: 预期错误 %d，实际成功返回\n", label, expected);
     throw std::runtime_error(label);
-  } catch (const sdk::OFSLError& error) {
-    if (error.code != expected) {
-      std::fprintf(stderr, "%s: 预期错误码 %d，实际 %d (%s)\n",
-          label, expected, error.code, error.name.c_str());
-      throw std::runtime_error(label);
-    }
+  }
+  if (res.code() != expected) {
+    std::fprintf(stderr, "%s: 预期错误码 %d，实际 %d (%s)\n",
+        label, expected, res.code(), res.name());
+    throw std::runtime_error(label);
+  }
+}
+
+template <typename T>
+T requireOk(openfsn::Result<T>&& res, const char* label) {
+  if (!res.ok()) {
+    std::fprintf(stderr, "%s: 失败 code=%d (%s)\n", label, res.code(), res.name());
+    throw std::runtime_error(label);
+  }
+  if constexpr (!std::is_void_v<T>) return std::move(res.value());
+}
+
+void requireOk(const openfsn::Status& status, const char* label) {
+  if (!status.ok()) {
+    std::fprintf(stderr, "%s: 失败 code=%d (%s)\n", label, status.code(), status.name());
+    throw std::runtime_error(label);
   }
 }
 
@@ -61,8 +76,8 @@ const uint8_t* bytes(const std::string& text) {
   return reinterpret_cast<const uint8_t*>(text.data());
 }
 
-std::vector<uint8_t> toBytes(const std::string& text) {
-  return std::vector<uint8_t>(text.begin(), text.end());
+openfsn::Bytes toBytes(const std::string& text) {
+  return openfsn::Bytes::fromCopy(reinterpret_cast<const uint8_t*>(text.data()), text.size());
 }
 
 std::string readFileText(const std::filesystem::path& path) {
@@ -280,19 +295,20 @@ int main(int argc, char** argv) {
     check(argc == 3, "需要传入原生测试根目录和 filesystem_acl 权限目录路径");
     AuthorityFixture fixture(argv[1], argv[2]);
     const auto ctx = fixture.ctx();
-    const auto owner = std::span<const uint8_t>(fixture.owner.data(), fixture.owner.size());
+    const openfsn::ByteSpan owner(fixture.owner.data(), fixture.owner.size());
     const auto& root = fixture.rootPath;
 
     // 1. Protected DACL 私有文件创建、重复拒绝与 Win32 ACL 原生校验
     std::filesystem::create_directory(root / "private");
-    const std::string secretUri = "datafile://root/private/secret.txt";
+    const openfsn::String secretUri("datafile://root/private/secret.txt");
     const auto secretDisk = root / "private" / "secret.txt";
-    sdk::PrivateFile::createPrivateFile(ctx, owner, {secretUri}, toBytes("secret-payload"));
+    requireOk(sdk::PrivateFile::createPrivateFile(ctx, owner, {secretUri}, toBytes("secret-payload")),
+        "createPrivateFile 写入");
     check(readFileText(secretDisk) == "secret-payload", "createPrivateFile 写入内容核验失败");
-    sdk::PrivateAccess::verifyPrivateAccess(ctx, owner, {secretUri});
+    requireOk(sdk::PrivateAccess::verifyPrivateAccess(ctx, owner, {secretUri}), "verifyPrivateAccess 私有文件");
     assertStrictPrivateWin32Acl(secretDisk);
     expectError(OFSN_FILESYSTEM_ACL_ERR_ALREADY_EXISTS, "createPrivateFile 排他重复创建", [&] {
-      sdk::PrivateFile::createPrivateFile(ctx, owner, {secretUri}, toBytes("dup"));
+      return sdk::PrivateFile::createPrivateFile(ctx, owner, {secretUri}, toBytes("dup"));
     });
 
     // 2. 宽松 ACL 拒绝校验
@@ -303,7 +319,7 @@ int main(int argc, char** argv) {
     }
     grantUsersReadAcl(openAclDisk);
     expectError(OFSN_FILESYSTEM_ACL_ERR_PRIVATE_ACCESS_DENIED, "verifyPrivateAccess 拒绝宽松 ACL", [&] {
-      sdk::PrivateAccess::verifyPrivateAccess(ctx, owner, {"datafile://root/open_acl.txt"});
+      return sdk::PrivateAccess::verifyPrivateAccess(ctx, owner, {"datafile://root/open_acl.txt"});
     });
 
     // 3. 重解析点 / Junction（叶子与祖先目录）拒绝校验
@@ -314,10 +330,10 @@ int main(int argc, char** argv) {
     }
     createDirectoryJunction(root / "junc_dir", root / "real_dir");
     expectError(OFSN_FILESYSTEM_ACL_ERR_PRIVATE_ACCESS_DENIED, "verifyPrivateAccess 拒绝 Junction 路径", [&] {
-      sdk::PrivateAccess::verifyPrivateAccess(ctx, owner, {"datafile://root/junc_dir"});
+      return sdk::PrivateAccess::verifyPrivateAccess(ctx, owner, {"datafile://root/junc_dir"});
     });
     expectError(OFSN_FILESYSTEM_ACL_ERR_PRIVATE_ACCESS_DENIED, "verifyPrivateAccess 拒绝祖先 Junction 路径", [&] {
-      sdk::PrivateAccess::verifyPrivateAccess(ctx, owner, {"datafile://root/junc_dir/inside.txt"});
+      return sdk::PrivateAccess::verifyPrivateAccess(ctx, owner, {"datafile://root/junc_dir/inside.txt"});
     });
 
 #ifdef _WIN32
@@ -325,15 +341,17 @@ int main(int argc, char** argv) {
     const auto hardLinkTarget = root / "private" / "secret_link.txt";
     check(CreateHardLinkW(hardLinkTarget.c_str(), secretDisk.c_str(), nullptr) != FALSE, "创建硬链接测试夹具失败");
     expectError(OFSN_FILESYSTEM_ACL_ERR_PRIVATE_ACCESS_DENIED, "verifyPrivateAccess 拒绝多硬链接文件", [&] {
-      sdk::PrivateAccess::verifyPrivateAccess(ctx, owner, {secretUri});
+      return sdk::PrivateAccess::verifyPrivateAccess(ctx, owner, {secretUri});
     });
 #endif
 
     // 5. CSPRNG 独占临时文件 mkstemp 与 Protected DACL 核验
-    const auto tmpRes = sdk::TempFile::mkstemp(ctx, owner, {"datafile://root/private/tmp-XXXXXX"});
-    check(tmpRes.uri.rfind("datafile://root/private/tmp-", 0) == 0, "mkstemp 返回 URI 前缀不匹配");
-    sdk::PrivateAccess::verifyPrivateAccess(ctx, owner, {tmpRes.uri});
-    const std::string tmpLeaf = tmpRes.uri.substr(std::string("datafile://root/private/").size());
+    const auto tmpRes = requireOk(sdk::TempFile::mkstemp(ctx, owner, {"datafile://root/private/tmp-XXXXXX"}),
+        "TempFile::mkstemp");
+    const std::string tmpUriStr(tmpRes.uri.data(), tmpRes.uri.size());
+    check(tmpUriStr.rfind("datafile://root/private/tmp-", 0) == 0, "mkstemp 返回 URI 前缀不匹配");
+    requireOk(sdk::PrivateAccess::verifyPrivateAccess(ctx, owner, {tmpRes.uri}), "verifyPrivateAccess mkstemp");
+    const std::string tmpLeaf = tmpUriStr.substr(std::string("datafile://root/private/").size());
     assertStrictPrivateWin32Acl(root / "private" / tmpLeaf);
 
     std::printf("Windows Native filesystem_acl 全链路实测通过\n");

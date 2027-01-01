@@ -38,7 +38,7 @@ test('私有对象 target 在物理库及 consumer 名称预检中保留', () =>
 });
 
 for (const { grouped, baseline } of [{ grouped: false, baseline: 'crypto_primitives' }, { grouped: true, baseline: 'crypto_primitives' }, { grouped: false, baseline: 'numeric' }, { grouped: true, baseline: 'memory_buffer' }]) {
-test(`MSVC ${baseline} ${grouped ? '合组' : '单元'}私有 baseline 复用一次 Core 编译，公开 SDK archive 仍消费原 C ABI DLL`, { skip: process.platform !== 'win32' }, () => {
+test(`MSVC ${baseline} ${grouped ? '合组' : '单元'}私有 baseline 复用一次 Core 编译，Header-Only 公开 SDK 直接消费原 C ABI DLL`, { skip: process.platform !== 'win32' }, () => {
   mkdirSync(parent, { recursive: true });
   writeFileSync(resolve(parent, 'README.md'), 'Plan0042 Native 私有 baseline 的 OBJECT 复用、公开 SDK DLL 依赖闭包及定向运行证据；合成夹具不代替真实基线。原件保留供主代理审核。\n');
   const source = mkdtempSync(resolve(parent, 'cmake-'));
@@ -55,29 +55,30 @@ test(`MSVC ${baseline} ${grouped ? '合组' : '单元'}私有 baseline 复用一
   write('cpp/runtime/ofsn_internal_sha256.hpp', '#pragma once\n');
   write('cpp/runtime/ofsn_security_limits.h', '#pragma once\n');
   write('README.md', '复用生产 Native library/module helper 的最小工程，保留编译命令和闭包读回。\n');
-  write('probe.hpp', 'int private_core_probe();\nint private_runtime_probe();\nint public_sdk_probe();\n');
+  write('probe.hpp', 'int private_core_probe();\nint private_runtime_probe();\n');
+  write('public_sdk.hpp', 'extern "C" __declspec(dllimport) int ofsn_probe();\ninline int public_sdk_probe() { return ofsn_probe() + 1; }\n');
   write('core.cpp', '#include "probe.hpp"\n#ifndef OFSL_FIXTURE_BACKEND\n#error Backend usage requirement missing\n#endif\nint backend_probe();\nint private_core_probe() { return private_runtime_probe() + backend_probe(); }\n');
   write('runtime.cpp', 'int private_runtime_probe() { return 10; }\n');
+  for (const runtimeHeader of ['ofsn_l0_security.hpp', 'ofsn_internal_sha256.hpp', 'ofsn_security_limits.h', 'ofsn_cancel_id_registry.hpp']) {
+    write(`cpp/runtime/${runtimeHeader}`, '#pragma once\n');
+  }
   write('context.cpp', 'int private_context_probe() { return 1; }\n');
   write('backend.cpp', 'int backend_probe() { return 3; }\n');
   write('api.cpp', '#include "probe.hpp"\nextern "C" int ofsn_probe() { return private_core_probe(); }\n');
-  write('sdk.cpp', '#include "probe.hpp"\nextern "C" __declspec(dllimport) int ofsn_probe();\nint public_sdk_probe() { return ofsn_probe() + 1; }\n');
   write('exports.def', 'EXPORTS\n  ofsn_probe\n');
   if (grouped) {
     write('numeric.cpp', 'int numeric_core_probe() { return 20; }\n');
     write('numeric-api.cpp', 'int numeric_core_probe();\nextern "C" int ofsn_numeric_probe() { return numeric_core_probe(); }\n');
-    write('numeric-sdk.cpp', 'extern "C" __declspec(dllimport) int ofsn_numeric_probe();\nint numeric_sdk_probe() { return ofsn_numeric_probe() + 1; }\n');
     write('numeric-exports.def', 'EXPORTS\n  ofsn_numeric_probe\n');
-    write('tests/numeric/native/typed_sdk_smoke.cpp', 'int numeric_sdk_probe();\nint main() { return numeric_sdk_probe() == 21 ? 0 : 1; }\n');
+    write('tests/numeric/native/typed_sdk_smoke.cpp', 'extern "C" __declspec(dllimport) int ofsn_numeric_probe();\nint main() { return (ofsn_numeric_probe() + 1) == 21 ? 0 : 1; }\n');
     write('tests/numeric/native/cpp_main.cpp', 'int numeric_core_probe();\nint main() { return numeric_core_probe() == 20 ? 0 : 1; }\n');
-    write('collections-sdk.cpp', 'extern "C" __declspec(dllimport) int ofsn_probe();\nint collections_sdk_probe() { return ofsn_probe() + 1; }\n');
-    write('generated/cpp_sdk/collections/MatrixMain.cpp', 'int collections_sdk_probe();\nint main() { return collections_sdk_probe() == 14 ? 0 : 1; }\n');
+    write('generated/cpp_sdk/collections/MatrixMain.cpp', '#include "public_sdk.hpp"\nint main() { return public_sdk_probe() == 14 ? 0 : 1; }\n');
   }
   const privateMain = '#include "probe.hpp"\nint main() { return private_core_probe() == 13 && private_runtime_probe() == 10 ? 0 : 1; }\n';
   write(`tests/${baseline}/native/cpp_main.cpp`, privateMain);
   if (baseline === 'memory_buffer') write('tests/memory_buffer/native/resource_sdk_smoke.cpp', privateMain);
   if (baseline === 'crypto_primitives') write('examples/offline-smoke/demo/cpp/cpp_roundtrip.cpp', privateMain);
-  write(`tests/${baseline}/native/typed_sdk_smoke.cpp`, '#include "probe.hpp"\nint main() { return public_sdk_probe() == 14 ? 0 : 1; }\n');
+  write(`tests/${baseline}/native/typed_sdk_smoke.cpp`, '#include "public_sdk.hpp"\nint main() { return public_sdk_probe() == 14 ? 0 : 1; }\n');
   const path = (value) => value.replaceAll('\\', '/');
   write('CMakeLists.txt', [
     'cmake_minimum_required(VERSION 3.24)', 'project(CryptoPrivateHarnessConsumption LANGUAGES CXX)',
@@ -91,10 +92,6 @@ test(`MSVC ${baseline} ${grouped ? '合组' : '单元'}私有 baseline 复用一
     '  else()', '    set(${out_sources} "${OFSL_ROOT}/api.cpp;${OFSL_ROOT}/core.cpp" PARENT_SCOPE)', '  endif()',
     '  set(${out_runtime} "${OFSL_ROOT}/runtime.cpp;${OFSL_ROOT}/context.cpp" PARENT_SCOPE)', 'endfunction()',
     'function(ofsl_resolve_module_family unit out)', '  set(${out} "${unit}" PARENT_SCOPE)', 'endfunction()',
-    'function(ofsl_collect_cpp_sdk_manifest_sources unit surface out)',
-    `  if(unit STREQUAL "numeric" AND NOT unit STREQUAL "${baseline}")`, '    set(${out} "${OFSL_ROOT}/numeric-sdk.cpp" PARENT_SCOPE)',
-    '  elseif(unit STREQUAL "collections")', '    set(${out} "${OFSL_ROOT}/collections-sdk.cpp" PARENT_SCOPE)',
-    '  else()', '    set(${out} "${OFSL_ROOT}/sdk.cpp" PARENT_SCOPE)', '  endif()', 'endfunction()',
     'function(ofsl_module_crypto_backend out unit)', '  set(${out} fixture_backend PARENT_SCOPE)', 'endfunction()',
     'function(ofsl_collect_module_platform_libraries unit out)', '  set(${out} "" PARENT_SCOPE)', 'endfunction()',
     'function(ofsl_register_native_export_inputs unit out)',
@@ -141,8 +138,8 @@ test(`MSVC ${baseline} ${grouped ? '合组' : '单元'}私有 baseline 复用一
   if (grouped) targets.push('ofsl_numeric_typed_test', 'ofsl_numeric_cpp_test');
   run('build', [cmake(['--build', build, '--target', ...targets, '--config', 'Release', '--verbose'])]);
   const commands = JSON.parse(readFileSync(resolve(build, 'compile_commands.json'), 'utf8'));
-  for (const file of ['core.cpp', 'api.cpp', 'runtime.cpp', 'context.cpp', 'backend.cpp', 'sdk.cpp',
-    ...(grouped ? ['numeric.cpp', 'numeric-api.cpp', 'numeric-sdk.cpp', 'collections-sdk.cpp'] : [])]) {
+  for (const file of ['core.cpp', 'api.cpp', 'runtime.cpp', 'context.cpp', 'backend.cpp',
+    ...(grouped ? ['numeric.cpp', 'numeric-api.cpp'] : [])]) {
     assert.equal(commands.filter((item) => item.file.replaceAll('\\', '/') === `${path(source)}/${file}`).length, 1, `${file} 只能编译一次`);
   }
   const exports = run('exports', [`dumpbin /exports "${resolve(output, libraryId, libraryName)}"`]).stdout;
@@ -152,12 +149,12 @@ test(`MSVC ${baseline} ${grouped ? '合组' : '单元'}私有 baseline 复用一
     sourceRoot: source, requestedTargets });
   const privateArtifacts = readArtifacts(privateTargets);
   assert.equal(privateArtifacts.some((item) => item.target === 'selected_crypto_shared' || item.target.endsWith('_cpp_sdk_static')), false,
-    '私有 baseline 不能经 wrapper 虚假依赖公开 DLL');
+    '私有 baseline 不能经包装库虚假依赖公开 DLL');
   assert.ok(privateArtifacts.some((item) => item.target === 'fixture_backend'), '私有对象必须保留后端依赖');
   const publicArtifacts = readArtifacts(publicTargets);
-  for (const target of ['selected_crypto_shared', `ofsl_${baseline}_cpp_sdk_static`, ...(grouped ? ['ofsl_numeric_cpp_sdk_static', 'ofsl_collections_cpp_sdk_static'] : [])]) {
-    assert.ok(publicArtifacts.some((item) => item.target === target), `公开 consumer 必须保留 ${target}`);
-  }
+  assert.ok(publicArtifacts.some((item) => item.target === 'selected_crypto_shared'), '公开 consumer 必须直接保留 selected_crypto_shared');
+  assert.equal(publicArtifacts.some((item) => item.target.endsWith('_cpp_sdk_static')), false,
+    'Header-Only C++ SDK 不得再产出或依赖任何 *_cpp_sdk_static 包装库');
   assert.ok(publicArtifacts.some((item) => item.type === 'SHARED_LIBRARY'
     && item.path === resolve(output, libraryId, libraryName)), '公开 consumer 的真实闭包必须携带物理库 DLL');
   for (const [lane, artifacts, executables] of [

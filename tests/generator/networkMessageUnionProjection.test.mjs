@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
+import { resolve } from 'node:path';
 import { test } from 'node:test';
 
+import { renderCppSdkHeaderPlans } from '../../scripts/generator/lib/cpp-sdk-sharding.mjs';
 import { buildEmitContext, resolveAbiKind } from '../../scripts/generator/lib/emit-context.mjs';
 import { renderTemplate } from '../../scripts/generator/lib/template-renderer.mjs';
 
@@ -54,15 +56,19 @@ test('NetworkMessage 公开 SDK 是逻辑 union，C carrier 是 discriminator + 
   const owner = context.tsSdkOwnerParts.find((entry) => entry.className === 'NetworkMessage');
   assert.ok(owner, 'NetworkMessage owner 分片必须存在');
   const ts = renderTemplate('generator/templates/ts_sdk/sdk-owner.ejs', { ...context, tsSdkOwnerPart: owner }, failures);
-  const cpp = renderTemplate('generator/templates/cpp_sdk/sdk.hpp.ejs', context, failures);
+  const cpp = renderCppSdkHeaderPlans({
+    templatePath: 'generator/templates/cpp_sdk/sdk.hpp.ejs',
+    relativeOutputPath: 'dist/cpp_sdk/network_capability/Network.hpp',
+    outputPath: resolve(process.cwd(), 'dist/cpp_sdk/network_capability/Network.hpp'),
+  }, context, failures).map((item) => item.text).join('\n');
   const c = renderTemplate('generator/templates/c_api/header.ejs', context, failures);
   assert.deepEqual(failures, []);
 
   assert.match(ts, /export type NetworkMessage\s*=\s*\{\s*kind: 'text';\s*text: string;\s*\}\s*\|\s*\{\s*kind: 'binary';\s*data: Uint8Array;\s*\};/s);
   assert.doesNotMatch(ts, /text:\s*string\s*\|\s*null|data:\s*Uint8Array\s*\|\s*null/);
-  assert.match(cpp, /struct NetworkMessageText\s*\{\s*std::string text;\s*\};/s);
-  assert.match(cpp, /struct NetworkMessageBinary\s*\{\s*std::vector<std::uint8_t> data;\s*\};/s);
-  assert.match(cpp, /using NetworkMessage = std::variant<NetworkMessageText, NetworkMessageBinary>;/);
+  assert.match(cpp, /struct NetworkMessageText\s*\{\s*::openfsn::String text\{\};\s*\};/s);
+  assert.match(cpp, /struct NetworkMessageBinary\s*\{\s*::openfsn::Bytes data\{\};\s*\};/s);
+  assert.match(cpp, /using NetworkMessage = ::openfsn::Variant<NetworkMessageText, NetworkMessageBinary>;/);
   assert.match(c, /typedef int32_t ofsn_network_capability_network_message_kind_t;/);
   assert.match(c, /OFSN_NETWORK_CAPABILITY_NETWORK_MESSAGE_TEXT \(1\)/);
   assert.match(c, /OFSN_NETWORK_CAPABILITY_NETWORK_MESSAGE_BINARY \(2\)/);

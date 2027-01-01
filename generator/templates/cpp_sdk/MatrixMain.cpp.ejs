@@ -49,6 +49,7 @@ std::string dispatch(const jsonline::Request& request, jsonline::ResourceStore& 
 }
 
 int runMatrix() {
+  jsonline::ScopedProtocolStdout protocolStdout;
   jsonline::ResourceStore resources;
   std::string line;
   while (std::getline(std::cin, line)) {

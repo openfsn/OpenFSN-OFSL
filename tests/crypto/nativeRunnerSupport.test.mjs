@@ -25,10 +25,10 @@ function runLinuxCryptoFixture(missingArtifact = null) {
       process.argv.push('--run-only');
       const names = new Set([
         'crypto_primitives_baseline_test', 'ofsl_crypto_primitives_demo', 'crypto_stream_resource_test',
-        'libofsl_crypto_primitives.so', 'libofsl_crypto_primitives_cpp_sdk_static.a',
-        'libofsl_crypto_symmetric.so', 'libofsl_crypto_symmetric_cpp_sdk_static.a',
-        'libofsl_crypto_asymmetric.so', 'libofsl_crypto_asymmetric_cpp_sdk_static.a',
-        'libofsl_crypto_stream.so', 'libofsl_crypto_stream_cpp_sdk_static.a',
+        'libofsl_crypto_primitives.so',
+        'libofsl_crypto_symmetric.so',
+        'libofsl_crypto_asymmetric.so',
+        'libofsl_crypto_stream.so',
       ]);
       const filename = (path) => String(path).replaceAll('\\\\', '/').split('/').at(-1);
       const originalReadFileSync = fs.readFileSync;
@@ -77,7 +77,7 @@ test('Linux shared Crypto 只要求声明的产物，缺库时在执行前失败
   assert.equal(available.status, 0, output);
   assert.deepEqual([...output.matchAll(/FIXTURE_RUN=([^\s]+)/gu)].map((match) => match[1]),
     ['crypto_primitives_baseline_test', 'ofsl_crypto_primitives_demo', 'crypto_stream_resource_test'], output);
-  for (const missing of ['libofsl_crypto_primitives.so', 'libofsl_crypto_primitives_cpp_sdk_static.a', 'libofsl_crypto_stream.so']) {
+  for (const missing of ['libofsl_crypto_primitives.so', 'libofsl_crypto_symmetric.so', 'libofsl_crypto_stream.so']) {
     const result = runLinuxCryptoFixture(missing);
     const diagnostic = `${result.stdout}\n${result.stderr}`;
     assert.notEqual(result.status, 0, diagnostic);
@@ -108,7 +108,6 @@ test('显式 static 和 both Crypto 清单保留 Core 及真实静态依赖', ()
       resolve(nativeRoot, 'crypto_primitives/ofsl_crypto_primitives_static.link.json'),
       resolve(nativeRoot, 'dependencies/ofsl_runtime/libofsl_runtime.a'),
       resolve(nativeRoot, 'dependencies/ofsl_botan/botan.lib'),
-      resolve(nativeRoot, 'crypto_primitives/libofsl_crypto_primitives_cpp_sdk_static.a'),
       resolve(nativeRoot, 'crypto_stream/libofsl_crypto_stream_static.a'),
     ];
     if (linkage === 'both') required.push(resolve(nativeRoot, 'crypto_primitives/libofsl_crypto_primitives.so'));

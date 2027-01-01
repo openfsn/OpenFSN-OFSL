@@ -149,16 +149,16 @@ std::uint32_t expectH2ImmediateRstStream(Socket sock, std::uint32_t targetStream
   throw std::runtime_error("HTTP/2 超限流未在未发送 END_STREAM 时立即收到 RST_STREAM");
 }
 
-void verifyH1BodySlowlorisDeadline(const openfsn::network_server::OfslContext& sdkCtx) {
+void verifyH1BodySlowlorisDeadline(const openfsn::OfslContext& sdkCtx) {
   namespace sdk = openfsn::network_server;
   sdk::NetworkListenOptions opts{};
   opts.protocol = sdk::NetworkServerProtocol::HTTP;
-  opts.endpoint = {{openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", std::nullopt}, 0};
+  opts.endpoint = {{openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", openfsn::nullopt}, 0};
   opts.placement = sdk::NetworkServerPlacement::LOCAL;
   opts.limits = sdk::NetworkServerLimits{
-      8U, 65536U, 5000U, 5000U, 3000U, 180U, 5000U, 10U, 16384U, 65536U};
-  auto listener = sdk::Server::listen(sdkCtx, opts);
-  const auto port = listener.info(sdkCtx).endpoint.port;
+      8U, 65536ULL, 5000U, 5000U, 3000U, 180U, 5000U, 10U, 16384U, 65536ULL};
+  auto listener = requireServerListenOk(sdk::Server::listen(sdkCtx, opts), "H1BodySlowloris");
+  const auto port = requireServerSdkOk(listener.info(sdkCtx), "H1BodySlowloris info").endpoint.port;
 
   const auto sock = connectLoopback(port);
   sendText(sock,
@@ -200,7 +200,7 @@ void verifyH1BodySlowlorisDeadline(const openfsn::network_server::OfslContext& s
   std::cout << "UNIFIED_H1_BODY_SLOWLORIS_GREEN\n" << std::flush;
 }
 
-void verifyH2ImmediateRstOnLimit(const openfsn::network_server::OfslContext& sdkCtx) {
+void verifyH2ImmediateRstOnLimit(const openfsn::OfslContext& sdkCtx) {
   namespace sdk = openfsn::network_server;
   constexpr std::string_view kPreface = "PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n";
 
@@ -208,12 +208,12 @@ void verifyH2ImmediateRstOnLimit(const openfsn::network_server::OfslContext& sdk
   {
     sdk::NetworkListenOptions opts{};
     opts.protocol = sdk::NetworkServerProtocol::HTTP2;
-    opts.endpoint = {{openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", std::nullopt}, 0};
+    opts.endpoint = {{openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", openfsn::nullopt}, 0};
     opts.placement = sdk::NetworkServerPlacement::LOCAL;
     opts.limits = sdk::NetworkServerLimits{
-        8U, 65536U, 5000U, 5000U, 3000U, 3000U, 5000U, 10U, 64U, 65536U};
-    auto listener = sdk::Server::listen(sdkCtx, opts);
-    const auto port = listener.info(sdkCtx).endpoint.port;
+        8U, 65536ULL, 5000U, 5000U, 3000U, 3000U, 5000U, 10U, 64U, 65536ULL};
+    auto listener = requireServerListenOk(sdk::Server::listen(sdkCtx, opts), "H2HeaderLimit");
+    const auto port = requireServerSdkOk(listener.info(sdkCtx), "H2HeaderLimit info").endpoint.port;
     const auto sock = connectLoopback(port);
 
     std::vector<std::uint8_t> wire(kPreface.begin(), kPreface.end());
@@ -239,12 +239,12 @@ void verifyH2ImmediateRstOnLimit(const openfsn::network_server::OfslContext& sdk
   {
     sdk::NetworkListenOptions opts{};
     opts.protocol = sdk::NetworkServerProtocol::HTTP2;
-    opts.endpoint = {{openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", std::nullopt}, 0};
+    opts.endpoint = {{openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", openfsn::nullopt}, 0};
     opts.placement = sdk::NetworkServerPlacement::LOCAL;
     opts.limits = sdk::NetworkServerLimits{
-        8U, 65536U, 5000U, 5000U, 3000U, 3000U, 5000U, 10U, 16384U, 32U};
-    auto listener = sdk::Server::listen(sdkCtx, opts);
-    const auto port = listener.info(sdkCtx).endpoint.port;
+        8U, 65536ULL, 5000U, 5000U, 3000U, 3000U, 5000U, 10U, 16384U, 32ULL};
+    auto listener = requireServerListenOk(sdk::Server::listen(sdkCtx, opts), "H2BodyLimit");
+    const auto port = requireServerSdkOk(listener.info(sdkCtx), "H2BodyLimit info").endpoint.port;
     const auto sock = connectLoopback(port);
 
     std::vector<std::uint8_t> wire(kPreface.begin(), kPreface.end());
@@ -270,7 +270,7 @@ void verifyH2ImmediateRstOnLimit(const openfsn::network_server::OfslContext& sdk
 
 template <typename PerformCurlGetFn>
 void verifyH3MultiEventSse(
-    const openfsn::network_server::OfslContext& sdkCtx,
+    const openfsn::OfslContext& sdkCtx,
     const std::string& caPath,
     PerformCurlGetFn&& performGet) {
 #if !defined(OFSL_SERVER_TEST_HAS_LIBCURL)
@@ -282,16 +282,16 @@ void verifyH3MultiEventSse(
   namespace sdk = openfsn::network_server;
   sdk::NetworkListenOptions opts{};
   opts.protocol = sdk::NetworkServerProtocol::HTTP;
-  opts.endpoint = {{openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", std::nullopt}, 0};
+  opts.endpoint = {{openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", openfsn::nullopt}, 0};
   opts.placement = sdk::NetworkServerPlacement::LOCAL;
   opts.tls = sdk::ServerTLSOptions{
       sdk::ServerTLSMode::TERMINATE,
-      "e2e-server-cert", "e2e-server-key",
-      std::nullopt, std::nullopt,
-      std::vector<std::string>{"h2", "http/1.1"},
+      openfsn::String("e2e-server-cert"), openfsn::String("e2e-server-key"),
+      openfsn::nullopt, openfsn::nullopt,
+      openfsn::Array<openfsn::String>{"h2", "http/1.1"},
       true, true};
-  auto listener = sdk::Server::listen(sdkCtx, opts);
-  const auto port = listener.info(sdkCtx).endpoint.port;
+  auto listener = requireServerListenOk(sdk::Server::listen(sdkCtx, opts), "H3MultiEventSse");
+  const auto port = requireServerSdkOk(listener.info(sdkCtx), "H3MultiEventSse info").endpoint.port;
 
   const std::vector<std::string> ssePayloads{
       "alpha",
@@ -306,12 +306,14 @@ void verifyH3MultiEventSse(
   }
 
   TestThread worker([&] {
-    const auto req = listener.nextRequest(sdkCtx, {16384U, 5000U});
+    const auto req = requireServerSdkOk(listener.nextRequest(sdkCtx, {16384U, 5000U}), "H3MultiEventSse nextRequest");
     for (std::size_t i = 0U; i < ssePayloads.size(); ++i) {
       const bool isLast = (i + 1U == ssePayloads.size());
-      listener.sendSseEvent(sdkCtx, {
-          req.requestId, std::nullopt, std::to_string(i + 1U),
-          ssePayloads[i], std::nullopt, isLast}, std::nullopt);
+      const std::string idStr = std::to_string(i + 1U);
+      requireServerSdkOk(listener.sendSseEvent(sdkCtx, {
+          req.requestId, openfsn::nullopt, openfsn::String(idStr.data(), idStr.size()),
+          openfsn::String(ssePayloads[i].data(), ssePayloads[i].size()),
+          openfsn::nullopt, isLast}, openfsn::nullopt), "H3MultiEventSse sendSseEvent");
       if (!isLast) std::this_thread::sleep_for(std::chrono::milliseconds(15));
     }
   });

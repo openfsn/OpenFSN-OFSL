@@ -46,13 +46,14 @@ function configure(name, options = []) {
 }
 test.after(() => rmSync(fixture, { recursive: true, force: true }));
 
-test('正式 C++ 前缀可 find_package 并携带 wrapper/Core 依赖闭包', () => {
+test('正式 C++ 前缀可 find_package 并携带纯 C ABI Core 依赖闭包（零 cpp_sdk_static）', () => {
   seed();
   materializeUnitCmakeConfig({ scopeRoot: scope, unit: 'crypto_primitives', packagePlan: plan });
   const result = configure('ok');
   assert.equal(result.status, 0, result.stdout + result.stderr);
   const links = readFileSync(resolve(fixture, 'ok/build/links.txt'), 'utf8');
-  assert.match(links, /ofsl_crypto_primitives_cpp_sdk_static/u);
+  assert.match(links, /ofsl_crypto_primitives_selected_native/u);
+  assert.doesNotMatch(links, /cpp_sdk_static/u);
   const compileOptions = readFileSync(resolve(fixture, 'ok/build/compile-options.txt'), 'utf8');
   assert.deepEqual(compileOptions.split(';'), [
     '$<$<COMPILE_LANG_AND_ID:C,MSVC>:/utf-8>',
@@ -60,7 +61,7 @@ test('正式 C++ 前缀可 find_package 并携带 wrapper/Core 依赖闭包', ()
   ]);
   const config = readFileSync(resolve(scope, 'lib/cmake/OFSL/OFSLConfig.cmake'), 'utf8');
   assert.match(config, /ofsl_crypto_primitives_shared/u);
-  assert.doesNotMatch(config, /cpp\/core|build\/native|D:\\/u);
+  assert.doesNotMatch(config, /cpp_sdk_static|cpp\/core|build\/native|D:\\/u);
 });
 
 test('CMake 包区分平台、架构和版本，不把产品版本当 C ABI', () => {

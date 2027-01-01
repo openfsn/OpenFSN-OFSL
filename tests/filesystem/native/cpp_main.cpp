@@ -110,22 +110,20 @@ ofsn_context_t* createCppSdkContext() {
 
 void runCppSdkResourceLifecycleChecks() {
   auto* auth = createCppSdkContext();
-  const openfsn::filesystem_io::OfslContext context(auth);
+  const openfsn::OfslContext context(auth);
   const openfsn::filesystem_io::file::OpenRequest openRequest{"datafile://app/private/sdk-report.txt"};
   const openfsn::filesystem_io::file::WriteRequest writeRequest{
       "datafile://app/private/sdk-report.txt",
-      std::vector<std::uint8_t>{'o', 'k'},
+      openfsn::Bytes{'o', 'k'},
   };
 
-  (void)openfsn::filesystem_io::File::writeAll(context, writeRequest);
-  auto resource = openfsn::filesystem_io::File::open(context, openRequest);
-  openfsn::filesystem_io::File::close(resource);
-  try {
-    (void)openfsn::filesystem_io::File::read(context, resource, 1);
-    assert(false);
-  } catch (const openfsn::filesystem_io::OFSLError& error) {
-    assert(error.code == OFSN_ERR_NOT_INITIALIZED);
-  }
+  assert(openfsn::filesystem_io::File::writeAll(context, writeRequest).ok());
+  auto opened = openfsn::filesystem_io::File::open(context, openRequest);
+  assert(opened.ok());
+  auto resource = std::move(opened.value());
+  assert(openfsn::filesystem_io::File::close(resource).ok());
+  const auto readAfterClose = openfsn::filesystem_io::File::read(context, resource, 1);
+  assert(!readAfterClose.ok() && readAfterClose.code() == OFSN_ERR_NOT_INITIALIZED);
 
   ofsn_context_destroy(auth);
 }
@@ -682,47 +680,42 @@ bool dispatchReadonlyPhase3Vector(const std::string& method, const std::string& 
       printStatusError(setupStatus);
       return true;
     }
-    const sdk::OfslContext context(trusted.context);
-    const meta_sdk::OfslContext metaContext(trusted.context);
-    try {
-      if (method == "rmRecursive") {
-        sdk::Path::rmRecursive(context, trusted.owner, {jsonStringOrDefault(line, "uri", "datafile://root/private/tree")});
-      } else if (method == "mkdtemp") {
-        (void)sdk::Directory::mkdtemp(context, trusted.owner,
-            {jsonStringOrDefault(line, "uri", "datafile://root/private/tmp-XXXXXX")});
-      } else if (method == "symlink") {
-        sdk::Link::symlink(context, trusted.owner,
-            {jsonStringOrDefault(line, "targetUri", "datafile://root/private/target.txt"),
-             jsonStringOrDefault(line, "linkUri", "datafile://root/private/link.txt"), std::nullopt});
-      } else if (method == "chmod") {
-        const auto mode = static_cast<std::uint32_t>(std::stoul(integerAfter(line, "mode", "384")));
-        meta_sdk::Metadata::chmod(metaContext, trusted.owner,
-            {jsonStringOrDefault(line, "uri", "datafile://root/private/report.txt"), mode});
-      } else {
-        const auto atime = std::stoll(integerAfter(line, "atimeMs", "1"));
-        const auto mtime = std::stoll(integerAfter(line, "mtimeMs", "2"));
-        meta_sdk::Metadata::utimes(metaContext, trusted.owner,
-            {jsonStringOrDefault(line, "uri", "datafile://root/private/report.txt"), atime, mtime});
-      }
+    const openfsn::OfslContext context(trusted.context);
+    const openfsn::ByteSpan ownerSpan(trusted.owner.data(), trusted.owner.size());
+    auto toOfsnString = [](const std::string& value) {
+      return openfsn::String(value.data(), value.size());
+    };
+    ofsn_status_t status = OFSN_OK;
+    if (method == "rmRecursive") {
+      status = sdk::Path::rmRecursive(context, ownerSpan,
+          {toOfsnString(jsonStringOrDefault(line, "uri", "datafile://root/private/tree"))}).code();
+    } else if (method == "mkdtemp") {
+      status = sdk::Directory::mkdtemp(context, ownerSpan,
+          {toOfsnString(jsonStringOrDefault(line, "uri", "datafile://root/private/tmp-XXXXXX"))}).code();
+    } else if (method == "symlink") {
+      status = sdk::Link::symlink(context, ownerSpan,
+          {toOfsnString(jsonStringOrDefault(line, "targetUri", "datafile://root/private/target.txt")),
+           toOfsnString(jsonStringOrDefault(line, "linkUri", "datafile://root/private/link.txt")),
+           openfsn::nullopt}).code();
+    } else if (method == "chmod") {
+      const auto mode = static_cast<std::uint32_t>(std::stoul(integerAfter(line, "mode", "384")));
+      status = meta_sdk::Metadata::chmod(context, ownerSpan,
+          {toOfsnString(jsonStringOrDefault(line, "uri", "datafile://root/private/report.txt")), mode}).code();
+    } else {
+      const auto atime = std::stoll(integerAfter(line, "atimeMs", "1"));
+      const auto mtime = std::stoll(integerAfter(line, "mtimeMs", "2"));
+      status = meta_sdk::Metadata::utimes(context, ownerSpan,
+          {toOfsnString(jsonStringOrDefault(line, "uri", "datafile://root/private/report.txt")), atime, mtime}).code();
+    }
+    if (status == OFSN_OK) {
       printStatusError(OFSN_ERR_INTERNAL);
-    } catch (const sdk::OFSLError& error) {
-      if (error.code != OFSN_ERR_PERMISSION_DENIED) {
-        printStatusError(error.code);
-      } else if (!verifyReadonlyNoSideEffect(method, first, second, namesBefore,
-          permissionsBefore, modifiedBefore, accessTimeBefore, sentinelBefore)) {
-        printStatusError(OFSN_ERR_INTERNAL);
-      } else {
-        printStatusError(error.code);
-      }
-    } catch (const meta_sdk::OFSLError& error) {
-      if (error.code != OFSN_ERR_PERMISSION_DENIED) {
-        printStatusError(error.code);
-      } else if (!verifyReadonlyNoSideEffect(method, first, second, namesBefore,
-          permissionsBefore, modifiedBefore, accessTimeBefore, sentinelBefore)) {
-        printStatusError(OFSN_ERR_INTERNAL);
-      } else {
-        printStatusError(error.code);
-      }
+    } else if (status != OFSN_ERR_PERMISSION_DENIED) {
+      printStatusError(status);
+    } else if (!verifyReadonlyNoSideEffect(method, first, second, namesBefore,
+        permissionsBefore, modifiedBefore, accessTimeBefore, sentinelBefore)) {
+      printStatusError(OFSN_ERR_INTERNAL);
+    } else {
+      printStatusError(status);
     }
   } catch (const std::bad_alloc&) {
     printStatusError(OFSN_ERR_RESOURCE_EXHAUSTED);

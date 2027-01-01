@@ -110,23 +110,29 @@ test('Batch F current-r2 old26 只复核 canonical negative report，不依赖 i
   }
 });
 
-test('Batch F active14 C++ SDK lowering 所用标准类型必须有机械头文件', () => {
+test('Batch F active14 C++ SDK 必须满足 v3 Header-Only 零 STL 零异常契约', () => {
   const registry = readJson('ofsl/registry/modules.json');
-  const requirements = [
-    { token: /\bstd::span\s*</, header: 'span' },
-    { token: /\bstd::vector\s*</, header: 'vector' },
-    { token: /\bstd::string\b/, header: 'string' },
-    { token: /\bstd::map\s*</, header: 'map' },
-    { token: /\bstd::set\s*</, header: 'set' },
-    { token: /\bstd::optional\s*</, header: 'optional' },
-    { token: /\bstd::(?:u?int(?:8|16|32|64)_t)\b/, header: 'cstdint' },
+  const forbidden = [
+    /#include\s*<(?:span|vector|string|map|set|optional|stdexcept|memory|variant)>/u,
+    /\bstd::(?:span|vector|string|map|set|optional|variant|shared_ptr|runtime_error)\b/u,
+    /\bOFSLError\b/u,
   ];
   for (const unit of ACTIVE_UNITS) {
     const surface = registry.modules?.[unit]?.sdkSurface;
     assert.equal(typeof surface, 'string', `active unit 缺少 sdkSurface：${unit}`);
-    const source = readFileSync(resolveOfslLayoutPath(OUTPUT_LAYOUT, `dist/cpp_sdk/${unit}/${surface}.hpp`), 'utf8');
-    for (const { token, header } of requirements) {
-      if (token.test(source)) assert.match(source, new RegExp(`#include <${header}>`), `${unit}: std::${header} lowering 缺少头文件`);
+    const entryPath = resolveOfslLayoutPath(OUTPUT_LAYOUT, `dist/cpp_sdk/${unit}/${surface}.hpp`);
+    const unitDir = resolve(entryPath, '..');
+    const files = readdirSync(unitDir, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile() && /\.(?:hpp|inl)$/u.test(entry.name))
+      .map((entry) => resolve(entry.parentPath, entry.name));
+    assert.ok(files.length > 0, `${unit}: 缺少 C++ SDK Header-Only 产物`);
+    const entrySource = readFileSync(entryPath, 'utf8');
+    assert.match(entrySource, /#include "ofsn_cpp_sdk_base\.hpp"/u, `${unit}: 聚合入口头必须引入 ofsn_cpp_sdk_base.hpp`);
+    for (const filePath of files) {
+      const source = readFileSync(filePath, 'utf8');
+      for (const pattern of forbidden) {
+        assert.doesNotMatch(source, pattern, `${unit} (${filePath}) 不得暴露 STL 容器、异常头或 OFSLError`);
+      }
     }
   }
 });

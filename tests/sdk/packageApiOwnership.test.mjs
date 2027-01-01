@@ -81,7 +81,7 @@ test('API producer 拒绝接管缺少归属 manifest 的合法 catalog 和 fragm
     includes: [{ category: 'user-0001', file: 'fragments/part-0001.api.json' }],
   }, null, 2)}\n`, 'utf8');
   mkdirSync(join(fragmentPath, '..'), { recursive: true });
-  writeFileSync(fragmentPath, '{"schemaVersion":1,"symbols":[]}\n', 'utf8');
+  writeFileSync(fragmentPath, '{"schemaVersion":2,"symbols":[]}\n', 'utf8');
   rmSync(manifestPath, { force: true });
   const rootBefore = readFileSync(rootPath);
   const fragmentBefore = readFileSync(fragmentPath);

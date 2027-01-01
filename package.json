@@ -1,6 +1,6 @@
 {
   "name": "openfsn-ofsl",
-  "version": "2.25.1",
+  "version": "3.0.0",
   "description": "OpenFSN Standard Library (OFSL) — Cross-platform C++20 & WebAssembly standard library with single TypeScript DSL contracts, stable C ABI, post-quantum cryptography, HTTP/2/3/QUIC, SQLite/OPFS, and zero-trust capability permissions.",
   "license": "Apache-2.0",
   "author": {

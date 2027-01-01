@@ -553,7 +553,7 @@ test('OPFS 双产物 Runtime 资产解析优先级与 openBrowserOpfsBrokerHost 
   const mockIdentity = {
     unit: 'filesystem_io',
     packageName: '@openfsn/ofsl-filesystem',
-    packageVersion: '2.25.1',
+    packageVersion: readRepositoryVersion({ sourceRoot: repoRoot }),
     inputDigest: 'a'.repeat(64),
     wasmSha256: 'b'.repeat(64),
     wasmBytes: 1234,

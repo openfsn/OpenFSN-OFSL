@@ -8,8 +8,10 @@ import ts from 'typescript';
 import { OFSLError } from '@openfsn/ofsl-runtime';
 import { buildEmitContext } from '../../scripts/generator/lib/emit-context.mjs';
 import { renderTemplate } from '../../scripts/generator/lib/template-renderer.mjs';
-import { runNativeFixture } from '../../scripts/native/run-with-vcvars.mjs';
-import { mkRepoTempDirIn } from '../framework/temp-root.mjs';
+import { runWithVcvars } from '../../scripts/native/run-with-vcvars.mjs';
+import { resolveNativeTools } from '../../scripts/native/resolve-native-tools.mjs';
+import { runReleaseProcess } from '../../scripts/release/lib/release-utils.mjs';
+import { cleanupRepoTempDir, mkRepoTempDirIn } from '../framework/temp-root.mjs';
 
 const root = resolve(import.meta.dirname, '../..');
 function contract() {
@@ -64,60 +66,102 @@ test('生成TS按声明关闭错误进入终态，前置授权失败仍可重试
   }
 });
 
-test('生成C++关闭原样抛出首错，声明错误永久失活且重复close不下穿', {
-  timeout: 120000, skip: process.platform !== 'win32' ? '本夹具编译Windows生成方法，其他宿主另验' : false,
+test('生成C++关闭在零异常下原样返回首错，声明错误永久失活且重复close不下穿', {
+  timeout: 120000,
 }, () => {
   const { close, io } = contract();
   const directory = mkRepoTempDirIn(root, 'temp/tests/filesystem', 'close-sdk');
-  writeFileSync(resolve(directory, 'README.md'), '本夹具编译真实Generator生成的close方法，C ABI受控失败仅验证wrapper状态和调用次数，不冒充真实OS故障。\n');
-  const body = close.cAbi.sdk.cppBody
-    .replaceAll('__V2_RETURN_TYPE__', 'void').replaceAll('__V2_OWNER_CLASS__', 'FileHandle')
-    .replaceAll('__V2_METHOD__', 'close').replaceAll('__V2_PARAM_LIST__', 'const ::openfsn::OfslContext& context');
-  const params = close.cAbi.signature.slice(close.cAbi.signature.indexOf('(') + 1, -1).split(',');
-  const unused = params.map((param) => `(void)${param.trim().match(/(\w+)$/u)[1]};`).join(' ');
-  const source = `#include <ofsn_filesystem_io.h>
-#include <memory>
-#include <vector>
-#include <stdexcept>
+  try {
+    writeFileSync(resolve(directory, 'README.md'), '本夹具以零异常模式编译真实Generator生成的close方法，C ABI受控失败仅验证wrapper状态和调用次数，不冒充真实OS故障。\n');
+    const body = close.cAbi.sdk.cppBody
+      .replaceAll('__V2_RESULT_RETURN_TYPE__', '::openfsn::Status')
+      .replaceAll('__V2_VALUE_TYPE__', 'void')
+      .replaceAll('__V2_OWNER_CLASS__', 'FileHandle')
+      .replaceAll('__V2_METHOD__', 'close')
+      .replaceAll('__V2_PARAM_LIST__', 'const ::openfsn::OfslContext& context');
+    const params = close.cAbi.signature.slice(close.cAbi.signature.indexOf('(') + 1, -1).split(',');
+    const unused = params.map((param) => `(void)${param.trim().match(/(\w+)$/u)[1]};`).join(' ');
+    const source = `#include <ofsn_filesystem_io.h>
+#include "ofsn_cpp_sdk_base.hpp"
+#include <cstdlib>
 static int calls = 0;
 static ofsn_status_t next = OFSN_OK;
-extern "C" ${close.cAbi.signature} { ${unused} ++calls; return next; }
-namespace openfsn {
-struct OfslContext { const ofsn_context_t* nativeHandle() const noexcept { return nullptr; } };
+extern "C" {
+void* ofsn_alloc(uint64_t size) { return std::malloc(size == 0U ? 1U : static_cast<size_t>(size)); }
+void ofsn_free(void* ptr) { std::free(ptr); }
+void* ofsn_realloc(void* ptr, uint64_t size) { return std::realloc(ptr, size == 0U ? 1U : static_cast<size_t>(size)); }
+const char* ofsn_status_name_get(ofsn_status_t) { return "OFSN_ERR_STUB"; }
+const char* ofsn_status_message_get(ofsn_status_t) { return "stub"; }
+${close.cAbi.signature} { ${unused} ++calls; return next; }
 }
-struct OFSLError : std::exception { ofsn_status_t code; explicit OFSLError(ofsn_status_t value):code(value){} };
-struct OwnerToken { bool live = true; };
+static const char kOwnerTag = 0;
 struct FileHandle {
   ofsn_file_t* handle_ = reinterpret_cast<ofsn_file_t*>(1);
-  std::shared_ptr<OwnerToken> owner_token_ = std::make_shared<OwnerToken>();
-  std::vector<uint8_t> resource_owner_ = std::vector<uint8_t>(32), resource_companion_ = std::vector<uint8_t>(32);
-  void bindingMarkDestroyed() noexcept { handle_ = nullptr; }
-  void close(const openfsn::OfslContext& context);
+  const void* owner_tag_ = &kOwnerTag;
+  ::openfsn::Bytes resource_owner_ = ::openfsn::Bytes::fromSpan(::openfsn::ByteSpan(reinterpret_cast<const uint8_t*>("01234567890123456789012345678901"), 32U));
+  uint8_t resource_companion_[32]{};
+  bool has_resource_companion_ = true;
+  void bindingMarkDestroyed() noexcept { handle_ = nullptr; has_resource_companion_ = false; resource_owner_.clear(); }
+  ::openfsn::Status close(const ::openfsn::OfslContext& context) noexcept;
 };
 ${body}
 int main() {
-  openfsn::OfslContext context;
+  ::openfsn::OfslContext context;
   FileHandle terminal;
   next = ${io};
-  try { terminal.close(context); return 1; } catch(const OFSLError& error) { if(error.code != next) return 2; }
-  if(terminal.handle_ != nullptr) return 3;
-  try { terminal.close(context); } catch(...) { return 4; }
-  if(calls != 1) return 5;
+  {
+    const auto res = terminal.close(context);
+    if (res.ok()) return 1;
+    if (res.error().code != next) return 2;
+  }
+  if (terminal.handle_ != nullptr) return 3;
+  {
+    const auto res = terminal.close(context);
+    if (!res.ok()) return 4;
+  }
+  if (calls != 1) return 5;
   FileHandle denied;
   next = OFSN_ERR_PERMISSION_DENIED;
-  try { denied.close(context); return 6; } catch(const OFSLError& error) { if(error.code != next) return 7; }
-  if(denied.handle_ == nullptr) return 8;
+  {
+    const auto res = denied.close(context);
+    if (res.ok()) return 6;
+    if (res.error().code != next) return 7;
+  }
+  if (denied.handle_ == nullptr) return 8;
   next = OFSN_OK;
-  denied.close(context);
-  denied.close(context);
-  return calls == 3 && denied.handle_ == nullptr ? 0 : 9;
+  if (!denied.close(context).ok()) return 9;
+  if (!denied.close(context).ok()) return 10;
+  return calls == 3 && denied.handle_ == nullptr ? 0 : 11;
 }
 `;
-  const file = resolve(directory, 'close.cpp');
-  writeFileSync(file, source);
-  const result = runNativeFixture({ cwd: directory, sources: [file], output: resolve(directory, 'close.exe'),
-    includeDirectories: [resolve(root, 'cpp/c_api'), resolve(root, 'cpp/runtime')], label: '公开生成close方法状态' });
-  writeFileSync(resolve(directory, 'result.json'), `${JSON.stringify(result, null, 2)}\n`);
-  assert.equal(result.compile.status, 0, `${result.compile.stdout}\n${result.compile.stderr}`);
-  assert.equal(result.run?.status, 0, `生成方法状态检查失败：${result.run?.status}\n${result.run?.stderr}`);
+    const file = resolve(directory, 'close.cpp');
+    const exe = resolve(directory, process.platform === 'win32' ? 'close.exe' : 'close');
+    writeFileSync(file, source);
+    const includes = [resolve(root, 'cpp/c_api'), resolve(root, 'cpp/runtime')];
+    const compiler = ['clang++', 'g++', 'c++'].find((cmd) => {
+      const probe = runReleaseProcess(cmd, ['--version'], { windowsHide: true });
+      return !probe.error && probe.status === 0;
+    });
+    let compile;
+    if (compiler) {
+      compile = runReleaseProcess(compiler, [
+        '-std=c++20', '-fno-exceptions', '-Wall', '-Wextra', '-Werror',
+        ...includes.flatMap((dir) => ['-I', dir]),
+        file, '-o', exe,
+      ], { cwd: directory, windowsHide: true, timeout: 60_000 });
+    } else {
+      const tools = resolveNativeTools({ allowMissing: true });
+      assert.ok(tools.vcvars, '无可用 C++20 编译器');
+      const quote = (value) => (/[\s&()^]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value);
+      const args = ['/nologo', '/std:c++20', '/EHs-c-', '/D_HAS_EXCEPTIONS=0', '/utf-8', '/W4', '/WX',
+        ...includes.map((dir) => `/I${dir}`), file, `/Fe:${exe}`];
+      compile = runWithVcvars({ vcvars: tools.vcvars, cwd: directory, commands: [`cl.exe ${args.map(quote).join(' ')}`],
+        label: '公开生成close方法状态', timeout: 60_000, temporaryDirectory: directory });
+    }
+    assert.equal(compile.status, 0, `${compile.stdout}\n${compile.stderr}`);
+    const run = runReleaseProcess(exe, [], { cwd: directory, windowsHide: true, timeout: 30_000 });
+    assert.equal(run.status, 0, `生成方法状态检查失败：${run.status}\n${run.stderr}`);
+  } finally {
+    cleanupRepoTempDir(root, directory);
+  }
 });

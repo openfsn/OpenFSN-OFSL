@@ -388,10 +388,8 @@ test('用例 1：校验本平台已构建 hardware 与 device_identity 增量原
     for (const required of [
       resolve(hwLibDir, 'ofsl_hardware.dll'),
       resolve(hwLibDir, 'ofsl_hardware.lib'),
-      resolve(hwLibDir, 'ofsl_hardware_cpp_sdk_static.lib'),
       resolve(diLibDir, 'ofsl_device_identity.dll'),
       resolve(diLibDir, 'ofsl_device_identity.lib'),
-      resolve(diLibDir, 'ofsl_device_identity_cpp_sdk_static.lib'),
       resolve(layout.paths.generated, 'cpp/hardware/hardware_c_api.cpp'),
       resolve(layout.paths.generated, 'cpp/device_identity/device_identity_c_api.cpp'),
     ]) {

@@ -8,14 +8,13 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { repoRoot } from './release-utils.mjs';
 import { assertRegularPath, readCurrentBuildCaches, resolveCurrentBuildBinding } from '../../cmake/current-build-cache.mjs';
 import { resolveCmakeTools } from '../../cmake/resolve-cmake-tools.mjs';
-import { listUnitsByBinaryUnit, loadModulesRegistry, resolveModuleBinaryUnit, resolveModuleProfile } from '../../generator/load-sdk-targets.mjs';
+import { listUnitsByBinaryUnit, loadModulesRegistry, resolveModuleBinaryUnit } from '../../generator/load-sdk-targets.mjs';
 import { resolveNativeRuntimeCatalog } from '../../generator/lib/native-runtime-catalog.mjs';
 import { resolveNativeCmakeToolchain } from '../../native/native-cmake-toolchain.mjs';
 import { resolveNativeTools } from '../../native/resolve-native-tools.mjs';
 import { DEFAULT_NATIVE_CMAKE_BUILD_TIMEOUT_MS } from '../../native/native-build-timeout.mjs';
 import { runWithVcvars } from '../../native/run-with-vcvars.mjs';
 import { assertOwnedDirectoryTree } from '../../fs/assert-owned-path.mjs';
-import { requireCppSdkSourcePlan } from '../../sdk/materialize-delivery-inventory.mjs';
 import { resolveReleaseArtifactPath, resolveReleaseOutputLayout } from './ofsl-release-layout.mjs';
 
 // 与 CMakeLists.txt / cmake/ofsl-module-targets.cmake / cmake/ofsl-native-plan.cmake 保持同源闭包。
@@ -80,26 +79,14 @@ export const CPP_INCLUDE_DIRS = buildCppIncludeDirs('crypto_primitives');
 export const CPP_CORE_SOURCES = listCppCoreSources('crypto_primitives')
   .filter((source) => !source.endsWith('_generated_core_anchor.cpp'));
 
+// C++ SDK 已全量收敛为零 STL Header-Only，插桩仅编译纯 C ABI glue、Core、Runtime 与测试驱动源文件。
 export function buildCppSources(moduleName, driverSource, options = {}) {
   const layout = resolveCurrentLayout(options);
   const sourceRoot = options.sourceRoot ?? layout?.paths.sourceRoot ?? repoRoot;
-  const generatedRoot = layout?.paths.generated ?? resolve(sourceRoot, 'dist');
-  const sdkSourceRoot = options.sdkSourceRoot ?? sourceRoot;
-  const sdkGeneratedRoot = options.sdkSourceRoot ? resolve(sdkSourceRoot, 'dist') : generatedRoot;
   const generatedPath = (path) => layout
     ? resolveReleaseArtifactPath(path, { sourceRoot, layout })
     : path;
-  const sdkSources = listCppSdkSources(moduleName, sdkSourceRoot, sdkGeneratedRoot, layout, sourceRoot);
   const memorySources = listOfstdMemorySources(layout, sourceRoot);
-  if (moduleName.startsWith('filesystem_') && options.includeIntegration === true) {
-    return [
-      generatedPath(`dist/cpp/${moduleName}/${moduleName}_c_api.cpp`),
-      ...listCppCoreSources(moduleName),
-      ...FILESYSTEM_RUNTIME_SOURCES,
-      ...sdkSources,
-      driverSource,
-    ];
-  }
   if (moduleName.startsWith('filesystem_')) {
     return [
       generatedPath(`dist/cpp/${moduleName}/${moduleName}_c_api.cpp`),
@@ -116,7 +103,6 @@ export function buildCppSources(moduleName, driverSource, options = {}) {
     ...(BINARY_DEPENDENTS.has(moduleName) ? listOfstdBinarySources() : []),
     'cpp/runtime/ofsn_context.cpp',
     'cpp/runtime/ofsn_runtime.cpp',
-    ...sdkSources,
     driverSource,
   ];
 }
@@ -134,38 +120,23 @@ export function buildCppIncludeDirs(moduleName, options = {}) {
   const generatedPath = (path) => layout
     ? resolveReleaseArtifactPath(path, { sourceRoot, layout })
     : path;
-  const generatedSdkDir = layout
-    ? resolve(layout.paths.generated, 'cpp_sdk', moduleName)
-    : resolve(repoRoot, 'dist', 'cpp_sdk', moduleName);
-  return [
+  const dirs = [
     ...(moduleName.startsWith('filesystem_') && layout ? [generatedPath('cpp/c_api/')] : []),
     'cpp/c_api',
     'cpp/runtime',
     `cpp/core/${moduleName}`,
     'cpp/core/ofstd',
-    ...(existsSync(generatedSdkDir) ? [generatedPath(`dist/cpp_sdk/${moduleName}`)] : []),
-    ...(moduleName.startsWith('filesystem_') ? [generatedPath(`dist/cpp_sdk/${moduleName}`)] : []),
+    generatedPath(`dist/cpp_sdk/${moduleName}`),
+    ...(moduleName.startsWith('network_') && moduleName !== 'network_capability'
+      ? [generatedPath('dist/cpp_sdk/network_capability')] : []),
     ...(moduleName === 'collections' || moduleName === 'synchronization' || moduleName === 'execution'
       ? [generatedPath('dist/cpp_sdk/memory_buffer'), 'cpp/core/memory_buffer'] : []),
     ...(BOTAN_UNITS.has(moduleName) ? [
-      generatedPath(`dist/cpp_sdk/${moduleName}`),
       ...(CRYPTO_PRIMITIVES_HEADER_DEPENDENTS.has(moduleName) ? ['cpp/core/crypto_primitives'] : []),
       ...(cryptoBackendLib ? [resolve(dirname(cryptoBackendLib), 'build/include/public')] : []),
     ] : []),
   ];
-}
-
-function listCppSdkSources(moduleName, sourceRoot = repoRoot, generatedRoot = resolve(sourceRoot, 'dist'), layout = null, layoutSourceRoot = sourceRoot) {
-  const sdkDir = resolve(generatedRoot, 'cpp_sdk', moduleName);
-  if (!existsSync(sdkDir)) return [];
-  const failures = [];
-  const profile = resolveModuleProfile(moduleName, failures);
-  if (!profile || failures.length > 0) throw new Error(`${moduleName} C++ SDK profile 无效：${failures.join('；')}`);
-  // 生产源由 Generator manifest 决定，矩阵测试入口仅由 driver 纳入。
-  const plan = requireCppSdkSourcePlan(moduleName, profile.sdkSurface, sourceRoot, generatedRoot);
-  return plan.sources.map((entry) => layout
-    ? resolveReleaseArtifactPath(`dist/cpp_sdk/${moduleName}/${entry}`, { sourceRoot: layoutSourceRoot, layout })
-    : `dist/cpp_sdk/${moduleName}/${entry}`);
+  return [...new Set(dirs)];
 }
 
 function listOfstdMemorySources(layout = null, sourceRoot = repoRoot) {
@@ -175,7 +146,6 @@ function listOfstdMemorySources(layout = null, sourceRoot = repoRoot) {
   return [
     resolveGenerated('dist/cpp/memory_buffer/memory_buffer_c_api.cpp'),
     ...listCppCoreSources('memory_buffer'),
-    resolveGenerated('dist/cpp_sdk/memory_buffer/MemoryBuffer.cpp'),
   ];
 }
 

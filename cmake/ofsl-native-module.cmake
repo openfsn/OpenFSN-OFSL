@@ -1,3 +1,4 @@
+# @aiep ofsl-tooling-plan-0052-v3-header-only-cpp-sdk-api-v2-and-native-closure#feature/native-c-abi-packaging-closure
 include("${OFSL_ROOT}/cmake/ofsl-native-plan.cmake")
 
 function(ofsl_collect_module_platform_libraries module_name out_var)
@@ -123,11 +124,10 @@ function(ofsl_collect_ofstd_memory_sources out_var)
     set(_ofstd_memory_sources
         "${OFSL_GENERATED_OUTPUT_ROOT}/cpp/memory_buffer/memory_buffer_c_api.cpp"
         ${_ofstd_memory_core_sources}
-        "${OFSL_GENERATED_OUTPUT_ROOT}/cpp_sdk/memory_buffer/MemoryBuffer.cpp"
     )
     foreach(_source IN LISTS _ofstd_memory_sources)
         if(NOT EXISTS "${_source}" AND NOT OFSL_NATIVE_FACTS_MODE)
-            message(FATAL_ERROR "OFSTD MemoryBuffer SDK dependency is missing: ${_source}")
+            message(FATAL_ERROR "OFSTD MemoryBuffer Core dependency is missing: ${_source}")
         endif()
     endforeach()
     set(${out_var} ${_ofstd_memory_sources} PARENT_SCOPE)
@@ -165,10 +165,9 @@ function(ofsl_add_wasm_foundation)
 endfunction()
 
 function(ofsl_add_native_module module_name sdk_surface)
-    foreach(_kind IN ITEMS cpp_sdk_static cpp_test resource_test typed_test demo)
+    foreach(_kind IN ITEMS cpp_test resource_test typed_test demo)
         ofsl_native_unit_auxiliary_target(${module_name} ${_kind} _module_${_kind}_target)
     endforeach()
-    ofsl_collect_cpp_sdk_manifest_sources(${module_name} ${sdk_surface} _sdk_cpp_sources)
     set(_native_output_dir "${OFSL_NATIVE_OUTPUT_ROOT}/${module_name}")
     if(TARGET ofsl_runtime)
         # WHY：package-first consumer 只接收 canonical build/native 资产，不能依赖 CMake binary dir。
@@ -184,29 +183,10 @@ function(ofsl_add_native_module module_name sdk_surface)
         message(FATAL_ERROR "Native unit 缺少完整预检库计划：${module_name}")
     endif()
     get_target_property(_module_core_type ${_module_core_target} TYPE)
-
     get_target_property(_module_harness_objects ${_module_core_target} OFSL_NATIVE_HARNESS_OBJECT_TARGET)
-    if(_module_is_network)
-        set(_module_sdk_target ${_module_core_target})
-        if(_module_harness_objects)
-            set(_module_sdk_target ${_module_harness_objects})
-        endif()
-    else()
-        # WHY：非 Network 模块保持既有 producer 预编译 C++ SDK 交付形态。
-        add_library(${_module_cpp_sdk_static_target} STATIC
-            ${_sdk_cpp_sources}
-        )
-        target_link_libraries(${_module_cpp_sdk_static_target} PUBLIC ${_module_core_target})
-        ofsl_apply_module_sdk_includes(${_module_cpp_sdk_static_target} ${module_name})
-        ofsl_apply_hardening_options(${_module_cpp_sdk_static_target})
-        set_target_properties(${_module_cpp_sdk_static_target} PROPERTIES
-            OUTPUT_NAME "${_module_cpp_sdk_static_target}"
-        )
-        ofsl_set_output_dirs(${_module_cpp_sdk_static_target} "${_native_output_dir}")
-        set(_module_sdk_target ${_module_cpp_sdk_static_target})
-    endif()
+    # 全部 C++ SDK 均为零 STL Header-Only，原生测试与 demo 直接链接纯 C ABI 目标或私有 Core 对象目标。
     foreach(_kind IN ITEMS cpp_test resource_test typed_test demo)
-        set(_module_${_kind}_link_target ${_module_sdk_target})
+        set(_module_${_kind}_link_target ${_module_core_target})
         ofsl_native_harness_uses_private_objects(${module_name} ${_kind} _private)
         if(_module_harness_objects AND _private)
             set(_module_${_kind}_link_target ${_module_harness_objects})
@@ -272,10 +252,6 @@ function(ofsl_add_native_module module_name sdk_surface)
                 target_link_libraries(${_module_cpp_test_target} PRIVATE userenv)
             endif()
             target_compile_definitions(${_module_cpp_test_target} PRIVATE OFSL_DATABASE_PROJECT_ROOT="${OFSL_ROOT}")
-            if(_module_harness_objects)
-                # 同一测试进程中的 SDK 与私有 Runtime 必须引用同一批 Core 对象。
-                target_sources(${_module_cpp_test_target} PRIVATE ${_sdk_cpp_sources})
-            endif()
             if(OFSL_DATABASE_ENABLE_MARIADB AND TARGET soci_mysql AND TARGET ofsl_mariadb
                 AND TARGET "${OFSL_NATIVE_database_shared_TARGET}"
                 AND EXISTS "${OFSL_ROOT}/tests/database/native/mariadb_g4_probe.cpp")
@@ -289,7 +265,6 @@ function(ofsl_add_native_module module_name sdk_surface)
                     soci_mysql
                     ofsl_mariadb
                 )
-                target_sources(${_mariadb_g4_target} PRIVATE ${_sdk_cpp_sources})
                 target_compile_definitions(${_mariadb_g4_target} PRIVATE OFSL_DATABASE_ENABLE_MARIADB=1)
                 target_include_directories(${_mariadb_g4_target} PRIVATE "${OFSL_ROOT}/cpp/runtime")
                 ofsl_apply_module_sdk_includes(${_mariadb_g4_target} ${module_name})

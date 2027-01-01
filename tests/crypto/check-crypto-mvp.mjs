@@ -109,7 +109,7 @@ test('generator emits all crypto MVP surfaces', () => {
       `dist/cpp/${unit}/${unit}_c_api.cpp`,
       `dist/ts/${unit}/${surface}.ts`,
       `dist/cpp_sdk/${unit}/${surface}.hpp`,
-      `dist/cpp_sdk/${unit}/${surface}.cpp`,
+      `dist/cpp_sdk/${unit}/${surface}Types.hpp`,
       `dist/wasm/${unit}/exports.cmake`,
     ];
     for (const path of unitPaths) {

@@ -34,20 +34,20 @@ void expectHTTPSFailure(
 }
 
 void verifyHTTPS(ofsn_context_t* context) {
-  const openfsn::network_server::OfslContext sdkContext(context);
+  const openfsn::OfslContext sdkContext(context);
   openfsn::network_server::NetworkListenOptions options{};
   options.protocol = openfsn::network_server::NetworkServerProtocol::HTTP;
   options.endpoint = {
-      {openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", std::nullopt}, 0};
+      {openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", openfsn::nullopt}, 0};
   options.placement = openfsn::network_server::NetworkServerPlacement::LOCAL;
   options.tls = openfsn::network_server::ServerTLSOptions{
       openfsn::network_server::ServerTLSMode::TERMINATE,
-      "fixture-cert", "fixture-key"};
+      openfsn::String("fixture-cert"), openfsn::String("fixture-key")};
   options.limits = openfsn::network_server::NetworkServerLimits{
-      8U, 65536U, 5000U, 5000U};
-  auto listener = openfsn::network_server::Server::listen(
-      sdkContext, options);
-  const auto info = listener.info(sdkContext);
+      8U, 65536ULL, 5000U, 5000U};
+  auto listener = requireServerListenOk(
+      openfsn::network_server::Server::listen(sdkContext, options), "verifyHTTPS");
+  const auto info = requireServerSdkOk(listener.info(sdkContext), "verifyHTTPS info");
 
   expectHTTPSFailure(context, info.endpoint.port, std::nullopt,
                      OFSN_ERR_PERMISSION_DENIED, "HTTPS 默认信任拒绝测试 CA");
@@ -57,7 +57,9 @@ void verifyHTTPS(ofsn_context_t* context) {
                      OFSN_ERR_INVALID_ARG, "HTTPS trust bundle 格式");
 
   constexpr std::size_t streamingBodySize = 32768U;
-  const std::vector<std::uint8_t> streamingBody(streamingBodySize, static_cast<std::uint8_t>('x'));
+  openfsn::Bytes streamingBody;
+  streamingBody.resize(streamingBodySize);
+  for (std::size_t i = 0; i < streamingBodySize; ++i) streamingBody[i] = static_cast<std::uint8_t>('x');
   TestThread client([&] {
     pal::HTTPProviderOpenOptions clientOptions{};
     clientOptions.timeoutMs = 5000;
@@ -108,37 +110,39 @@ void verifyHTTPS(ofsn_context_t* context) {
       std::cout << "TLS_HTTPS_CLIENT_STREAM_GREEN\n" << std::flush;
     }
   });
-  auto session = listener.accept(sdkContext, openfsn::network_capability::NetworkOperationOptions{
-      5000U, std::nullopt});
-  const auto firstRequest = session.read(sdkContext, {4096U, 5000U});
-  if (!std::holds_alternative<openfsn::network_server::NetworkServerFrameHttpRequest>(firstRequest)) {
+  auto session = requireServerSdkOk(
+      listener.accept(sdkContext, openfsn::network_capability::NetworkOperationOptions{
+          5000U, openfsn::nullopt}), "verifyHTTPS accept");
+  const auto firstRequest = requireServerSdkOk(session.read(sdkContext, {4096U, 5000U}), "verifyHTTPS read 1");
+  const auto* firstFrame = firstRequest.get_if<openfsn::network_server::NetworkServerFrameHttpRequest>();
+  if (firstFrame == nullptr) {
     throw std::runtime_error("HTTPS request kind 错误");
   }
-  const auto& firstFrame = std::get<openfsn::network_server::NetworkServerFrameHttpRequest>(firstRequest);
   std::cout << "TLS_HTTPS_SERVER_FIRST_READ_GREEN\n" << std::flush;
-  if (firstFrame.target != "/secure/one") throw std::runtime_error("HTTPS 第一请求目标错误");
-  session.write(sdkContext, openfsn::network_server::NetworkServerFrameHttpResponse{
-      firstFrame.requestId, 200,
+  if (!(firstFrame->target == "/secure/one")) throw std::runtime_error("HTTPS 第一请求目标错误");
+  requireServerSdkOk(session.write(sdkContext, openfsn::network_server::NetworkServerFrameHttpResponse{
+      firstFrame->requestId, 200,
       {{{"Content-Type", "text/plain"}, {"Content-Length", "6"}}},
-      {'s', 'e', 'c', 'u', 'r', 'e'}, true}, std::nullopt);
+      {'s', 'e', 'c', 'u', 'r', 'e'}, true}, openfsn::nullopt), "verifyHTTPS write 1");
   std::cout << "TLS_HTTPS_SERVER_FIRST_WRITE_GREEN\n" << std::flush;
-  const auto secondRequest = session.read(sdkContext, {4096U, 5000U});
-  if (!std::holds_alternative<openfsn::network_server::NetworkServerFrameHttpRequest>(secondRequest)) {
+  const auto secondRequest = requireServerSdkOk(session.read(sdkContext, {4096U, 5000U}), "verifyHTTPS read 2");
+  const auto* secondFrame = secondRequest.get_if<openfsn::network_server::NetworkServerFrameHttpRequest>();
+  if (secondFrame == nullptr) {
     throw std::runtime_error("HTTPS keep-alive 第二请求 kind 错误");
   }
-  const auto& secondFrame = std::get<openfsn::network_server::NetworkServerFrameHttpRequest>(secondRequest);
   std::cout << "TLS_HTTPS_SERVER_SECOND_READ_GREEN\n" << std::flush;
-  if (secondFrame.target != "/secure/stream"
-      || secondFrame.requestId == firstFrame.requestId) {
+  if (!(secondFrame->target == "/secure/stream")
+      || secondFrame->requestId == firstFrame->requestId) {
     throw std::runtime_error("HTTPS keep-alive requestId 或目标错误");
   }
-  session.write(sdkContext, openfsn::network_server::NetworkServerFrameHttpResponse{
-      secondFrame.requestId, 200,
+  const std::string lenStr = std::to_string(streamingBody.size());
+  requireServerSdkOk(session.write(sdkContext, openfsn::network_server::NetworkServerFrameHttpResponse{
+      secondFrame->requestId, 200,
       {{{"Content-Type", "application/octet-stream"},
-        {"Content-Length", std::to_string(streamingBody.size())}}},
-      streamingBody, true}, std::nullopt);
+        {"Content-Length", openfsn::String(lenStr.data(), lenStr.size())}}},
+      streamingBody, true}, openfsn::nullopt), "verifyHTTPS write 2");
   std::cout << "TLS_HTTPS_SERVER_SECOND_WRITE_GREEN\n" << std::flush;
-  session.close(sdkContext, std::nullopt, std::nullopt);
+  requireServerSdkOk(session.close(sdkContext, openfsn::nullopt, openfsn::nullopt), "verifyHTTPS close");
   client.join();
   session.dispose();
   listener.dispose();
@@ -165,20 +169,20 @@ void expectWSSFailure(
 }
 
 void verifyWSS(ofsn_context_t* context) {
-  const openfsn::network_server::OfslContext sdkContext(context);
+  const openfsn::OfslContext sdkContext(context);
   openfsn::network_server::NetworkListenOptions options{};
   options.protocol = openfsn::network_server::NetworkServerProtocol::WEBSOCKET;
   options.endpoint = {
-      {openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", std::nullopt}, 0};
+      {openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", openfsn::nullopt}, 0};
   options.placement = openfsn::network_server::NetworkServerPlacement::LOCAL;
   options.tls = openfsn::network_server::ServerTLSOptions{
       openfsn::network_server::ServerTLSMode::TERMINATE,
-      "fixture-cert", "fixture-key"};
+      openfsn::String("fixture-cert"), openfsn::String("fixture-key")};
   options.limits = openfsn::network_server::NetworkServerLimits{
-      8U, 4096U, 5000U, 5000U};
-  auto listener = openfsn::network_server::Server::listen(
-      sdkContext, options);
-  const auto info = listener.info(sdkContext);
+      8U, 4096ULL, 5000U, 5000U};
+  auto listener = requireServerListenOk(
+      openfsn::network_server::Server::listen(sdkContext, options), "verifyWSS");
+  const auto info = requireServerSdkOk(listener.info(sdkContext), "verifyWSS info");
 
   expectWSSFailure(context, info.endpoint.port, std::nullopt,
                    OFSN_ERR_PERMISSION_DENIED, "WSS 默认信任拒绝测试 CA");
@@ -207,19 +211,18 @@ void verifyWSS(ofsn_context_t* context) {
     }
     connection->dispose();
   });
-  auto session = listener.accept(sdkContext, openfsn::network_capability::NetworkOperationOptions{
-      5000U, std::nullopt});
-  const auto message = session.read(sdkContext, {1024U, 5000U});
-  if (!std::holds_alternative<openfsn::network_server::NetworkServerFrameWebsocket>(message)
-      || !std::holds_alternative<openfsn::network_capability::NetworkMessageText>(
-          std::get<openfsn::network_server::NetworkServerFrameWebsocket>(message).message)
-      || std::get<openfsn::network_capability::NetworkMessageText>(
-          std::get<openfsn::network_server::NetworkServerFrameWebsocket>(message).message).text != "hello") {
+  auto session = requireServerSdkOk(
+      listener.accept(sdkContext, openfsn::network_capability::NetworkOperationOptions{
+          5000U, openfsn::nullopt}), "verifyWSS accept");
+  const auto message = requireServerSdkOk(session.read(sdkContext, {1024U, 5000U}), "verifyWSS read");
+  const auto* wsFrame = message.get_if<openfsn::network_server::NetworkServerFrameWebsocket>();
+  const auto* wsText = wsFrame ? wsFrame->message.get_if<openfsn::network_capability::NetworkMessageText>() : nullptr;
+  if (wsText == nullptr || !(wsText->text == "hello")) {
     throw std::runtime_error("WSS request frame 错误");
   }
-  session.write(sdkContext, openfsn::network_server::NetworkServerFrameWebsocket{
-      openfsn::network_capability::NetworkMessageBinary{{1U, 2U}}}, std::nullopt);
-  session.close(sdkContext, static_cast<std::uint16_t>(1000), "done");
+  requireServerSdkOk(session.write(sdkContext, openfsn::network_server::NetworkServerFrameWebsocket{
+      openfsn::network_capability::NetworkMessageBinary{{1U, 2U}}}, openfsn::nullopt), "verifyWSS write");
+  requireServerSdkOk(session.close(sdkContext, static_cast<std::uint16_t>(1000), openfsn::String("done")), "verifyWSS close");
   client.join();
   session.dispose();
   listener.dispose();
@@ -251,13 +254,13 @@ openfsn::network_server::NetworkListenOptions browserTLSOptions(
   openfsn::network_server::NetworkListenOptions options{};
   options.protocol = protocol;
   options.endpoint = {
-      {openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", std::nullopt}, 0};
+      {openfsn::network_capability::IPFamily::IPV4, "127.0.0.1", openfsn::nullopt}, 0};
   options.placement = openfsn::network_server::NetworkServerPlacement::LOCAL;
   options.tls = openfsn::network_server::ServerTLSOptions{
       openfsn::network_server::ServerTLSMode::TERMINATE,
-      "fixture-cert", "fixture-key"};
+      openfsn::String("fixture-cert"), openfsn::String("fixture-key")};
   options.limits = openfsn::network_server::NetworkServerLimits{
-      4U, 65536U, 10000U, 10000U};
+      4U, 65536ULL, 10000U, 10000U};
   return options;
 }
 
@@ -267,47 +270,48 @@ int runBrowserTLSFixture(int argc, char** argv) {
   auto* context = makeContext(
       "[\"network.server.listen\",\"network.server.accept\",\"network.server.read\","
       "\"network.server.write\",\"network.server.close\"]");
-  const openfsn::network_server::OfslContext sdkContext(context);
+  const openfsn::OfslContext sdkContext(context);
   TestTLSMaterialResolver resolver;
   configureTLSResolver(argc, argv, context, resolver, 2);
-  auto httpsListener = openfsn::network_server::Server::listen(
+  auto httpsListener = requireServerListenOk(openfsn::network_server::Server::listen(
       sdkContext,
-      browserTLSOptions(openfsn::network_server::NetworkServerProtocol::HTTP));
-  auto wssListener = openfsn::network_server::Server::listen(
+      browserTLSOptions(openfsn::network_server::NetworkServerProtocol::HTTP)), "browser https listen");
+  auto wssListener = requireServerListenOk(openfsn::network_server::Server::listen(
       sdkContext,
-      browserTLSOptions(openfsn::network_server::NetworkServerProtocol::WEBSOCKET));
-  const auto httpsPort = httpsListener.info(sdkContext).endpoint.port;
-  const auto wssPort = wssListener.info(sdkContext).endpoint.port;
+      browserTLSOptions(openfsn::network_server::NetworkServerProtocol::WEBSOCKET)), "browser wss listen");
+  const auto httpsPort = requireServerSdkOk(httpsListener.info(sdkContext), "browser https info").endpoint.port;
+  const auto wssPort = requireServerSdkOk(wssListener.info(sdkContext), "browser wss info").endpoint.port;
   std::cout << "OFSL_BROWSER_TLS_READY {\"httpsPort\":" << httpsPort
             << ",\"wssPort\":" << wssPort << "}\n" << std::flush;
 
   TestThread httpsServer([&] {
-    auto session = httpsListener.accept(sdkContext,
-        openfsn::network_capability::NetworkOperationOptions{10000U, std::nullopt});
-    const auto request = session.read(sdkContext, {4096U, 10000U});
-    if (!std::holds_alternative<openfsn::network_server::NetworkServerFrameHttpRequest>(request)) {
+    auto session = requireServerSdkOk(httpsListener.accept(sdkContext,
+        openfsn::network_capability::NetworkOperationOptions{10000U, openfsn::nullopt}), "browser https accept");
+    const auto request = requireServerSdkOk(session.read(sdkContext, {4096U, 10000U}), "browser https read");
+    const auto* frame = request.get_if<openfsn::network_server::NetworkServerFrameHttpRequest>();
+    if (frame == nullptr) {
       throw std::runtime_error("Firefox HTTPS request kind 错误");
     }
-    const auto& frame = std::get<openfsn::network_server::NetworkServerFrameHttpRequest>(request);
-    const std::string body = "browser-https";
-    session.write(sdkContext, openfsn::network_server::NetworkServerFrameHttpResponse{
-        frame.requestId, 200,
+    const openfsn::StringView body("browser-https");
+    const std::string bodyLen = std::to_string(body.size());
+    requireServerSdkOk(session.write(sdkContext, openfsn::network_server::NetworkServerFrameHttpResponse{
+        frame->requestId, 200,
         {{{"Content-Type", "text/html; charset=utf-8"},
-          {"Content-Length", std::to_string(body.size())}}},
-        std::vector<std::uint8_t>(body.begin(), body.end()), true}, std::nullopt);
-    session.close(sdkContext, std::nullopt, std::nullopt);
+          {"Content-Length", openfsn::String(bodyLen.data(), bodyLen.size())}}},
+        openfsn::Bytes::fromSpan(openfsn::ByteSpan(body)), true}, openfsn::nullopt), "browser https write");
+    requireServerSdkOk(session.close(sdkContext, openfsn::nullopt, openfsn::nullopt), "browser https close");
     session.dispose();
   });
   TestThread wssServer([&] {
-    auto session = wssListener.accept(sdkContext,
-        openfsn::network_capability::NetworkOperationOptions{10000U, std::nullopt});
-    const auto message = session.read(sdkContext, {4096U, 10000U});
-    if (!std::holds_alternative<openfsn::network_server::NetworkServerFrameWebsocket>(message)) {
+    auto session = requireServerSdkOk(wssListener.accept(sdkContext,
+        openfsn::network_capability::NetworkOperationOptions{10000U, openfsn::nullopt}), "browser wss accept");
+    const auto message = requireServerSdkOk(session.read(sdkContext, {4096U, 10000U}), "browser wss read");
+    if (!message.holds<openfsn::network_server::NetworkServerFrameWebsocket>()) {
       throw std::runtime_error("Firefox WSS message kind 错误");
     }
-    session.write(sdkContext, openfsn::network_server::NetworkServerFrameWebsocket{
-        openfsn::network_capability::NetworkMessageText{"browser-wss-ok"}}, std::nullopt);
-    session.close(sdkContext, static_cast<std::uint16_t>(1000), "done");
+    requireServerSdkOk(session.write(sdkContext, openfsn::network_server::NetworkServerFrameWebsocket{
+        openfsn::network_capability::NetworkMessageText{"browser-wss-ok"}}, openfsn::nullopt), "browser wss write");
+    requireServerSdkOk(session.close(sdkContext, static_cast<std::uint16_t>(1000), openfsn::String("done")), "browser wss close");
     session.dispose();
   });
   httpsServer.join();
