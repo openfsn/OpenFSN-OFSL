@@ -16,7 +16,7 @@ import {
 } from '../generator/load-sdk-targets.mjs';
 import { resolveNativeTools } from '../native/resolve-native-tools.mjs';
 import { runWithVcvars } from '../native/run-with-vcvars.mjs';
-import { WASM_BUILD_COMMAND_TIMEOUT_MS } from './wasm-build-timeout.mjs';
+import { resolveWasmBuildCommandTimeout, WASM_BUILD_COMMAND_TIMEOUT_MS } from './wasm-build-timeout.mjs';
 import { wasmArtifactReceiptPath, writeWasmArtifactReceipt } from './wasm-artifact-freshness.mjs';
 import { normalizeWasmGlueFile } from './normalize-wasm-text.mjs';
 import { resolveOfslOutputLayoutBinding } from '../lib/ofsl-output-layout.mjs';
@@ -614,7 +614,11 @@ function buildCmakeTargets({ cmakeTools, emsdk, nativeTools, generator, buildDir
     args.push('--clean-first');
   }
 
-  runStep(cmake, args, emsdk.env, nativeTools, generator, label);
+  const timeout = resolveWasmBuildCommandTimeout({
+    targetCount: targetNames.length,
+    environment: emsdk.env,
+  });
+  runStep(cmake, args, emsdk.env, nativeTools, generator, label, timeout);
 }
 
 function appendCmakeGeneratorArgs(args, { generator, ninja }) {
@@ -667,14 +671,14 @@ function describeProcessError(error) {
   return `code=${code} syscall=${syscall} message=${error?.message ?? 'unknown error'}`;
 }
 
-function runCommand(command, args, env, label) {
+function runCommand(command, args, env, label, timeout = WASM_BUILD_COMMAND_TIMEOUT_MS) {
   const result = spawnSync(command, args, {
     cwd: root,
     env,
     encoding: 'utf8',
     shell: false,
     stdio: 'inherit',
-    timeout: WASM_BUILD_COMMAND_TIMEOUT_MS,
+    timeout,
     windowsHide: true,
   });
   if (result.error) {
@@ -685,7 +689,7 @@ function runCommand(command, args, env, label) {
   }
 }
 
-function runBuildStep(command, args, env, nativeTools, generator, label) {
+function runBuildStep(command, args, env, nativeTools, generator, label, timeout = WASM_BUILD_COMMAND_TIMEOUT_MS) {
   if (process.platform === 'win32' && generator === 'NMake Makefiles') {
     if (!nativeTools?.vcvars) {
       throw new Error('MSVC vcvars64.bat is required for NMake-based WASM builds on Windows');
@@ -696,11 +700,11 @@ function runBuildStep(command, args, env, nativeTools, generator, label) {
       commands: [`"${command}" ${args.map(quoteCmdArg).join(' ')}`],
       env,
       label,
-      timeout: WASM_BUILD_COMMAND_TIMEOUT_MS,
+      timeout,
     });
     return;
   }
-  runCommand(command, args, env, label);
+  runCommand(command, args, env, label, timeout);
 }
 
 function selectWasmGenerator({ ninja }) {

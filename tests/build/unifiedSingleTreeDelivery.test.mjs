@@ -465,3 +465,17 @@ test('packComponentDelivery 对同名异形组件槽抛出冲突错误而非静�
     packOne: realPackOne,
   }), /同槽组件身份冲突：@openfsn\/ofstd/u);
 });
+
+test('resolveWasmBuildCommandTimeout 保持单目标 400s 默认预算并按多目标单树弹性放大', async () => {
+  const {
+    WASM_BUILD_COMMAND_TIMEOUT_MS,
+    UNIFIED_WASM_BUILD_MAX_TIMEOUT_MS,
+    resolveWasmBuildCommandTimeout,
+  } = await import('../../scripts/wasm/wasm-build-timeout.mjs');
+  assert.equal(WASM_BUILD_COMMAND_TIMEOUT_MS, 400_000);
+  assert.equal(resolveWasmBuildCommandTimeout({ targetCount: 1, environment: {} }), 400_000);
+  assert.equal(resolveWasmBuildCommandTimeout({ targetCount: 20, environment: {} }), 600_000);
+  assert.equal(resolveWasmBuildCommandTimeout({ targetCount: 80, environment: {} }), UNIFIED_WASM_BUILD_MAX_TIMEOUT_MS);
+  assert.equal(resolveWasmBuildCommandTimeout({ targetCount: 1, environment: { OPENFSN_WASM_BUILD_TIMEOUT_MS: '900000' } }), 900_000);
+  assert.throws(() => resolveWasmBuildCommandTimeout({ targetCount: 1, environment: { OPENFSN_WASM_BUILD_TIMEOUT_MS: '0' } }), /正整数毫秒值/u);
+});
