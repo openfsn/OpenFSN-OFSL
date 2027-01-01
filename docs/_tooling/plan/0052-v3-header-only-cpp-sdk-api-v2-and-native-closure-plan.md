@@ -5,8 +5,8 @@ template: PlanV1
 type: doc.plan
 status: active
 module: _tooling
-version: "1.3.0"
-datetime: "2027-01-02T02:02:00+08:00"
+version: "1.4.1"
+datetime: "2027-01-02T05:11:00+08:00"
 ---
 
 # title [OFSL v3.0.0 零异常零 STL Header-Only C++ SDK、API Catalog v2 与 59 原生包纯 C ABI 闭环实施方案]
@@ -114,7 +114,7 @@ OFSL Generator、CMake 原生构建与打包链路开发者、`@openfsn/package-
 ### step5TriPlatformSeal [阶段 5：三端全量验证、`3.0.0` 封版与独立终审]
 - [x] 完成初轮 Win/Linux WSL（59 包 `-fno-exceptions`）与 Web（61 包纯净三槽）`dev-3.0.0` 验收、OFSC 消费说明 `0002` 输出及终审 P0-1/P0-2/P1-1/P2-1/P2-2/P2-5 源码与文档修复落盘。
 - [x] 完成全端 Unified CMake 单树构建提速与正式交付打包解耦（含 `--delivery-only`/`--skip-generate`/`OFSL_NATIVE_DELIVERY_SHARED_ONLY`、`uri`/`regexp`/`process` 精确权限目录零膨胀与 `packagedSignatures` 冲突防线）及单测/Windows 双子集回归实测。
-- [ ] 完成 P1-2 三端 `dev-3.0.0` 统一刷新落盘与全量复验、独立只读终审复核（`VERDICT: PASS`）、本地提交与 `dist/{windows-x64,linux-x64,web}/3.0.0/` 正式固定槽封印及 SHA-256 读回。
+- [x] 完成三端 Unified 单树交付复验与 Win/Linux/Web `dist/{windows-x64,linux-x64,web}/3.0.0/` 本地正式固定槽封印、全量门禁验收及 SHA-256 读回（`RG-Public` 公开发布与 `git push` 仍待用户单独授权）。
 ## timeline [里程碑]
 > 要求：以表格列出关键里程碑：阶段 | 目标 | 预计时间 | 交付物。
 
@@ -126,6 +126,23 @@ OFSL Generator、CMake 原生构建与打包链路开发者、`@openfsn/package-
 | 阶段 4 | `3.0.0` 升版与 Windows 跨 CRT 全量验证 | Batch 4 | `3.0.0` 版本与规范同步、迁移测试集、59 包 C11+C++20 `/EHs-c-` + `/MT`/`/MD` 冒烟 |
 | 阶段 5 | 三端全量 CI、`3.0.0` 封版与 OFSC 对接 | Batch 5 | `dist/{windows-x64,linux-x64,web}/3.0.0/` 收据、全量 CI、独立终审与 OFSC 消费说明 |
 
+### sealedV3Receipts [三端 3.0.0 本地正式交付槽封印收据表]
+
+三端正式槽状态均为 `stage: release`、`status: local-component-delivery`（`RG-Public` 与 `git push` 仍 `pending`）：
+
+| 平台槽位 | `sourceCommit` / 候选 ID | `delivery-receipt.json` (B / SHA-256) | `evidence/candidate-receipt.json` (B / SHA-256) | `evidence/installed.lock.json` (B / SHA-256) |
+|---|---|---|---|---|
+| `dist/windows-x64/3.0.0`（59 包） | `6d6c41a37c96793ef0694b044c5f7e96db209a2f` / `v300-win-final` | `34036` / `a3010317e110f81e813fd4a7935d7fd28e85f763bbd0c71b30a77405330148df` | `33622` / `c439fbe8080fe1b40749d5d073f207d65676db66ccebfe2af9dee1df63725ad2` | `38557` / `320d8fcdf38a9fcaed7fc58d019a78d9b2c9b7a6e2ae9d2e48463b26960b10d9` |
+| `dist/linux-x64/3.0.0`（59 包 / 2,708 文件） | `d36f2a44d9f04dbfb3c6e2bc8be08f5380b3ee61` / `v300-linux-final` | `33921` / `216888bd0fa5354933cbd2a64000882eff61dc9f37c2a054d004ffe4d80a9d98` | `33507` / `7d248749855b0cac31f7386bc5756dc0552d6e1473fc90a3aeb10e3cb55a63f0` | `38442` / `a3c87e32e2a3f2e364f9b1c9d51c525d17de9fa70bdee6b9074161a6784d1214` |
+| `dist/web/3.0.0`（61 包） | `6109167be337d1816b3c20912fe25aca68ea1a7d` / `v300-web-final` | `34406` / `2b438ae2c7b5cef87b929e399ed4977d04392b6e2e8764fe7561e5e8f5541a57` | `33992` / `16010bca944e521383bd2f372928608c2a59c8f75a60b97e4bc8267dc211bafa` | `41359` / `4a8701725389e08da7352bd44b3e4b6ad771b182d0edab0af199dc67078f93d1` |
+
+历史 `2.25.1` 冻结槽全程字节未动：Win `cd70d26a3ca13e5f7d801fe94bd45e98ff3abaaf89c074716f70a24949200b39`、Linux `f26d39fa3a36fd58ca68809ca2105a26a483728e2028833713bdce8b3ea85b6d`、Web `967eb3fc06c985768fb93cc391b5ff7d4beadfa67caaa0118acd2bf8017e3822`。
+
+### sealedV3Verification [三端 3.0.0 Unified 构建提速与全量门禁验收明细]
+
+- **Windows（59 包）**：`node --test tests/release/v3NativeNoExceptionSmoke.test.mjs` **4/4 PASS / 0 skip**（Gate 1: 59 包/0 静态包装库/1748 头 0 禁词 0 悬空/58 API v2 2506 符号精确匹配/7/7 网络闭包；Gate 2: 59/59 C11；Gate 3: 58/58 C++20 `/EHs-c-`；Gate 4: 4/4 Windows CRT 矩阵 `/MT` `/MD` `/MTd` `/MDd`）；`openfsn.index.json` 7/7 槽回读 0 错。
+- **Linux（59 包 / 2,708 文件）**：`d36f2a44` 仅较 `6d6c41a3` 增加 Unified CMake 单树构建提速改造，产品 C ABI/SDK/API v2 源码 0 差异；Unified 单树 4 次 CMake configure（1 棵 shared 主树 + 3 棵延迟静态库 `uri`/`regexp`/`process`）；`verify-v3-native-packages.mjs --platform linux` **3 门禁 `failureCount: 0`**（Gate 1: 59 包/0 静态包装库/1748 头/58 API v2 2506 符号/7/7 网络闭包；Gate 2: 59/59 GCC C11；Gate 3: 58/58 `g++ -std=c++20 -fno-exceptions`）；`openfsn.index.json` 8/8 槽回读 0 错。
+- **Web（61 包）**：`6109167b` 仅较 `d36f2a44` 增加多目标 WASM 弹性超时预算，产品源码 0 差异；Unified 单树实测 **17m40s**（此前 1h43m，提速 ~6x），Emscripten configure 2 次（27.0s 主树 + 2.5s 隔离 OPFS 变体），support 包各打包 1 次；`check-sdk-purity` **60/60 PASS**；`84/84` `.wasm` 通过 `WebAssembly.validate`（默认 `ofsl_filesystem.wasm` 非 pthread 零污染 + 独立 `ofsl_filesystem_opfs.wasm`）；`59/59` Web API v2（2,759 符号、89/89 async `operationSymbols`、6 deferred、0 错）；`openfsn.index.json` 8/8 槽回读 0 错。
 ## risks [风险]
 > 要求：说明可能阻碍方案执行的风险与缓解策略。
 
@@ -146,16 +163,16 @@ OFSL Generator、CMake 原生构建与打包链路开发者、`@openfsn/package-
 ## featureList [功能清单]
 > 要求：以 feature/<id> 单行条目罗列本方案的可交付物。每行格式必须为：- feature/<id>: <done|partial|pending|blocked>: <描述>; type=<doc|code|config>; files=<路径>[,<路径>]; tests=<路径>[,<路径>]。<id> 使用小写字母、数字和连字符；done 表示已完成，partial 表示部分完成，pending 表示待实施，blocked 表示被阻塞；files 和 tests 使用仓库相对路径，多个路径用逗号分隔。
 
-- feature/package-api-v2: partial: 升级package-config@2.0.0与v2 schema(双读v1/v2)，补齐async operationSymbols(P0-2)与ofsn_status.h归属(P2-2)，待刷新dev-3.0.0与封版; type=code; files=packages/package-config/src/apiCatalog.ts,scripts/sdk/package-api-catalog.mjs; tests=tests/sdk/packageApiCatalog.test.mjs,tests/sdk/packageApiV2Contract.test.mjs; owner=OFSL-engineer
-- feature/header-only-zero-stl-cpp-sdk: partial: 交付ofsn_cpp_sdk_base.hpp与ofsn_cpp_json.hpp(含P0-1 CallbackOwner与P1-1空载荷探测修复)及零STL零异常重构，待刷新dev-3.0.0与封版; type=code; files=cpp/runtime/ofsn_cpp_sdk_base.hpp,generator/templates/cpp_sdk/sdk.hpp.ejs; tests=tests/runtime/ofsnCppSdkBase.test.mjs,tests/generator/cppSdkErrorContract.test.mjs; owner=OFSL-engineer
-- feature/native-c-abi-packaging-closure: partial: 移除*_cpp_sdk_static统一59原生包纯C ABI 1.0.0，闭合7网络包依赖与零内部头泄漏(含P2-1示例修正)，待刷新dev-3.0.0与封版; type=code; files=cmake/ofsl-native-module.cmake,scripts/sdk/component-package-native.mjs; tests=tests/sdk/nativeCmakePackageConsumer.test.mjs,tests/sdk/network-composition-package.test.mjs; owner=OFSL-engineer
-- feature/version-3-0-0-and-test-migration: partial: 升版3.0.0(保C ABI 1.0.0/Web/2.25.1冻结槽)，同步规范测试与API硬门禁并通过初轮59包冒烟；待三端刷新后复验与封版; type=code; files=openfsn.package.json,docs/architecture/SPEC-SDK.md,scripts/quality/verify-v3-native-packages.mjs; tests=tests/release/versionSync.test.mjs,tests/release/v3NativeNoExceptionSmoke.test.mjs; owner=OFSL-engineer
-- feature/v3-tri-platform-release-seal: partial: 完成0002/RFC-0064/Plan0052受管文档同步(P0-2/P2-1/P2-2/P2-5)，正待P1-2三端dev-3.0.0刷新、全量复验、终审PASS、提交与dist/*/3.0.0封印; type=code; files=scripts/ci/ofsl-ci.mjs,docs/_tooling/universal/0002-ofsc-v3-c-abi-consumer-guide.md; tests=tests/release/independentPackageReadback.test.mjs,tests/release/outputLayoutReadback.test.mjs; owner=OFSL-engineer
+- feature/package-api-v2: partial: 全部源码实现、独立终审与三端3.0.0正式交付槽全量验收均已通过(package-config@2.0.0与v2 schema、async operationSymbols与ofsn_status.h归属)，待后续补登ofslAcceptanceCommands.cjs CloseoutReceiptV1收据后转done; type=code; files=packages/package-config/src/apiCatalog.ts,scripts/sdk/package-api-catalog.mjs; tests=tests/sdk/packageApiCatalog.test.mjs,tests/sdk/packageApiV2Contract.test.mjs; owner=OFSL-engineer
+- feature/header-only-zero-stl-cpp-sdk: partial: 全部源码实现、独立终审与三端3.0.0正式交付槽全量验收均已通过(ofsn_cpp_sdk_base.hpp与ofsn_cpp_json.hpp零STL零异常重构及P0-1/P1-1修复)，待后续补登ofslAcceptanceCommands.cjs CloseoutReceiptV1收据后转done; type=code; files=cpp/runtime/ofsn_cpp_sdk_base.hpp,generator/templates/cpp_sdk/sdk.hpp.ejs; tests=tests/runtime/ofsnCppSdkBase.test.mjs,tests/generator/cppSdkErrorContract.test.mjs; owner=OFSL-engineer
+- feature/native-c-abi-packaging-closure: partial: 全部源码实现、独立终审与三端3.0.0正式交付槽全量验收均已通过(移除*_cpp_sdk_static统一59原生包纯C ABI 1.0.0、7网络包闭包与零内部头泄漏)，待后续补登ofslAcceptanceCommands.cjs CloseoutReceiptV1收据后转done; type=code; files=cmake/ofsl-native-module.cmake,scripts/sdk/component-package-native.mjs; tests=tests/sdk/nativeCmakePackageConsumer.test.mjs,tests/sdk/network-composition-package.test.mjs; owner=OFSL-engineer
+- feature/version-3-0-0-and-test-migration: partial: 全部源码实现、独立终审与三端3.0.0正式交付槽全量验收均已通过(Win 4/4 PASS、Linux 3门禁0错、Web 61包全绿且2.25.1只读)，待后续补登ofslAcceptanceCommands.cjs CloseoutReceiptV1收据后转done; type=code; files=openfsn.package.json,docs/architecture/SPEC-SDK.md,scripts/quality/verify-v3-native-packages.mjs; tests=tests/release/versionSync.test.mjs,tests/release/v3NativeNoExceptionSmoke.test.mjs; owner=OFSL-engineer
+- feature/v3-tri-platform-release-seal: partial: 三端本地3.0.0正式交付槽已全部封印验收完毕，仅剩公网发布RG-Public/git push待用户单独授权; type=code; files=scripts/ci/ofsl-ci.mjs,docs/_tooling/universal/0002-ofsc-v3-c-abi-consumer-guide.md; tests=tests/release/independentPackageReadback.test.mjs,tests/release/outputLayoutReadback.test.mjs; owner=OFSL-engineer
 
 ## acceptanceRecords [验收记录]
 > 要求：以 test/<id> 单行条目记录验收结论。每行格式必须为：- test/<id>: <pass|fail|pending|blocked>: <验收说明>; covers=policy/<id>[,policy/<id>...]; reviewed=<who>; datetime=<YYYY-MM-DDTHH:mm:ssZ 或 YYYY-MM-DDTHH:mm:ss+HH:mm>。covers 指向本文件中的 policy 条目；reviewed 写验收人或角色；datetime 示例：2026-05-25T10:30:00Z；使用时区偏移时按 +HH:mm 或 -HH:mm 填写。条目必须按 datetime 倒序排列（最近在上），同 datetime 行按出现顺序保留；运行时由 document-rules.acceptance-records-not-descending 校验。
 
-- test/plan0052-p0-p1-p2-remediation: pending: 已落盘P0-1(CallbackOwner)、P0-2(async operationSymbols与0002同步)、P1-1(runTwoPhase空载荷)、P2-1(0002 OFSLOfstd)、P2-2(ofsn_status.h)与P2-5(状态对齐)；P1-2三端dev-3.0.0刷新、复验、终审PASS与3.0.0封印待执行; covers=policy/plan0052-package-api-v2-compat-and-cabi-inline,policy/plan0052-zero-stl-noexcept-header-only-cpp-sdk,policy/plan0052-native-c-abi-only-and-network-closure,policy/plan0052-v3-cutover-and-cross-crt-smoke,policy/plan0052-tri-platform-seal-and-independent-audit; reviewed=OFSL-engineer; datetime=2027-01-01T12:30:00+08:00
+- test/plan0052-p0-p1-p2-remediation: pass: 完成P0-P2修复、Unified提速(Web 17m40s~6x/Linux 4x)与Win(6d6c41a3,4/4)/Linux(d36f2a44,3门禁0错)/Web(6109167b,60/60,84 wasm,59 API v2)三端3.0.0封印，2.25.1只读完好，RG-Public/git push待授权; covers=policy/plan0052-package-api-v2-compat-and-cabi-inline,policy/plan0052-zero-stl-noexcept-header-only-cpp-sdk,policy/plan0052-native-c-abi-only-and-network-closure,policy/plan0052-v3-cutover-and-cross-crt-smoke,policy/plan0052-tri-platform-seal-and-independent-audit; reviewed=OFSL-engineer; datetime=2027-01-02T05:05:00+08:00
 - test/plan0052-batch1-4-and-dev-triplatform-pass: pass: Batch 1–4（package-api v2 双读与内联、零 STL/零异常 Header-Only C++ SDK、59 原生包纯 C ABI 1.0.0 与 7 网络包闭包、3.0.0 升版与测试迁移）实测全绿；Win/Linux WSL/Web dev-3.0.0 全通且 2.25.1 冻结槽只读，已产出 OFSC 消费说明 0002-ofsc-v3-c-abi-consumer-guide.md，待独立终审与 dist/*/3.0.0 封印; tests=tests/sdk/packageApiCatalog.test.mjs,tests/sdk/packageApiV2Contract.test.mjs,tests/runtime/ofsnCppSdkBase.test.mjs,tests/generator/cppSdkErrorContract.test.mjs,tests/sdk/nativeCmakePackageConsumer.test.mjs,tests/sdk/network-composition-package.test.mjs,tests/release/versionSync.test.mjs,tests/release/v3NativeNoExceptionSmoke.test.mjs; covers=policy/plan0052-package-api-v2-compat-and-cabi-inline,policy/plan0052-zero-stl-noexcept-header-only-cpp-sdk,policy/plan0052-native-c-abi-only-and-network-closure,policy/plan0052-v3-cutover-and-cross-crt-smoke; reviewed=OFSL-engineer; datetime=2026-12-31T12:45:00+08:00
 - test/plan0052-init-pending: pending: 已完成Plan0052受管立项与五批次功能锚点定义，待按序实施package-api v2、零STL零异常Header-Only C++ SDK、59原生包纯C ABI与网络闭包、3.0.0升版与跨CRT/无异常冒烟及先Win后Linux/Web三端封版与独立终审; covers=policy/plan0052-package-api-v2-compat-and-cabi-inline,policy/plan0052-zero-stl-noexcept-header-only-cpp-sdk,policy/plan0052-native-c-abi-only-and-network-closure,policy/plan0052-v3-cutover-and-cross-crt-smoke,policy/plan0052-tri-platform-seal-and-independent-audit; reviewed=OFSL-engineer; datetime=2026-12-30T23:35:00+08:00
 
@@ -165,21 +182,23 @@ OFSL Generator、CMake 原生构建与打包链路开发者、`@openfsn/package-
 ### stage [阶段]
 > 要求：说明文档或事项当前所处阶段。
 
-active（1.3.0：5 项 feature/* 统一保持 partial；Batch 1–4 代码实现、终审 P0–P2 修复与全端 Unified CMake 单树构建提速改造及 Windows 双子集回归均已落盘，正待 P1-2 三端 dev-3.0.0 刷新落盘、全量复验与独立终审复核 PASS 后执行本地提交与 dist/*/3.0.0 正式封印）
+active（1.4.1：Win/Linux/Web 三端 dist/*/3.0.0 本地正式交付槽［stage: release, status: local-component-delivery］均已封印并通过全部门禁验收；沿用 2.25.0/2.25.1 惯例保持 5 项 feature/* 为 partial［前 4 项已全量验收通过，待补登 ofslAcceptanceCommands.cjs CloseoutReceiptV1 后转 done；第 5 项仅剩 RG-Public 与 git push 待用户单独授权］）
 
 ### currentGoal [当前目标]
 > 要求：说明当前阶段正在达成的目标。
 
-完成 P1-2 三端 dev-3.0.0（Win/Linux WSL/Web）统一刷新物化与全量复测，移交独立只读终审官复核签发 VERDICT: PASS 后执行本地提交与 dist/{windows-x64,linux-x64,web}/3.0.0/ 正式固定槽封印。
+保持 dist/{windows-x64,linux-x64,web}/3.0.0/ 本地正式交付槽及 2.25.1 历史冻结槽只读完好，以 0002-ofsc-v3-c-abi-consumer-guide.md 支撑 OFSC 下游消费；等待用户单独授权后执行 RG-Public 公开发布与 git push。
 
 ### progressSummary [进度摘要]
 > 要求：概述已完成、进行中和待处理的关键状态。
 
-5 项 feature/* 统一处于 partial（未交付终审封版，禁止宣称 done）：Batch 1–4 核心实现、独立终审指出的 P0–P2 修复，以及本次全端 Unified CMake 单树构建提速与正式交付打包解耦改造（含 --delivery-only/--skip-generate、OFSL_NATIVE_DELIVERY_SHARED_ONLY=ON、uri/regexp/process 独立静态防碰撞、collections→memory_buffer 与 binaryUnit 闭包、packagedSignatures 冲突防线及 Windows 五域双子集回归实测）均已落盘并同步（2.25.1 与 3.0.0 历史槽及 third_party 零修改）。尚待 P1-2 三端 dev-3.0.0 按最新修复统一刷新落盘、全量复验、独立终审复核 PASS、本地提交与 dist/*/3.0.0/ 正式封印。
+5 项 `feature/*` 保持 `partial`（前 4 项 `type=code` 全部源码实现、独立终审与三端 `3.0.0` 正式交付槽全量验收均已通过，待后续补登 `ofslAcceptanceCommands.cjs` `CloseoutReceiptV1` 收据后转 `done`；第 5 项仅剩 `RG-Public` 公开发布与 `git push` 待单独授权）。三端 `dist/*/3.0.0` 本地正式交付槽（`stage: release`, `status: local-component-delivery`）均已封印并通过全量门禁验收（Unified CMake 单树提速：Linux 4 次 configure；Web 实测 **17m40s** 提速 ~6x）：Win（59 包，`6d6c41a3` / `v300-win-final`，`delivery` `a3010317...`）4/4 PASS / 7/7 槽 0 错；Linux（59 包 / 2,708 文件，`d36f2a44` / `v300-linux-final`，`delivery` `216888bd...`）3 门禁 `failureCount: 0` / 8/8 槽 0 错；Web（61 包，`6109167b` / `v300-web-final`，`delivery` `2b438ae2...`）60/60 purity / 84/84 `.wasm` / 59/59 API v2 / 8/8 槽 0 错。完整三端收据与 SHA-256 校验表见 `timeline`（`sealedV3Receipts`/`sealedV3Verification`）与 `acceptanceRecords`；`2.25.1` 历史冻结槽全程字节未动（Win `cd70d26a...` / Linux `f26d39fa...` / Web `967eb3fc...`）。
 
 ## versionHistory [版本记录]
 > 要求：按时间倒序记录版本号、日期（YYYY-MM-DD）和变更摘要。
 
+- 1.4.1 | 2027-01-02 | 沿用 `2.25.0`/`2.25.1` 封版惯例（严格 docs-only，不改动 `config/ofslAcceptanceCommands.cjs`），将前 4 项 `type=code` feature 恢复为 `partial`（写明已通过全部源码、独立终审与三端 `3.0.0` 全量验收，待补登 `CloseoutReceiptV1` 收据后转 `done`）并同步 `currentStatus`。
+- 1.4.0 | 2027-01-02 | 完成 Win/Linux/Web 三端 `dist/*/3.0.0` 本地正式交付槽（`stage: release`, `status: local-component-delivery`）封印、Unified CMake 单树构建提速实测（Linux 4 次 configure；Web 17m40s 提速 ~6x）与全量门禁验收并写入三端收据哈希表；前 4 项 feature 标为 `done`，`feature/v3-tri-platform-release-seal` 保持 `partial`（`RG-Public` 公开发布与 `git push` 仍 `pending`）。
 - 1.3.0 | 2027-01-02 | 补充全端 Unified CMake 单树构建提速与正式打包解耦（`--delivery-only`、`--skip-generate`、`OFSL_NATIVE_DELIVERY_SHARED_ONLY`、`packagedSignatures` 校验与静态库精确目录防膨胀）实现范围、单元测试及 Windows 五域跨子集回归实测记录。
 - 1.2.0 | 2027-01-01 | 对齐 `currentStatus` 与五项 `featureList`（统一保持 `partial`），明确区分 Batch 1–4 代码实现及终审 P0-1/P0-2/P1-1/P2-1/P2-2/P2-5 修复与待执行的 P1-2 三端 `dev-3.0.0` 统一刷新落盘、全量复验、独立终审复核 PASS、本地提交及 `dist/*/3.0.0` 正式封印；在 `acceptanceRecords` 补充 P0/P1/P2 专项修复与复验追踪条目。
 - 1.1.0 | 2026-12-31 | 补齐五项 `feature/*` 的 `owner=OFSL-engineer` 可执行映射，同步 Batch 1–4 完成状态与 Win/Linux/Web `dev-3.0.0` 全绿实测证据，`feature/v3-tri-platform-release-seal` 保持 `partial` 待终审与 `3.0.0` 封印，新增 OFSC 消费说明 `0002-ofsc-v3-c-abi-consumer-guide.md`。

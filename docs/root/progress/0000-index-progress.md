@@ -5,8 +5,8 @@ protocol: aiep@1.0
 template: ProgressV1
 status: active
 module: root
-version: "2.64"
-datetime: "2026-12-31T12:40:00+08:00"
+version: "2.65"
+datetime: "2027-01-02T05:05:00+08:00"
 ---
 
 # title [OFSL 根级共享进度索引、Plan0042 八项状态与完整历史入口]
@@ -20,7 +20,7 @@ datetime: "2026-12-31T12:40:00+08:00"
 ### purpose [目的]
 > 要求：说明本文档为何存在，需要解决、记录或约束什么问题。
 
-本文档是 OFSL 根级共享进度索引，摘要 Plan0042 featureList 的8项历史状态（6 pending、2 partial，详情见[当前摘要分片](./root-progress.md)，rawSHA256=220f337e84c7ea7c7cf9d21bbfbfda62d2e3151808cab61dea1b8b17440d300b），并同步记录：历史冻结固定槽 `2.10.1`/`2.15.0`/`2.19.0`/`2.20.0`（140 包）、`2.25.0`（179 包，`d72717b33`）与 `2.25.1`（179 包固定槽，`d24640f3b1a6bc460b5d2a4e6964ebafe4d69d17`）均只读完好；全仓 81 单元 / 954 方法 / 41 `activeProfiles`（方案 A 零新库，22 库/21 SBOM）。当前按 `RFC-0064`/`Plan0052` 推进 `3.0.0`：Batch 1–4 与 Win/Linux/Web `dev-3.0.0` 全绿（59 原生包纯 C ABI `1.0.0` + 零 STL/零异常 Header-Only C++ SDK + API v2 + 7 网络包闭包 + Win 四 CRT / Linux `-fno-exceptions`，61 Web 包纯净三槽）且已产出 OFSC 指南，待独审 PASS 与 `dist/*/3.0.0/` 封印；`RG-Public` 与 `git push deploy main` 仍未执行。
+本文档是 OFSL 根级共享进度索引，摘要 Plan0042 featureList 的8项历史状态（6 pending、2 partial，详情见[当前摘要分片](./root-progress.md)，rawSHA256=220f337e84c7ea7c7cf9d21bbfbfda62d2e3151808cab61dea1b8b17440d300b），并同步记录：历史冻结固定槽 `2.10.1`/`2.15.0`/`2.19.0`/`2.20.0`（140 包）、`2.25.0`（179 包，`d72717b33`）与 `2.25.1`（179 包固定槽，`d24640f3b1a6bc460b5d2a4e6964ebafe4d69d17`，Win `cd70d26a...`/Linux `f26d39fa...`/Web `967eb3fc...`）均只读完好；全仓 81 单元 / 954 方法 / 41 `activeProfiles`（方案 A 零新库，22 库/21 SBOM）。当前按 `RFC-0064`/`Plan0052` 已完成 `3.0.0` 全部编码、Unified CMake 单树提速与三端 `dist/{windows-x64,linux-x64,web}/3.0.0/` 本地正式交付槽（`stage: release`, `status: local-component-delivery`）封印及全量门禁验收（Win 59 包 4/4 PASS / 7/7 槽 0 错；Linux 59 包 / 2,708 文件 Unified 4 次 configure / 3 门禁 0 错 / 8/8 槽 0 错；Web 61 包 Unified 17m40s ~6x 提速 / 60/60 purity / 84/84 `.wasm` / 59/59 API v2 / 8/8 槽 0 错），已就绪供 OFSC 消费；`RG-Public` 公开发布与 `git push` 仍保持 `pending`。
 
 ### background [背景]
 > 要求：说明文档产生的上下文、触发条件或已有事实基础。
@@ -39,7 +39,8 @@ datetime: "2026-12-31T12:40:00+08:00"
 ## reconciliation [最近对账]
 > 要求：记录最近一次对账：写明对账日期（YYYY-MM-DD 格式）、核对方式与结论。对账指逐项核对工作项状态与当前实际产出是否一致。多次对账按时间倒序排列（最新在上），过旧的对账记录移出至同模板的归档文档。
 
-- 2026-12-31（3.0.0 Batch 1–4、三端 dev-3.0.0 全绿与收口）：按 `RFC-0064`/`Plan0052` 交付 `package-config@2.0.0`+API v2（含 `foundation` 5 符号/11 全局错误码）、零 STL/零异常 Header-Only C++ SDK（`ofsn_cpp_sdk_base.hpp`+`ofsn_cpp_json.hpp`，废除 `*_cpp_sdk_static` 与 `OFSLError`）、59 原生包纯 C ABI `1.0.0` 与 7 网络包闭包（零 `ofstd_canonical_json.h` 泄漏）；Win（59 包 C11+C++20 `/EHs-c-`+四 CRT）、Linux WSL（59 包 `-fno-exceptions`）与 Web（61 包纯净三槽）`dev-3.0.0` 全绿，`2.25.1` 及历史冻结槽只读完好；已产出 OFSC 指南 `docs/_tooling/universal/0002-ofsc-v3-c-abi-consumer-guide.md`，待独审 PASS 与 `dist/*/3.0.0/` 封印。
+- 2027-01-02（3.0.0 Unified 提速与三端正式槽封印验收）：完成 Unified CMake 单树提速（Linux 4 次 configure；Web 实测 **17m40s** 提速 ~6x，2 次 configure），三端 `dist/*/3.0.0`（`stage: release`, `status: local-component-delivery`）封印并通过全量门禁：Win（59 包 `6d6c41a3` `v300-win-final`，`delivery` `a3010317...`）4/4 PASS / 7/7 槽 0 错；Linux（59 包/2,708 文件 `d36f2a44` `v300-linux-final`，`delivery` `216888bd...`）3 门禁 `failureCount: 0` / 8/8 槽 0 错；Web（61 包 `6109167b` `v300-web-final`，`delivery` `2b438ae2...`）60/60 purity / 84/84 `.wasm` / 59/59 API v2 / 8/8 槽 0 错（完整收据字节与 SHA-256 见 `appendix` `v300SealedReceipts`、`0052` 与 `0002`）。`2.25.1` 冻结槽字节未动；`RG-Public` 与 `git push` 仍 `pending`。
+- 2026-12-31（3.0.0 初轮联调）：按 `RFC-0064`/`Plan0052` 完成 Batch 1–4 与三端 `dev-3.0.0` 全绿，产出 OFSC 指南 `docs/_tooling/universal/0002-ofsc-v3-c-abi-consumer-guide.md`。
 - 2026-12-29（2.25.1 提交、终审 PASS 与三端 179 包封印）：提交 `d24640f3b1a6bc460b5d2a4e6964ebafe4d69d17`，独审 PASS（11/11 CLOSED），`2.25.0` 冻结槽未改。三端 `--mode release` 179 包 SHA-256 读回 0 误差：Win `dist/windows-x64/2.25.1/` 59 包/2,562 文件（`v2251-win-final`，`cd70d26a3ca13e5f7d801fe94bd45e98ff3abaaf89c074716f70a24949200b39`）；Linux `dist/linux-x64/2.25.1/` 59 包/2,472 文件（`v2251-linux-final`，`f26d39fa3a36fd58ca68809ca2105a26a483728e2028833713bdce8b3ea85b6d`）；Web `dist/web/2.25.1/` 61 包/5,639 文件/84 `.wasm`（`v2251-web-final`，`967eb3fc06c985768fb93cc391b5ff7d4beadfa67caaa0118acd2bf8017e3822`）。`RG-Public`/`git push deploy main`/无宿主机平台仍 `pending`。
 - 2026-12-28（2.25.1 硬化与三端全绿）：升版 `2.25.1`，清零 SSOT/硬编码/5 处依赖漂移+54 向量、HTTP/2 与并发锁修复、Win/Linux 安全 PAL、`app_deeplink`、OPFS 双变体及 CI 54 阶段+Sanitizer 全绿。
 - 2026-12-27（v2.25.0 RG-Tech 封版）：Plan0017/RFC-0063 方案 A 零新库（81 单元/954 方法/41 profiles，22 库/21 SBOM），三端 179 包（`d72717b33`）读回 0 误差、ci 48/48 与独审 PASS。
@@ -84,3 +85,21 @@ currentShard: [root-progress.md](./root-progress.md); rawSHA256=220f337e84c7ea7c
 - 2026-10-08：本次只迁移根索引结构与 Plan0042 八项当期摘要；本次迁移无新增状态记录。
 - failedInvocation：aiaudit doc repair-index --file docs/root/progress/0000-index-progress.md --json 返回 doc-index-repair-target-invalid（ProgressV1 不受该命令支持，仅支持 LogV1）；未写源文件。
 - failedInvocation：aiaudit doc update --file docs/root/progress/0000-index-progress.md --section itemStatus --json 因旧索引未通过 Document Gate 被拒绝；未写源文件。
+
+### v300SealedReceipts [3.0.0 三端正式交付槽封印收据表]
+
+三端正式槽均为 `stage: release`、`status: local-component-delivery`（`RG-Public` 与 `git push` 仍 `pending`）：
+
+| 平台正式槽 | `sourceCommit` / 候选 ID | `delivery-receipt.json` (B / SHA-256) | `evidence/candidate-receipt.json` (B / SHA-256) | `evidence/installed.lock.json` (B / SHA-256) |
+|---|---|---|---|---|
+| `dist/windows-x64/3.0.0`（59 包） | `6d6c41a37c96793ef0694b044c5f7e96db209a2f` / `v300-win-final` | `34036` / `a3010317e110f81e813fd4a7935d7fd28e85f763bbd0c71b30a77405330148df` | `33622` / `c439fbe8080fe1b40749d5d073f207d65676db66ccebfe2af9dee1df63725ad2` | `38557` / `320d8fcdf38a9fcaed7fc58d019a78d9b2c9b7a6e2ae9d2e48463b26960b10d9` |
+| `dist/linux-x64/3.0.0`（59 包 / 2,708 文件） | `d36f2a44d9f04dbfb3c6e2bc8be08f5380b3ee61` / `v300-linux-final` | `33921` / `216888bd0fa5354933cbd2a64000882eff61dc9f37c2a054d004ffe4d80a9d98` | `33507` / `7d248749855b0cac31f7386bc5756dc0552d6e1473fc90a3aeb10e3cb55a63f0` | `38442` / `a3c87e32e2a3f2e364f9b1c9d51c525d17de9fa70bdee6b9074161a6784d1214` |
+| `dist/web/3.0.0`（61 包） | `6109167be337d1816b3c20912fe25aca68ea1a7d` / `v300-web-final` | `34406` / `2b438ae2c7b5cef87b929e399ed4977d04392b6e2e8764fe7561e5e8f5541a57` | `33992` / `16010bca944e521383bd2f372928608c2a59c8f75a60b97e4bc8267dc211bafa` | `41359` / `4a8701725389e08da7352bd44b3e4b6ad771b182d0edab0af199dc67078f93d1` |
+
+历史 `2.25.1` 冻结槽字节未动：Win `cd70d26a3ca13e5f7d801fe94bd45e98ff3abaaf89c074716f70a24949200b39`、Linux `f26d39fa3a36fd58ca68809ca2105a26a483728e2028833713bdce8b3ea85b6d`、Web `967eb3fc06c985768fb93cc391b5ff7d4beadfa67caaa0118acd2bf8017e3822`。
+
+### v300BuildAndVerification [3.0.0 Unified 构建提速与三端全量门禁验收摘要]
+
+- **Windows（59 包）**：`node --test tests/release/v3NativeNoExceptionSmoke.test.mjs` **4/4 PASS / 0 skip**（Gate 1: 59 包/0 静态包装库/1748 头 0 禁词 0 悬空/58 API v2 2506 符号精确匹配/7/7 网络闭包；Gate 2: 59/59 C11；Gate 3: 58/58 C++20 `/EHs-c-`；Gate 4: 4/4 Windows CRT 矩阵 `/MT` `/MD` `/MTd` `/MDd`）；`openfsn.index.json` 7/7 槽回读 0 错。
+- **Linux（59 包 / 2,708 文件）**：`d36f2a44` 仅较 `6d6c41a3` 增 Unified CMake 单树提速，产品 C ABI/SDK/API v2 源码 0 差异；Unified 单树 4 次 CMake configure（1 棵 shared 主树+3 棵延迟静态库 `uri`/`regexp`/`process`）；`verify-v3-native-packages.mjs --platform linux` **3 门禁 `failureCount: 0`**（Gate 1: 59 包/0 静态包装库/1748 头/58 API v2 2506 符号/7/7 网络闭包；Gate 2: 59/59 GCC C11；Gate 3: 58/58 `g++ -std=c++20 -fno-exceptions`）；`openfsn.index.json` 8/8 槽回读 0 错。
+- **Web（61 包）**：`6109167b` 仅较 `d36f2a44` 增多目标 WASM 弹性超时预算，产品源码 0 差异；Unified 单树实测 **17m40s**（此前 1h43m，提速 ~6x），Emscripten configure 2 次（27.0s 主树+2.5s 隔离 OPFS 变体），support 包各打包 1 次；`check-sdk-purity` **60/60 PASS**；`84/84` `.wasm` 通过 `WebAssembly.validate`（默认 `ofsl_filesystem.wasm` 非 pthread 零污染+独立 `ofsl_filesystem_opfs.wasm`）；`59/59` Web API v2（2,759 符号、89/89 async `operationSymbols`、6 deferred、0 错）；`openfsn.index.json` 8/8 槽回读 0 错。

@@ -5,8 +5,8 @@ template: UniversalV1
 type: doc.universal
 status: active
 module: _tooling
-version: "1.1.0"
-datetime: "2027-01-01T12:30:00+08:00"
+version: "1.2.0"
+datetime: "2027-01-02T05:05:00+08:00"
 ---
 
 # title [给 OpenFSN-OFSC 的 OFSL v3.0.0 纯 C ABI、零异常 Header-Only C++ SDK 与 API v2 交付消费说明]
@@ -73,17 +73,33 @@ OFSC 消费 OFSL `3.0.0` 时遵循「**纯 C ABI `1.0.0` 为唯一原生二进�
 ## appendix [附录]
 > 要求：放置长 JSON、数据表、规范原文、代码块等不适合放在正文的补充材料。多项时用 ### subId [本地化标题] 区分。
 
+### sealedV3Receipts [0.1 三端 dist/*/3.0.0 正式交付槽收据表]
+
+三端本地正式固定槽状态均为 `stage: release`、`status: local-component-delivery`，均已封印验收就绪可供 OFSC 下游直接消费（`RG-Public` 公开发布与 `git push` 仍保持 `pending`）：
+
+| 平台正式槽 | `sourceCommit` / `sourceCandidateId` | `delivery-receipt.json` (B / SHA-256) | `evidence/candidate-receipt.json` (B / SHA-256) | `evidence/installed.lock.json` (B / SHA-256) |
+|---|---|---|---|---|
+| `dist/windows-x64/3.0.0`（59 包） | `6d6c41a37c96793ef0694b044c5f7e96db209a2f` / `v300-win-final` | `34036` / `a3010317e110f81e813fd4a7935d7fd28e85f763bbd0c71b30a77405330148df` | `33622` / `c439fbe8080fe1b40749d5d073f207d65676db66ccebfe2af9dee1df63725ad2` | `38557` / `320d8fcdf38a9fcaed7fc58d019a78d9b2c9b7a6e2ae9d2e48463b26960b10d9` |
+| `dist/linux-x64/3.0.0`（59 包 / 2,708 文件） | `d36f2a44d9f04dbfb3c6e2bc8be08f5380b3ee61` / `v300-linux-final` | `33921` / `216888bd0fa5354933cbd2a64000882eff61dc9f37c2a054d004ffe4d80a9d98` | `33507` / `7d248749855b0cac31f7386bc5756dc0552d6e1473fc90a3aeb10e3cb55a63f0` | `38442` / `a3c87e32e2a3f2e364f9b1c9d51c525d17de9fa70bdee6b9074161a6784d1214` |
+| `dist/web/3.0.0`（61 包） | `6109167be337d1816b3c20912fe25aca68ea1a7d` / `v300-web-final` | `34406` / `2b438ae2c7b5cef87b929e399ed4977d04392b6e2e8764fe7561e5e8f5541a57` | `33992` / `16010bca944e521383bd2f372928608c2a59c8f75a60b97e4bc8267dc211bafa` | `41359` / `4a8701725389e08da7352bd44b3e4b6ad771b182d0edab0af199dc67078f93d1` |
+
+历史 `2.25.1` 冻结槽全程字节未动：Win `cd70d26a3ca13e5f7d801fe94bd45e98ff3abaaf89c074716f70a24949200b39`、Linux `f26d39fa3a36fd58ca68809ca2105a26a483728e2028833713bdce8b3ea85b6d`、Web `967eb3fc06c985768fb93cc391b5ff7d4beadfa67caaa0118acd2bf8017e3822`。
+### sealedV3Verification [0.2 三端 3.0.0 构建提速与全量门禁验收结果]
+
+- **Windows（59 包）**：`node --test tests/release/v3NativeNoExceptionSmoke.test.mjs` **4/4 PASS / 0 skip**（Gate 1: 59 包/0 静态包装库/1748 头 0 禁词 0 悬空/58 API v2 2506 符号精确匹配/7/7 网络闭包；Gate 2: 59/59 C11；Gate 3: 58/58 C++20 `/EHs-c-`；Gate 4: 4/4 Windows CRT 矩阵 `/MT` `/MD` `/MTd` `/MDd`）；`openfsn.index.json` 7/7 槽回读 0 错。
+- **Linux（59 包 / 2,708 文件）**：`d36f2a44` 仅较 `6d6c41a3` 增加 Unified CMake 单树构建提速改造，产品 C ABI/SDK/API v2 源码 0 差异；Unified 单树 4 次 CMake configure（1 棵 shared 主树 + 3 棵延迟静态库 `uri`/`regexp`/`process`）；`verify-v3-native-packages.mjs --platform linux` **3 门禁 `failureCount: 0`**（Gate 1: 59 包/0 静态包装库/1748 头/58 API v2 2506 符号/7/7 网络闭包；Gate 2: 59/59 GCC C11；Gate 3: 58/58 `g++ -std=c++20 -fno-exceptions`）；`openfsn.index.json` 8/8 槽回读 0 错。
+- **Web（61 包）**：`6109167b` 仅较 `d36f2a44` 增加多目标 WASM 弹性超时预算，产品源码 0 差异；Unified 单树实测 **17m40s**（此前 1h43m，提速 ~6x），Emscripten configure 2 次（27.0s 主树 + 2.5s 隔离 OPFS 变体），support 包各打包 1 次；`check-sdk-purity` **60/60 PASS**；`84/84` `.wasm` 通过 `WebAssembly.validate`（默认 `ofsl_filesystem.wasm` 非 pthread 零污染 + 独立 `ofsl_filesystem_opfs.wasm`）；`59/59` Web API v2（2,759 符号、89/89 async `operationSymbols`、6 deferred、0 错）；`openfsn.index.json` 8/8 槽回读 0 错。
 ### artifactLayout [1. 交付产物布局与版本隔离]
 
 OFSL `3.0.0` 按三端目标隔离交付；`2.25.1` 及更早历史冻结槽原封未动，严禁混用跨版本头文件、导入库或运行库。
 
-| 目标平台 | 正式固定槽路径（开发验收槽） | 交付包总数 | 核心交付内容 |
+| 目标平台 | 已封印正式固定槽路径（`stage: release`） | 交付包总数 | 核心交付内容 |
 |---|---|---|---|
-| Windows x64 | `dist/windows-x64/3.0.0/`（`dev-3.0.0/`） | 59 原生包（58 功能包 + `ofsl-network-runtime`） | `openfsn_modules/openfsn/<pkg>/`、`archives/`、`delivery-receipt.json` |
-| Linux x64 | `dist/linux-x64/3.0.0/`（`dev-3.0.0/`） | 59 原生包（58 功能包 + `ofsl-network-runtime`） | `openfsn_modules/openfsn/<pkg>/`、`archives/`、`delivery-receipt.json` |
-| Web / WASM | `dist/web/3.0.0/`（`dev-3.0.0/`） | 61 Web 包（含 `ofsl-runtime`、`ofsl-consumer-kit`） | 纯净三槽 `ts/`、`js/`、`types/{default,web}/`、独立 `.wasm` 与 `docs/api/` |
+| Windows x64 | `dist/windows-x64/3.0.0/` | 59 原生包（58 功能包 + `ofsl-network-runtime`） | `openfsn_modules/openfsn/<pkg>/`、`archives/`、`delivery-receipt.json`、`evidence/` |
+| Linux x64 | `dist/linux-x64/3.0.0/` | 59 原生包（58 功能包 + `ofsl-network-runtime` / 2,708 文件） | `openfsn_modules/openfsn/<pkg>/`、`archives/`、`delivery-receipt.json`、`evidence/` |
+| Web / WASM | `dist/web/3.0.0/` | 61 Web 包（含 `ofsl-runtime`、`ofsl-consumer-kit`） | 纯净三槽 `ts/`、`js/`、`types/{default,web}/`、84 独立 `.wasm`、`docs/api/`、`delivery-receipt.json` |
 
-- **开发验收槽（`dev-3.0.0/`）与正式固定槽（`3.0.0/`）说明**：开发与修复联调阶段统一将三端开发态产物落盘至 `dist/{windows-x64,linux-x64,web}/dev-3.0.0/`（须随源码及 Schema 修复重新物化刷新三端 `dev-3.0.0/` 槽位后供联调消费；`2.25.1` 及更早历史冻结槽保持绝对只读），待独立终审复核 PASS 后才正式封印 `dist/{windows-x64,linux-x64,web}/3.0.0/`。
+- **正式固定槽封印就绪说明**：三端 `dist/{windows-x64,linux-x64,web}/3.0.0/` 本地正式固定槽（`stage: release`, `status: local-component-delivery`）均已封印并通过全部门禁验收，已就绪可供 OFSC 直接消费（精确收据表与门禁结果见本节首部 `sealedV3Receipts` 与 `sealedV3Verification`；`RG-Public` 公开发布与 `git push` 仍保持 `pending`）；`2.25.1`（Win `cd70d26a3ca13e5f7d801fe94bd45e98ff3abaaf89c074716f70a24949200b39` / Linux `f26d39fa3a36fd58ca68809ca2105a26a483728e2028833713bdce8b3ea85b6d` / Web `967eb3fc06c985768fb93cc391b5ff7d4beadfa67caaa0118acd2bf8017e3822`）及更早历史冻结槽全程字节未动、保持绝对只读。
 - **原生包目录结构**：`openfsn_modules/openfsn/<pkg>/` 含 `openfsn.package.json`、`OFSL<Surface>Config.cmake`（如 `OFSLOfstdConfig.cmake`、`OFSLHTTPConfig.cmake`、`OFSLNetworkConfig.cmake`、`OFSLNetworkRuntimeConfig.cmake`、`OFSLConfigConfig.cmake`、`OFSLLanguageConfig.cmake`、`OFSLFilesystemConfig.cmake`）、`OFSL<Surface>ConfigVersion.cmake`、`OFSLRuntimeDependencies.cmake`、`include/`（纯 C ABI 头 + Header-Only C++20 头）、`lib/`（Win `.lib` 导入库或 Linux `.so`）、`bin/`（Win `.dll`）、`docs/api/base.api.json`（及 `fragments/part-*.api.json`）、`LICENSE` 与 `THIRD_PARTY_NOTICES`。
 
 ### pureCAbiBoundary [2. 纯 C ABI 1.0.0 唯一二进制边界]
@@ -263,20 +279,21 @@ int main() noexcept {
 ### stage [阶段]
 > 要求：说明文档或事项当前所处阶段。
 
-active（`1.1.0` 同步独立终审 P0-2/P2-1/P2-2 修正；待 P1-2 三端 `dev-3.0.0` 刷新落盘、独立只读终审复核 PASS 与 `dist/*/3.0.0` 正式固定槽封印后作为 OFSC 正式消费基线）
+active（1.2.0：Win/Linux/Web 三端 dist/*/3.0.0 本地正式交付槽［stage: release, status: local-component-delivery］均已封印并通过全部门禁验收，已就绪可供 OFSC 直接消费；RG-Public 公开发布与 git push 仍保持 pending）
 
 ### currentGoal [当前目标]
 > 要求：说明当前阶段正在达成的目标。
 
-为 OpenFSN-OFSC 提供单一权威、零臆测且与 `package-api.v2.schema.json` 及真实 `*Config.cmake` 100% 一致的 `3.0.0` 纯 C ABI `1.0.0`、零异常 Header-Only C++ SDK 与 API Catalog v2 消费规格说明。
+为 OpenFSN-OFSC 提供与三端已封印 dist/{windows-x64,linux-x64,web}/3.0.0/ 正式固定槽、package-api.v2.schema.json 及真实 *Config.cmake 100% 一致的权威消费基线与 SHA-256 收据校验依据。
 
 ### progressSummary [进度摘要]
 > 要求：概述已完成、进行中和待处理的关键状态。
 
-`Plan0052` Batch 1–4 及终审 P0-1/P0-2/P1-1/P2-2 源码/Schema/测试修复已落地，本指南已同步更新至 `v1.1.0`（修正 `find_package(OFSLOfstd ...)`、补齐 `asyncKind === "async"` 的 `out_operation` `prototype`/`operationSymbols` 契约与示例、明确 `foundation` `ofsn_status_*` 指向 `include/ofsn_status.h`）。三端开发验收槽布局定义于 `dist/{windows-x64,linux-x64,web}/dev-3.0.0/`（当前仓内已存在 2026-12-31 构建的 `windows-x64/dev-3.0.0` 与 `web/dev-3.0.0`，`linux-x64/dev-3.0.0` 与含 P0–P2 修复的三端 `dev-3.0.0` 尚待统一重新物化落盘；`2.25.1` 及历史冻结槽只读完好）；待三端刷新复验、独立终审复核 `VERDICT: PASS` 及 `dist/*/3.0.0/` 正式固定槽封印后交付 OFSC 正式锁版消费。
+Win（`dist/windows-x64/3.0.0`，59 包，`6d6c41a3` / `v300-win-final`，`delivery` `a3010317...`，`v3NativeNoExceptionSmoke` 4/4 PASS、7/7 槽 0 错）、Linux（`dist/linux-x64/3.0.0`，59 包 / 2,708 文件，`d36f2a44` / `v300-linux-final`，`delivery` `216888bd...`，Unified 4 次 configure、3 门禁 0 错、8/8 槽 0 错）与 Web（`dist/web/3.0.0`，61 包，`6109167b` / `v300-web-final`，`delivery` `2b438ae2...`，Unified 17m40s 提速 ~6x、purity 60/60、84/84 `.wasm`、59/59 API v2、8/8 槽 0 错）三端本地正式槽均已封印就绪可供 OFSC 消费，完整收据表见 `sealedV3Receipts`；`2.25.1` 冻结槽字节未动，`RG-Public` 与 `git push` 仍 `pending`。
 
 ## versionHistory [版本记录]
 > 要求：按时间倒序记录版本号、日期（YYYY-MM-DD）和变更摘要。
 
+- 1.2.0 | 2027-01-02 | 回填 Win/Linux/Web 三端 `dist/{windows-x64,linux-x64,web}/3.0.0/` 本地正式交付槽（`stage: release`, `status: local-component-delivery`）精确 `sourceCommit`、`sourceCandidateId`、bytes 与 SHA-256 收据表（含 `delivery-receipt.json`、`candidate-receipt.json`、`installed.lock.json`）、全量验收结论及 Unified CMake 单树构建提速实测，标明三端本地正式槽均已就绪可供 OFSC 消费（`RG-Public` 与 `git push` 仍 `pending`）。
 - 1.1.0 | 2027-01-01 | 同步独立终审 P0-2/P2-1/P2-2 与 P1-2：将 CMake 示例包名修正为 `OFSLOfstd` 并核对全文 `*Config.cmake` 名称一致；更新 `apiCatalogV2` 与 `apiV2Sample`，准确说明 `asyncKind === "async"` 的 `out_operation` `cAbi.prototype`、`returns.cDecls` 与必填 `operationSymbols` 并对齐 `package-api.v2.schema.json`；明确 `foundation` 的 `ofsn_status_*` 指向 `include/ofsn_status.h` 及三端 `dev-3.0.0` 落盘刷新边界。
 - 1.0.0 | 2026-12-31 | 初版：创建面向 OpenFSN-OFSC 的 OFSL `3.0.0` 纯 C ABI `1.0.0`、零 STL/零异常 Header-Only C++ SDK、`base.api.json` v2 机器契约、网络依赖闭包、多 DLL 上下文域与 `2.25.1 -> 3.0.0` 迁移指南。
