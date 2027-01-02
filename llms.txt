@@ -1,7 +1,7 @@
 # OpenFSN Standard Library (OFSL)
 
-> Cross-platform C++20 & WebAssembly standard library (`v3.0.0`, Apache-2.0) built from single restricted TypeScript DSL contracts (`.ofsl.ts`) to a stable pure C ABI (`1.0.0`), 100% Header-Only zero-STL `noexcept` C++20 SDK, and pure TypeScript/WASM SDK backed by one shared C++20 Core.
-> 跨平台语言级标准库底座（`v3.0.0`，Apache-2.0）：单一受限 TypeScript DSL（`.ofsl.ts`）契约确定性生成唯一稳定纯 C ABI（`1.0.0`）、100% Header-Only 零 STL 零异常 C++20 SDK 与纯净 TypeScript/WASM SDK，底层共享唯一 C++20 Core。
+> Cross-platform C++20, C11 ABI & WebAssembly standard library (`v3.0.0`, Apache-2.0): **Write Once, Run Everywhere** from single TypeScript DSL contracts (`.ofsl.ts`) to a stable C11 ABI (`1.0.0`), 100% Header-Only zero-STL `noexcept` C++20 SDK, and pure TypeScript/WASM SDK backed by one shared C++20 Core—**100% standalone-first** with built-in post-quantum crypto, HTTP/2/3/QUIC, SQLite/OPFS, and zero-trust capabilities.
+> 跨平台语言级标准库底座（`v3.0.0`，Apache-2.0）：单一受限 TypeScript DSL（`.ofsl.ts`）契约确定性生成唯一稳定纯 C11 ABI（`1.0.0`）、100% Header-Only 零 STL 零异常 C++20 SDK 与纯净 TS/WASM SDK，底层共享唯一 C++20 Core——**完全独立可用**，开箱替代碎片化 TS/JS/Node.js 接口并内置后量子密码、HTTP/2/3/QUIC、SQLite/OPFS 与零信任权限。
 
 ## Project Facts (`v3.0.0`)
 
@@ -9,73 +9,89 @@
 - **Homepage**: `https://openfsn.org`
 - **Version**: `3.0.0` (source of truth: `openfsn.package.json`; C ABI `1.0.0` and Web TS/WASM public surface preserve zero breaking changes; `dist/*/2.25.1` and earlier frozen slots remain read-only intact)
 - **License**: `Apache-2.0` (`LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES`)
-- **Scale**: 81 contract units (80 production + 1 internal `composite` test unit) mapped across 38 declared `binaryUnit` physical isolation boundaries (`RFC-0055`), 954 service methods (+ 5 `foundation` global portable symbols), 41 active profiles (`ofstd` combines 14 foundational units), 59 native packages (58 functional + `ofsl-network-runtime`), 61 web packages (84 `.wasm` binaries including isolated OPFS `-pthread` variant), 21 production vendored C/C++ third-party libraries
+- **Scale**: 41 active profiles (`@openfsn/ofstd` + `@openfsn/ofsl-*`), 81 contract units (80 production + 1 internal `composite` test unit) mapped across 38 declared `binaryUnit` physical isolation boundaries (`RFC-0055`), 954 service methods (+ 5 `foundation` global portable symbols), 59 native packages (58 functional + `ofsl-network-runtime`), 61 web packages (84 `.wasm` binaries including isolated OPFS `-pthread` variant), 21 production vendored C/C++ third-party libraries
 - **Verified Local Formal Delivery Slots (`v3.0.0`, `stage: release`, `status: local-component-delivery`; `RG-Public` pending)**:
   - `windows-x64` (59 native packages): `v3NativeNoExceptionSmoke.test.mjs` 4/4 PASS (0 static wrapper libs, 1,748 headers with 0 forbidden symbols & 0 dangling includes, 58 API v2 / 2,506 symbols, 7/7 network closures, 59/59 C11, 58/58 C++20 `/EHs-c-`, 4/4 Win CRT `/MT`/`/MD`/`/MTd`/`/MDd`)
   - `linux-x64` (59 native packages / 2,708 files): Unified CMake single-tree 4 configures; `verify-v3-native-packages.mjs --platform linux` 3 gates 0 errors (59/59 GCC C11, 58/58 `g++ -std=c++20 -fno-exceptions`, 1,748 headers, 58 API v2 / 2,506 symbols, 7/7 network closures)
   - `web` (61 packages): Unified CMake single-tree build sped up to 17m40s (~6x); `check:sdk-purity` 60/60 PASS, 84/84 `.wasm` pass `WebAssembly.validate` (including isolated OPFS `-pthread` `ofsl_filesystem_opfs.wasm`), 59/59 Web API v2 (2,759 symbols, 89/89 async `operationSymbols`)
 - **Declared / Real-Host Pending Targets**: `macos-x64`, `macos-arm64`, `linux-arm64`, `android-arm64`, `ios-arm64`
 
+## Positioning, Ecosystem & Self-Extensibility
+
+- **Write Once, Run Everywhere**: Identical test vectors, error codes (`OFSN_*`), and observable behavior across Browser WASM, Node.js ESM, C++20 Native, and C11 ABI—eliminating Node-only vs browser-polyfill drift and fragmented npm dependencies.
+- **100% Standalone-First (Zero Ecosystem Lock-In)**: OFSL does **not** depend on OFSC or OFSUI. Any standalone C++20, C11, Rust/Go/Zig (via C11 ABI), TypeScript, Browser, or Node.js application can consume individual OFSL packages directly.
+- **OpenFSN Full-Stack Stack (`OFSL + OFSC + OFSUI`)**:
+  - **OFSL (This Repository)**: Cross-platform language-grade standard library foundation.
+  - **OFSC (OpenFSN Compiler)**: Consumes OFSL's `docs/api/base.api.json` v2 machine catalog and pure C ABI `1.0.0` to compile high-level TypeScript business logic to Native & Web targets.
+  - **OFSUI (OpenFSN UI)**: Cross-platform unified UI layer. Together, `OFSL + OFSC + OFSUI` enable full-stack "write once, run everywhere" desktop, server, and Web applications.
+- **Self-Extensible in 3 Steps**: Add a contract in `ofsl/dsl/modules/<unit>/<unit>.ofsl.ts` → run `npm run emit:compiler && npm run emit:generator` → implement core logic once in `cpp/core/<unit>/` (with optional host PAL in `cpp/pal/`) and dual-track vectors to emit Native + Web SDKs simultaneously.
+
+## 3 Consumption Modes & API Catalog v2
+
+1. **TypeScript / JavaScript SDK (Browser & Node WASM)**:
+   - Pure 3-slot package layout: `ts/` (TS sources), `js/` (ESM runtime), `types/default/` (universal `.d.ts`), `types/web/` (compile-time error on Native-only APIs), `wasm/` (isolated `.wasm` + JS glue), `docs/api/base.api.json` + `fragments/`.
+   - Import from `@openfsn/ofstd` or `@openfsn/ofsl-<module>` (`BinaryWriter.writeNumeric`, `SHA256.digest`, `MLKEM.generateKeyPair`); configure WASM URLs via `configureOfslRuntime` from `@openfsn/ofsl-runtime`.
+2. **C++20 Native SDK (100% Header-Only · Zero-STL · `noexcept`)**:
+   - CMake: `find_package(OFSL<Surface> 3.0.0 EXACT REQUIRED CONFIG)` with `-DOFSL_LINKAGE=shared`, `target_link_libraries(app PRIVATE OFSL::<unit>)`, `ofsl_copy_runtime_dependencies(app)`. Zero `*_cpp_sdk_static.{lib,a}`. Works with `/std:c++20 /EHs-c-` (`/MT`, `/MD`, `/MTd`, `/MDd`) and `-std=c++20 -fno-exceptions`.
+   - Shared base headers: `ofsn_cpp_sdk_base.hpp` & `ofsn_cpp_json.hpp`. Public APIs return `openfsn::Result<T>` (`.ok()`, `.value()`, `.code()`, `.error()`) or `openfsn::Status`, taking `openfsn::ByteSpan`, `openfsn::StringView`, `openfsn::OfslContext`.
+3. **Pure C11 ABI `1.0.0` & Machine-Readable API Catalog v2 (`docs/api/base.api.json`)**:
+   - Include `ofsn_abi.h` (`ofsn_version_get(&ver)`), `ofsn_context.h` (`ofsn_context_create_from_json` / `ofsn_context_destroy`), and module headers (`ofsn_crypto_primitives.h`: `ofsn_sha256(ctx, data, len, out, cap, &out_len)`).
+   - Every package ships `docs/api/base.api.json` (`schemaVersion: 2`, `@openfsn/package-config@2.0.0`, sharded to `<= 32 KiB` `fragments/part-*.api.json`) containing inline `cAbi` (`cSymbol`, `header`, `prototype`, `contextParameterIndex`, `parameters[]`, `returns`, `asyncKind`, `operationSymbols`/`deferredSymbols`), `permissions` (`requires.all`/`select`), `resource` (`createCSymbols`/`destroyCSymbol`), `error` (`cMacro`/`code`), and `targetSupport` (`supported`/`degraded`/`gateway`/`unsupported`).
+
 ## Core Architecture Rules (H1–H5, P1–P15, RFC-0055 & RFC-0064)
 
 - **H1 (Single Writing Surface)**: Each unit has one `.ofsl.ts` contract (`export default abstract class`) emitting one JSON IDL; never hand-edit `ofsl/ir/`, `ofsl/idl/`, `cpp/c_api/`, or generated SDK files.
 - **H2 / P10 (Single IR Verification)**: `VerifyIRPass` validates IR once; `EmitIDLPass` emits IDL without re-validation.
 - **H3 / P9 (`RFC-0055` `binaryUnit` Isolation)**: 81 contract units map across 38 declared `binaryUnit` physical isolation boundaries (plus standalone unit binaries; Web delivers 84 `.wasm` binaries including isolated OPFS `-pthread` `ofsl_filesystem_opfs.wasm`). Units within the same `binaryUnit` share instances and controlled handles; cross-`binaryUnit` (and cross-physical-DLL) composition passes values or controlled streams only, never raw handles, direct cross-module C ABI calls, or `ofsn_context_t*` across physical DLL boundaries.
-- **H4 / P7 (`RFC-0064` Generator-Owned SDKs & API Catalog v2)**: Enabled SDK targets (`ts`, `cpp_sdk`, always-emit C ABI/Native/WASM, JS derived from TS) and API Catalog v2 (`@openfsn/package-config@2.0.0` + `package-api.v2.schema.json`, dual-reading v1/v2 while emitting `docs/api/base.api.json` + `<= 32 KiB` `fragments/part-*.api.json` shards with inline `cSymbol`, prototype, marshaling, permission, resource & error metadata) are generated deterministically from IDL (`modules.json`, `sdk-targets.json`).
-- **H5 / P4 / P5 / P8 (`RFC-0064` Single Core & Exception Dual Boundary)**: Algorithms live exclusively in `cpp/core/`; SDKs are thin wrappers; platform I/O lives in `cpp/pal/`. Native and TS/WASM share semantics and error codes under identical test vectors (Tier-1 P5 parity). Public surfaces (pure C ABI `1.0.0` and Header-Only C++20 SDK) are strictly zero-exception (`noexcept`); internal `cpp/core/`, `cpp/pal/`, third-party libs (Botan/SOCI/etc.), Native Core (`/EHsc`), and Emscripten WASM (`-fexceptions -sDISABLE_EXCEPTION_CATCHING=0`) retain C++ exceptions internally and 100% catch/translate them to `ofsn_status_t` at the C API glue boundary.
-- **P3 / `RFC-0064` (Pure C ABI `1.0.0` & 100% Header-Only Zero-STL C++20 SDK)**: Pure C ABI `1.0.0` (`ofsn_*`) is the sole native binary boundary across all 59 native packages (`OFSL::<unit>` links directly to pure C ABI shared/import libs; all `*_cpp_sdk_static.{lib,a}` static wrappers, `OFSLError`, and STL containers are abolished, eliminating Win `/MT`/`/MD`/`/MTd`/`/MDd` CRT/STL coupling and supporting `/EHs-c-` & `-fno-exceptions`). Header-Only C++20 SDK builds on `ofsn_cpp_sdk_base.hpp` + `ofsn_cpp_json.hpp` using pure-value `openfsn::Result<T>`/`Status`/`Error`/`String`/`StringView`/`Bytes`/`ByteSpan`/`Array`/`Map`/`Optional`/`Variant`/`OfslContext`.
-- **P6 / P13 (Memory Allocators & Value Boundaries)**: Distinguishing product `3.0.0` from C ABI `1.0.0`, `ofsn_alloc.h` provides from the same source both `ofsn_alloc`/`ofsn_free` and the v2 allocator quartet (`ofsn_malloc`/`ofsn_calloc`/`ofsn_realloc`/`ofsn_free`); v3.0.0 Header-Only C++ SDK and WASM Runtime uniformly allocate and free cross-boundary buffers via `ofsn_alloc`/`ofsn_free`, strictly forbidding mixing host `malloc`, WASM `_malloc`, or C++ `new/delete`. Complex value types cross boundaries as canonical UTF-8 JSON.
-- **P14 (Zero-Trust Capabilities)**: Sensitive operations must declare `attributes.requires` in `.ofsl.ts` and validate a host-bound `ofsn_context_t` on every call.
-- **Read-Only Vendored Dependencies**: Upstream source under `third_party/` must never be patched directly; all wrapping/trimming lives in `cpp/{core,pal}/` and `cmake/`. `mariadb-connector-c` (`LGPL-2.1-or-later`) is strictly dynamically linked (`libmariadb`); `third_party/xz` compiles only its `0BSD` `liblzma` subset (`cmake/ofsl-lzma.cmake`).
+- **H4 / P7 (`RFC-0064` Generator-Owned SDKs & API Catalog v2)**: Active SDK targets (`ts`, `cpp_sdk`, always-emit C ABI/Native/WASM, JS derived from TS) and API Catalog v2 are generated deterministically from IDL (`modules.json`, `sdk-targets.json`).
+- **H5 / P4 / P5 / P8 (`RFC-0064` Single Core & Exception Dual Boundary)**: Algorithms live exclusively in `cpp/core/`; SDKs are thin wrappers; platform I/O lives in `cpp/pal/`. Public surfaces (pure C ABI `1.0.0` and Header-Only C++20 SDK) are strictly `noexcept`; internal `cpp/core/`, `cpp/pal/`, third-party libs (Botan/SOCI/etc.), Native Core (`/EHsc`), and Emscripten WASM (`-fexceptions -sDISABLE_EXCEPTION_CATCHING=0`) retain C++ exceptions internally and 100% catch/translate them to `ofsn_status_t` at the C API glue boundary.
+- **P3 / P6 / P13 (ABI, Allocator & Value Boundaries)**: Pure C ABI `1.0.0` (`ofsn_*`) is the sole native binary boundary across all 59 native packages. Distinguishing product `3.0.0` from C ABI `1.0.0`, `ofsn_alloc.h` provides both `ofsn_alloc`/`ofsn_free` and the v2 allocator quartet (`ofsn_malloc`/`ofsn_calloc`/`ofsn_realloc`/`ofsn_free`); v3.0.0 Header-Only C++ SDK and WASM Runtime uniformly use `ofsn_alloc`/`ofsn_free`, never mixing host `malloc`, WASM `_malloc`, or C++ `new/delete`. Complex values cross boundaries as canonical UTF-8 JSON.
+- **P14 (Zero-Trust Capabilities)**: Sensitive operations declare `attributes.requires` in `.ofsl.ts` and validate a physical-`binaryUnit`-scoped `ofsn_context_t` on every call.
+- **Read-Only Vendored Dependencies**: Upstream source under `third_party/` must never be patched directly; `mariadb-connector-c` (`LGPL-2.1-or-later`) is strictly dynamically linked (`libmariadb`); `third_party/xz` compiles only its `0BSD` `liblzma` subset (`cmake/ofsl-lzma.cmake`).
 
-## 41 Active Profiles & 81 Contract Units
+## 41 Active Profiles, Package Names & 81 Contract Units
 
-- `ofstd` (14 units): `foundation`, `numeric`, `math`, `binary`, `memory_buffer`, `text_codec`, `collections`, `time`, `deterministic_random`, `atomic`, `synchronization`, `execution`, `debug`, `text_utils`
-- Extended collections & async (4): `collections_concurrent`, `json`, `execution_channel`, `execution_timer`
-- Cryptography & PQC (4 profiles / 9 units): `crypto` (`crypto_primitives`, `crypto_symmetric`, `crypto_asymmetric`, `crypto_stream`, `crypto_otp`, `crypto_jose`), `crypto_gm`, `crypto_pqc` (FIPS 203 ML-KEM / FIPS 204 ML-DSA / FIPS 205 SLH-DSA), `crypto_x509`
-- Networking (6 profiles / 10 units): `network` (`network_capability`, `network_dns`, `network_tcp`, `network_udp`, `network_cidr`), `network_http` (HTTP/1.1 & HTTP/2), `network_websocket`, `network_server`, `network_quic` (HTTP/3 & QUIC), `network_tls`
-- Data & Config (4): `database` (SQLite3 + OPFS + dynamic MariaDB), `storage`, `cache`, `config`
-- Filesystem (3 profiles / 7 units): `filesystem` (`filesystem_io`, `filesystem_meta`, `filesystem_watch`, `filesystem_lock`, `filesystem_glob`), `filesystem_acl`, `filesystem_mmap`
-- System, Hardware & App Platform (8 profiles / 16 units): `platform`, `secret_store` (`secret_store`, `device_biometrics`, `hardware_keystore`), `app_shell` (`app_shell`, `app_lifecycle`, `app_connectivity`, `app_permissions`, `app_deeplink`), `hardware` (`hardware`, `hardware_attestation`, `hardware_peripherals`), `device_identity`, `process`, `terminal`, `ipc`
-- Formats, Text & Compression (8 profiles / 13 units): `format` (`format_csv`, `format_xml`, `format_html`, `format_toml_ini`, `format_cbor`, `format_msgpack`), `intl`, `language`, `regexp`, `uri`, `compression`, `compression_xz_bzip2`, `archive`
-- ID & Observability (3): `id` (`id_snowflake`), `logger`, `observability`
+- `@openfsn/ofstd` (`ofstd`, 14 units): `foundation`, `numeric`, `math`, `binary`, `memory_buffer`, `text_codec`, `collections`, `time`, `deterministic_random`, `atomic`, `synchronization`, `execution`, `debug`, `text_utils`
+- Extended collections & async (`@openfsn/ofsl-{collections-concurrent,json,execution-channel,execution-timer}`, 4): `collections_concurrent`, `json`, `execution_channel`, `execution_timer`
+- Cryptography & PQC (`@openfsn/ofsl-{crypto,crypto-gm,crypto-pqc,crypto-x509}`, 4 profiles / 9 units): `crypto_primitives`, `crypto_symmetric`, `crypto_asymmetric`, `crypto_stream`, `crypto_otp`, `crypto_jose`, `crypto_gm`, `crypto_pqc` (FIPS 203 ML-KEM / FIPS 204 ML-DSA / FIPS 205 SLH-DSA), `crypto_x509`
+- Networking (`@openfsn/ofsl-{network,network-http,network-websocket,network-server,network-quic,network-tls}`, 6 profiles / 10 units): `network_capability`, `network_dns`, `network_tcp`, `network_udp`, `network_cidr`, `network_http` (HTTP/1.1 & HTTP/2), `network_websocket`, `network_server`, `network_quic` (HTTP/3 & QUIC), `network_tls` (+ `ofsl-network-runtime` native `libuv` runtime)
+- Data & Config (`@openfsn/ofsl-{database,storage,cache,config}`, 4): `database` (SQLite3 + OPFS + dynamic `libmariadb`), `storage`, `cache`, `config`
+- Filesystem (`@openfsn/ofsl-{filesystem,filesystem-acl,filesystem-mmap}`, 3 profiles / 7 units): `filesystem_io`, `filesystem_meta`, `filesystem_watch`, `filesystem_lock`, `filesystem_glob`, `filesystem_acl`, `filesystem_mmap`
+- System, Hardware & App Platform (`@openfsn/ofsl-{platform,secret-store,app-shell,hardware,device-identity,process,terminal,ipc}`, 8 profiles / 16 units): `platform`, `secret_store`, `device_biometrics`, `hardware_keystore`, `app_shell`, `app_lifecycle`, `app_connectivity`, `app_permissions`, `app_deeplink`, `hardware`, `hardware_attestation`, `hardware_peripherals`, `device_identity`, `process`, `terminal`, `ipc`
+- Formats, Text & Compression (`@openfsn/ofsl-{format,intl,language,regexp,uri,compression,compression-xz-bzip2,archive}`, 8 profiles / 13 units): `format_csv`, `format_xml`, `format_html`, `format_toml_ini`, `format_cbor`, `format_msgpack`, `intl`, `language`, `regexp`, `uri`, `compression`, `compression_xz_bzip2`, `archive`
+- ID & Observability (`@openfsn/ofsl-{id,logger,observability}`, 3): `id_snowflake`, `logger`, `observability`
 - Internal verification unit (1): `composite`
+
+## Runnable Demos & Browser Test Pages
+
+- `examples/network-v2/chat/` — Full HTTP + WebSocket Chat Demo (Native C++ Server/Client + `examples/network-v2/chat/web/index.html`)
+- `tests/crypto/browser/wasm-smoke.html` — Browser Cryptography WASM Smoke Test Page
+- `tests/config/browser/wasm-typed-sdk.html` & `tests/uri/browser/wasm-typed-sdk.html` — Browser Typed SDK Test Pages
+- `examples/quickstart/` — Minimal Node ESM/WASM & C++ Native Consumer Example
+- `examples/ofstd-v2/` — OFSTD 11-Unit Per-Package TS/Web/C++ Standalone Examples
+- `examples/platform-v2/` & `examples/id_snowflake-v2/` — Platform Zero-Trust Permissions, Browser Parity & Snowflake ID Examples
 
 ## Key Files & Specifications
 
-- [README (English)](README.md): Full project overview, examples, platform matrix, quick start & FAQ
-- [README (简体中文)](README.zh-CN.md): Complete Chinese documentation and guide
+- [README (English)](README.md) & [README (简体中文)](README.zh-CN.md): Full product pages, code examples, platform matrix & FAQ
 - [Product Config](openfsn.package.json): Authoritative version (`3.0.0`), directory slots & 41 `activeProfiles`
-- [Module Registry](ofsl/registry/modules.json): Authoritative registry of all 81 contract units, 38 `binaryUnit`s and SDK compositions
-- [Error Registry](ofsl/registry/errors.json): Authoritative global & module error codes
-- [SDK Target Registry](ofsl/registry/sdk-targets.json): Authoritative active SDK target definitions
-- [Architecture Spec](docs/architecture/OFSL-Architecture.md): Core architecture, H1–H5 & P1–P15 constraints
-- [Core & Memory Spec](docs/architecture/OFSL-Core.md): Types, memory boundaries & capability model
-- [DSL Spec](docs/architecture/SPEC-DSL.md): Restricted TypeScript `.ofsl.ts` grammar & annotations
-- [IDL & IR Spec](docs/architecture/SPEC-IDL-IR.md): Internal IR & stable external IDL contracts
-- [Compiler & Generator Spec](docs/architecture/SPEC-Compiler.md): Lowering pipeline & template rules
-- [C ABI Spec](docs/architecture/SPEC-CAPI.md): `ofsn_*` ABI, allocators & error status contracts
-- [SDK Spec](docs/architecture/SPEC-SDK.md): Pure SDK layout (`ts/`, `js/`, `types/{default,web}/`) & Header-Only C++20 SDK surface
-- [Runtime & PAL Spec](docs/architecture/SPEC-Runtime-PAL.md): WASM runtime & platform abstraction layer
-- [RFC-0055 (`binaryUnit` Model)](docs/rfc/RFC-0055-binary-unit-model-and-h3-p9-boundary-revision.md): `binaryUnit` isolation boundary & zero public third-party symbols
-- [RFC-0064 (v3.0.0 Architecture Decision)](docs/rfc/RFC-0064-v3-header-only-zero-stl-cpp-sdk-and-api-v2.md): Header-Only zero-STL `noexcept` C++ SDK, pure C ABI `1.0.0`, & API Catalog v2
-- [Plan0052 (v3.0.0 Implementation Plan)](docs/_tooling/plan/0052-v3-header-only-cpp-sdk-api-v2-and-native-closure-plan.md): Five-batch v3.0.0 rollout, unified CMake speedup & tri-platform verification receipts
-- [v3.0.0 C ABI & Header-Only C++ SDK Consumer Guide](docs/_tooling/universal/0002-ofsc-v3-c-abi-consumer-guide.md): Pure C ABI `1.0.0`, zero-exception C++20 SDK, API Catalog v2 & 2.25.1 -> 3.0.0 migration
-- [Security Hardening Baseline](docs/_cross-module/spec/0003-ofsl-security-hardening-and-limits-baseline.md): Threat model, SSRF guards, limits & sanitizer gates
-- [Development Index](docs/development/README.md): Module plans & engineering gates
-- [License & Compliance](LICENSE): Apache-2.0 text; see [NOTICE](NOTICE) and [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES)
-- [Security Policy](SECURITY.md) & [Contributing Guide](CONTRIBUTING.md)
+- [Module Registry](ofsl/registry/modules.json): Authoritative registry of 81 contract units, 38 `binaryUnit`s & SDK compositions
+- [Error Registry](ofsl/registry/errors.json) & [SDK Target Registry](ofsl/registry/sdk-targets.json): Authoritative errors & active targets (`ts`, `cpp_sdk`)
+- [Architecture Spec](docs/architecture/OFSL-Architecture.md) & [Core Spec](docs/architecture/OFSL-Core.md): H1–H5, P1–P15, memory & capability model
+- [DSL Spec](docs/architecture/SPEC-DSL.md) · [IDL & IR Spec](docs/architecture/SPEC-IDL-IR.md) · [Compiler Spec](docs/architecture/SPEC-Compiler.md) · [C ABI Spec](docs/architecture/SPEC-CAPI.md) · [SDK Spec](docs/architecture/SPEC-SDK.md) · [Runtime & PAL Spec](docs/architecture/SPEC-Runtime-PAL.md)
+- [RFC-0055 (`binaryUnit` Model)](docs/rfc/RFC-0055-binary-unit-model-and-h3-p9-boundary-revision.md) & [RFC-0064 (v3.0.0 Architecture Decision)](docs/rfc/RFC-0064-v3-header-only-zero-stl-cpp-sdk-and-api-v2.md)
+- [Plan0052 (v3.0.0 Implementation Plan)](docs/_tooling/plan/0052-v3-header-only-cpp-sdk-api-v2-and-native-closure-plan.md)
+- [v3.0.0 C ABI & Header-Only C++ SDK Consumer Guide](docs/_tooling/universal/0002-ofsc-v3-c-abi-consumer-guide.md)
+- [Security Hardening Baseline](docs/_cross-module/spec/0003-ofsl-security-hardening-and-limits-baseline.md) & [Development Index](docs/development/README.md)
+- [License & Compliance](LICENSE) · [NOTICE](NOTICE) · [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES) · [SECURITY.md](SECURITY.md) · [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Standalone Verification Commands
 
-- `npm install && npm run build:packages` — Install dependencies and build first-party TypeScript workspace packages
-- `npm run validate:schema` — Validate JSON Schemas, registries, IR, and IDL
-- `npm run check:compiler` — Verify deterministic `.ofsl.ts` → IR/IDL compilation
-- `npm run check:generator` — Verify deterministic IDL → C ABI / Header-Only C++20 SDK / TS SDK / WASM emission
-- `npm run check:package-metadata` — Validate `openfsn.package.json`, `package.json` sync & delivery tests
-- `npm run test` — Run executable contract test suite
-- `npm run ci:tooling` — Run full tooling CI (no C++/WASM toolchain required)
-- `node scripts/quality/verify-v3-native-packages.mjs` — Verify all 59 native v3.0.0 packages (0 static wrappers, 0 STL/exceptions in 1,748 headers, API v2, C11, C++20 `-fno-exceptions`/`/EHs-c-`, Win 4-CRT matrix; supports `--platform win32|linux`)
-- `node --test tests/release/v3NativeNoExceptionSmoke.test.mjs` — Run executable `node:test` suite for v3.0.0 zero-exception native smoke & negative static-scan gates
-- `npm run build:profiles -- --profile ofstd --profile crypto --output-target web` — Build selected Web/WASM profiles
-- `npm run build:profiles -- --profile ofstd --profile filesystem --output-target linux-x64` — Build selected Linux Native profiles
+- `npm install && npm run build:packages` — Install dependencies & build workspace packages
+- `npm run validate:schema && npm run check:compiler && npm run test` — Validate 188 JSON + 21 schemas, match 81 module pairs, run 49 executable contract tests
+- `npm run check:generator && npm run ci:tooling` — Verify deterministic IDL emission & full tooling CI (no C++/WASM toolchain required)
+- `npm run build:wasm && npm run test:crypto-wasm` / `npm run test:crypto-wasm-browser` — Build & test crypto WASM in Node/Browser
+- `npm run build:native && npm run test:crypto-native` / `npm run test:network-http2-e2e` — Build & test Native C++20 crypto core / HTTP/1.1 & HTTP/2 E2E
+- `node scripts/quality/verify-v3-native-packages.mjs --version 3.0.0` — Verify all 59 native v3.0.0 packages (0 static wrappers, 1,748 headers 0 STL/exceptions, API v2, C11, C++20 `-fno-exceptions`/`/EHs-c-`, Win 4-CRT; `--platform win32|linux`)
+- `node --test tests/release/v3NativeNoExceptionSmoke.test.mjs` — Executable `node:test` wrapper for v3.0.0 zero-exception native smoke & negative static gates
+- `npm run build:profiles -- --profile ofstd --profile crypto --output-target web` — Build selected Web/WASM profiles (use `'--'` in PowerShell + npm 10)
