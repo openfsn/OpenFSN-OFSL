@@ -57,7 +57,7 @@ datetime: "2026-11-27T09:20:00+08:00"
 ### background [背景]
 > 要求：说明文档产生的上下文、触发条件或已有事实基础。
 
-用户要求 `storage` / `logger` / `language` 按 `crypto` 流程推进。经边界裁定：`storage` 在 v2 白名单内且 **Phase1 契约已落地**（DSL / IR / IDL / `modules.json` / stub C++ Core / smoke 向量骨架）；`logger` / `language` 不在白名单，见 [`docs/_cross-module/plan/0001-commons-logger-language-ofsl-boundary.md`](../../_cross-module/plan/0001-commons-logger-language-ofsl-boundary.md)。
+用户要求 `storage` / `logger` / `language` 按 `crypto` 流程推进。经边界裁定：`storage` 在 v2 白名单内且 **Phase1 契约已落地**（DSL / IR / IDL / `modules.json` / stub C++ Core / smoke 向量骨架）；原 `logger` / `language` 边界历史文档（`0001-commons-logger-language-ofsl-boundary`）已清理。
 
 Commons 侧 `@openfsn/security` 的 `secure-storage` 当前经 **OFSL `crypto` KDF** 派生密钥，语义是「Commons 适配层 + crypto 原语」，**不等于** OFSL `storage` v2 的加密 KV 契约；Phase4 须单独桥接并冻结 parity 向量。
 

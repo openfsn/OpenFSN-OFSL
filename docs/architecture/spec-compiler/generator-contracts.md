@@ -136,7 +136,7 @@ Generator 从 `ofsl/idl/<unit>/<unit>.json` 读取后，**为每个普通契约�
 **注册表扩展路径（强制）**：
 
 - 当前默认 emit 集为 C API / Native / WASM always-emit 与 active Generator target `ts` / `cpp_sdk`；JavaScript 由 TypeScript 派生。Node / PHP / Java / Python 的模板、adapter 与 pack 描述可作为 frozen compatibility 资产保留，显式 `include-frozen` 入口才可选择；它们默认不得进入 `generate` / `build` / `test` / `matrix` / `pack` / `materialize` / `release`。所有物理 SDK 路径仍 **MUST** 在 `ofsl/registry/sdk-targets.json` 登记，并由 `ofsl/registry/modules.json` 声明模块启用子集后，Generator **只读注册表** 展开模板，**禁止**在 `generate-from-idl.mjs` 内联维护第二份清单。
-- 字段级规则见 [sdk-target-registry.md](sdk-target-registry.md)；开发步骤见 `docs/development/SDK-Target-Registry-Development.md`。
+- 字段级规则与注册表边界唯一见 [sdk-target-registry.md](sdk-target-registry.md)。
 
 Module Delivery Profile 的 `coreBinding` 只控制 C ABI glue 到唯一 Core 的生成期调用形态，字段 owner、默认值、受限支持域与 fail-closed 规则唯一见 [sdk-target-registry.md](sdk-target-registry.md) `coreBindingContract`。Generator 必须沿 `modules.json → loader → CLI emit job → emit context → shared C ABI body` 单向传递；缺省 `method_value` 不得改变既有生成内容，显式 `direct_status` 不得新增 target、templateGroup、C ABI、私有模板或第二 registry。
 
@@ -274,6 +274,7 @@ RFC-0014 的共享 scalar/enum/result bridge、active target closure 和 shadow 
 ## versionHistory [版本记录]
 > 要求：按时间倒序记录版本号、日期（YYYY-MM-DD）和变更摘要。
 
+- 1.10 | 2027-01-02 | 移除已退役清理的 `SDK-Target-Registry-Development.md` 引用，统一指向 `sdk-target-registry.md`。
 - 1.9 | 2026-08-23 | 对齐 RFC-0019：默认 Generator pipeline 收敛到 active `ts` / `cpp_sdk` 与 C ABI/Native/WASM，保留 frozen target 模板的显式机械一致性规则。
 - 1.8 | 2026-08-14 | 同步 module coreBinding 的单链投影、默认兼容与禁止新增target/templateGroup/ABI/私有模板/registry边界。
 - 1.7 | 2026-08-13 | 同步 RFC-0014：固定共享 scalar/enum/result bridge、六 target closure与禁止capability私有投影。

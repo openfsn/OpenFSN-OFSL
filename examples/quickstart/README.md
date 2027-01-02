@@ -1,6 +1,6 @@
 # OFSL 包与库最小使用示例
 
-本目录供使用者直接复制文件。完整说明见[消费者手册](../../docs/root/universal/0004-ofsl-package-consumer-handbook.md)，无需阅读 Compiler、Generator 或 Core 实现。
+本目录供使用者直接复制文件。完整说明见 [v3.0.0 C ABI 与零异常 C++ SDK 消费说明](../../docs/_tooling/universal/0002-ofsc-v3-c-abi-consumer-guide.md) 与[项目说明](../../README.zh-CN.md)，无需阅读 Compiler、Generator 或 Core 实现。
 
 ## Node ESM / WASM
 

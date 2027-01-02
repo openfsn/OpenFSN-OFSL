@@ -4,9 +4,9 @@
 
 ## 应用使用者先读
 
-直接使用已交付 npm 包或 C++ 库时，从[消费者手册](../../docs/root/universal/0004-ofsl-package-consumer-handbook.md)开始。手册提供安装、完整 ESM/WASM 调用、授权资源收尾、消费者 CMake 和 DLL 部署，不要求克隆本仓库或读取这些 runner 的实现。
+直接使用已交付 npm 包或 C++ 库时，从 [v3.0.0 C ABI 与零异常 C++ SDK 消费说明](../../docs/_tooling/universal/0002-ofsc-v3-c-abi-consumer-guide.md) 与[项目说明](../../README.zh-CN.md)开始。说明提供安装、ESM/WASM 调用、消费者 CMake 和 DLL 部署，不要求克隆本仓库或读取这些 runner 的实现。
 
-本目录保留逐包案例源码作为参考；下面的 npm scripts 是维护 OFSL 的开发验收 runner，并非安装包自带命令。TypeScript/Web runner 仍使用历史 `dist/sdk` 布局；C++ runner 读取当前 Windows x64 输出布局。新手使用手册中的公开包调用即可。
+本目录保留逐包案例源码作为参考；下面的 npm scripts 是维护 OFSL 的开发验收 runner，并非安装包自带命令。TypeScript/Web runner 仍使用历史 `dist/sdk` 布局；C++ runner 读取当前 Windows x64 输出布局。新手按说明中的公开包调用即可。
 
 ## 包清单与隔离
 

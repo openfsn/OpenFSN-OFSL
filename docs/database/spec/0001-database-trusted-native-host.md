@@ -192,7 +192,7 @@ database 仍为 staged。只在原显式 `database-native-validation`、standalo
 ### progressSummary [进度摘要]
 > 要求：概述已完成、进行中和待处理的关键状态。
 
-Windows x64（`c8fd2098`）与 Linux x64（`23a7fada`）均已完成 15 包固定槽封版（0 路径泄漏，保留 2.8.3）并通过 G5 独立离线 CMake 跨进程写入/读回与撤权拒绝实测（Linux `9p` 拒绝、`tmpfs`/`ext4` 通过），同时修正 `tests/database/native/public_consumer.cpp` 布尔编码。历史原件见[验收报告](../report/0001-sqlite-deadline-and-consumer-evidence.md)；D05/D08、arm64 与 MySQL 保持原门。
+Windows x64（`c8fd2098`）与 Linux x64（`23a7fada`）均已完成 15 包固定槽封版（0 路径泄漏，保留 2.8.3）并通过 G5 独立离线 CMake 跨进程写入/读回与撤权拒绝实测（Linux `9p` 拒绝、`tmpfs`/`ext4` 通过），同时修正 `tests/database/native/public_consumer.cpp` 布尔编码。历史 0001 验收报告已清理；D05/D08、arm64 与 MySQL 保持原门。
 
 ## versionHistory [版本记录]
 > 要求：按时间倒序记录版本号、日期（YYYY-MM-DD）和变更摘要。

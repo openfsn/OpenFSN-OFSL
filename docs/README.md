@@ -5,8 +5,8 @@ protocol: aiep@1.0
 template: UniversalV1
 status: active
 module: docs
-version: "1.4"
-datetime: "2026-06-06T21:26:04+08:00"
+version: "1.5"
+datetime: "2027-01-02T09:15:00+08:00"
 ---
 
 # title [OFSL 包与库消费者手册、开发指南、架构规范及受管治理文档的分类导航入口]
@@ -65,7 +65,7 @@ datetime: "2026-06-06T21:26:04+08:00"
 
 | 任务 | 入口 |
 |---|---|
-| npm/TypeScript/WASM、预编译 C++ 库、OFSC 6.3 接手 | [消费者手册](root/universal/0004-ofsl-package-consumer-handbook.md) |
+| npm/TypeScript/WASM、Header-Only C++20 SDK 与 OFSC v3 接手 | [OFSC v3 消费指南](_tooling/universal/0002-ofsc-v3-c-abi-consumer-guide.md) |
 | 可复制的 OpenFSN 文档结构与检查清单 | [消费者文档模板](_tooling/universal/0001-package-consumer-documentation-template.md) |
 | 逐包源码参考与仓库 runner 的适用前提 | [OFSTD 示例](../examples/ofstd-v2/README.md) |
 
@@ -75,11 +75,10 @@ datetime: "2026-06-06T21:26:04+08:00"
 | 顺序 | 文档 / 目录 | 用途 |
 |---|---|---|
 | 1 | `AGENTS.md` | 项目级角色、启动规程、输出格式与架构红线摘要 |
-| 2 | `.codex/config.toml` / `.codex/hooks.json` | 项目本地 Codex 启动与回执约束 |
-| 3 | `docs/architecture/OFSL-Architecture.md` | 架构 mental model、主链路、H1-H5、P1-P15、任务路由 |
-| 4 | `docs/architecture/OFSL-Core.md` | 通用语义规则：类型、内存、错误、Pass、SDK 路径、权限 |
-| 5 | 任务相关 `docs/architecture/SPEC-*.md` / `META-*.md` | 字段级、目录、C API、SDK、Runtime、验收、治理规则 |
-| 6 | `docs/development/README.md` 与对应开发指南 | 将架构 SSOT 映射到可执行开发、测试、审查与完成证据 |
+| 2 | `docs/architecture/OFSL-Architecture.md` | 架构 mental model、主链路、H1-H5、P1-P15、任务路由 |
+| 3 | `docs/architecture/OFSL-Core.md` | 通用语义规则：类型、内存、错误、Pass、SDK 路径、权限 |
+| 4 | 任务相关 `docs/architecture/SPEC-*.md` / `META-*.md` | 字段级、目录、C API、SDK、Runtime、验收、治理规则 |
+| 5 | `docs/development/README.md` 与对应开发指南 | 将架构 SSOT 映射到可执行开发、测试、审查与完成证据 |
 
 **子目录地图**
 
@@ -89,9 +88,7 @@ datetime: "2026-06-06T21:26:04+08:00"
 | `docs/development/` | 开发、修复、测试、审查与验收执行指南 | `docs/development/README.md` |
 | `docs/rfc/` | 架构变更、模块边界、ABI / IDL Schema、权限或发布门禁的治理决策 | `docs/rfc/README.md` |
 | `docs/ci/` | 本地 CI、hook、gate 与开发期架构守门方案 | `docs/ci/OFSL-CI-MVP.md` |
-| `docs/collaboration/` | 多协作者态势文档：日志（已发生）、任务队列（待办）、进度表（落地对账）、教训库（踩坑） | `docs/collaboration/Dev-Log.md` |
-| `docs/feedback/` | 跨项目反馈：OFSL 作为宿主对外部工具（AIAudit 等）的黑盒问题报告 | `docs/feedback/AIAudit-Blackbox-Feedback.md` |
-
+| `docs/root/` | 根级日志、进度、任务清单与教训共享索引 | `docs/root/progress/0000-index-progress.md` |
 ## appendix [附录]
 > 要求：放置长 JSON、数据表、规范原文、代码块等不适合放在正文的补充材料。多项时用 ### subId [本地化标题] 区分。
 
@@ -104,7 +101,7 @@ datetime: "2026-06-06T21:26:04+08:00"
 | C API / ABI / Runtime / SDK / WASM | `OFSL-Core.md` -> `SPEC-CAPI.md` / `SPEC-SDK.md` / `SPEC-Runtime-PAL.md` | 必须区分 Native 与 WASM 双轨，不得混称生成器与编译器边界 |
 | 命名、目录结构、Code Review 红线 | `OFSL-Architecture.md` -> `SPEC-Repo.md` | 目录调整和文档入口维护必须保持目标态目录一致 |
 | 开发、修复、测试、验收 | 架构路由文档 -> `docs/development/README.md` | 开发指南不替代架构 SSOT，只提供执行顺序与完成证据 |
-| RFC、发布、baseline、audit report | `OFSL-Architecture.md` -> `META-Governance-Release.md` / `META-Acceptance.md` | 触发 RFC 的变更必须引用 `status: Accepted` 的 RFC |
+| RFC、发布、baseline、audit report | `OFSL-Architecture.md` -> `META-Governance-Release.md` / `META-Acceptance.md` | 触发 RFC 的变更必须引用 `status: accepted` 的 RFC |
 | 本地 gate / hook / CI | `OFSL-Architecture.md` -> `SPEC-Repo.md` -> `docs/ci/OFSL-CI-MVP.md` | 本地 CI 是架构守门层，不是第二套编译器 |
 
 ### maintenance [维护规则]
@@ -125,36 +122,32 @@ datetime: "2026-06-06T21:26:04+08:00"
 | 类型、内存、错误、Pass、权限 | `docs/architecture/OFSL-Core.md` |
 | 目录、命名、红线 | `docs/architecture/SPEC-Repo.md` |
 | 开发指南入口 | `docs/development/README.md` |
-| 执行卡模板 | `docs/development/Module-Feature-Execution-Card-Template.md` |
+| v3.0.0 OFSC 消费指南 | `docs/_tooling/universal/0002-ofsc-v3-c-abi-consumer-guide.md` |
 | RFC 模板 | `docs/rfc/templates/rfc-template.md` |
 | 本地 CI 目标方案 | `docs/ci/OFSL-CI-MVP.md` |
-| 已发生了什么（日志） | `docs/collaboration/Dev-Log.md` |
-| 接下来做什么（任务队列） | `docs/collaboration/Task-Queue.md` |
-| 落地到哪了（进度对账） | `docs/collaboration/Progress.md` |
-| 别再踩的坑（教训库） | `docs/collaboration/Lessons.md` |
-| AIAudit 系统问题反馈 | `docs/feedback/AIAudit-Blackbox-Feedback.md` |
-
+| 根级共享索引（日志/进度/任务） | `docs/root/progress/0000-index-progress.md` |
 ## currentStatus [当前状态]
 > 要求：说明当前所处阶段、当前目标和进度摘要，方便读者判断文档时效性。
 
 ### stage [阶段]
 > 要求：说明文档或事项当前所处阶段。
 
-active；消费者与维护者分类导航，保留原架构与治理入口。
+active；v3.0.0 消费者与维护者分类导航，保留原架构与治理入口。
 
 ### currentGoal [当前目标]
 > 要求：说明当前阶段正在达成的目标。
 
-从公开包与库完成消费，不要求使用者读取仓库实现；贡献者按任务返回原权威规范。
+为消费者提供 v3.0.0 纯 C ABI / Header-Only C++ SDK / TS-WASM 权威入口，为贡献者保留按任务返回的架构与开发导航。
 
 ### progressSummary [进度摘要]
 > 要求：概述已完成、进行中和待处理的关键状态。
 
-新增消费者手册与可复制文档模板入口，修复既有 UniversalV1 索引格式。S48/F 与 B5 本机验收见 Plan0045；跨平台、OFSC 外部验收和正式 release 后置，导航不扩大验收结论。
+2027-01-02 同步 v3.0.0 文档精简清理：消费者入口切换至 `0002-ofsc-v3-c-abi-consumer-guide.md`，移除已删除的 `.codex/*`、`docs/collaboration/*`、`docs/feedback/*` 与过时模板路由，保留 `docs/root/` 共享索引入口。
 
 ## versionHistory [版本记录]
 > 要求：按时间倒序记录版本号、日期（YYYY-MM-DD）和变更摘要。
 
+- 1.5 | 2027-01-02 | 同步 v3.0.0 文档精简清理：消费者入口改指 `0002-ofsc-v3-c-abi-consumer-guide.md`，移除已删除的 `.codex/*`、`docs/collaboration/*`、`docs/feedback/*` 与旧执行卡模板路由。
 - 1.4 | 2026-06-06 | 子目录地图与快速索引新增 `docs/collaboration/`（日志 / 任务 / 进度 / 教训四份协作文档）与 `docs/feedback/`（AIAudit 黑盒反馈报告）。
 - 1.3 | 2026-06-03 | 迁移为 AIAudit `UniversalV1` 可审计模板，补齐 `protocol` 和带时区 `datetime`。
 - 1.2 | 2026-05-26 | 建立 `docs/` 目录导航、任务路由和维护规则。

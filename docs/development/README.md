@@ -5,8 +5,8 @@ protocol: aiep@1.0
 template: UniversalV1
 status: active
 module: docs
-version: "2.47"
-datetime: "2026-12-28T23:55:00+08:00"
+version: "2.50"
+datetime: "2027-01-02T09:15:00+08:00"
 ---
 # title [OFSL 项目开发文档总索引、流程路由、受管治理与协作入口说明]
 > 要求：用一句话概括文档核心内容。H1 左段固定为 title，方括号内填写简短、可读的本地化标题。
@@ -55,34 +55,29 @@ datetime: "2026-12-28T23:55:00+08:00"
 ## mainContent [正文]
 > 要求：写出本文档的主体内容。必须围绕文档目的展开，至少包含核心事实、关键步骤、设计说明、决策依据、结论或可执行要求中的一种；不要只写占位句、泛泛背景或跳转到参考文档。
 
-**OFSL 开发文档入口**：本文是开发文档导航，不替代 `docs/architecture/OFSL-Architecture.md`、`OFSL-Core.md` 或任何 `SPEC-*` / `META-*`。
+**OFSL 开发文档入口**：本文是开发文档导航，不替代 `docs/architecture/OFSL-Architecture.md`、`OFSL-Core.md` 或 `SPEC-*` / `META-*`。
 
 ---
 
 **1. 文档目的与边界**
 
-本目录把架构 SSOT 转为可执行开发流程；先按任务意图与实际影响选择读取范围，需要架构判断时回到对应真源。不新增 H1-H5/P1-P15，不替代 SPEC。本目录保留历史入口和迁移桥接；新增方案、执行卡或专题仍进入 `docs/<scope>/<type>/...`。
+本目录将架构 SSOT 转为可执行开发流程；按任务意图选读范围，架构判断回真源，不新增 H1-H5/P1-P15、不替代 SPEC；新方案/执行卡入 `docs/<scope>/<type>/...`。
 
-**CI 分层规则**：统一使用 [CI 工作流](../ci/OFSL-CI-MVP.md) §ciLayering 的触发表；纯文档做内容/链接/格式与文档审计，行为变更按实际影响选择现有 profile。用户要求、适用 hook/CI 与正式计划的必需门禁保留；本导航不另维护第二张命令选择表。
+**CI 分层**：见 [CI 工作流](../ci/OFSL-CI-MVP.md) §ciLayering；纯文档做内容/链接/格式与审计，行为按影响选 profile，不另建命令表。
 
 **2. 按任务读取**
 
 | 顺序 | 入口 | 触发条件与用途 |
 |---|---|---|
-| 1 | `AGENTS.md` | 首次项目工作核对角色、输出和路由；已完整读取且未变的内容复用 |
-| 2 | `.codex/config.toml` / `.codex/hooks.json` | 检查存在/缺失与适用设置；文件存在不等于 hook 启用，不自动改设置 |
-| 3 | `docs/architecture/OFSL-Architecture.md` | 架构判断、边界变更及正式验收需引用 H/P 时读取；纯命令复跑不强制全文 |
-| 4 | `docs/architecture/OFSL-Core.md` | 实现/故障涉及通用语义、Pass、内存、SDK 或权限时追加 |
-| 5 | 任务相关 `SPEC-*` / `META-*` | 需要具体字段、目录、C API、SDK 或正式验收/发布规则时读取 |
-| 6 | 本目录对应开发文档 | 开发/修复/审查按任务读对应指南；纯复跑先看 package.json、脚本与失败文件 |
+| 1 | `AGENTS.md` | 首次工作核对角色、输出与路由；未变复用 |
+| 2 | `docs/architecture/OFSL-Architecture.md` | 架构判断、边界变更及验收需引 H/P 时读 |
+| 3 | `docs/architecture/OFSL-Core.md` | 涉及通用语义、Pass、内存、SDK 或权限时追加 |
+| 4 | 任务相关 `SPEC-*` / `META-*` | 需字段、C API、SDK 或验收/发布规则时读 |
+| 5 | 本目录对应开发文档 | 开发/修复/审查按任务读；复跑先看脚本与失败 |
 
-**3. 任务路由**
+**3. 任务路由与 v3.0.0 入口**
 
-任务到开发文档的路由表见 `appendix` 的 `taskRouting` 子节。
-
-执行卡路径矩阵、开发总规则、禁止事项与完成定义见 `appendix` §A–B。
-
----
+路由见 `appendix/taskRouting`，规则见 `appendix` §A–B；**v3.0.0**：[RFC-0064](../rfc/RFC-0064-v3-header-only-zero-stl-cpp-sdk-and-api-v2.md)、[Plan0052](../_tooling/plan/0052-v3-header-only-cpp-sdk-api-v2-and-native-closure-plan.md)、[OFSC v3](../_tooling/universal/0002-ofsc-v3-c-abi-consumer-guide.md)。
 
 ### platformRoute [platform系统API开发入口]
 
@@ -94,10 +89,10 @@ datetime: "2026-12-28T23:55:00+08:00"
 ## appendix [附录]
 > 要求：放置长 JSON、数据表、规范原文、代码块等不适合放在正文的补充材料。多项时用 ### subId [本地化标题] 区分。
 
-当前公开命名与资源生命周期实施见 [Plan0042](../_tooling/plan/0042-v2-public-naming-freeze-optimization-plan.md)，批次推进及验收见 [Plan0045](../_tooling/plan/0045-plan0042-batched-closure-goal-plan.md)。既有批准、阻塞、候选身份和有效证据均以计划最新记录为准；本导航不复制历史 GO，也不解除计划要求的 fresh/完整验收。包与库使用者读 [消费者手册](../root/universal/0004-ofsl-package-consumer-handbook.md)，其他项目参考 [文档模板](../_tooling/universal/0001-package-consumer-documentation-template.md)。
+当前公开命名与资源生命周期实施见 [Plan0042](../_tooling/plan/0042-v2-public-naming-freeze-optimization-plan.md)，批次推进及验收见 [Plan0045](../_tooling/plan/0045-plan0042-batched-closure-goal-plan.md)。既有批准、阻塞、候选身份和有效证据均以计划最新记录为准；本导航不复制历史 GO，也不解除计划要求的 fresh/完整验收。v3.0.0 消费与 API v2 读 [OFSC v3 指南](../_tooling/universal/0002-ofsc-v3-c-abi-consumer-guide.md)（见 [RFC-0064](../rfc/RFC-0064-v3-header-only-zero-stl-cpp-sdk-and-api-v2.md)/[Plan0052](../_tooling/plan/0052-v3-header-only-cpp-sdk-api-v2-and-native-closure-plan.md)），模板参考 [文档模板](../_tooling/universal/0001-package-consumer-documentation-template.md)。
 ### sharedTypeScriptToolchainRoute [同仓 worktree TypeScript 依赖]
 
-同一仓库 detached worktree 显式复用已安装 TypeScript、保持正式 external-managed lane 不变，并隔离 fresh consumer builder-only 来源变量，按 [Plan0044](../_tooling/plan/0044-shared-typescript-link-build-plan.md) 执行。resolver 与 producer/consumer focused 用例、41 项整合测试（41/41、0 skip）及 `ci:tooling`（20 stages PASSED）均通过；正式 clean HEAD pack/materialize/fresh offline consumer gate 尚未执行。
+同一仓库 detached worktree 显式复用已安装 TypeScript、保持正式 external-managed lane 不变，并隔离 fresh consumer builder-only 来源变量，按历史 Plan0044（已完结清理）执行。resolver 与 producer/consumer focused 用例、41 项整合测试（41/41、0 skip）及 `ci:tooling`（20 stages PASSED）均通过；正式 clean HEAD pack/materialize/fresh offline consumer gate 尚未执行。
 
 ### plan0006CanonicalAbiRoute [Plan0006 canonical ABI 路由]
 
@@ -108,61 +103,68 @@ Plan0006 已完成 canonical Context C ABI 切换，并于 2026-09-29 按其受�
 OFSL 独立跨平台稳定版按 [Plan0042](../_tooling/plan/0042-v2-public-naming-freeze-optimization-plan.md) 产品目标、[Plan0045](../_tooling/plan/0045-plan0042-batched-closure-goal-plan.md) 批次验收、[Plan0008](../_tooling/plan/0008-ofsl-consumer-package-and-native-delivery-plan.md) manifest/分发和 [Plan0046](../_tooling/plan/0046-openfsn-ecosystem-config-version-artifact-plan.md) 版本/产物边界推进。依赖仅 OFSC → OFSL；OFSL 不要求 OFSC checkout、源码、程序、配置或接受结果，OFSC 专用适配由下游 owner 实施。通用 Runtime/Provider/权限、manifest、独立消费者、安全断言与 required 平台仍属 OFSL；[Plan0049](../_tooling/plan/0049-runtime-authorization-system-development-plan.md) 的通用权限职责和既有 RFC 安全约束不因移除外部前置而取消。filesystem Plan0005 的现行公开错误验收不重做旧问题，历史V6.3调度不覆盖本边界。
 ### frozen-generator-compatibility [frozen v1 兼容生成器与 CallbackScope 收口]
 
-[Plan0040](../_tooling/plan/0040-ofsl-frozen-generator-compatibility-closure-plan.md) 仅保留为历史记录；其现行兼容入口已由 [RFC-0029](../rfc/RFC-0029-remove-frozen-sdk-targets.md) / [Plan0041](../_tooling/plan/0041-remove-frozen-sdk-targets-plan.md) 取代。当前 Generator active target 仅为 `ts`、`cpp_sdk`，C ABI / Native / WASM 为 always-emit；不得把 Plan0040 或 `--include-frozen` 当作现行命令，也不得据此恢复 retired target、资产、alias、shim 或 fallback。
+历史 Plan0040 / Plan0041（已完结清理）兼容入口已由 [RFC-0029](../rfc/RFC-0029-remove-frozen-sdk-targets.md) 正式取代。当前 Generator active target 仅为 `ts`、`cpp_sdk`，C ABI / Native / WASM 为 always-emit；不得把 Plan0040 或 `--include-frozen` 当作现行命令，也不得据此恢复 retired target、资产、alias、shim 或 fallback。
 
 ### taskRouting [任务路由]
+
+按任务类型查阅下列分组路由表。
+
+#### taskRoutingCore [工作流与主链路]
 
 | 任务 | 开发文档 | 架构锚点 |
 |---|---|---|
 | AI 开发流程、回执、完成声明 | `AI-Development-Workflow.md` | `AGENTS.md`、`OFSL-Architecture.md` |
-| 新增或维护开发文档 | `Development-Doc-Template.md` | `OFSL-Architecture.md`、`SPEC-Repo.md` |
-| 模块 / 功能执行卡体系 | `Execution-Card-Plan.md` | `OFSL-Architecture.md`、`OFSL-Core.md`、`SPEC-Repo.md` |
-| 模块 / 功能执行卡模板 | `Module-Feature-Execution-Card-Template.md` | `Development-Doc-Template.md`、`Testing-Acceptance-Development.md` |
 | 主链路实现加固（Compiler / Generator / Core / CI 风险闭环） | `docs/_tooling/plan/0005-main-pipeline-implementation-hardening-plan.md` | `OFSL-Architecture.md`、`SPEC-Compiler.md`、`SPEC-CAPI.md`、`SPEC-SDK.md` |
 | DSL、AST、IR、Pass、`VerifyIRPass` | `DSL-Compiler-Development.md` | `SPEC-DSL.md`、`SPEC-IDL-IR.md`、`SPEC-Compiler.md` |
 | V2公开命名规则与资源生命周期 | [Plan0042](../_tooling/plan/0042-v2-public-naming-freeze-optimization-plan.md)、[批次验收0045](../_tooling/plan/0045-plan0042-batched-closure-goal-plan.md) | 批准、阻塞与证据时效查计划最新记录；导航不宣称本机、跨平台、OFSC 或 release 已完成。 |
-| JSON IDL 开发与审查 | `IDL-Development.md` | `SPEC-IDL-IR.md`、`META-Acceptance.md` |
-| Generator、模板、`dist/` 产物 | `Generator-Development.md` | `SPEC-Compiler.md`、`SPEC-Repo.md` |
 | C API、C++ Core、runtime header | `CAPI-Core-Development.md` | `SPEC-CAPI.md`、`SPEC-Repo.md` |
-| active SDK、WASM 与 Runtime | `SDK-Runtime-Development.md` | `SPEC-SDK.md`、`SPEC-Runtime-PAL.md`；仅 ts/cpp_sdk active，旧 Node/PHP/Java/Python 章节按 RFC-0029/Plan0041 历史退役边界阅读 |
-| SDK 目标注册表开发 | `SDK-Target-Registry-Development.md` | `spec-compiler/sdk-target-registry.md` |
-| 历史 Java SDK（JNI，已退役） | `Java-SDK-Development.md` | 仅查历史设计；不得作为当前开发入口或恢复 target，现行边界见 RFC-0029 / Plan0041 |
-| 历史 Python SDK（ctypes，已退役） | `Python-SDK-Development.md` | 仅查历史设计；不得作为当前开发入口或恢复 target，现行边界见 RFC-0029 / Plan0041 |
-| 业务层跨平台 adapter 模式 | `docs/_tooling/plan/0006-cross-platform-business-layer-adapter-plan.md` | `OFSL-Architecture.md` P4 / P11、`SPEC-SDK.md` |
-| OFSL宿主中立manifest与独立分发 | [Plan0008](../_tooling/plan/0008-ofsl-consumer-package-and-native-delivery-plan.md) | active ts/cpp_sdk与C ABI/Native/WASM；OFSC消费是下游责任，0007/0006仅作历史场景追溯 |
-| OFSL consumer package / manifest / Native 资产交付 | `docs/_tooling/plan/0008-ofsl-consumer-package-and-native-delivery-plan.md` | `SPEC-SDK.md`、`META-Acceptance.md`、`docs/_tooling/plan/0007-ofsc-consumer-support-plan.md` |
-| SDK 制品共存、精确清理与 active target 构建 | `docs/_tooling/plan/0034-sdk-artifact-coexistence-and-active-target-build-plan.md` | `docs/_tooling/plan/0008-ofsl-consumer-package-and-native-delivery-plan.md`、`RFC-0019-freeze-node-php-java-python-sdk-targets.md` |
-| 构建命令收敛、`build:all` 参数闭合与重复命令门禁 | `docs/_tooling/plan/0035-build-command-convergence-plan.md` | `docs/_tooling/plan/0034-sdk-artifact-coexistence-and-active-target-build-plan.md`、`OFSL-CI-MVP.md` |
+
+#### taskRoutingTargetsAndPlans [SDK 目标与工具链方案]
+
+| 任务 | 开发文档 | 架构锚点 |
+|---|---|---|
+| OFSL宿主中立manifest与独立分发 | [Plan0008](../_tooling/plan/0008-ofsl-consumer-package-and-native-delivery-plan.md) | active ts/cpp_sdk与C ABI/Native/WASM；OFSC消费是下游责任，旧跨仓适配卡已清理 |
+| OFSL consumer package / manifest / Native 资产交付 | `docs/_tooling/plan/0008-ofsl-consumer-package-and-native-delivery-plan.md` | `SPEC-SDK.md`、`META-Acceptance.md` |
+
+#### taskRoutingV2AndTooling [V2 契约、构建与矩阵模板]
+
+| 任务 | 开发文档 | 架构锚点 |
+|---|---|---|
 | OFSL v2 通用类型/DSL/C ABI/机器清单阻塞项 | `docs/_tooling/plan/0037-ofsl-v2-common-contract-foundation-plan.md` | accepted/closed（证据见计划最新记录） |
 | OFSTD v2 Core 优先升级 | `docs/ofstd/plan/0036-ofstd-v2-0-0-breaking-public-surface-upgrade-plan.md` | accepted/closed（历史基线只读，见计划） |
-| OFSTD v2 TypeScript 与 C++ 消费者示例 | `docs/ofstd/plan/0037-ofstd-v2-console-executable-example-plan.md` | active（状态与阻塞见计划最新记录） |
 | OFSL v2 breaking cutover 与唯一final candidate | `docs/_tooling/plan/0038-ofsl-v2-final-candidate-acceptance-plan.md` | 只在`CONTRACT_GREEN+OFSTD_GREEN+MODULES_GREEN`后执行`CUTOVER_READY→CUTOVER_APPLIED→FINAL_GREEN` |
-| OFSL v2 Vault可复用库驱动实战开发、测试与验收 | `docs/_tooling/plan/0039-ofsl-v2-vault-realworld-acceptance-plan.md` | 实战验收边界见计划最新记录 |
 | 通用 codegen kit 抽包与 OFSUI Windows UI codegen 接入 | `docs/_tooling/plan/0009-openfsn-codegen-kit-extraction-plan.md` | `docs/_tooling/plan/0005-main-pipeline-implementation-hardening-plan.md`、`docs/_tooling/plan/0008-ofsl-consumer-package-and-native-delivery-plan.md` |
 | 本地 CI、测试、验收、完成证据 | `Testing-Acceptance-Development.md` | `META-Acceptance.md`、`docs/ci/OFSL-CI-MVP.md` |
 | 矩阵测试（向量 + 薄 Adapter） | `modules/_tooling/matrix-test-framework.md` | `META-Acceptance.md` §15 |
-| 新增公开能力矩阵测试接入模板 | `docs/_tooling/plan/0004-module-capability-matrix-test-template.md` | `modules/_tooling/matrix-test-framework.md`、`SDK-Target-Registry-Development.md` |
-| 模块扩展模板与官方包生态治理 | `docs/_tooling/plan/0011-module-template-and-official-package-ecosystem-plan.md` | `OFSL-Architecture.md` H1-H5 / P1-P15、`SPEC-Repo.md`、`SPEC-SDK.md`、`SPEC-Modules.md` |
+
+#### taskRoutingToolingAndModules [扩展模板与生态模块入口]
+
+| 任务 | 开发文档 | 架构锚点 |
+|---|---|---|
 | ID Snowflake64 模块与通用接入链验证 | `docs/id/plan/0001-id-snowflake-and-module-intake-validation-plan.md` | 方案入口：RFC accepted 前保持 G0 blocked；执行、命令和 verdict 以主计划为准 |
-| OFSC 业务 TypeScript 原生编译跨仓合同与四版本路线 | `docs/_tooling/plan/0012-ofsc-business-native-compilation-plan.md` | `0014` 是 OFSL tooling 执行方案；`0013` / `0015` / `0016` 是合同镜像；真实 OFSC 实现见 sibling repo plan 0003 |
-| OFSL 0.1.0 版本稳定与 OFSC 解阻 | `docs/_tooling/plan/0018-ofsl-version-stability-and-ofsc-unblock-plan.md` | 历史版本稳定与 baseline reset 归档，见计划 |
-| storage v2 模块总览与分阶段计划 | `docs/storage/plan/0001-storage-overview.md` | `SPEC-Modules.md`、`OFSL-Architecture.md` v2 主线；历史总览见 `docs/development/modules/storage/index.md` |
+| storage v2 模块总览与分阶段计划 | `docs/storage/plan/0001-storage-overview.md` | `SPEC-Modules.md`、`OFSL-Architecture.md` v2 主线 |
 | network V2 分版本交付、Provider 迁移与 Web Gateway | `docs/network/plan/0001-network-provider-full-capability-plan.md` | `0002`-`0007`保留V2.1-V2.6历史实施/集成边界；`0008`复用RFC-0007和公开API，以libuv/libcurl/CivetWeb迁移Native Provider并重建2.7.0验收；API/交付/投影/示例SSOT仍为`spec/0001`-`0008` |
-| logger v2 模块（RFC-0004/0046） | `docs/logger/plan/0001-logger-overview.md`、`docs/logger/plan/0002-logger-diagnostic-and-log-kit-plan.md` | `RFC-0004`/`RFC-0046`、`0002-commons-ofsl-facade-bridge.md` |
-| language v2 模块（RFC-0004） | `docs/language/plan/0001-language-overview.md` | `RFC-0004-logger-language-whitelist.md`、`0002-commons-ofsl-facade-bridge.md` |
-| Commons TS 门面 + OFSL SDK 总卡 | `docs/_cross-module/plan/0002-commons-ofsl-facade-bridge.md` | `RFC-0004`、security 0007 桥接模式 |
+| logger v2 模块（RFC-0004/0046） | `docs/logger/plan/0001-logger-overview.md`、`docs/logger/plan/0002-logger-diagnostic-and-log-kit-plan.md` | `RFC-0004`/`RFC-0046` |
+
+#### taskRoutingModulePlans [模块实现与闭环方案]
+
+| 任务 | 开发文档 | 架构锚点 |
+|---|---|---|
+| language v2 模块（RFC-0004） | `docs/language/plan/0001-language-overview.md` | `RFC-0004-logger-language-whitelist.md` |
 | active 独立 profile v2 不兼容升级 | `docs/_cross-module/plan/0003-independent-modules-v2-0-0-breaking-upgrade-plan.md` | `CONTRACT_GREEN+OFSTD_GREEN`前置已闭合，现承接`crypto/filesystem/logger`并只签发`MODULES_GREEN` |
 | OFSL 模块准入、context 与权限策略 | `docs/_cross-module/spec/0001-ofsl-module-intake-and-context-policy.md` | `SPEC-Modules.md`、`SPEC-CAPI.md`、`SPEC-Runtime-PAL.md` |
 | Runtime 授权子系统与权限组 | [Plan0049](../_tooling/plan/0049-runtime-authorization-system-development-plan.md)；历史 [Plan0021](../_tooling/plan/0021-zero-trust-permission-runtime-closure-plan.md) 已 superseded | Plan0049只承接组/策略增量；复用RFC-0031 R1，文件leaf沿Plan0005，现阶段从G0合同准备进入。历史权限闭环不能代替生产隔离或新组验收。 |
-| 权限 SDK wrapper 与 storage 真实 matrix | `docs/_tooling/plan/0022-permission-sdk-storage-runtime-closure-plan.md` | 已完成权限闭环首个真实验收样板；后续作为 filesystem 权限实现输入 |
-| OFSL 边界语义与分层基础设施 | `docs/_tooling/plan/0023-boundary-semantics-support-foundation-plan.md` | UTF-8、Canonical JSON、安全 XML、C++ 缺口准入、C API helper 与显式并发安全的 docs-first 实施入口；代码尚未开始 |
+
+#### taskRoutingClosure [权限、容器与契约落地]
+
+| 任务 | 开发文档 | 架构锚点 |
+|---|---|---|
 | OFSTD v0.1.0–v1.0.0 版本路线 | `docs/_tooling/plan/0024-ofstd-v0-1-0-foundation-ssot-plan.md` | 历史 v0.x–v1.0.0 路线与多平台 receipt 证据归属 Plan0024/0033 |
 | filesystem 实现闭环计划 | `docs/filesystem/plan/0002-filesystem-implementation-closure-plan.md` | RFC-0012 accepted 后的 DSL、Generator、Core、SDK、matrix 与包交付执行卡；Plan 0002 已完成 |
 | filesystem URI/grant/Provider 前置 | `docs/filesystem/plan/0003-filesystem-uri-grant-provider-closure-plan.md` | URI canonicalization、scheme/grant evaluator、受控 Provider smoke 与 87 项 matrix 已完成 |
-| filesystem release / consumer 闭环 | `docs/filesystem/plan/0004-filesystem-release-consumer-closure-plan.md` | 当前 accepted scope 已完成：grant 生命周期、Provider profile、packed consumer、Node native delivery 与 release gate 均有当前证据；正式 npm 发布与跨仓消费不在范围内 |
-| 历史 SDK 注册表与 Java/Python 增量交付方案 | `modules/_tooling/sdk-target-registry-plan.md` | 注册表职责及 E1–E8 仍可参考；Java/Python 交付状态已由 RFC-0029 / Plan0041 退役，不能据此恢复目标 |
-| release / SDK / WASM 全闭环 build | `modules/_tooling/release-build-all-closure.md` | `META-Acceptance.md`、`META-Governance-Release.md` |
 | executable contracts 落地状态 | `SPEC-Executable-Contracts-Implementation.md` | `SPEC-Executable-Contracts.md` |
+
+#### executionCardMatrix [A. 执行卡路径矩阵]
 
 **A. 执行卡路径矩阵**
 
@@ -185,6 +187,8 @@ OFSL 独立跨平台稳定版按 [Plan0042](../_tooling/plan/0042-v2-public-nami
 | `docs/development/modules/<module>/*.md` | 历史业务执行卡路径 | 新卡进入 `docs/<module>/plan/...` |
 | `docs/development/modules/_tooling/*.md` | 历史工具链执行卡路径 | 新卡进入 `docs/_tooling/plan/...` |
 | `docs/development/modules/_cross-module/*.md` | 历史跨模块执行卡路径 | 新卡进入 `docs/_cross-module/plan/...` |
+
+#### devGeneralRules [B–D 开发总规则、禁止项与完成定义]
 
 **B. AI 开发总规则**
 
@@ -215,12 +219,10 @@ OFSL 独立跨平台稳定版按 [Plan0042](../_tooling/plan/0042-v2-public-nami
 |---|---|---|
 | 1 | 本目录有总入口 | 存在 `docs/development/README.md` |
 | 2 | AI 工作流有独立文档 | 存在 `AI-Development-Workflow.md` |
-| 3 | 新开发文档有统一模板 | 存在 `Development-Doc-Template.md` |
-| 4 | 主链路各开发面均有指南 | DSL/Compiler、IDL、Generator、C API/Core、SDK/Runtime、Testing/Acceptance 均覆盖 |
-| 5 | 每份文档标注 SSOT 来源 | 文档顶部或前置阅读表可查 |
-| 6 | 每份文档区分真实 gate 与目标态 | 不把未落地能力写成完成 |
-| 7 | 模块 / 功能执行卡有方案和模板 | 存在 `Execution-Card-Plan.md` 与 `Module-Feature-Execution-Card-Template.md` |
-| 8 | 后续执行卡有固定路径 | 使用 `docs/<scope>/plan/<capability>.md`；`<scope>` 为白名单模块名或 `_tooling` / `_cross-module` |
+| 3 | 主链路各开发面均有指南 | DSL/Compiler、IDL、C API/Core、Testing/Acceptance 及架构 SPEC 均覆盖 |
+| 4 | 每份文档标注 SSOT 来源 | 文档顶部或前置阅读表可查 |
+| 5 | 每份文档区分真实 gate 与目标态 | 不把未落地能力写成完成 |
+| 6 | 后续执行卡有固定路径 | 使用 `docs/<scope>/plan/<capability>.md`；`<scope>` 为白名单模块名或 `_tooling` / `_cross-module` |
 
 ---
 
@@ -244,7 +246,7 @@ tooling pack 的受保护目标拒绝及恢复按正式 output owner 处理；�
 
 ### librarySdkConvenienceOptionalServiceRoute [模块交付配置与 SDK 易用性开发方案]
 
-[Plan0048](../_tooling/plan/0048-library-sdk-convenience-and-optional-service-development-plan.md) 是模块交付配置与 SDK 易用性的唯一增量实施方案入口（draft）：默认 SDK/库、模块声明可选组件、根配置选择交付、安装阶段才部署服务。2026-10-21 已获用户恢复开发、测试和验收授权；实例级纯计算 teardown 见 [RFC-0032](../rfc/RFC-0032-wasm-instance-pure-resource-teardown.md)，文件可信授权与条件服务仍各自准入；消费便利、元数据及纯计算资源已有本机实现和验收，整体未闭合。[Plan0008](../_tooling/plan/0008-ofsl-consumer-package-and-native-delivery-plan.md) 分发链、[Plan0047](../_tooling/plan/0047-consumer-documentation-and-open-source-handoff-plan.md) 文档与 [Plan0005](../_cross-module/plan/0005-filesystem-original-chain-cross-platform-plan.md) SHA/文件完整目标的 owner 不变；导航不表示产品、安全或 release 验收完成。
+[Plan0048](../_tooling/plan/0048-library-sdk-convenience-and-optional-service-development-plan.md) 是模块交付配置与 SDK 易用性的唯一增量实施方案入口（draft）：默认 SDK/库、模块声明可选组件、根配置选择交付、安装阶段才部署服务。2026-10-21 已获用户恢复开发、测试和验收授权；实例级纯计算 teardown 见 [RFC-0032](../rfc/RFC-0032-wasm-instance-pure-resource-teardown.md)，文件可信授权与条件服务仍各自准入；消费便利、元数据及纯计算资源已有本机实现和验收，整体未闭合。[Plan0008](../_tooling/plan/0008-ofsl-consumer-package-and-native-delivery-plan.md) 分发链、历史 Plan0047（已清理） 文档与 [Plan0005](../_cross-module/plan/0005-filesystem-original-chain-cross-platform-plan.md) SHA/文件完整目标的 owner 不变；导航不表示产品、安全或 release 验收完成。
 
 ### runtimeAuthorizationRoute [Runtime授权子系统与权限组开发入口]
 
@@ -253,7 +255,7 @@ tooling pack 的受保护目标拒绝及恢复按正式 output owner 处理；�
 文件同步错误与关闭终态以 [filesystem Plan0005](../filesystem/plan/0005-filesystem-public-error-contract-plan.md) 为本批唯一方案和验收入口；OFSC 接入仍由其 owner 完成。
 ### moduleExtensionRoute [新增模块接入入口]
 
-沿[模块扩展规范](../_tooling/plan/0011-module-template-and-official-package-ecosystem-plan.md#moduletemplate-模块扩展模板)增量接入。Crypto 的当前注册与代码为示例，历史方案列出的退役 SDK 和旧目录不作为本轮输入。下表只定位各环的原 owner。
+沿原模块扩展规范（Plan0011 已清理）增量接入。Crypto 的当前注册与代码为示例，历史方案列出的退役 SDK 和旧目录不作为本轮输入。下表只定位各环的原 owner。
 
 | 环节 | 权威来源及现有入口 |
 |---|---|
@@ -277,7 +279,7 @@ tooling pack 的受保护目标拒绝及恢复按正式 output owner 处理；�
 
 ### v219ModuleRoutes [v2.16–v2.19 新增模块与包导航]
 
-- `regexp`：[Plan0001](../regexp/plan/0001-regexp-module-implementation-plan.md)；`crypto_ext`：[Plan0012](../crypto/plan/0012-crypto-v2-17-botan-full-expansion-plan.md)；`network_quic` & `@openfsn/ofsl-network-runtime`：[Plan0012](../network/plan/0012-network-v2-17-awslc-llhttp-quic-plan.md)；`database`/`compression`：[Plan0008](../database/plan/0008-database-v2-18-pool-ddl-and-compression-plan.md)；`process` & `filesystem_ext`：[Plan0001](../process/plan/0001-v2-19-ofsbt-system-layer-parity-plan.md)。
+- `regexp`：[Plan0001](../regexp/plan/0001-regexp-module-implementation-plan.md)；`crypto_ext`：历史 Plan0012（已清理，参见 RFC-0050）；`network_quic` & `@openfsn/ofsl-network-runtime`：[Plan0012](../network/plan/0012-network-v2-17-awslc-llhttp-quic-plan.md)；`database`/`compression`：[Plan0008](../database/plan/0008-database-v2-18-pool-ddl-and-compression-plan.md)；`process` & `filesystem_ext`：[Plan0001](../process/plan/0001-v2-19-ofsbt-system-layer-parity-plan.md)。
 ## currentStatus [当前状态]
 > 要求：说明当前所处阶段、当前目标和进度摘要，方便读者判断文档时效性。
 
@@ -294,7 +296,7 @@ tooling pack 的受保护目标拒绝及恢复按正式 output owner 处理；�
 ### progressSummary [进度摘要]
 > 要求：概述已完成、进行中和待处理的关键状态。
 
-历史冻结固定槽 `2.10.1`/`2.15.0`/`2.19.0`/`2.20.0`（140 包）与 `2.25.0`（`RG-Tech` 三端 179 包：Win 59 / Linux 59 / Web 61，`sourceCommit=d72717b33`，全部 SHA-256 读回 0 误差）原封完好；方案 A 零新库（22 仓内三方库 / 21 生产 SBOM，7 个重型多媒体库及 `media_image`/`media_audio` 移出且跳过 `RFC-0062`）全仓达 81 单元 / 954 方法 / 41 `activeProfiles`（`ofstd` 14 单元）。当前产品版本经维护者 2026-12-28 授权升至 `2.25.1`（保护 `2.25.0` 冻结槽），已完成 SSOT/硬编码/依赖漂移清零与 54 条向量补齐、`network_http` 真 HTTP/2、Win/Linux 硬件持久化与安全 PAL、`app_deeplink` 四端真启动与 WASM `app_*` 真状态、Browser OPFS 双变体（Chromium 双 origin 8/8）及 CI 全量打通（`FAST_STAGES` 33 / `FULL_STAGES` 54），Win/Linux/WASM 三端全绿（含 4 套 `clang-cl` 与 3 套 GCC 13.3 Sanitizer）；待独立只读终审、红线 12 收口确认及后续授权提交/封印/`RG-Public`（历史 `baseline/release/` 缺失与无宿主机平台仍 `pending`；受 `versionHistory` 2000 码点上限约束未追加旧表新行）。
+冻结槽 `2.10.1`/`2.15.0`/`2.19.0`/`2.20.0`（140 包）、`2.25.0`（`RG-Tech` 179 包）与 `2.25.1`（179 包正式固定槽）原封完好；全仓 81 单元 / 954 方法 / 41 `activeProfiles`（方案 A 零新库，22 仓内三方库 / 21 生产 SBOM）。当前产品版本 `3.0.0` 已按 [RFC-0064](../rfc/RFC-0064-v3-header-only-zero-stl-cpp-sdk-and-api-v2.md) 与 [Plan0052](../_tooling/plan/0052-v3-header-only-cpp-sdk-api-v2-and-native-closure-plan.md) 完成 Win（59 包）/Linux（59 包）/Web（61 包）三端 `dist/*/3.0.0/` 本地正式槽封印与全量验收，已就绪供 OFSC 消费（见 [OFSC v3 消费指南](../_tooling/universal/0002-ofsc-v3-c-abi-consumer-guide.md)）；2027-01-02（`2.50`）同步清理全部已删除的历史开发指南、模板、0004 消费者手册与已完结早期 Plan 路由；`RG-Public` 与 `git push` 仍 `pending`（受 `versionHistory` 2000 码点上限约束未追加旧表新行）。
 
 ## versionHistory [版本记录]
 > 要求：按时间倒序记录版本号、日期（YYYY-MM-DD）和变更摘要。

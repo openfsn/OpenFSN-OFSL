@@ -63,9 +63,9 @@ OFSL 元数据/Generator、Core、Runtime/PAL、SDK/Native、network owner 与�
 |---|---|
 | [Plan0005](../../_cross-module/plan/0005-filesystem-original-chain-cross-platform-plan.md) | SHA/filesystem全部原目标沿原owner，不删/延期/接管；敏感项仅阻自身 |
 | [Plan0008](0008-ofsl-consumer-package-and-native-delivery-plan.md) | pack/materialize/manifest/consumer-kit原链，不复制退役target |
-| [Plan0042](0042-v2-public-naming-freeze-optimization-plan.md)、[0045](0045-plan0042-batched-closure-goal-plan.md)、[0046](0046-openfsn-ecosystem-config-version-artifact-plan.md)、[0047](0047-consumer-documentation-and-open-source-handoff-plan.md) | 原命名/收口/配置/手册许可owner；独立semver验固定组合 |
+| [Plan0042](0042-v2-public-naming-freeze-optimization-plan.md)、[0045](0045-plan0042-batched-closure-goal-plan.md)、[0046](0046-openfsn-ecosystem-config-version-artifact-plan.md)、Plan0047（已清理） | 原命名/收口/配置/手册许可owner；独立semver验固定组合 |
 | [RFC-0031](../../rfc/RFC-0031-runtime-owner-capability-io-commit.md) | accepted；本仓实施测试已批，真实宿主/安全另验，纯SHA不迁身份 |
-| [消费者手册](../../root/universal/0004-ofsl-package-consumer-handbook.md) | 唯一说明，实施后只写真实通过用法 |
+| [OFSC v3 消费指南](../universal/0002-ofsc-v3-c-abi-consumer-guide.md) | 唯一说明，实施后只写真实通过用法 |
 
 沿原owner/链/写集实施；禁安装/PATH/外向/跨仓/Junction写。RFC31/32已批，R1见RFC31附录。
 

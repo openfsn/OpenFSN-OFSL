@@ -5,8 +5,8 @@ template: DecisionV1
 type: doc.decision
 status: "accepted"
 module: _tooling
-version: "1.1.0"
-datetime: "2027-01-01T12:30:00+08:00"
+version: "1.2.0"
+datetime: "2027-01-02T06:45:00+08:00"
 rfc: "0064"
 title: v3-header-only-zero-stl-cpp-sdk-and-api-v2
 created: "2026-12-30"
@@ -121,35 +121,37 @@ Generator 全部 `cpp_sdk` 模板、发射辅助模块与仓内既有 C++ SDK �
 ### stage [阶段]
 > 要求：说明文档或事项当前所处阶段。
 
-accepted（1.1.0 同步真实实施进展：4 项关联功能核心代码与定向测试均已实施并进入 partial / 终审 P0–P2 修复后复审与封版前收口阶段）
+accepted（1.2.0：Win/Linux/Web 三端 dist/*/3.0.0 本地正式交付槽［stage: release, status: local-component-delivery］均已封印并通过全部门禁验收，已就绪供 OFSC 消费；仅 RG-Public 公开发布、git push 及后续 CloseoutReceiptV1 补登保持 pending）
 
 ### currentGoal [当前目标]
 > 要求：说明当前阶段正在达成的目标。
 
-完成 P1-2 三端 dev-3.0.0（Win/Linux WSL/Web）按最新修复刷新落盘与全量复测，经独立只读终审官复核 VERDICT: PASS 后执行本地提交并封印 dist/{windows-x64,linux-x64,web}/3.0.0/ 正式固定槽（严格保护 2.25.1 及历史冻结槽只读）。
+保持 dist/{windows-x64,linux-x64,web}/3.0.0/ 本地正式交付槽及 2.25.1 历史冻结槽只读完好，支撑 OFSC 下游消费（0002-ofsc-v3-c-abi-consumer-guide.md）；等待用户单独授权后执行 RG-Public 公开发布、git push 及后续 CloseoutReceiptV1 补登。
 
 ### progressSummary [进度摘要]
 > 要求：概述已完成、进行中和待处理的关键状态。
 
-维护者已于 2026-12-30 批准生效 RFC-0064；截至 2027-01-01，4 项关联功能的核心代码与测试均已实施并进入 partial 状态：含 @openfsn/package-config@2.0.0 与 API v2 双读/内联、ofsn_cpp_sdk_base.hpp 与 ofsn_cpp_json.hpp 100% Header-Only 零 STL 零异常 SDK、59 原生包纯 C ABI 1.0.0 与 7 网络包依赖闭包、升版 3.0.0 与测试迁移，以及终审指出的 P0-1（CallbackOwner 防双重释放）、P0-2（async out_operation prototype 与 operationSymbols 对齐及 0002 示例同步）、P1-1（runTwoPhase 空载荷探测修复）、P2-1（0002 OFSLOfstd 示例修正）、P2-2（ofsn_status_* 指向 include/ofsn_status.h）与 P2-5（文档状态对齐）修复。待完成项为 P1-2 三端 dev-3.0.0 刷新落盘、全量复验、独立终审复核 PASS、本地提交与 dist/*/3.0.0/ 正式封印。
+维护者已于 2026-12-30 批准生效 RFC-0064，实施方案见 Plan0052（1.4.2）。截至 2027-01-02，核心实施、独立终审与 Win/Linux/Web 三端 dist/{windows-x64,linux-x64,web}/3.0.0/ 本地正式交付槽（stage: release, status: local-component-delivery）均已封印并通过全部门禁验收（含 Unified CMake 单树提速：Win 59 包 v3NativeNoExceptionSmoke 4/4 PASS / 7/7 槽 0 错；Linux 59 包 4 次 configure / verify-v3-native-packages 3 门禁 0 错 / 8/8 槽 0 错；Web 61 包 17m40s 提速 ~6x / 60/60 purity / 84/84 .wasm / 59/59 API v2 / 8/8 槽 0 错），2.25.1 历史冻结槽全程字节未动、保持绝对只读，已就绪供 OFSC 消费。4 项关联功能保持 partial（待补登 CloseoutReceiptV1 后转 done），仅 RG-Public 公开发布、git push 与后续 CloseoutReceiptV1 补登仍 pending。
 
 ## versionHistory [版本记录]
 > 要求：按时间倒序记录版本号、日期（YYYY-MM-DD）和变更摘要。
 
+- 1.2.0 | 2027-01-02 | 同步 Plan0052（1.4.1）三端封印进展：更新 `currentStatus`、`featureList` 描述与 `acceptanceRecords`（新增 `test/rfc0064-tri-platform-local-seal`），确认 Win/Linux/Web `dist/*/3.0.0/` 本地正式交付槽已封印通过全量验收且 `2.25.1` 只读完好，仅 `RG-Public`、`git push` 与后续 `CloseoutReceiptV1` 补登保持 `pending`。
 - 1.1.0 | 2027-01-01 | 同步真实进展（P2-5）：更新 `currentStatus` 与 `featureList`（4 项关联功能由 `pending` 同步为 `partial`），如实反映核心代码/测试与终审 P0-1/P0-2/P1-1/P2-1/P2-2 修复已落地，并明确待刷新三端 `dev-3.0.0`、独立终审复核 PASS、本地提交及 `dist/*/3.0.0` 正式封印项。
 - 1.0.0 | 2026-12-30 | 正式生效（`status: accepted`，依据 2026-12-30 维护者批准）：废除 `*_cpp_sdk_static` 与旧 STL/异常 C++ SDK，重构 `cpp_sdk` 为 100% Header-Only 零 STL 零异常纯 C ABI 封装，统一 59 原生包纯 C ABI 边界并闭合 7 网络包依赖，升级 `@openfsn/package-config@2.0.0` 与 `package-api` v2，升版 `3.0.0` 并保护 `2.25.1` 及历史冻结槽只读。
 
 ## featureList [关联功能]
 > 要求：用单行 feature 条目列出受本决策影响的功能、文档、代码或配置。每行格式必须为：- feature/<id>: <done|partial|pending|blocked>: <描述>; type=<doc|code|config>; files=<路径>[,<路径>]; tests=<路径>[,<路径>]。<id> 使用小写字母、数字和连字符；done 表示已完成，partial 表示部分完成，pending 表示待实施，blocked 表示被阻塞；files 和 tests 使用仓库相对路径，多个路径用逗号分隔。
 
-- feature/rfc0064-package-api-v2-schema: partial: 已完成package-config@2.0.0与v2 schema(双读v1/v2，生成器产v2)、async operationSymbols对齐(P0-2)及ofsn_status.h精确归属(P2-2)，待三端刷新与终审封版; type=code; files=packages/package-config/package.json,packages/package-config/src/apiCatalog.ts,scripts/sdk/package-api-catalog.mjs,scripts/sdk/materialize-package-api.mjs; tests=tests/sdk/packageApiCatalog.test.mjs,tests/sdk/materializePackageApi.test.mjs,tests/sdk/packageApiV2Contract.test.mjs
-- feature/rfc0064-header-only-cpp-sdk-core: partial: 已完成ofsn_cpp_sdk_base.hpp与ofsn_cpp_json.hpp(含P0-1 CallbackOwner防双重释放与P1-1空载荷探测修复)及cpp_sdk Header-Only零STL零异常重构，待三端刷新与终审封版; type=code; files=generator/templates/cpp_sdk/sdk.hpp.ejs,generator/templates/cpp_sdk/dto.hpp.ejs,generator/templates/cpp_sdk/sdk-owner.hpp.ejs,scripts/generator/lib/emit-context-sdk-model.mjs; tests=tests/generator/cppSdkHeaderSelfContainment.test.mjs,tests/generator/cppSdkErrorContract.test.mjs,tests/runtime/ofsnCppSdkBase.test.mjs
-- feature/rfc0064-native-c-abi-delivery-closure: partial: 已移除*_cpp_sdk_static与embedded分支，59原生包统一纯C ABI边界并闭合7网络包依赖、零内部头泄漏及修正0002示例(P2-1)，待三端刷新与终审封版; type=code; files=cmake/ofsl-native-module.cmake,cmake/ofsl-network-native-targets.cmake,scripts/sdk/component-package-native.mjs,scripts/sdk/materialize-cmake-config.mjs; tests=tests/sdk/nativeCmakePackageConsumer.test.mjs,tests/sdk/nativeStaticDependencies.test.mjs,tests/build/network-native-build-wiring.test.mjs
-- feature/rfc0064-v3-cutover-and-tri-platform-seal: partial: 已完成3.0.0升版(保C ABI 1.0.0/Web零破坏及2.25.1冻结槽只读)、规范测试迁移与API硬门禁；待三端dev-3.0.0刷新落盘(P1-2)、全量CI、独立终审PASS与正式封印; type=code; files=openfsn.package.json,docs/architecture/SPEC-SDK.md,docs/architecture/SPEC-CAPI.md,scripts/ci/ofsl-ci.mjs; tests=tests/release/versionSync.test.mjs,tests/release/independentPackageReadback.test.mjs,tests/release/v3NativeNoExceptionSmoke.test.mjs
+- feature/rfc0064-package-api-v2-schema: partial: 核心实现、独立终审与三端3.0.0正式槽全量验收已通过(package-config@2.0.0/v2/operationSymbols/ofsn_status.h)，详见Plan0052(待CloseoutReceiptV1/RG-Public); type=code; files=packages/package-config/package.json,packages/package-config/src/apiCatalog.ts,scripts/sdk/package-api-catalog.mjs,scripts/sdk/materialize-package-api.mjs; tests=tests/sdk/packageApiCatalog.test.mjs,tests/sdk/materializePackageApi.test.mjs,tests/sdk/packageApiV2Contract.test.mjs
+- feature/rfc0064-header-only-cpp-sdk-core: partial: 核心实现、独立终审与三端3.0.0正式槽全量验收已通过(ofsn_cpp_sdk_base.hpp与ofsn_cpp_json.hpp零STL零异常及P0-1/P1-1修复)，详见Plan0052(待CloseoutReceiptV1/RG-Public); type=code; files=generator/templates/cpp_sdk/sdk.hpp.ejs,generator/templates/cpp_sdk/dto.hpp.ejs,generator/templates/cpp_sdk/sdk-owner.hpp.ejs,scripts/generator/lib/emit-context-sdk-model.mjs; tests=tests/generator/cppSdkHeaderSelfContainment.test.mjs,tests/generator/cppSdkErrorContract.test.mjs,tests/runtime/ofsnCppSdkBase.test.mjs
+- feature/rfc0064-native-c-abi-delivery-closure: partial: 核心实现、独立终审与三端3.0.0正式槽全量验收已通过(废除*_cpp_sdk_static、59原生包纯C ABI 1.0.0、7网络包闭包与零内部头泄漏)，详见Plan0052(待CloseoutReceiptV1/RG-Public); type=code; files=cmake/ofsl-native-module.cmake,cmake/ofsl-network-native-targets.cmake,scripts/sdk/component-package-native.mjs,scripts/sdk/materialize-cmake-config.mjs; tests=tests/sdk/nativeCmakePackageConsumer.test.mjs,tests/sdk/nativeStaticDependencies.test.mjs,tests/build/network-native-build-wiring.test.mjs
+- feature/rfc0064-v3-cutover-and-tri-platform-seal: partial: 核心实现、独立终审与三端3.0.0正式槽全量验收已通过(Win 4/4 PASS、Linux 3门禁0错、Web 61包全绿、2.25.1只读)，详见Plan0052(待CloseoutReceiptV1/RG-Public); type=code; files=openfsn.package.json,docs/architecture/SPEC-SDK.md,docs/architecture/SPEC-CAPI.md,scripts/ci/ofsl-ci.mjs; tests=tests/release/versionSync.test.mjs,tests/release/independentPackageReadback.test.mjs,tests/release/v3NativeNoExceptionSmoke.test.mjs
 
 ## acceptanceRecords [验收记录]
 > 要求：用单行 test 条目记录验收结论。每行格式必须为：- test/<id>: <pass|fail|pending|blocked>: <验收说明>; covers=policy/<id>[,policy/<id>...]; reviewed=<who>; datetime=<YYYY-MM-DDTHH:mm:ssZ 或 YYYY-MM-DDTHH:mm:ss+HH:mm>。covers 必须指向本文件中的 policy 条目；reviewed 写验收人或角色；datetime 示例：2026-05-25T10:30:00Z；使用时区偏移时按 +HH:mm 或 -HH:mm 填写。
 
+- test/rfc0064-tri-platform-local-seal: pass: 完成Win(59包6d6c41a3/v300-win-final,4/4 PASS)/Linux(59包d36f2a44/v300-linux-final,Unified 4x configure,3门禁0错)/Web(61包6109167b/v300-web-final,17m40s ~6x,60/60 purity,84 wasm,59 API v2)三端dist/*/3.0.0本地正式槽封印与全量验收，2.25.1冻结槽只读完好，已就绪供OFSC消费（RG-Public/git push与CloseoutReceiptV1待授权或补登）; covers=policy/rfc0064-header-only-zero-stl-noexcept-cpp-sdk,policy/rfc0064-native-c-abi-59-packages-closure,policy/rfc0064-package-api-v2-inline-cabi-metadata,policy/rfc0064-v3-cutover-and-frozen-slot-protection; reviewed=OFSL-engineer; datetime=2027-01-02T05:05:00+08:00
 - test/rfc0064-accepted: pass: 依据2026-12-30维护者明确拍板批准正式生效RFC-0064：确认废除*_cpp_sdk_static与旧STL/异常C++ SDK、重构cpp_sdk为100% Header-Only零STL零异常纯C ABI包装、统一59原生包纯C ABI边界并闭合7网络包依赖、升级@openfsn/package-config@2.0.0与package-api v2及产品升版3.0.0(保护2.25.1冻结槽只读)，放行Plan0052实施，不代替代码实现或运行验收; covers=policy/rfc0064-header-only-zero-stl-noexcept-cpp-sdk,policy/rfc0064-native-c-abi-59-packages-closure,policy/rfc0064-package-api-v2-inline-cabi-metadata,policy/rfc0064-v3-cutover-and-frozen-slot-protection; reviewed=OFSL-maintainer; datetime=2026-12-30T23:35:00+08:00
 - test/rfc0064-v3-impl-and-seal: pending: 待Plan0052五批次实施后完成package-api v2双读与生成校验、零STL零异常Header-Only C++ SDK全量生成与自包含、59包C11+C++20(-fno-exceptions与/EHs-c-)+Win /MT与/MD跨CRT冒烟、先Win后Linux/Web三端全量CI、dist/*/3.0.0封版收据与独立只读终审验收; covers=policy/rfc0064-header-only-zero-stl-noexcept-cpp-sdk,policy/rfc0064-native-c-abi-59-packages-closure,policy/rfc0064-package-api-v2-inline-cabi-metadata,policy/rfc0064-v3-cutover-and-frozen-slot-protection; reviewed=OFSL-engineer; datetime=2026-12-30T23:34:00+08:00
 

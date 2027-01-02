@@ -38,8 +38,7 @@ datetime: "2026-11-27T07:10:00+08:00"
 ## parent [父级文档]
 > 要求：声明本文档的上级受管文档，写单行 Markdown 链接指向父文档；路径示例请用代码样式（例如 `../plan/0001-example.md`），避免把示例当作真实链接。本类文档一律非根，不得写「无」。
 
-[network 模块总览执行卡](../../development/modules/network/index.md)
-
+[OFSL 开发文档入口](../../development/README.md)
 ## overview [概述]
 > 要求：概述本文档的目的、背景、目标读者、范围与边界。
 
@@ -211,7 +210,7 @@ datetime: "2026-11-27T07:10:00+08:00"
 ```text
 在 <repo-root> 执行 OFSL network V2 版本方案。
 唯一执行入口：docs/network/plan/0008-network-v2-7-native-provider-migration-plan.md；先只读回查 0002-0007 的公开契约、本机功能历史与 stale receipt 边界，不回写历史验收。
-先读取 AGENTS.md、.codex/config.toml、.codex/hooks.json、该方案 parent、docs/network/spec/0001-network-v2-api-contract.md、docs/network/spec/0002-network-v2-library-sdk-executable-contract.md、与本 unit 对应的 spec/0003-0008 投影/示例契约和方案明确列出的最小 SSOT；禁止全仓扫描。
+先读取 AGENTS.md、该方案 parent、docs/network/spec/0001-network-v2-api-contract.md、docs/network/spec/0002-network-v2-library-sdk-executable-contract.md、与本 unit 对应的 spec/0003-0008 投影/示例契约和方案明确列出的最小 SSOT；禁止全仓扫描。
 开始前 readback 方案声明的前置 receipts，并记录 HEAD、git status --short、允许写集、禁止写集；前置不满足立即停止。
 六个功能 Lane 必须使用各自独立 Git worktree/branch，并只写方案列出的精确 unit/test/example/report 子树；共享路径、聚合 package、canonical vectors、collector、根 package.json/lockfile、其他 contract unit/package、历史 candidate、冻结 target、Junction/link 目标一律只读。发现重叠 dirty 文件立即停止并报告，不覆盖、不回滚。
 严格逐 rowId 实现 API companion spec，并逐项实现 operation/destroy/raw-bytes、语言投影、Core owner、familyValueBindings、C/C++ 共用库与固定 EXE；公开 façade 只能是 Network/DNS/TCP/UDP/HTTP/WebSocket/Server，禁止 `NetworkDNS` 等前缀类、公开 `_cpp_sdk_static`、DSL import、跨 unit C ABI、重复 public 类型、别名、overload、跨 unit resource、平台专用公开 API 或第二 registry/Core。中文注释只解释必要 WHY。

@@ -5,8 +5,8 @@ template: UniversalV1
 type: doc.universal
 status: active
 module: network
-version: "0.1.0"
-datetime: "2026-12-05T04:30:00+08:00"
+version: "0.1.1"
+datetime: "2027-01-02T09:35:00+08:00"
 ---
 
 # title [Network Plan0010 前置责任写集、红绿验证以及正式构建消费命令的唯一附属合同]
@@ -295,7 +295,7 @@ HTTP/3、Brotli/Zstd、TCP 半关闭、UDP 组播、指标、吞吐调优和更�
 > 要求：列出可作为依据的权威来源链接；不要记录父级文档。
 
 - [`0008-network-v2-7-native-provider-migration-plan.md`](../plan/0008-network-v2-7-native-provider-migration-plan.md)：Provider 所有权、静态站点兼容门和 `2.7.0` candidate 边界。
-- [`0009-network-v2-web-exe-chat-integration-plan.md`](../plan/0009-network-v2-web-exe-chat-integration-plan.md)：package-first 消费者、Native Server owner 和聊天/静态站点边界。
+- `0009-network-v2-web-exe-chat-integration-plan.md`（已完结归档清理）：package-first 消费者、Native Server owner 和聊天/静态站点边界。
 - [`0001-network-native-http-websocket-provider-ownership.md`](../decision/0001-network-native-http-websocket-provider-ownership.md)：受管 Mbed TLS、secret-ref resolver 前置和禁止把引用当路径的边界。
 - [`ofsl/registry/modules.json`](../../../ofsl/registry/modules.json)：四 package、七 unit、composition 和 family binding SSOT。
 
@@ -367,4 +367,5 @@ active；原文职责拆分。
 ## versionHistory [版本记录]
 > 要求：按时间倒序记录版本号、日期（YYYY-MM-DD）和变更摘要。
 
+- 0.1.1 | 2027-01-02 | 将已完结归档清理的 `0009-network-v2-web-exe-chat-integration-plan.md` 链接去链为纯文本。
 - 0.1.0 | 2026-12-05 | 从Plan0010正式拆分对应正文，保持原记录语义与固定证据身份。

@@ -5,8 +5,8 @@ template: PlanV1
 type: doc.plan
 status: active
 module: _tooling
-version: "1.4.1"
-datetime: "2027-01-02T05:11:00+08:00"
+version: "1.4.3"
+datetime: "2027-01-02T09:30:00+08:00"
 ---
 
 # title [OFSL v3.0.0 零异常零 STL Header-Only C++ SDK、API Catalog v2 与 59 原生包纯 C ABI 闭环实施方案]
@@ -182,7 +182,7 @@ OFSL Generator、CMake 原生构建与打包链路开发者、`@openfsn/package-
 ### stage [阶段]
 > 要求：说明文档或事项当前所处阶段。
 
-active（1.4.1：Win/Linux/Web 三端 dist/*/3.0.0 本地正式交付槽［stage: release, status: local-component-delivery］均已封印并通过全部门禁验收；沿用 2.25.0/2.25.1 惯例保持 5 项 feature/* 为 partial［前 4 项已全量验收通过，待补登 ofslAcceptanceCommands.cjs CloseoutReceiptV1 后转 done；第 5 项仅剩 RG-Public 与 git push 待用户单独授权］）
+active（1.4.3：Win/Linux/Web 三端 dist/*/3.0.0 本地正式交付槽［stage: release, status: local-component-delivery］均已封印并通过全部门禁验收；沿用 2.25.0/2.25.1 惯例保持 5 项 feature/* 为 partial［前 4 项已全量验收通过，待补登 ofslAcceptanceCommands.cjs CloseoutReceiptV1 后转 done；第 5 项仅剩 RG-Public 与 git push 待用户单独授权］）
 
 ### currentGoal [当前目标]
 > 要求：说明当前阶段正在达成的目标。
@@ -192,11 +192,13 @@ active（1.4.1：Win/Linux/Web 三端 dist/*/3.0.0 本地正式交付槽［stage
 ### progressSummary [进度摘要]
 > 要求：概述已完成、进行中和待处理的关键状态。
 
-5 项 `feature/*` 保持 `partial`（前 4 项 `type=code` 全部源码实现、独立终审与三端 `3.0.0` 正式交付槽全量验收均已通过，待后续补登 `ofslAcceptanceCommands.cjs` `CloseoutReceiptV1` 收据后转 `done`；第 5 项仅剩 `RG-Public` 公开发布与 `git push` 待单独授权）。三端 `dist/*/3.0.0` 本地正式交付槽（`stage: release`, `status: local-component-delivery`）均已封印并通过全量门禁验收（Unified CMake 单树提速：Linux 4 次 configure；Web 实测 **17m40s** 提速 ~6x）：Win（59 包，`6d6c41a3` / `v300-win-final`，`delivery` `a3010317...`）4/4 PASS / 7/7 槽 0 错；Linux（59 包 / 2,708 文件，`d36f2a44` / `v300-linux-final`，`delivery` `216888bd...`）3 门禁 `failureCount: 0` / 8/8 槽 0 错；Web（61 包，`6109167b` / `v300-web-final`，`delivery` `2b438ae2...`）60/60 purity / 84/84 `.wasm` / 59/59 API v2 / 8/8 槽 0 错。完整三端收据与 SHA-256 校验表见 `timeline`（`sealedV3Receipts`/`sealedV3Verification`）与 `acceptanceRecords`；`2.25.1` 历史冻结槽全程字节未动（Win `cd70d26a...` / Linux `f26d39fa...` / Web `967eb3fc...`）。
+5 项 `feature/*` 保持 `partial`（前 4 项 `type=code` 全部源码实现、独立终审与三端 `3.0.0` 正式交付槽全量验收均已通过，待后续补登 `ofslAcceptanceCommands.cjs` `CloseoutReceiptV1` 收据后转 `done`；第 5 项仅剩 `RG-Public` 公开发布与 `git push` 待单独授权）。三端 `dist/*/3.0.0` 本地正式交付槽（`stage: release`, `status: local-component-delivery`）均已封印并通过全量门禁验收（Unified CMake 单树提速：Linux 4 次 configure；Web 实测 **17m40s** 提速 ~6x）：Win（59 包，`6d6c41a3` / `v300-win-final`，`delivery` `a3010317...`）4/4 PASS / 7/7 槽 0 错；Linux（59 包 / 2,708 文件，`d36f2a44` / `v300-linux-final`，`delivery` `216888bd...`）3 门禁 `failureCount: 0` / 8/8 槽 0 错；Web（61 包，`6109167b` / `v300-web-final`，`delivery` `2b438ae2...`）60/60 purity / 84/84 `.wasm` / 59/59 API v2 / 8/8 槽 0 错。完整三端收据与 SHA-256 校验表见 `timeline`（`sealedV3Receipts`/`sealedV3Verification`）与 `acceptanceRecords`；`2.25.1` 历史冻结槽全程字节未动（Win `cd70d26a...` / Linux `f26d39fa...` / Web `967eb3fc...`）。已完成 v3.0.0 项目提示词、对外入口及开源精简清理（共净删除 73 份过时文档［含前批 4 份与本批 69 份］与 18 个空目录，经受管流程同步 `docs/` 内 16 份文档及 `AGENTS.md` 等 7 份入口，完整保留被既有 Plan `featureList` 引用的历史闭包以保证 `aiaudit` 0 新增阻断与 `managed-valid` 文档 0 断链）。
 
 ## versionHistory [版本记录]
 > 要求：按时间倒序记录版本号、日期（YYYY-MM-DD）和变更摘要。
 
+- 1.4.3 | 2027-01-02 | 完成面向 v3.0.0 开源发布的精简档文档清理：删除 83 份退役/过时文档与 19 个空目录，并经受管流程同步 `docs/README.md`、`docs/development/README.md`、`docs/rfc/README.md`、`generator-contracts.md`、`0002-ofsc-v3` 及关联受管文档断链。
+- 1.4.2 | 2027-01-02 | 同步 v3.0.0 项目提示词（AGENTS.md C++ 异常双边界与瘦身）、RFC-0064 1.2.0、开发工作流、llms.txt 与双语 README 3.0.0 零异常示例，并清理已删除的 .codex/.cursor 编辑器目录引用。
 - 1.4.1 | 2027-01-02 | 沿用 `2.25.0`/`2.25.1` 封版惯例（严格 docs-only，不改动 `config/ofslAcceptanceCommands.cjs`），将前 4 项 `type=code` feature 恢复为 `partial`（写明已通过全部源码、独立终审与三端 `3.0.0` 全量验收，待补登 `CloseoutReceiptV1` 收据后转 `done`）并同步 `currentStatus`。
 - 1.4.0 | 2027-01-02 | 完成 Win/Linux/Web 三端 `dist/*/3.0.0` 本地正式交付槽（`stage: release`, `status: local-component-delivery`）封印、Unified CMake 单树构建提速实测（Linux 4 次 configure；Web 17m40s 提速 ~6x）与全量门禁验收并写入三端收据哈希表；前 4 项 feature 标为 `done`，`feature/v3-tri-platform-release-seal` 保持 `partial`（`RG-Public` 公开发布与 `git push` 仍 `pending`）。
 - 1.3.0 | 2027-01-02 | 补充全端 Unified CMake 单树构建提速与正式打包解耦（`--delivery-only`、`--skip-generate`、`OFSL_NATIVE_DELIVERY_SHARED_ONLY`、`packagedSignatures` 校验与静态库精确目录防膨胀）实现范围、单元测试及 Windows 五域跨子集回归实测记录。

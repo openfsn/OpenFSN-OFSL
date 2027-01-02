@@ -33,8 +33,7 @@ datetime: "2026-09-25T09:52:51+08:00"
 ## parent [父级文档]
 > 要求：声明本文档的上级受管文档，写单行 Markdown 链接指向父文档；路径示例请用代码样式（例如 `../plan/0001-example.md`），避免把示例当作真实链接。本类文档一律非根，不得写「无」。
 
-[docs/filesystem/plan/0001-filesystem-overview.md](../plan/0001-filesystem-overview.md)
-
+[OFSL 开发文档入口](../../development/README.md)
 ## overview [概述]
 > 要求：概述本文档的目的、背景、目标读者、范围与边界。
 

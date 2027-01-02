@@ -5,8 +5,8 @@ template: PlanV1
 type: doc.plan
 status: draft
 module: platform
-version: "1.11"
-datetime: "2026-12-26T19:25:00+08:00"
+version: "1.12"
+datetime: "2027-01-02T09:35:00+08:00"
 ---
 
 # title [platform v2 跨平台原生与浏览器系统 API 直接封装、授权隔离与双轨验收附加实施计划]
@@ -34,8 +34,7 @@ datetime: "2026-12-26T19:25:00+08:00"
 ## parent [父级文档]
 > 要求：声明本文档的上级受管文档，写单行 Markdown 链接指向父文档；路径示例请用代码样式（例如 `../plan/0001-example.md`），避免把示例当作真实链接。本类文档一律非根，不得写「无」。
 
-[platform 原模块总览](../../development/modules/platform/index.md)。本计划是原总览的实施附录；不替代架构 SSOT。
-
+[开发文档总入口](../../development/README.md)
 ## overview [概述]
 > 要求：概述本文档的目的、背景、目标读者、范围与边界。
 
@@ -67,7 +66,7 @@ OFSL 契约、Core/PAL、生成器、SDK、测试开发者与独立审查者。�
 | API规范入口 | [API契约](../spec/0001-platform-v2-api-contract.md) | 政策与范围；不重复字段 |
 | API唯一明细 | [API实施明细附录](0002-platform-v2-api-details-plan.md) P001—P025 | 参数、返回字段、权限、错误、C/SDK映射与系统入口唯一明细 |
 | 验收规范入口 | [验收矩阵](../spec/0002-platform-v2-acceptance-matrix.md) | 证据与结论政策 |
-| 验收唯一明细 | [验收实施明细附录](0003-platform-v2-acceptance-details-plan.md) | 逐方法用例、宿主最低能力、命令和receipt；P006已有局部执行证据，其余仍待执行 |
+| 验收唯一明细 | 原验收实施明细附录 0003 已随 v3.0.0 开源精简清理 | 逐方法用例、宿主最低能力、命令和receipt；P006已有局部执行证据 |
 | 复用 | Runtime、PAL、OFSTD、Compiler、Generator及既有错误 | 禁止新增Network/Crypto/Storage业务依赖 |
 | 开源实现 | 自有薄系统适配器 | 不引入hwinfo；系统SDK、头文件、链接依赖列入manifest及许可证检查 |
 | 版本 | platform v2设计序列；2.1.0仅为本地候选，G0正式制品版本仍待冻结 | 文档版本不等于发行版本，release仍须单独门禁与授权 |
@@ -223,6 +222,7 @@ P001/P002/P005/P006/P025已有DSL、IR/IDL、C ABI、共享OFSTD Core、宿主PA
 ## versionHistory [版本记录]
 > 要求：按时间倒序记录版本号、日期（YYYY-MM-DD）和变更摘要。
 
+- 1.12 | 2027-01-02 | 修复 parent 与已清理 0003 附录断链，保留 0002 有效链接。
 - 1.11 | 2026-12-26 | 同步 v2.24 P019 Environment.info Core/PAL 与 ProcessInfo 验收闭环（独审 PASS）。
 - 1.10 | 2026-12-26 | 衔接 RFC-0061/Plan0016：登记 P012–P016 归 hardware_peripherals(70000)、P018 归 hardware(hardware.power.read)、platform 增 P019 并以脱敏 ProcessInfo 收口 P022/P023（禁全量 argv），保留历史证据。
 - 1.9 | 2026-12-24 | 衔接 `RFC-0053`/`RFC-0057` 与 `Plan0013`：修订旧非目标条款，明确 `P003`/`P004`/`P007`–`P011`/`P024`（含 `v2.20` 已迁出的 `P005`/`P006`/`P017`）统一迁入 `@openfsn/ofsl-hardware` 与 `@openfsn/ofsl-device-identity`，`P024` 禁向 guest 透传，完整保留历史证据及 featureList/acceptanceRecords 结构。

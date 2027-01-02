@@ -63,7 +63,7 @@ npm install --offline --ignore-scripts --save-exact ./vendor/openfsn-ofsl-consum
 ./node_modules/.bin/ofsl-consumer inspect --manifest ./sdk/consumer/consumer-manifest.json
 ```
 
-在消费者项目执行，先替换为实际收到的归档和 SDK 路径；离线安装要求现有项目其他依赖也有离线来源。未来 registry 发布后才可用精确包名/版本安装。根导出为 `@openfsn/ofsl-consumer-kit`，不从 `src/**` 深层导入。完整应用接入、Native 库及生命周期见[消费者手册](../../docs/root/universal/0004-ofsl-package-consumer-handbook.md)。本 README 随本工具包提供下面的参数、结果和 CLI 说明，不要求消费者读实现。
+在消费者项目执行，先替换为实际收到的归档和 SDK 路径；离线安装要求现有项目其他依赖也有离线来源。未来 registry 发布后才可用精确包名/版本安装。根导出为 `@openfsn/ofsl-consumer-kit`，不从 `src/**` 深层导入。完整应用接入、Native 库及生命周期见 [v3.0.0 C ABI 与零异常 C++ SDK 消费说明](../../docs/_tooling/universal/0002-ofsc-v3-c-abi-consumer-guide.md) 与[项目说明](../../README.zh-CN.md)。本 README 随本工具包提供下面的参数、结果和 CLI 说明，不要求消费者读实现。
 
 | API | 说明 |
 |---|---|

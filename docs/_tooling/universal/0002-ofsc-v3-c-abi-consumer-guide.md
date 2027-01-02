@@ -5,8 +5,8 @@ template: UniversalV1
 type: doc.universal
 status: active
 module: _tooling
-version: "1.2.0"
-datetime: "2027-01-02T05:05:00+08:00"
+version: "1.2.1"
+datetime: "2027-01-02T09:15:00+08:00"
 ---
 
 # title [给 OpenFSN-OFSC 的 OFSL v3.0.0 纯 C ABI、零异常 Header-Only C++ SDK 与 API v2 交付消费说明]
@@ -271,8 +271,6 @@ int main() noexcept {
 - [SPEC-CAPI C ABI 稳定边界规范](../../architecture/SPEC-CAPI.md)
 - [SPEC-SDK 跨语言 SDK 规范](../../architecture/SPEC-SDK.md)
 - [package-api.v2.schema.json](../../../packages/package-config/schema/package-api.v2.schema.json)
-- [OFSL 开源包消费者手册（历史 2.x 基线）](../../root/universal/0004-ofsl-package-consumer-handbook.md)
-
 ## currentStatus [当前状态]
 > 要求：说明当前所处阶段、当前目标和进度摘要，方便读者判断文档时效性。
 
@@ -294,6 +292,7 @@ Win（`dist/windows-x64/3.0.0`，59 包，`6d6c41a3` / `v300-win-final`，`deliv
 ## versionHistory [版本记录]
 > 要求：按时间倒序记录版本号、日期（YYYY-MM-DD）和变更摘要。
 
+- 1.2.1 | 2027-01-02 | 移除已清理的历史 2.x 消费者手册（`0004-ofsl-package-consumer-handbook.md`）失效链接。
 - 1.2.0 | 2027-01-02 | 回填 Win/Linux/Web 三端 `dist/{windows-x64,linux-x64,web}/3.0.0/` 本地正式交付槽（`stage: release`, `status: local-component-delivery`）精确 `sourceCommit`、`sourceCandidateId`、bytes 与 SHA-256 收据表（含 `delivery-receipt.json`、`candidate-receipt.json`、`installed.lock.json`）、全量验收结论及 Unified CMake 单树构建提速实测，标明三端本地正式槽均已就绪可供 OFSC 消费（`RG-Public` 与 `git push` 仍 `pending`）。
 - 1.1.0 | 2027-01-01 | 同步独立终审 P0-2/P2-1/P2-2 与 P1-2：将 CMake 示例包名修正为 `OFSLOfstd` 并核对全文 `*Config.cmake` 名称一致；更新 `apiCatalogV2` 与 `apiV2Sample`，准确说明 `asyncKind === "async"` 的 `out_operation` `cAbi.prototype`、`returns.cDecls` 与必填 `operationSymbols` 并对齐 `package-api.v2.schema.json`；明确 `foundation` 的 `ofsn_status_*` 指向 `include/ofsn_status.h` 及三端 `dev-3.0.0` 落盘刷新边界。
 - 1.0.0 | 2026-12-31 | 初版：创建面向 OpenFSN-OFSC 的 OFSL `3.0.0` 纯 C ABI `1.0.0`、零 STL/零异常 Header-Only C++ SDK、`base.api.json` v2 机器契约、网络依赖闭包、多 DLL 上下文域与 `2.25.1 -> 3.0.0` 迁移指南。
